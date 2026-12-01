@@ -20,7 +20,7 @@
       "port": 4321
     },
     {
-      "name": "explorations",
+      "name": "mockups",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "4322", "--directory", ".docs"],
       "port": 4322

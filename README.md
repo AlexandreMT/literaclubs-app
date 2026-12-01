@@ -28,7 +28,7 @@ Then set `JWT_SECRET` in `apps/backend/.env` to a random value, for example the 
 - `apps/backend`: NestJS and Prisma
 - `packages/shared`: shared kernel
 - `modules/*`: domain modules
-- `.docs`: documentation; `.docs/design-system` holds the style sources and `style-source.md`
+- `.docs`: documentation; `.docs/design-system` holds the style guide, `DESIGN.md` and `style-source.md`; `.docs/mockups` holds temporary screen layout proposals
 
 ## Languages
 

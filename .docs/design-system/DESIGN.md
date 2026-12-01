@@ -2,6 +2,8 @@
 
 > Se este arquivo e o código discordarem, o código vale até a decisão da pessoa. Registre o conflito em Perguntas em aberto.
 
+O brief de design e a referência técnica do estilo. O guia visual em HTML fica em [`style-guide/`](style-guide/index.html) (tokens em `style-guide/assets/tokens.css`); de onde veio o tema do frontend e como derivá-lo de novo, em [`style-source.md`](style-source.md).
+
 ## Produto
 
 Rede social de clubes de leitura. Leitores entram ou criam clubes (organizados como cursos, com módulos, vídeos, textos e encontros ao vivo), mantêm uma biblioteca pessoal (lidos, não lidos, desejados, disponíveis para troca, lista do ano com metas) e trocam ou vendem livros entre si num marketplace com reputação.
@@ -24,14 +26,81 @@ Nunca como:
 
 ## Marca
 
-Fonte do design system: `literaclubs-estilo-completo/src/styles.css` (Tailwind v4, tokens oklch), extraído do projeto Lovable "Book Club Atlas". Componentes shadcn/ui em `literaclubs-estilo-completo/src/components/ui/` (46, estilo new-york). O guia em HTML `.docs/design-system/style-guide/` espelha essa fonte (registro em `design-sync.json`).
+Origem: `literaclubs-estilo-completo/src/styles.css` (Tailwind v4, tokens oklch, sem `tailwind.config.js`), extraído do projeto Lovable "Book Club Atlas", com os 46 componentes shadcn/ui (estilo new-york, cor base slate) em `src/components/ui/`. Essa pasta não está neste repositório: o guia em `style-guide/` é a cópia que ficou, e o tema do frontend foi derivado dele.
 
-- Logo: wordmark em Fraunces, "Litera" em tinta + "Clubs" em verde-musgo (`site-header.tsx`).
-- Cores: fundo creme `#f4eee1`, tinta `#191614`, cartão `#faf6ed`, primary verde-musgo `#3b5946`, accent âmbar `#bd8844`, vinho `#6f1821`, destrutivo `#b12d29`, borda bege `#dbd1c1`.
-- Tipografia: Fraunces 600 (títulos, `letter-spacing -0.02em`), Karla 400–700 (texto).
-- Forma: `rounded-sm` (2px) é o padrão das telas; `--radius` 6px só nos componentes shadcn.
+- Logo: wordmark em Fraunces, "Litera" em tinta + "Clubs" em verde-musgo.
+- Tipografia: Fraunces 600 nos títulos (h1–h3, `letter-spacing: -0.02em`, classe `font-display`), Karla 400–700 no texto (`font-sans`, padrão do body).
+- Forma: `rounded-sm` (2px) é o padrão das telas, o visual "papel"; `--radius` 6px (0.375rem) só nos componentes shadcn.
 - Superfícies: `surface-paper` (cartão + borda 1px + sombra de papel), `--shadow-lift` para elevação.
-- Detalhes: `overline` (11px, caixa alta, 0,18em), `<em>` em vinho dentro de h1/h2, seleção de texto em vinho.
+- Detalhes: `overline` (11px, caixa alta, 0,18em, peso 700), `<em>` em vinho dentro de h1/h2, seleção de texto em vinho.
+
+### Fontes
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap"
+/>
+```
+
+### Paleta (tema claro)
+
+| Token                  | oklch           | Hex aprox. | Uso                                         |
+| ---------------------- | --------------- | ---------- | ------------------------------------------- |
+| `background`           | 0.951 0.019 88  | `#f4eee1`  | Creme/papel, fundo geral                    |
+| `foreground` / `ink`   | 0.203 0.006 70  | `#191614`  | Tinta escura, texto                         |
+| `card` / `popover`     | 0.975 0.013 88  | `#faf6ed`  | Creme mais claro                            |
+| `primary` / `ring`     | 0.435 0.048 155 | `#3b5946`  | Verde-musgo (links, botão padrão)           |
+| `primary-foreground`   | 0.968 0.018 88  |            | Creme                                       |
+| `secondary`            | 0.915 0.025 85  |            | Bege                                        |
+| `secondary-foreground` | 0.283 0.02 120  |            | Verde-escuro                                |
+| `muted`                | 0.915 0.022 85  |            | Bege                                        |
+| `muted-foreground`     | 0.475 0.021 75  |            | Marrom-acinzentado                          |
+| `accent`               | 0.665 0.107 71  | `#bd8844`  | Âmbar/dourado (CTA principal, overlines)    |
+| `accent-foreground`    | 0.203 0.006 70  |            | Tinta                                       |
+| `wine`                 | 0.36 0.12 20    | `#6f1821`  | Vinho (seleção de texto, `<em>` em títulos) |
+| `wine-foreground`      | 0.968 0.018 88  |            | Creme                                       |
+| `destructive`          | 0.505 0.17 27   | `#b12d29`  | Vermelho                                    |
+| `border` / `input`     | 0.865 0.024 82  | `#dbd1c1`  | Bege médio                                  |
+
+O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado à paleta.
+
+### Tokens extras e utilitários
+
+- `--gradient-hero`: véu escuro sobre a foto da capa (78% → 45% → 88% de tinta).
+- `--shadow-paper`: linha de 1px + sombra suave (usado por `surface-paper`).
+- `--shadow-lift`: sombra mais profunda para hover/elevação.
+- `surface-paper`: fundo `card`, borda de 1px, `--shadow-paper`.
+- `overline`: 11px, maiúsculas, `letter-spacing: 0.18em`, peso 700.
+- `::selection` em vinho com texto creme; `<em>` dentro de `h1`/`h2` fica vinho (ex.: `<h2>Leia <em>junto</em></h2>`).
+
+### Padrões de uso (página inicial da origem)
+
+```tsx
+{/* Hero: foto + véu */}
+<img className="absolute inset-0 -z-10 h-full w-full object-cover" ... />
+<div className="absolute inset-0 -z-10" style={{ backgroundImage: "var(--gradient-hero)" }} aria-hidden />
+<div className="mx-auto max-w-6xl px-5 py-28 md:py-40">
+  <p className="overline text-accent">Leitura em companhia</p>
+  <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] text-background md:text-6xl">…</h1>
+  <p className="mt-6 max-w-xl text-lg text-background/80">…</p>
+</div>
+
+{/* CTA principal */}
+<Link className="inline-flex rounded-sm bg-accent px-6 py-3 font-medium text-ink transition-opacity hover:opacity-90">Encontrar um clube</Link>
+
+{/* Títulos de seção e links */}
+<h2 className="font-display text-3xl">Clubes lendo agora</h2>
+<Link className="text-sm text-primary underline underline-offset-4">Ver todos</Link>
+
+{/* Card de clube */}
+<Link className="surface-paper group rounded-sm p-6 transition-transform hover:-translate-y-0.5">
+  <p className="overline text-muted-foreground">{club.genre}</p>
+  <h3 className="mt-3 font-display …">…</h3>
+</Link>
+```
 
 ## Referências
 
@@ -39,7 +108,7 @@ Nenhuma ainda (ver Perguntas em aberto).
 
 ## Restrições
 
-- Celular primeiro e desktop; container `max-w-6xl` (1152px) com 20px de margem lateral.
+- Celular primeiro e desktop; container `mx-auto max-w-6xl px-5` (1152px, 20px de margem lateral).
 - Só tema claro por enquanto.
 - WCAG AA para texto.
 - Ícones: lucide (configurado no shadcn); as telas atuais quase não usam ícones.
@@ -53,6 +122,7 @@ Nenhuma ainda (ver Perguntas em aberto).
 - 2026-11-17 — Nunca como SaaS genérico, gamificado infantil, classificados lotados ou feed de rede social — escolha da pessoa.
 - 2026-11-17 — Importado para um guia HTML local em `.docs/design-system/style-guide/` (16 páginas): 45 tokens com os nomes do código, 20 padrões das telas (`.lc-*`) e 21 dos 46 componentes shadcn (`.ui-*`); os outros 25 estão listados como "só no código" — HTML e CSS puros servem a qualquer framework (a stack é Next.js).
 - 2026-11-17 — Estados que o código não define (foco visível, erro em campo, dica, `aria-pressed`/`role="tab"`) desenhados como "Proposto" no guia, sem mudar o código.
+- 2026-11-30 — `GUIA-DE-ESTILO.md` fundido neste arquivo; `design-sync.json` removido (o registro do craft-sync apontava para a origem Lovable, que não está no repositório, e repetia `tokens.css`); `explorations/` virou `.docs/mockups/`.
 
 ## Perguntas em aberto
 
