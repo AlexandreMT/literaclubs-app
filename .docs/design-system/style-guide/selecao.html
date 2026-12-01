@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seleção e etiquetas · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Seleção e etiquetas</h1>
+  <p>Quatro formas de escolher ou marcar: botões segmentados, abas sublinhadas, chips de navegação e etiquetas de informação.</p>
+  <p class="doc-source">Fonte: <code>auth.tsx</code>, <code>biblioteca.tsx</code>, <code>club-community.tsx</code>, <code>legal-layout.tsx</code>, <code>clubes.index.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="segmentado">Botões segmentados</h2>
+  <p>Escolha de um entre poucos modos, trocando o conteúdo logo abaixo. O ativo fica verde preenchido; os outros, em texto cinza. Clique para testar.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Sem borda (entrar / criar conta)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="lc-segmented" role="group" aria-label="Modo" data-demo-segmented>
+        <button type="button" class="lc-segment" aria-pressed="true">Criar conta</button>
+        <button type="button" class="lc-segment" aria-pressed="false">Entrar</button>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <div className="flex gap-2 text-sm">
+        <button className={`rounded-sm px-3 py-1.5 ${mode === "signup" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Criar conta</button>
+        <button className={`rounded-sm px-3 py-1.5 ${mode === "signin" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>Entrar</button>
+      </div>
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Com borda (estantes da biblioteca)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="lc-segmented" role="group" aria-label="Estante" data-demo-segmented>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="true">Lidos</button>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Não lidos</button>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Desejados</button>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Disponível p/ troca</button>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Disponível p/ venda</button>
+        <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Lista do ano</button>
+      </div>
+    </div>
+    <p class="ex__caption">Com muitas opções, a borda ajuda a ver cada botão como clicável. O código não marca o estado com <code>aria-pressed</code>; o guia marca <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <button className={`rounded-sm px-3 py-1.5 ${tab === s.value ? "bg-primary text-primary-foreground" : "border border-input text-muted-foreground"}`}>{s.label}</button>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="abas">Abas sublinhadas</h2>
+  <p>Seções de uma mesma página (a comunidade do clube). A aba ativa ganha um filete âmbar de 2px e texto em tinta.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Abas da comunidade</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div data-demo-tabs>
+        <div class="lc-tabs" role="tablist" aria-label="Comunidade do clube">
+          <button type="button" class="lc-tab" role="tab" id="t-forum" aria-controls="p-forum" aria-selected="true">Fórum</button>
+          <button type="button" class="lc-tab" role="tab" id="t-progresso" aria-controls="p-progresso" aria-selected="false" tabindex="-1">Enquetes</button>
+          <button type="button" class="lc-tab" role="tab" id="t-encontros" aria-controls="p-encontros" aria-selected="false" tabindex="-1">Agenda</button>
+          <button type="button" class="lc-tab" role="tab" id="t-afiliados" aria-controls="p-afiliados" aria-selected="false" tabindex="-1">Afiliados</button>
+        </div>
+        <div id="p-forum" role="tabpanel" aria-labelledby="t-forum" class="lc-body-sm" style="padding-top:1rem">Conteúdo da aba Fórum.</div>
+        <div id="p-progresso" role="tabpanel" aria-labelledby="t-progresso" class="lc-body-sm" style="padding-top:1rem" hidden>Conteúdo da aba Enquetes.</div>
+        <div id="p-encontros" role="tabpanel" aria-labelledby="t-encontros" class="lc-body-sm" style="padding-top:1rem" hidden>Conteúdo da aba Agenda.</div>
+        <div id="p-afiliados" role="tabpanel" aria-labelledby="t-afiliados" class="lc-body-sm" style="padding-top:1rem" hidden>Conteúdo da aba Afiliados.</div>
+      </div>
+    </div>
+    <p class="ex__caption">No código não há <code>role="tab"</code> nem navegação por setas; o guia acrescenta as duas <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-border">
+        {TABS.map((t) => (
+          <button className={`-mb-px border-b-2 px-3 py-2 text-sm transition-colors ${
+            tab === t ? "border-accent text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}>{t}</button>
+        ))}
+      </div>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="chips">Chips de navegação</h2>
+  <p>Links entre páginas irmãs, como os documentos legais. A página atual ganha borda verde.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Navegação legal</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <nav class="row" style="gap:.75rem" aria-label="Documentos legais">
+        <a href="#chips" class="lc-chip" aria-current="page">Termos de uso</a>
+        <a href="#chips" class="lc-chip">Privacidade e LGPD</a>
+        <a href="#chips" class="lc-chip">Regras de trocas e vendas</a>
+      </nav>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <Link
+        className="rounded-sm border border-border px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
+        activeProps={{ className: "border-primary text-foreground" }}
+      >Termos de uso</Link>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="etiquetas">Etiquetas</h2>
+  <p>Informação curta, não clicável: preço do clube, país selecionado. Fundo bege, texto verde-escuro.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Etiqueta de preço e de filtro</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="row">
+        <span class="lc-tag">Gratuito</span>
+        <span class="lc-tag">R$ 19,90/mês</span>
+        <span class="lc-tag lc-tag--wide">País selecionado: Brasil</span>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">Gratuito</span>
+      <span className="rounded-sm bg-secondary px-3 py-1 text-xs text-secondary-foreground">País selecionado: {country}</span>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="quando-usar">Quando usar cada um</h2>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Precisa de</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Trocar o modo de um formulário ou filtrar uma lista</td><td>Botões segmentados</td></tr>
+        <tr><td>Alternar seções de conteúdo na mesma página</td><td>Abas sublinhadas</td></tr>
+        <tr><td>Ir para outra página do mesmo grupo</td><td>Chips de navegação</td></tr>
+        <tr><td>Mostrar um dado curto</td><td>Etiqueta</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

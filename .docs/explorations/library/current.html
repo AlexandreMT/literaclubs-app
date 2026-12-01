@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atual · Minha biblioteca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  /* Cópia fiel de biblioteca.tsx (utilitários Tailwind traduzidos) */
+  .cur-form { margin-top: 2rem; display: grid; gap: 1rem; border-radius: var(--radius-sm); padding: 1.5rem; }
+  @media (min-width: 768px) { .cur-form { grid-template-columns: repeat(4, 1fr); } }
+  .cur-form .lc-btn { margin-top: auto; }
+  .cur-list { margin-top: 1.5rem; display: grid; gap: 1rem; }
+  .cur-card { border-radius: var(--radius-sm); padding: 1.25rem; }
+  .cur-card__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .cur-card__id { display: flex; gap: 1rem; }
+  .cur-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .cur-mini { border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); padding: 0.25rem 0.5rem; font: inherit; font-size: var(--text-xs); color: var(--foreground); }
+  .cur-mini--muted { color: var(--muted-foreground); background: none; }
+  .cur-plan { margin-top: 1rem; display: grid; gap: 0.75rem; }
+  @media (min-width: 640px) { .cur-plan { grid-template-columns: repeat(4, 1fr); } }
+  .cur-plan label { font-size: var(--text-xs); color: var(--muted-foreground); }
+  .cur-plan .lc-check { font-size: var(--text-xs); color: var(--muted-foreground); }
+  .cur-review { margin-top: 1rem; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal">
+      <a href="#" class="lc-link--quiet">Clubes</a>
+      <a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a>
+      <a href="#" class="lc-link--quiet">Para criadores</a>
+    </nav>
+    <div class="lc-header__actions">
+      <a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a>
+      <a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+      <a href="#" class="lc-link--quiet">Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="lc-container ex-page">
+  <div class="ex-head">
+    <div>
+      <h1 class="lc-h1">Minha biblioteca</h1>
+      <p class="lc-body" style="margin-top:.5rem">Categorize, planeje o ano e marque o que está disponível para troca ou venda.</p>
+    </div>
+    <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm);text-decoration:underline">Editar meu perfil</a>
+  </div>
+
+  <div class="surface-paper lc-card" style="margin-top:2rem">
+    <span class="overline" style="color:var(--wine)">Catálogo de livros</span>
+    <p class="lc-body-sm" style="margin-top:.25rem">Busque por título, autoria ou ISBN e preencha a edição automaticamente.</p>
+    <input class="lc-input" style="margin-top:.75rem" placeholder="Ex.: Dom Casmurro, Clarice Lispector ou 9788535914849">
+  </div>
+
+  <form class="surface-paper cur-form" onsubmit="return false">
+    <label class="lc-field"><span class="overline">Título</span><input class="lc-input"></label>
+    <label class="lc-field"><span class="overline">Autoria</span><input class="lc-input"></label>
+    <label class="lc-field"><span class="overline">Categoria</span><select class="lc-input"><option>Não lidos</option></select></label>
+    <label class="lc-field"><span class="overline">Formato</span><select class="lc-input"><option>Físico</option></select></label>
+    <button class="lc-btn lc-btn--primary lc-btn--tall">Adicionar livro</button>
+  </form>
+
+  <div class="lc-segmented" style="margin-top:2rem" role="group" aria-label="Categorias">
+    <button class="lc-segment lc-segment--outlined" aria-pressed="false">Lidos</button>
+    <button class="lc-segment lc-segment--outlined" aria-pressed="true">Não lidos</button>
+    <button class="lc-segment lc-segment--outlined" aria-pressed="false">Desejados</button>
+    <button class="lc-segment lc-segment--outlined" aria-pressed="false">Disponível p/ troca</button>
+    <button class="lc-segment lc-segment--outlined" aria-pressed="false">Disponível p/ venda</button>
+    <button class="lc-segment lc-segment--outlined" aria-pressed="false">Lista do ano</button>
+  </div>
+
+  <div class="cur-list">
+    <article class="surface-paper cur-card">
+      <div class="cur-card__top">
+        <div class="cur-card__id">
+          <div class="ex-cover ex-cover--wine ex-cover--lg" style="width:4rem;height:6rem">Grande Sertão: Veredas<small>Guimarães Rosa</small></div>
+          <div>
+            <h2 class="lc-h3">Grande Sertão: Veredas</h2>
+            <p class="lc-body-sm">João Guimarães Rosa</p>
+            <p class="lc-meta" style="margin-top:.25rem">Físico · Companhia das Letras · 2019</p>
+          </div>
+        </div>
+        <div class="cur-card__actions">
+          <select class="cur-mini"><option>Não lidos</option></select>
+          <button class="cur-mini cur-mini--muted" style="color:var(--foreground)">Edição e histórico</button>
+          <button class="cur-mini cur-mini--muted">Remover</button>
+        </div>
+      </div>
+      <div class="cur-plan">
+        <label class="lc-check"><input type="checkbox" checked> Na lista do ano</label>
+        <label>Mês<select class="lc-input lc-input--sm"><option>Dezembro</option></select></label>
+        <label>Semana<select class="lc-input lc-input--sm"><option>—</option></select></label>
+        <label>Dia<input class="lc-input lc-input--sm" placeholder="dd/mm/aaaa"></label>
+      </div>
+      <textarea class="lc-input cur-review" rows="2" placeholder="Escreva sua resenha…"></textarea>
+    </article>
+
+    <article class="surface-paper cur-card">
+      <div class="cur-card__top">
+        <div class="cur-card__id">
+          <div class="ex-cover ex-cover--amber ex-cover--lg" style="width:4rem;height:6rem">A Hora da Estrela<small>Clarice Lispector</small></div>
+          <div>
+            <h2 class="lc-h3">A Hora da Estrela</h2>
+            <p class="lc-body-sm">Clarice Lispector</p>
+            <p class="lc-meta" style="margin-top:.25rem">Físico · Rocco · 2020</p>
+          </div>
+        </div>
+        <div class="cur-card__actions">
+          <select class="cur-mini"><option>Não lidos</option></select>
+          <button class="cur-mini cur-mini--muted" style="color:var(--foreground)">Edição e histórico</button>
+          <button class="cur-mini cur-mini--muted">Remover</button>
+        </div>
+      </div>
+      <div class="cur-plan">
+        <label class="lc-check"><input type="checkbox" checked> Na lista do ano</label>
+        <label>Mês<select class="lc-input lc-input--sm"><option>—</option></select></label>
+        <label>Semana<select class="lc-input lc-input--sm"><option>—</option></select></label>
+        <label>Dia<input class="lc-input lc-input--sm" placeholder="dd/mm/aaaa"></label>
+      </div>
+      <textarea class="lc-input cur-review" rows="2" placeholder="Escreva sua resenha…"></textarea>
+    </article>
+
+    <article class="surface-paper cur-card">
+      <div class="cur-card__top">
+        <div class="cur-card__id">
+          <div class="ex-cover ex-cover--lg" style="width:4rem;height:6rem">O Avesso da Pele<small>Jeferson Tenório</small></div>
+          <div>
+            <h2 class="lc-h3">O Avesso da Pele</h2>
+            <p class="lc-body-sm">Jeferson Tenório</p>
+            <p class="lc-meta" style="margin-top:.25rem">E-book · Companhia das Letras · 2020</p>
+          </div>
+        </div>
+        <div class="cur-card__actions">
+          <select class="cur-mini"><option>Não lidos</option></select>
+          <button class="cur-mini cur-mini--muted" style="color:var(--foreground)">Edição e histórico</button>
+          <button class="cur-mini cur-mini--muted">Remover</button>
+        </div>
+      </div>
+      <div class="cur-plan">
+        <label class="lc-check"><input type="checkbox"> Na lista do ano</label>
+        <label>Mês<select class="lc-input lc-input--sm"><option>—</option></select></label>
+        <label>Semana<select class="lc-input lc-input--sm"><option>—</option></select></label>
+        <label>Dia<input class="lc-input lc-input--sm" placeholder="dd/mm/aaaa"></label>
+      </div>
+      <textarea class="lc-input cur-review" rows="2" placeholder="Escreva sua resenha…"></textarea>
+    </article>
+  </div>
+</main>
+</body>
+</html>

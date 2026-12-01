@@ -1,0 +1,18 @@
+{
+  "defaults": {
+    "sharedModulePath": "packages/shared",
+    "frontendAppPath": "apps/frontend",
+    "backendAppPath": "apps/backend",
+    "displayName": "LiteraClubs",
+    "namespace": "@literaclubs",
+    "locales": [
+      "pt-BR"
+    ],
+    "defaultLocale": "pt-BR",
+    "auth": "jwt",
+    "theme": {
+      "mode": "source",
+      "source": ".docs/design-system"
+    }
+  }
+}

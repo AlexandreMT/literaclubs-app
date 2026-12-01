@@ -1,0 +1,19 @@
+{
+  "name": "__NAMESPACE__/shared",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "test": "jest --config jest.config.ts --coverage",
+    "test:watch": "jest --watchAll"
+  }
+}

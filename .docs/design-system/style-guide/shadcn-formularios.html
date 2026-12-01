@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shadcn · Ações e formulários · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Componentes shadcn</p>
+  <h1>Ações e formulários</h1>
+  <p>Button, Input, Textarea, Label, Select, Checkbox, Radio Group e Switch, como estão em <code>src/components/ui/</code>, com os tokens da marca. Nenhuma tela os usa ainda.</p>
+  <p class="doc-source">Estilo "new-york" (<code>components.json</code>). Os valores vêm das classes de cada <code>.tsx</code>; o CSS do guia está em <code>assets/shadcn.css</code>.</p>
+</header>
+
+<div class="doc-callout doc-callout--warn" style="margin-top:2rem">
+  <p><span class="doc-pill doc-pill--gap">Lacuna</span> Os componentes shadcn têm raio de 4–6px e sombra <code>shadow-sm</code>, enquanto as telas usam 2px e nenhuma sombra nos botões. Antes de adotá-los, decida se eles se ajustam às telas ou o contrário.</p>
+</div>
+
+<section class="doc-section">
+  <h2 id="button">Button</h2>
+  <p>Seis variantes e quatro tamanhos (<code>button.tsx</code>).</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Variantes</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <button type="button" class="ui-btn ui-btn--default">Default</button>
+        <button type="button" class="ui-btn ui-btn--secondary">Secondary</button>
+        <button type="button" class="ui-btn ui-btn--outline">Outline</button>
+        <button type="button" class="ui-btn ui-btn--ghost">Ghost</button>
+        <button type="button" class="ui-btn ui-btn--link">Link</button>
+        <button type="button" class="ui-btn ui-btn--destructive">Destructive</button>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      import { Button } from "@/components/ui/button";
+
+      <Button>Default</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="link">Link</Button>
+      <Button variant="destructive">Destructive</Button>
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Tamanhos</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <button type="button" class="ui-btn ui-btn--default ui-btn--sm">Small · 32px</button>
+        <button type="button" class="ui-btn ui-btn--default">Default · 36px</button>
+        <button type="button" class="ui-btn ui-btn--default ui-btn--lg">Large · 40px</button>
+        <button type="button" class="ui-btn ui-btn--outline ui-btn--icon" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <Button size="sm">Small</Button>
+      <Button>Default</Button>
+      <Button size="lg">Large</Button>
+      <Button variant="outline" size="icon" aria-label="Adicionar"><Plus /></Button>
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Estados</p></div>
+    <div class="ex__preview" data-no-html>
+      <div class="states">
+        <div class="states__cell"><span class="states__label">Hover</span><button type="button" class="ui-btn ui-btn--default is-hover">Default</button><button type="button" class="ui-btn ui-btn--outline is-hover">Outline</button><button type="button" class="ui-btn ui-btn--ghost is-hover">Ghost</button></div>
+        <div class="states__cell"><span class="states__label">Foco</span><button type="button" class="ui-btn ui-btn--default is-focus">Default</button><button type="button" class="ui-btn ui-btn--outline is-focus">Outline</button></div>
+        <div class="states__cell"><span class="states__label">Desabilitado</span><button type="button" class="ui-btn ui-btn--default" disabled>Default</button><button type="button" class="ui-btn ui-btn--outline" disabled>Outline</button></div>
+      </div>
+    </div>
+    <p class="ex__caption"><span class="doc-pill doc-pill--gap">Lacuna</span> <code>outline</code> e <code>ghost</code> usam <code>hover:bg-accent</code>. No shadcn, <code>accent</code> é um cinza neutro; aqui é o âmbar da marca, então o hover fica dourado. O padrão das telas usa <code>hover:bg-muted</code>. O foco é um anel de 1px em <code>--ring</code>, pouco visível.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="input">Input, Textarea e Label</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Campos com rótulo</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack max-md">
+        <div class="ui-form-row"><label class="ui-label" for="sh-email">E-mail</label><input class="ui-input" id="sh-email" type="email" placeholder="voce@exemplo.com"></div>
+        <div class="ui-form-row"><label class="ui-label" for="sh-bio">Sobre você</label><textarea class="ui-input" id="sh-bio" placeholder="Gêneros favoritos…"></textarea></div>
+      </div>
+    </div>
+    <p class="ex__caption">Diferente do padrão das telas: rótulo em <code>text-sm font-medium</code> (não overline), fundo transparente, altura fixa de 36px e raio 4px.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Input } from "@/components/ui/input";
+      import { Label } from "@/components/ui/label";
+      import { Textarea } from "@/components/ui/textarea";
+
+      <div className="grid gap-2">
+        <Label htmlFor="email">E-mail</Label>
+        <Input id="email" type="email" placeholder="voce@exemplo.com" />
+      </div>
+      <Textarea placeholder="Gêneros favoritos…" />
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Estados</p></div>
+    <div class="ex__preview" data-no-html>
+      <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(12rem,1fr))">
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Padrão</span><input class="ui-input" placeholder="Título do livro"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Foco</span><input class="ui-input is-focus" value="Dom Cas"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Desabilitado</span><input class="ui-input" value="Bloqueado" disabled></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro <span class="doc-pill doc-pill--gap">Lacuna</span></span><span class="lc-meta">O Input não tem estado de erro. Só o <code>form.tsx</code> pinta o Label e a FormMessage de <code>text-destructive</code>.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="select">Select</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Gatilho do Select</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="ui-form-row max-sm"><label class="ui-label" for="sh-pace">Ritmo</label>
+        <select class="ui-input" id="sh-pace"><option>Tranquilo</option><option>Moderado</option><option>Intenso</option></select>
+      </div>
+    </div>
+    <p class="ex__caption">O guia desenha só o gatilho, com um <code>&lt;select&gt;</code> nativo. O menu aberto do Radix (fundo <code>popover</code>, borda, <code>shadow-md</code>, item em foco com <code>bg-accent</code> âmbar) não está desenhado.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+      <Select>
+        <SelectTrigger><SelectValue placeholder="Ritmo" /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="tranquilo">Tranquilo</SelectItem>
+          <SelectItem value="moderado">Moderado</SelectItem>
+        </SelectContent>
+      </Select>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="escolhas">Checkbox e Radio Group</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Caixa e opção única</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="grid-2">
+        <div class="stack">
+          <label class="ui-choice"><input type="checkbox" class="ui-checkbox" checked> Português</label>
+          <label class="ui-choice"><input type="checkbox" class="ui-checkbox"> Espanhol</label>
+          <label class="ui-choice"><input type="checkbox" class="ui-checkbox" disabled> Inglês (indisponível)</label>
+        </div>
+        <div class="stack" role="radiogroup" aria-label="Formato">
+          <label class="ui-choice"><input type="radio" name="fmt" class="ui-radio" checked> Físico</label>
+          <label class="ui-choice"><input type="radio" name="fmt" class="ui-radio"> E-book</label>
+          <label class="ui-choice"><input type="radio" name="fmt" class="ui-radio"> Audiolivro</label>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      import { Checkbox } from "@/components/ui/checkbox";
+      import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
+      <div className="flex items-center gap-2">
+        <Checkbox id="pt" defaultChecked /> <Label htmlFor="pt">Português</Label>
+      </div>
+      <RadioGroup defaultValue="fisico">
+        <div className="flex items-center gap-2"><RadioGroupItem value="fisico" id="fisico" /><Label htmlFor="fisico">Físico</Label></div>
+      </RadioGroup>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="switch">Switch</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Liga e desliga (clique para testar)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <div class="ui-choice"><button type="button" class="ui-switch" role="switch" aria-checked="true" aria-labelledby="sw1" data-demo-switch></button><span id="sw1">Perfil público</span></div>
+        <div class="ui-choice"><button type="button" class="ui-switch" role="switch" aria-checked="false" aria-labelledby="sw2" data-demo-switch></button><span id="sw2">Avisar sobre novos encontros</span></div>
+      </div>
+    </div>
+    <p class="ex__caption">Ligado em verde, desligado em <code>--input</code> (bege). O bege desligado contra o creme tem pouco contraste (1,3:1) <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Switch } from "@/components/ui/switch";
+
+      <div className="flex items-center gap-2">
+        <Switch id="publico" defaultChecked />
+        <Label htmlFor="publico">Perfil público</Label>
+      </div>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Três prateleiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .a-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+  .a-links { display: flex; gap: 1rem; font-size: var(--text-sm); }
+
+  .a-reading { margin-top: 1rem; display: grid; gap: 1rem; }
+  @media (min-width: 768px) { .a-reading { grid-template-columns: 1fr 1fr; } }
+  .a-now { display: flex; gap: 1rem; border-radius: var(--radius-sm); padding: 1.25rem; }
+  .a-now__body { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .a-now .ex-row__title { font-size: var(--text-lg); }
+  .a-now__progress { margin-top: auto; padding-top: 0.875rem; }
+  .a-now__nums { display: flex; justify-content: space-between; margin-top: 0.375rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .a-now__nums b { font-weight: 600; color: var(--foreground); }
+  .a-now__actions { margin-top: 0.875rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .a-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 1rem; }
+  @media (min-width: 640px) { .a-grid { grid-template-columns: repeat(6, 1fr); } }
+  .a-read__t { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: var(--text-sm); line-height: 1.25; letter-spacing: -0.01em; }
+  .a-read__d { margin: 0.125rem 0 0; font-size: var(--text-xs); color: var(--muted-foreground); }
+
+  .a-wish { margin-top: 2.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal">
+      <a href="#" class="lc-link--quiet">Clubes</a>
+      <a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a>
+      <a href="#" class="lc-link--quiet">Para criadores</a>
+    </nav>
+    <div class="lc-header__actions">
+      <a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a>
+      <a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+      <a href="#" class="lc-link--quiet">Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="lc-container ex-page">
+  <div class="ex-head">
+    <div>
+      <p class="overline">Minha biblioteca</p>
+      <h1 class="lc-h1">Sua <em>estante</em></h1>
+    </div>
+    <button class="lc-btn lc-btn--primary lc-btn--tall">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Adicionar livro
+    </button>
+  </div>
+  <div class="a-top">
+    <div class="ex-goal">
+      <span>Em 2026: <strong>14 de 24</strong> livros</span>
+      <div class="lc-progress lc-progress--thin" style="width:8rem" role="progressbar" aria-valuenow="14" aria-valuemax="24" aria-label="Meta do ano"><span style="width:58%"></span></div>
+    </div>
+    <div class="a-links">
+      <a href="#" class="lc-link">Lista do ano</a>
+      <a href="#" class="lc-link">Desejados (9)</a>
+    </div>
+  </div>
+
+  <!-- LENDO -->
+  <section class="ex-section" aria-labelledby="s-lendo">
+    <div class="ex-section__head">
+      <h2 class="lc-h2" id="s-lendo">Lendo agora<span class="ex-count">2</span></h2>
+    </div>
+    <div class="a-reading">
+      <article class="surface-paper a-now">
+        <div class="ex-cover ex-cover--lg">Torto Arado<small>Itamar Vieira Junior</small></div>
+        <div class="a-now__body">
+          <h3 class="ex-row__title">Torto Arado</h3>
+          <p class="ex-row__author">Itamar Vieira Junior</p>
+          <p class="ex-row__meta"><span class="ex-flag">Com o clube Sertões e Veredas</span></p>
+          <div class="a-now__progress">
+            <div class="lc-progress" role="progressbar" aria-valuenow="69" aria-label="Progresso"><span style="width:69%"></span></div>
+            <div class="a-now__nums"><span>Página <b>182</b> de 264</span><span>69%</span></div>
+          </div>
+          <div class="a-now__actions">
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Atualizar página</button>
+            <button class="lc-btn lc-btn--primary lc-btn--sm">Terminei</button>
+          </div>
+        </div>
+      </article>
+      <article class="surface-paper a-now">
+        <div class="ex-cover ex-cover--amber ex-cover--lg">Cem Anos de Solidão<small>G. García Márquez</small></div>
+        <div class="a-now__body">
+          <h3 class="ex-row__title">Cem Anos de Solidão</h3>
+          <p class="ex-row__author">Gabriel García Márquez</p>
+          <p class="ex-row__meta">Desde 12 de novembro</p>
+          <div class="a-now__progress">
+            <div class="lc-progress" role="progressbar" aria-valuenow="21" aria-label="Progresso"><span style="width:21%"></span></div>
+            <div class="a-now__nums"><span>Página <b>96</b> de 448</span><span>21%</span></div>
+          </div>
+          <div class="a-now__actions">
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Atualizar página</button>
+            <button class="lc-btn lc-btn--primary lc-btn--sm">Terminei</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- A LER -->
+  <section class="ex-section" aria-labelledby="s-aler">
+    <div class="ex-section__head">
+      <h2 class="lc-h2" id="s-aler">A ler<span class="ex-count">23 na estante</span></h2>
+      <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Ordenar: lista do ano</a>
+    </div>
+    <div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--wine ex-cover--sm">Grande Sertão: Veredas</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Grande Sertão: Veredas</h3>
+          <p class="ex-row__author">João Guimarães Rosa · 608 páginas</p>
+          <p class="ex-row__meta"><span class="ex-flag">Lista do ano · dezembro</span></p>
+        </div>
+        <div class="ex-row__actions">
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Começar</button>
+          <button class="ex-icon-btn" aria-label="Mais ações para Grande Sertão: Veredas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--amber ex-cover--sm">A Hora da Estrela</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">A Hora da Estrela</h3>
+          <p class="ex-row__author">Clarice Lispector · 88 páginas</p>
+          <p class="ex-row__meta"><span class="ex-flag">Lista do ano</span></p>
+        </div>
+        <div class="ex-row__actions">
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Começar</button>
+          <button class="ex-icon-btn" aria-label="Mais ações para A Hora da Estrela"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--sm">O Avesso da Pele</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">O Avesso da Pele</h3>
+          <p class="ex-row__author">Jeferson Tenório · 192 páginas</p>
+        </div>
+        <div class="ex-row__actions">
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Começar</button>
+          <button class="ex-icon-btn" aria-label="Mais ações para O Avesso da Pele"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--ink ex-cover--sm">Memórias Póstumas de Brás Cubas</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Memórias Póstumas de Brás Cubas</h3>
+          <p class="ex-row__author">Machado de Assis · 256 páginas</p>
+          <p class="ex-row__meta"><span class="ex-flag ex-flag--trade">Disponível p/ troca</span></p>
+        </div>
+        <div class="ex-row__actions">
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Começar</button>
+          <button class="ex-icon-btn" aria-label="Mais ações para Memórias Póstumas de Brás Cubas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--paper ex-cover--sm">Tudo é Rio</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Tudo é Rio</h3>
+          <p class="ex-row__author">Carla Madeira · 210 páginas</p>
+        </div>
+        <div class="ex-row__actions">
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Começar</button>
+          <button class="ex-icon-btn" aria-label="Mais ações para Tudo é Rio"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <a href="#" class="lc-link ex-more">Ver os 23 livros da estante</a>
+  </section>
+
+  <!-- LIDOS -->
+  <section class="ex-section" aria-labelledby="s-lidos">
+    <div class="ex-section__head">
+      <h2 class="lc-h2" id="s-lidos">Lidos<span class="ex-count">142</span></h2>
+      <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Mais recentes</a>
+    </div>
+    <div class="a-grid">
+      <div><div class="ex-cover ex-cover--wine ex-cover--fill">Úrsula<small>Maria Firmina dos Reis</small></div><p class="a-read__t">Úrsula</p><p class="a-read__d">28 de outubro</p></div>
+      <div><div class="ex-cover ex-cover--fill">O Som do Rugido da Onça<small>Micheliny Verunschk</small></div><p class="a-read__t">O Som do Rugido da Onça</p><p class="a-read__d">15 de outubro</p></div>
+      <div><div class="ex-cover ex-cover--paper ex-cover--fill">Quarto de Despejo<small>Carolina Maria de Jesus</small></div><p class="a-read__t">Quarto de Despejo</p><p class="a-read__d">30 de setembro</p></div>
+      <div><div class="ex-cover ex-cover--amber ex-cover--fill">Ponciá Vicêncio<small>Conceição Evaristo</small></div><p class="a-read__t">Ponciá Vicêncio</p><p class="a-read__d">12 de setembro</p></div>
+      <div><div class="ex-cover ex-cover--muted ex-cover--fill">Vidas Secas<small>Graciliano Ramos</small></div><p class="a-read__t">Vidas Secas</p><p class="a-read__d">21 de agosto · <span style="color:var(--wine)">à venda</span></p></div>
+      <div><div class="ex-cover ex-cover--ink ex-cover--fill">Dom Casmurro<small>Machado de Assis</small></div><p class="a-read__t">Dom Casmurro</p><p class="a-read__d">2 de agosto</p></div>
+    </div>
+    <a href="#" class="lc-link ex-more">Ver os 142 lidos</a>
+  </section>
+</main>
+</body>
+</html>

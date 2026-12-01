@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout e espaço · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Fundamentos</p>
+  <h1>Layout e espaço</h1>
+  <p>Uma coluna central de 1152px, 20px de margem lateral e muito respiro vertical entre seções.</p>
+  <p class="doc-source">Fonte: classes de layout em <code>src/routes/*.tsx</code>. Escala de espaço do Tailwind (1 unidade = 4px).</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="containers">Containers</h2>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Largura</th><th>Tailwind</th><th>Usado em</th></tr></thead>
+      <tbody>
+        <tr><td>1152px</td><td><code>mx-auto max-w-6xl px-5</code></td><td>Padrão: home, clubes, clube, marketplace, biblioteca, criadores, header e footer</td></tr>
+        <tr><td>1024px</td><td><code>max-w-5xl</code></td><td>Entrar / criar conta (duas colunas)</td></tr>
+        <tr><td>768px</td><td><code>max-w-3xl</code></td><td>Perfil e páginas legais (coluna de leitura)</td></tr>
+        <tr><td>672 / 576px</td><td><code>max-w-2xl</code> · <code>max-w-xl</code></td><td>Limite de parágrafos de abertura</td></tr>
+        <tr><td>448px</td><td><code>max-w-md</code></td><td>Janelas modais</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Abertura de página padrão</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div data-code-root>
+        <h1 class="lc-h1" style="margin-top:.75rem">Trocas &amp; vendas</h1>
+        <p class="lc-body" style="margin-top:.75rem;max-width:42rem">Exemplares que saem de uma estante e entram em outra. Cada anúncio carrega a reputação de quem anuncia.</p>
+      </div>
+    </div>
+    <p class="ex__caption">Toda página começa assim: overline opcional, h1 em <code>text-4xl</code>, abertura em <code>text-muted-foreground</code> limitada a <code>max-w-2xl</code>. Envolva em <code>.lc-container</code> com <code>padding-block: 3.5rem</code> (<code>py-14</code>).</p>
+    <script type="text/plain" class="ex__tw">
+      <div className="mx-auto max-w-6xl px-5 py-14">
+        <h1 className="font-display text-4xl">Trocas & vendas</h1>
+        <p className="mt-3 max-w-2xl text-muted-foreground">…</p>
+      </div>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="ritmo">Ritmo vertical</h2>
+  <p>Os espaços mais repetidos, em unidades do Tailwind.</p>
+  <div class="scale">
+    <div class="scale__row"><code>mt-1 / 2</code><span>4 · 8px</span><span class="scale__bar" style="width:8px"></span></div>
+    <div class="scale__row"><code>mt-3</code><span>12px</span><span class="scale__bar" style="width:12px"></span></div>
+    <div class="scale__row"><code>mt-4 / 5</code><span>16 · 20px</span><span class="scale__bar" style="width:20px"></span></div>
+    <div class="scale__row"><code>mt-6 / 8</code><span>24 · 32px</span><span class="scale__bar" style="width:32px"></span></div>
+    <div class="scale__row"><code>mt-10 / 12</code><span>40 · 48px</span><span class="scale__bar" style="width:48px"></span></div>
+    <div class="scale__row"><code>py-14</code><span>56px</span><span class="scale__bar" style="width:56px"></span></div>
+    <div class="scale__row"><code>py-20</code><span>80px</span><span class="scale__bar" style="width:80px"></span></div>
+    <div class="scale__row"><code>py-28 / 40</code><span>112 · 160px</span><span class="scale__bar" style="width:160px"></span></div>
+  </div>
+  <ul style="margin-top:1.25rem">
+    <li><strong>Dentro de um bloco:</strong> overline → título <code>mt-3</code>; título → texto <code>mt-2</code>/<code>mt-3</code>; texto → metadado <code>mt-5</code>.</li>
+    <li><strong>Entre campos de formulário:</strong> <code>space-y-4</code> (16px); rótulo → campo <code>mt-2</code>.</li>
+    <li><strong>Padding de cartão:</strong> <code>p-5</code> (20px), <code>p-6</code> (24px) ou <code>p-7</code> (28px).</li>
+    <li><strong>Seções de página:</strong> <code>py-14</code> nas páginas internas, <code>py-20</code> na home, <code>py-28 md:py-40</code> no hero.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2 id="grades">Grades</h2>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Grade</th><th>Tailwind</th><th>Usado em</th></tr></thead>
+      <tbody>
+        <tr><td>Cartões em 3</td><td><code>grid gap-5 md:grid-cols-3</code></td><td>Clubes em destaque na home</td></tr>
+        <tr><td>Cartões em 2</td><td><code>grid gap-5 md:grid-cols-2</code></td><td>Lista de clubes, anúncios, criadores</td></tr>
+        <tr><td>Filtros</td><td><code>grid gap-4 sm:grid-cols-2 lg:grid-cols-3</code></td><td>Filtros de clubes</td></tr>
+        <tr><td>Conteúdo + lateral</td><td><code>grid gap-10 lg:grid-cols-[1.6fr_1fr]</code></td><td>Página do clube (lateral fixa com <code>lg:sticky lg:top-24</code>)</td></tr>
+        <tr><td>Texto + formulário</td><td><code>grid gap-10 md:grid-cols-2</code></td><td>Entrar / criar conta</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="pontos-de-quebra">Pontos de quebra</h2>
+  <p>Os do Tailwind, sem mudanças: <code>sm</code> 640px, <code>md</code> 768px, <code>lg</code> 1024px. O layout é pensado do celular para cima: tudo começa em uma coluna.</p>
+  <ul>
+    <li><code>sm</code>: aparecem os links secundários do cabeçalho; grades de 2 colunas em formulários.</li>
+    <li><code>md</code>: navegação principal do cabeçalho; grades de cartões; hero em 60px.</li>
+    <li><code>lg</code>: coluna lateral na página do clube; filtros em 3 colunas.</li>
+  </ul>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cores · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Fundamentos</p>
+  <h1>Cores</h1>
+  <p>Papel creme, tinta quase preta, verde-musgo para agir, âmbar para convidar e vinho para o detalhe. Todas as cores são definidas em oklch; o hex ao lado é a conversão para consulta.</p>
+  <p class="doc-source">Fonte: <code>src/styles.css</code> › <code>:root</code>. No Tailwind, cada token vira <code>bg-*</code>, <code>text-*</code> e <code>border-*</code> (ex.: <code>--primary</code> → <code>bg-primary</code>).</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="base">Papel e tinta</h2>
+  <p>A base de toda tela. Fundo creme, cartões um tom mais claro, texto em tinta e texto secundário em marrom-acinzentado.</p>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch__chip" style="background:var(--background);color:var(--foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--background</span><span>oklch(0.951 0.019 88) · #f4eee1</span><span class="swatch__use">Fundo geral, o "papel"</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--card);color:var(--foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--card · --popover</span><span>oklch(0.975 0.013 88) · #faf6ed</span><span class="swatch__use">Cartões, campos, menus</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--foreground);color:var(--background)">Aa</div><div class="swatch__body"><span class="swatch__name">--foreground · --ink</span><span>oklch(0.203 0.006 70) · #191614</span><span class="swatch__use">Texto principal; texto sobre o âmbar</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--muted-foreground);color:var(--card)">Aa</div><div class="swatch__body"><span class="swatch__name">--muted-foreground</span><span>oklch(0.475 0.021 75) · #635b4f</span><span class="swatch__use">Texto secundário (121 usos, o mais comum)</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--muted);color:var(--foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--muted</span><span>oklch(0.915 0.022 85) · #eae2d3</span><span class="swatch__use">Trilho de progresso, capa vazia, hover de contorno</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--secondary);color:var(--secondary-foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--secondary / -foreground</span><span>#ebe2d1 / #282b20</span><span class="swatch__use">Etiquetas (preço, país)</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--border);color:var(--foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--border · --input</span><span>oklch(0.865 0.024 82) · #dbd1c1</span><span class="swatch__use">Bordas, divisórias, borda de campo</span></div></div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="marca">Cores da marca</h2>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch__chip" style="background:var(--primary);color:var(--primary-foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--primary · --ring</span><span>oklch(0.435 0.048 155) · #3b5946</span><span class="swatch__use">Verde-musgo: botão padrão, links, foco, "Clubs" no logo</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--primary-foreground);color:var(--primary)">Aa</div><div class="swatch__body"><span class="swatch__name">--primary-foreground</span><span>oklch(0.968 0.018 88) · #f9f4e7</span><span class="swatch__use">Texto sobre o verde (também <code>--wine-foreground</code>, <code>--destructive-foreground</code>)</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--accent);color:var(--ink)">Aa</div><div class="swatch__body"><span class="swatch__name">--accent</span><span>oklch(0.665 0.107 71) · #bd8844</span><span class="swatch__use">Âmbar: CTA do hero, filete de aba ativa, barra de nível, números</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--wine);color:var(--wine-foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--wine</span><span>oklch(0.36 0.12 20) · #6f1821</span><span class="swatch__use">Vinho: seleção de texto, <code>&lt;em&gt;</code> em h1/h2, overline do catálogo</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--destructive);color:var(--destructive-foreground)">Aa</div><div class="swatch__body"><span class="swatch__name">--destructive</span><span>oklch(0.505 0.17 27) · #b12d29</span><span class="swatch__use">Erro e ação destrutiva (só no shadcn hoje)</span></div></div>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Vinho em uso: ênfase no título e seleção</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <h2 class="lc-h2">Leia <em>junto</em>, não sozinho</h2>
+      <p class="lc-body-sm" style="margin-top:.5rem">Selecione este texto para ver a seleção em vinho com letra creme.</p>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <h2 className="font-display text-3xl">Leia <em>junto</em>, não sozinho</h2>
+      {/* ::selection e h1 em / h2 em vêm de @layer base em styles.css */}
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="contraste">Contraste</h2>
+  <p>Razão de contraste WCAG 2 de cada par usado nas telas. AA pede 4,5:1 para texto normal e 3:1 para texto grande (24px, ou 19px em negrito).</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Texto</th><th>Fundo</th><th>Razão</th><th>AA</th><th>Onde</th></tr></thead>
+      <tbody>
+        <tr><td>foreground</td><td>background</td><td class="num">15,6:1</td><td class="ok">passa</td><td>Texto principal</td></tr>
+        <tr><td>foreground</td><td>card</td><td class="num">16,8:1</td><td class="ok">passa</td><td>Texto em cartões</td></tr>
+        <tr><td>muted-foreground</td><td>background</td><td class="num">5,8:1</td><td class="ok">passa</td><td>Texto secundário</td></tr>
+        <tr><td>muted-foreground</td><td>card</td><td class="num">6,2:1</td><td class="ok">passa</td><td>Meta de cartão</td></tr>
+        <tr><td>muted-foreground</td><td>muted</td><td class="num">5,2:1</td><td class="ok">passa</td><td>Texto sobre trilho/hover</td></tr>
+        <tr><td>primary</td><td>background</td><td class="num">6,7:1</td><td class="ok">passa</td><td>Links</td></tr>
+        <tr><td>primary-foreground</td><td>primary</td><td class="num">7,1:1</td><td class="ok">passa</td><td>Botão primário</td></tr>
+        <tr><td>ink</td><td>accent</td><td class="num">5,8:1</td><td class="ok">passa</td><td>Botão de convite</td></tr>
+        <tr><td>secondary-foreground</td><td>secondary</td><td class="num">11,2:1</td><td class="ok">passa</td><td>Etiquetas</td></tr>
+        <tr><td>wine</td><td>card</td><td class="num">10,7:1</td><td class="ok">passa</td><td>Overline do catálogo</td></tr>
+        <tr><td>destructive</td><td>card</td><td class="num">6,0:1</td><td class="ok">passa</td><td>Mensagem de erro</td></tr>
+        <tr><td>accent</td><td>ink (hero)</td><td class="num">5,8:1</td><td class="ok">passa</td><td>Overline do hero</td></tr>
+        <tr><td>accent</td><td>background</td><td class="num">2,7:1</td><td class="bad">falha</td><td>Números da trilha e das seções legais</td></tr>
+        <tr><td>accent</td><td>card</td><td class="num">2,9:1</td><td class="bad">falha</td><td>Número da seção legal (texto xl)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Âmbar como texto</p><span class="doc-pill doc-pill--gap">Lacuna</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="grid-2">
+        <div>
+          <p class="states__label">Hoje · 2,9:1 <span class="doc-pill doc-pill--code">No código</span></p>
+          <p class="lc-h3" style="margin-top:.5rem"><span style="color:var(--accent);margin-right:.5rem">01</span>Quem somos</p>
+        </div>
+        <div>
+          <p class="states__label">Âmbar escuro · 4,9:1 <span class="doc-pill doc-pill--proposed">Proposto</span></p>
+          <p class="lc-h3" style="margin-top:.5rem"><span style="color:oklch(0.52 0.107 71);margin-right:.5rem">01</span>Quem somos</p>
+        </div>
+      </div>
+    </div>
+    <p class="ex__caption">Proposta: manter <code>--accent</code> para fundos (botão, barra, filete) e criar um token só para texto, por exemplo <code>--accent-text: oklch(0.52 0.107 71)</code> (#8f5d0e). Sobre o hero escuro o âmbar atual já passa. Ainda sem decisão.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="fora-da-paleta">Fora da paleta</h2>
+  <p>Tokens que vieram do shadcn e não foram adaptados. Nenhuma tela os usa hoje. <span class="doc-pill doc-pill--off">Fora da paleta</span></p>
+  <div class="swatches">
+    <div class="swatch"><div class="swatch__chip" style="background:var(--chart-1)"></div><div class="swatch__body"><span class="swatch__name">--chart-1</span><span>#f54900</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--chart-2)"></div><div class="swatch__body"><span class="swatch__name">--chart-2</span><span>#009689</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--chart-3)"></div><div class="swatch__body"><span class="swatch__name">--chart-3</span><span>#104e64</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--chart-4)"></div><div class="swatch__body"><span class="swatch__name">--chart-4</span><span>#ffb900</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--chart-5)"></div><div class="swatch__body"><span class="swatch__name">--chart-5</span><span>#fe9a00</span></div></div>
+    <div class="swatch"><div class="swatch__chip" style="background:var(--sidebar);color:var(--sidebar-primary)">Aa</div><div class="swatch__body"><span class="swatch__name">--sidebar-*</span><span>#f8fafc / #0f172b</span><span class="swatch__use">Azul-ardósia do shadcn</span></div></div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="regras">Regras de uso</h2>
+  <p>Tiradas de como as telas usam as cores hoje. Ainda não foram confirmadas como regra.</p>
+  <ul>
+    <li><strong>Um âmbar por tela.</strong> O botão de convite em âmbar aparece só no hero; nas outras telas a ação principal é verde.</li>
+    <li><strong>Verde é ação, não decoração.</strong> Botão, link e foco. Cartões e fundos ficam em creme.</li>
+    <li><strong>Vinho é tempero.</strong> Uma palavra em ênfase num título, a seleção de texto, uma overline. Nunca fundo de bloco.</li>
+    <li><strong>Hierarquia por tinta, não por cor.</strong> Use <code>foreground</code> e <code>muted-foreground</code> para separar níveis de texto.</li>
+    <li><strong>Sem cores saturadas.</strong> Nada de vermelho de notificação, verde-limão ou degradê: ver "Nunca como" na visão geral.</li>
+  </ul>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

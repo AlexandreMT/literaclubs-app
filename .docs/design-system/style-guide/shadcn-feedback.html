@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shadcn · Feedback e sobreposição · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Componentes shadcn</p>
+  <h1>Feedback e sobreposição</h1>
+  <p>Alert, Progress, Skeleton, Tooltip, Dialog e o toast (Sonner), o único componente shadcn em uso hoje.</p>
+  <p class="doc-source">Fonte: <code>src/components/ui/</code>. CSS do guia: <code>assets/shadcn.css</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="toast">Toast (Sonner)</h2>
+  <p>Montado em <code>__root.tsx</code> e chamado com <code>toast()</code>, <code>toast.success()</code> e <code>toast.error()</code> em várias telas. É onde aparecem os erros de formulário hoje.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Notificação (clique para disparar)</p><span class="doc-pill doc-pill--code">Em uso</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <div class="ui-toast" role="status" data-code-root>
+          <div class="ui-toast__body"><p class="ui-toast__title">Livro adicionado à biblioteca</p><p class="ui-toast__description">Dom Casmurro está em "Lidos".</p></div>
+          <button type="button" class="ui-toast__action">Desfazer</button>
+        </div>
+        <div data-doc-only><button type="button" class="ui-btn ui-btn--outline" data-demo-toast="Anúncio publicado" data-demo-toast-desc="Ele já aparece no marketplace.">Mostrar toast</button></div>
+      </div>
+    </div>
+    <p class="ex__caption">Os toasts de sucesso e erro do Sonner usam os ícones e cores próprios da biblioteca, não estes tokens. Fica a decisão de estilizá-los.</p>
+    <script type="text/plain" class="ex__tw">
+      import { toast } from "sonner";
+
+      toast.success("Livro adicionado à biblioteca");
+      toast.error("Não foi possível entrar com o Google.");
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="alert">Alert</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Padrão e destrutivo</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack max-md">
+        <div class="ui-alert" role="status"><p class="ui-alert__title">Encontro remarcado</p><p class="ui-alert__description">O encontro de quinta passou para sexta, às 20h.</p></div>
+        <div class="ui-alert ui-alert--destructive" role="alert"><p class="ui-alert__title">Pagamento recusado</p><p class="ui-alert__description">Confira os dados do cartão e tente de novo.</p></div>
+      </div>
+    </div>
+    <p class="ex__caption">Para avisos neutros dentro de uma tela, a nota com filete âmbar (<a class="lc-link" href="cartoes.html#nota">Cartões</a>) já cumpre o papel com a cara das telas.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+      <Alert>
+        <AlertTitle>Encontro remarcado</AlertTitle>
+        <AlertDescription>O encontro de quinta passou para sexta, às 20h.</AlertDescription>
+      </Alert>
+      <Alert variant="destructive">…</Alert>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="progress">Progress</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Barra de 8px</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="max-md">
+        <div class="ui-progress" role="progressbar" aria-label="Leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><span style="width:45%"></span></div>
+      </div>
+    </div>
+    <p class="ex__caption">Trilho em verde a 20%, barra verde. As telas usam barras mais finas (4–6px) em âmbar; ver <a class="lc-link" href="progresso.html">Progresso</a>.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Progress } from "@/components/ui/progress";
+
+      <Progress value={45} />
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="skeleton">Skeleton</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Cartão de clube carregando</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="surface-paper lc-card max-md" aria-busy="true" aria-label="Carregando clube">
+        <div class="ui-skeleton" style="height:.75rem;width:30%"></div>
+        <div class="ui-skeleton" style="height:1.5rem;width:70%;margin-top:.875rem"></div>
+        <div class="ui-skeleton" style="height:.875rem;width:90%;margin-top:.75rem"></div>
+        <div class="ui-skeleton" style="height:.75rem;width:50%;margin-top:1.25rem"></div>
+      </div>
+    </div>
+    <p class="ex__caption">As telas não usam esqueletos: mostram uma frase ("Carregando anúncios…"). Fica como alternativa para listas longas.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Skeleton } from "@/components/ui/skeleton";
+
+      <Skeleton className="h-3 w-1/3" />
+      <Skeleton className="mt-3 h-6 w-2/3" />
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="tooltip">Tooltip</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Dica (passe o mouse ou foque)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview" style="padding-top:3.5rem">
+      <span class="ui-tooltip-host">
+        <button type="button" class="ui-btn ui-btn--outline ui-btn--icon" aria-describedby="tip-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Salvar</span></button>
+        <span class="ui-tooltip" role="tooltip" id="tip-1">Guardar na lista de desejados</span>
+      </span>
+    </div>
+    <p class="ex__caption">Fundo verde, texto creme, 12px.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild><Button variant="outline" size="icon"><Bookmark /></Button></TooltipTrigger>
+          <TooltipContent>Guardar na lista de desejados</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="dialog">Dialog</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Diálogo de confirmação</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <div class="ui-dialog ui-dialog--static max-md" data-doc-only>
+          <div class="ui-dialog__header"><h3 class="ui-dialog__title">Sair do clube?</h3><p class="ui-dialog__description">Você perde o acesso à trilha e ao fórum. Dá para voltar depois.</p></div>
+          <div class="ui-dialog__footer"><button type="button" class="ui-btn ui-btn--outline">Cancelar</button><button type="button" class="ui-btn ui-btn--destructive">Sair do clube</button></div>
+        </div>
+        <div data-doc-only><button type="button" class="ui-btn ui-btn--default" data-demo-open="dlg-demo">Abrir o diálogo de verdade</button></div>
+      </div>
+      <dialog class="ui-dialog" id="dlg-demo" aria-labelledby="dlg-t" data-code-root>
+        <div class="ui-dialog__header"><h3 class="ui-dialog__title" id="dlg-t">Sair do clube?</h3><p class="ui-dialog__description">Você perde o acesso à trilha e ao fórum. Dá para voltar depois.</p></div>
+        <div class="ui-dialog__footer"><button type="button" class="ui-btn ui-btn--outline" data-demo-close>Cancelar</button><button type="button" class="ui-btn ui-btn--destructive" data-demo-close>Sair do clube</button></div>
+      </dialog>
+    </div>
+    <p class="ex__caption">Véu preto a 80% (<code>bg-black/80</code>) <span class="doc-pill doc-pill--off" data-doc-only>Fora da paleta</span>: o modal das telas usa tinta a 40%, mais leve. O guia usa <code>&lt;dialog&gt;</code> nativo, que prende o foco e fecha com Esc.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+      <Dialog>
+        <DialogTrigger asChild><Button variant="outline">Sair do clube</Button></DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Sair do clube?</DialogTitle>
+            <DialogDescription>Você perde o acesso à trilha e ao fórum.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>…</DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

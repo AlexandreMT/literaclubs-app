@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estrutura de página · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Estrutura de página</h1>
+  <p>As peças que envolvem o conteúdo: cabeçalho, rodapé, capa da home, página legal, janela modal e as mensagens de carregando, vazio e erro.</p>
+  <p class="doc-source">Fonte: <code>site-header.tsx</code>, <code>routes/index.tsx</code>, <code>legal-layout.tsx</code>, <code>auth.tsx</code>, <code>marketplace-board.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="cabecalho">Cabeçalho</h2>
+  <p>Fixo no topo, translúcido sobre o creme com desfoque. Logo, navegação (a partir de 768px) e ações à direita.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Visitante e pessoa logada</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--flush">
+      <div style="min-width:50rem">
+      <header class="lc-header" style="position:relative" data-code-root>
+        <div class="lc-container lc-header__inner">
+          <a href="#cabecalho" class="lc-logo">Litera<span>Clubs</span></a>
+          <nav class="lc-header__nav" aria-label="Principal">
+            <a href="#cabecalho" class="lc-link--quiet" style="color:var(--foreground)">Clubes</a>
+            <a href="#cabecalho" class="lc-link--quiet">Trocas &amp; Vendas</a>
+            <a href="#cabecalho" class="lc-link--quiet">Para criadores</a>
+          </nav>
+          <div class="lc-header__actions">
+            <a href="#cabecalho" class="lc-link--quiet lc-header__secondary">Entrar</a>
+            <a href="#cabecalho" class="lc-btn lc-btn--primary">Criar conta</a>
+          </div>
+        </div>
+      </header>
+      <div style="height:1rem" data-doc-only></div>
+      <header class="lc-header" style="position:relative" data-doc-only>
+        <div class="lc-container lc-header__inner">
+          <a href="#cabecalho" class="lc-logo">Litera<span>Clubs</span></a>
+          <nav class="lc-header__nav" aria-label="Principal (logado)">
+            <a href="#cabecalho" class="lc-link--quiet">Clubes</a>
+            <a href="#cabecalho" class="lc-link--quiet">Trocas &amp; Vendas</a>
+            <a href="#cabecalho" class="lc-link--quiet">Para criadores</a>
+          </nav>
+          <div class="lc-header__actions">
+            <a href="#cabecalho" class="lc-link--quiet lc-header__secondary">Perfil</a>
+            <a href="#cabecalho" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+            <button type="button" class="lc-link--quiet" style="background:none;border:0;font:inherit;cursor:pointer;padding:0">Sair</button>
+          </div>
+        </div>
+      </header>
+      </div>
+    </div>
+    <p class="ex__caption">Exibido com 800px de largura (role para os lados no celular). Página ativa em tinta; as outras em cinza. Abaixo de 768px a navegação some e não há menu substituto <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>: no celular só dá para chegar a Clubes pela home.</p>
+    <script type="text/plain" class="ex__tw">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+          <Link to="/" className="font-display text-lg font-semibold tracking-tight">
+            Litera<span className="text-primary">Clubs</span>
+          </Link>
+          <nav className="hidden gap-6 text-sm md:flex">
+            <Link className="text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground" }}>Clubes</Link>
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            <Link className="hidden text-muted-foreground hover:text-foreground sm:block">Entrar</Link>
+            <Link className="rounded-sm bg-primary px-4 py-2 font-medium text-primary-foreground transition-opacity hover:opacity-90">Criar conta</Link>
+          </div>
+        </div>
+      </header>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="rodape">Rodapé</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Rodapé com aviso e links legais</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--flush">
+      <footer class="lc-footer">
+        <div class="lc-container lc-footer__inner">
+          <p class="lc-footer__brand">LiteraClubs</p>
+          <p style="max-width:36rem">Trocas e vendas são acordos diretos entre pessoas usuárias. O LiteraClubs não é parte da negociação e não se responsabiliza por pagamentos, envios ou estado dos exemplares.</p>
+          <nav class="lc-footer__nav" aria-label="Documentos legais">
+            <a href="#rodape" class="lc-link--quiet">Termos de uso</a>
+            <a href="#rodape" class="lc-link--quiet">Privacidade e LGPD</a>
+            <a href="#rodape" class="lc-link--quiet">Regras de trocas e vendas</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-10 text-sm text-muted-foreground">
+          <p className="font-display text-base text-foreground">LiteraClubs</p>
+          <p className="max-w-xl">Trocas e vendas são acordos diretos entre pessoas usuárias. …</p>
+          <nav className="mt-3 flex flex-wrap gap-4">
+            <Link to="/termos" className="hover:text-foreground">Termos de uso</Link>
+          </nav>
+        </div>
+      </footer>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="hero">Capa da home</h2>
+  <p>Foto de leitores em tela cheia sob o véu <code>--gradient-hero</code> (tinta a 78%, 45% e 88%), com texto creme por cima.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Hero</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--flush">
+      <section class="lc-hero">
+        <div class="lc-hero__photo" style="background:repeating-linear-gradient(115deg,oklch(0.45 0.05 60) 0 40px,oklch(0.38 0.04 50) 40px 80px)" role="img" aria-label="Lugar da foto hero-reading-community.jpg, que não veio na extração"></div>
+        <div class="lc-hero__veil" aria-hidden="true"></div>
+        <div class="lc-container lc-hero__inner">
+          <p class="overline" style="margin:0;color:var(--accent)">Leitura em companhia</p>
+          <h1 class="lc-hero__title">Ler é só o começo. Existe um clube esperando por você.</h1>
+          <p class="lc-hero__lead">O LiteraClubs reúne clubes de leitura, biblioteca pessoal, resenhas em vídeo e trocas de livros na mesma estante.</p>
+          <div class="lc-hero__actions">
+            <a href="#hero" class="lc-btn lc-btn--cta">Encontrar um clube</a>
+            <a href="#hero" class="lc-btn lc-btn--on-dark"><span aria-hidden="true">🌍</span> Explorar no mapa-múndi</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="ex__caption">As listras são só um lugar para a foto <code>hero-reading-community.jpg</code>, que não veio na extração. Use <code>&lt;img class="lc-hero__photo"&gt;</code> com o <code>alt</code> descritivo do código.</p>
+    <script type="text/plain" class="ex__tw">
+      <section className="relative isolate">
+        <img src={heroImage} alt="Leitores de diferentes gerações compartilhando livros…" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10" style={{ backgroundImage: "var(--gradient-hero)" }} aria-hidden />
+        <div className="mx-auto max-w-6xl px-5 py-28 md:py-40">
+          <p className="overline text-accent">Leitura em companhia</p>
+          <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] text-background md:text-6xl">…</h1>
+          <p className="mt-6 max-w-xl text-lg text-background/80">…</p>
+          <div className="mt-9 flex flex-wrap gap-3">…</div>
+        </div>
+      </section>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="legal">Página legal</h2>
+  <p>Coluna de 768px, navegação por chips entre os três documentos e cada cláusula numa <code>surface-paper</code> com o número em âmbar.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Seção legal</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <section class="surface-paper lc-legal-section max-md">
+        <h2><span>1.</span>Quem somos e o que é o LiteraClubs</h2>
+        <div class="lc-legal-section__body">
+          <p>O LiteraClubs é uma rede social de clubes de leitura. Estes termos valem para todo o uso da plataforma.</p>
+          <p>Ao criar conta você declara ter no mínimo 18 anos.</p>
+        </div>
+      </section>
+    </div>
+    <p class="ex__caption">O corpo do texto aqui é exemplo. Número em âmbar sobre cartão: 2,9:1 <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <section className="surface-paper rounded-sm p-6">
+        <h2 className="font-display text-xl">
+          <span className="mr-2 text-accent">{n}</span>
+          {title}
+        </h2>
+        <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      </section>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="modal">Janela modal</h2>
+  <p>Denunciar e avaliar no marketplace: véu de tinta a 40% e uma <code>surface-paper</code> de até 448px.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Denúncia de anúncio</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--flush">
+      <div class="lc-overlay lc-overlay--inline">
+        <div class="surface-paper lc-modal" role="dialog" aria-modal="true" aria-labelledby="modal-t">
+          <h3 class="lc-h3" id="modal-t">Denunciar “A hora da estrela”</h3>
+          <select class="lc-input" style="margin-top:1rem" aria-label="Motivo da denúncia"><option>Anúncio enganoso</option><option>Livro pirata ou cópia ilegal</option><option>Conteúdo ofensivo</option><option>Suspeita de golpe</option><option>Outro motivo</option></select>
+          <textarea class="lc-input" style="margin-top:.75rem" rows="3" placeholder="Conte o que aconteceu" aria-label="Detalhes da denúncia"></textarea>
+          <div class="row" style="margin-top:1rem">
+            <button type="button" class="lc-btn lc-btn--primary">Enviar denúncia</button>
+            <button type="button" class="lc-link--quiet" style="background:none;border:0;font:inherit;font-size:var(--text-sm);cursor:pointer">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="ex__caption">Na tela real o véu é <code>position: fixed</code> (aqui está dentro do exemplo). O código não prende o foco, não fecha com Esc e os campos não têm rótulo, só placeholder <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>. Aqui eles ganharam <code>aria-label</code>; o <code>&lt;dialog&gt;</code> nativo ou o Dialog do shadcn resolvem o resto.</p>
+    <script type="text/plain" class="ex__tw">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 px-5">
+        <div className="surface-paper w-full max-w-md rounded-sm p-6">
+          <h3 className="font-display text-xl">Denunciar “{reportFor.title}”</h3>
+          …
+          <div className="mt-4 flex gap-3">
+            <button className="rounded-sm bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-60">Enviar denúncia</button>
+            <button className="text-sm text-muted-foreground hover:text-foreground">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="estados">Carregando, vazio e erro</h2>
+  <p>Sempre uma frase em <code>text-sm text-muted-foreground</code>, sem ícone nem ilustração. Em blocos grandes (o mapa), dentro de uma <code>surface-paper</code> centralizada.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Mensagens de estado</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <p class="lc-state">Procurando nas estantes…</p>
+        <p class="lc-state">Nenhum anúncio por aqui ainda. Seja a primeira estante a abrir as portas.</p>
+        <p class="lc-state">Catálogo indisponível agora.</p>
+        <div class="surface-paper lc-state lc-state--boxed">Carregando mapa…</div>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <p className="mt-3 text-sm text-muted-foreground">Procurando nas estantes…</p>
+      <div className="surface-paper rounded-sm p-10 text-center text-sm text-muted-foreground">Carregando mapa…</div>
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Divisória "ou" (entrar com Google)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="max-sm">
+        <button type="button" class="lc-btn lc-btn--primary lc-btn--tall" style="width:100%">Entrar</button>
+        <div class="lc-divider">ou</div>
+        <button type="button" class="lc-btn lc-btn--outline lc-btn--tall" style="width:100%;background:var(--card)">Continuar com Google</button>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" /> ou <span className="h-px flex-1 bg-border" />
+      </div>
+      <button className="w-full rounded-sm border border-input bg-card px-4 py-2.5 text-sm font-medium">Continuar com Google</button>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

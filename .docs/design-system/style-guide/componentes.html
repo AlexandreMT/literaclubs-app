@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índice de componentes · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Início</p>
+  <h1>Índice de componentes</h1>
+  <p>Cada peça do sistema, onde ela mora no código e se já tem página neste guia.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="padroes">Padrões das telas</h2>
+  <p>Combinações de classes Tailwind repetidas nas páginas. No código elas não são componentes: aparecem copiadas em cada arquivo. Aqui ganham uma classe <code>.lc-*</code>.</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Padrão</th><th>Classe do guia</th><th>Onde aparece no código</th><th>Página</th></tr></thead>
+      <tbody>
+        <tr><td>Botão primário</td><td><code>.lc-btn--primary</code></td><td>19 usos · <code>site-header</code>, <code>auth</code>, <code>clubes.$slug</code>, <code>marketplace-board</code>…</td><td><a class="lc-link" href="botoes.html#primario">Botões</a></td></tr>
+        <tr><td>Botão de convite (âmbar)</td><td><code>.lc-btn--cta</code></td><td><code>routes/index.tsx</code> (hero)</td><td><a class="lc-link" href="botoes.html#cta">Botões</a></td></tr>
+        <tr><td>Botão de contorno</td><td><code>.lc-btn--outline</code></td><td><code>club-community</code>, <code>auth</code></td><td><a class="lc-link" href="botoes.html#contorno">Botões</a></td></tr>
+        <tr><td>Links</td><td><code>.lc-link</code>, <code>--quiet</code>, <code>--action</code></td><td>Todas as páginas</td><td><a class="lc-link" href="botoes.html#links">Botões</a></td></tr>
+        <tr><td>Campo com rótulo em overline</td><td><code>.lc-field</code> + <code>.lc-input</code></td><td>33 usos · <code>auth</code>, <code>perfil</code>, <code>biblioteca</code>, <code>book-detail</code>…</td><td><a class="lc-link" href="campos.html">Campos</a></td></tr>
+        <tr><td>Botões segmentados</td><td><code>.lc-segmented</code></td><td><code>auth</code> (modo), <code>biblioteca</code> (estantes)</td><td><a class="lc-link" href="selecao.html#segmentado">Seleção</a></td></tr>
+        <tr><td>Abas sublinhadas</td><td><code>.lc-tabs</code></td><td><code>club-community</code></td><td><a class="lc-link" href="selecao.html#abas">Seleção</a></td></tr>
+        <tr><td>Chips de navegação</td><td><code>.lc-chip</code></td><td><code>legal-layout</code></td><td><a class="lc-link" href="selecao.html#chips">Seleção</a></td></tr>
+        <tr><td>Etiqueta</td><td><code>.lc-tag</code></td><td><code>clubes.index</code> (preço, país)</td><td><a class="lc-link" href="selecao.html#etiquetas">Seleção</a></td></tr>
+        <tr><td>Superfície de papel</td><td><code>.surface-paper</code></td><td>24 usos · utilitário do <code>styles.css</code></td><td><a class="lc-link" href="forma.html#superficies">Forma</a></td></tr>
+        <tr><td>Cartão de clube</td><td><code>.lc-card--link</code></td><td><code>index</code>, <code>clubes.index</code></td><td><a class="lc-link" href="cartoes.html#clube">Cartões</a></td></tr>
+        <tr><td>Cartão de anúncio</td><td><code>.lc-card</code></td><td><code>marketplace-board</code></td><td><a class="lc-link" href="cartoes.html#anuncio">Cartões</a></td></tr>
+        <tr><td>Item de trilha</td><td><code>.lc-step</code></td><td><code>clubes.$slug</code></td><td><a class="lc-link" href="cartoes.html#trilha">Cartões</a></td></tr>
+        <tr><td>Resultado de livro</td><td><code>.lc-book</code></td><td><code>book-catalog-search</code></td><td><a class="lc-link" href="cartoes.html#livro">Cartões</a></td></tr>
+        <tr><td>Painel de assinatura</td><td><code>.lc-card</code></td><td><code>clubes.$slug</code> (aside)</td><td><a class="lc-link" href="cartoes.html#assinatura">Cartões</a></td></tr>
+        <tr><td>Nota com filete âmbar</td><td><code>.lc-note</code></td><td><code>marketplace</code></td><td><a class="lc-link" href="cartoes.html#nota">Cartões</a></td></tr>
+        <tr><td>Barra de progresso</td><td><code>.lc-progress</code></td><td><code>reader-gamification</code>, <code>club-community</code>, <code>book-detail</code></td><td><a class="lc-link" href="progresso.html#barra">Progresso</a></td></tr>
+        <tr><td>Conquista</td><td><code>.lc-achievement</code></td><td><code>reader-gamification</code></td><td><a class="lc-link" href="progresso.html#conquistas">Progresso</a></td></tr>
+        <tr><td>Cabeçalho e rodapé</td><td><code>.lc-header</code>, <code>.lc-footer</code></td><td><code>site-header</code></td><td><a class="lc-link" href="estrutura.html#cabecalho">Estrutura</a></td></tr>
+        <tr><td>Capa (hero)</td><td><code>.lc-hero</code></td><td><code>routes/index.tsx</code></td><td><a class="lc-link" href="estrutura.html#hero">Estrutura</a></td></tr>
+        <tr><td>Seção legal</td><td><code>.lc-legal-section</code></td><td><code>legal-layout</code></td><td><a class="lc-link" href="estrutura.html#legal">Estrutura</a></td></tr>
+        <tr><td>Janela modal</td><td><code>.lc-overlay</code> + <code>.lc-modal</code></td><td><code>marketplace-board</code></td><td><a class="lc-link" href="estrutura.html#modal">Estrutura</a></td></tr>
+        <tr><td>Mensagens de estado</td><td><code>.lc-state</code></td><td>Todas as listas</td><td><a class="lc-link" href="estrutura.html#estados">Estrutura</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="shadcn">Componentes shadcn/ui</h2>
+  <p>Os 46 arquivos de <code>src/components/ui/</code>. Nenhuma tela os usa hoje, exceto o <code>Toaster</code> (sonner). Os documentados estão em CSS puro com a paleta; os outros continuam só no código, prontos para entrar quando uma tela pedir.</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Componente</th><th>Grupo</th><th>Situação</th></tr></thead>
+      <tbody>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#button">Button</a></td><td>Ações</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#input">Input</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#input">Textarea</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#input">Label</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#select">Select</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span> gatilho apenas</td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#escolhas">Checkbox</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#escolhas">Radio Group</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-formularios.html#switch">Switch</a></td><td>Formulário</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#card">Card</a></td><td>Exibição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#badge">Badge</a></td><td>Exibição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#avatar">Avatar</a></td><td>Exibição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#table">Table</a></td><td>Exibição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#tabs">Tabs</a></td><td>Navegação</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#accordion">Accordion</a></td><td>Exibição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-exibicao.html#separator">Separator</a></td><td>Layout</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#alert">Alert</a></td><td>Feedback</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#progress">Progress</a></td><td>Feedback</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#skeleton">Skeleton</a></td><td>Feedback</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#tooltip">Tooltip</a></td><td>Sobreposição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#dialog">Dialog</a></td><td>Sobreposição</td><td><span class="doc-pill doc-pill--code">Documentado</span></td></tr>
+        <tr><td><a class="lc-link" href="shadcn-feedback.html#toast">Sonner (toast)</a></td><td>Feedback</td><td><span class="doc-pill doc-pill--code">Documentado</span> único em uso</td></tr>
+        <tr><td>Alert Dialog</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Aspect Ratio</td><td>Layout</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Breadcrumb</td><td>Navegação</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Calendar</td><td>Formulário</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Carousel</td><td>Exibição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Chart</td><td>Exibição</td><td><span class="doc-pill doc-pill--off">Só no código</span> cores fora da paleta</td></tr>
+        <tr><td>Collapsible</td><td>Exibição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Command</td><td>Navegação</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Context Menu</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Drawer</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Dropdown Menu</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Form</td><td>Formulário</td><td><span class="doc-pill doc-pill--off">Só no código</span> lógica (react-hook-form)</td></tr>
+        <tr><td>Hover Card</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Input OTP</td><td>Formulário</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Menubar</td><td>Navegação</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Navigation Menu</td><td>Navegação</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Pagination</td><td>Navegação</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Popover</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Resizable</td><td>Layout</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Scroll Area</td><td>Layout</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Sheet</td><td>Sobreposição</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Sidebar</td><td>Layout</td><td><span class="doc-pill doc-pill--off">Só no código</span> cores fora da paleta</td></tr>
+        <tr><td>Slider</td><td>Formulário</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Toggle</td><td>Ações</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+        <tr><td>Toggle Group</td><td>Ações</td><td><span class="doc-pill doc-pill--off">Só no código</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

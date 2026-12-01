@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voz e conteúdo · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Fundamentos</p>
+  <h1>Voz e conteúdo</h1>
+  <p>Português do Brasil, acolhedor e literário, com frases curtas e concretas. Linguagem neutra quanto a gênero.</p>
+  <p class="doc-source">Fonte: textos das telas em <code>src/routes</code> e <code>src/components</code>. As regras abaixo descrevem o que o código já faz.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="tom">Tom</h2>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Situação</th><th>Como o LiteraClubs fala</th></tr></thead>
+      <tbody>
+        <tr><td>Carregando</td><td>"Procurando nas estantes…" · "Carregando anúncios…" · "Um instante…"</td></tr>
+        <tr><td>Lista vazia</td><td>"Nenhum anúncio por aqui ainda. Seja a primeira estante a abrir as portas."</td></tr>
+        <tr><td>Busca sem resultado</td><td>"Nenhum clube com esses filtros. Que tal criar o seu?"</td></tr>
+        <tr><td>Erro de serviço</td><td>"Catálogo indisponível agora."</td></tr>
+        <tr><td>Convite</td><td>"Ler é só o começo. Existe um clube esperando por você."</td></tr>
+        <tr><td>Aviso legal</td><td>"O acordo é entre leitores." Direto, sem juridiquês na interface.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="regras">Regras</h2>
+  <ul>
+    <li><strong>Neutra quanto a gênero:</strong> "pessoas usuárias", "autoria", "mediação de", "Leitor(a)" como último recurso.</li>
+    <li><strong>Vocabulário de livro:</strong> estante, trilha, leitura, exemplar, edição. Evite jargão de software.</li>
+    <li><strong>Vazio que convida:</strong> toda lista vazia diz o que fazer a seguir.</li>
+    <li><strong>Botões dizem o resultado:</strong> "Criar minha conta", "Participar do clube", "Assinar clube". Nada de "Enviar" ou "OK".</li>
+    <li><strong>Reticências tipográficas</strong> (…) nos estados de espera; aspas curvas (“ ”) em citações.</li>
+    <li><strong>Formatos:</strong> datas por extenso ("7 de agosto de 2026") ou 07/08; números com ponto de milhar; dinheiro <code>R$ 29,90</code>; "/mês" em menor e em cinza.</li>
+  </ul>
+  <div class="doc-callout doc-callout--warn">
+    <p><span class="doc-pill doc-pill--gap">Lacuna</span> As telas de 404 e erro (<code>__root.tsx</code>) estão em inglês ("Page not found", "Go home") e o <code>&lt;html lang&gt;</code> está como <code>en</code>.</p>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

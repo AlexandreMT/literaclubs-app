@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · estados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .c-lead { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.25; letter-spacing: -0.02em; }
+  .c-lead em { color: var(--wine); font-style: italic; }
+  .c-ok { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .c-ok strong { color: var(--primary); font-weight: 600; }
+  .ex-sheet .lc-field + .lc-field { margin-top: 1rem; }
+  .c-next { margin-top: 1.25rem; display: flex; align-items: center; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="ex-states">
+  <div>
+    <p class="ex-state__cap"><b>1 · Depois de registrar</b> — a frase principal se reescreve; uma linha discreta confirma. Sem sequência de dias nem medalha.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper lc-card">
+        <p class="c-lead">Você está na página 206 de <em>Torto Arado</em>.</p>
+        <div class="lc-progress" style="margin-top:1rem"><span style="width:78%"></span></div>
+        <p class="c-ok"><strong>+24 páginas hoje.</strong><span>Faltam 58 para terminar.</span><button class="lc-link--action">Desfazer</button></p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>2 · Terminei o livro</b> — fecha o livro e já oferece o próximo da fila.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper ex-sheet" role="dialog" aria-labelledby="c-fim">
+        <h3 class="ex-sheet__title" id="c-fim">Fim de <em style="color:var(--wine)">Torto Arado</em></h3>
+        <p class="lc-body-sm" style="margin-top:.25rem">Seu 15º livro de 2026.</p>
+        <label class="lc-field" style="margin-top:1rem"><span class="overline">Terminei em</span><input class="lc-input" value="18/11/2026"></label>
+        <label class="lc-field"><span class="overline">Uma frase sobre ele (opcional)</span><textarea class="lc-input" rows="2" placeholder="O que ficou com você?"></textarea></label>
+        <div class="c-next">
+          <div class="ex-cover ex-cover--wine ex-cover--xs">Grande Sertão</div>
+          <p class="lc-body-sm" style="flex:1">Próximo da fila: <strong style="color:var(--foreground)">Grande Sertão: Veredas</strong></p>
+        </div>
+        <div class="ex-sheet__actions">
+          <button class="lc-btn lc-btn--outline">Só fechar</button>
+          <button class="lc-btn lc-btn--primary">Fechar e começar o próximo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>3 · Nada sendo lido</b> — o espaço principal convida o próximo da fila.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper lc-card" style="display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap">
+        <div class="ex-cover ex-cover--wine ex-cover--lg">Grande Sertão: Veredas<small>Guimarães Rosa</small></div>
+        <div style="flex:1;min-width:12rem">
+          <p class="overline" style="color:var(--muted-foreground)">Nenhum livro aberto</p>
+          <p class="c-lead" style="margin-top:.375rem">Que tal abrir <em>Grande Sertão: Veredas</em>?</p>
+          <div style="margin-top:1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+            <button class="lc-btn lc-btn--primary">Começar a ler</button>
+            <a href="#" class="lc-link" style="font-size:var(--text-sm)">Escolher outro da estante</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

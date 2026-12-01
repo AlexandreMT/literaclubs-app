@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botões e links · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Botões e links</h1>
+  <p>Retângulos de canto 2px, texto em peso 500 e uma única reação ao mouse: ficar um pouco mais claro. Verde para a ação da tela, âmbar só para o convite do hero.</p>
+  <p class="doc-source">Fonte: <code>site-header.tsx</code>, <code>routes/index.tsx</code>, <code>auth.tsx</code>, <code>clubes.$slug.tsx</code>, <code>club-community.tsx</code>, <code>marketplace-board.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="primario">Primário</h2>
+  <p>A ação principal de cada tela. Aparece 19 vezes no código, sempre com <code>bg-primary text-primary-foreground rounded-sm font-medium</code>; o padding varia com o lugar.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Tamanhos em uso</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <button type="button" class="lc-btn lc-btn--primary lc-btn--sm">Salvar edição</button>
+        <button type="button" class="lc-btn lc-btn--primary">Criar conta</button>
+        <button type="button" class="lc-btn lc-btn--primary lc-btn--tall">Entrar</button>
+        <button type="button" class="lc-btn lc-btn--primary lc-btn--lg">Quero criar um clube</button>
+      </div>
+      <div class="max-sm" style="margin-top:1rem"><button type="button" class="lc-btn lc-btn--primary lc-btn--block">Participar do clube</button></div>
+    </div>
+    <p class="ex__caption">Pequeno <code>px-3 py-1.5 text-xs</code> (dentro de cartões) · padrão <code>px-4 py-2</code> (cabeçalho, modais) · formulário <code>py-2.5</code> · grande <code>px-6 py-3</code> (criadores) · largura total <code>w-full py-3</code> (lateral do clube).</p>
+    <script type="text/plain" class="ex__tw">
+      <button className="rounded-sm bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-60">Salvar edição</button>
+      <Link className="rounded-sm bg-primary px-4 py-2 font-medium text-primary-foreground transition-opacity hover:opacity-90">Criar conta</Link>
+      <button className="w-full rounded-sm bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-60">Entrar</button>
+      <Link className="inline-flex rounded-sm bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">Quero criar um clube</Link>
+      <button className="mt-4 w-full rounded-sm bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">Participar do clube</button>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="estados">Estados</h2>
+  <p>O código define hover (90% de opacidade) e desabilitado (60%). Não define foco: quem navega pelo teclado vê só o contorno padrão do navegador, diferente em cada um.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Matriz de estados</p></div>
+    <div class="ex__preview" data-no-html>
+      <div class="states">
+        <div class="states__cell"><span class="states__label">Padrão</span><button type="button" class="lc-btn lc-btn--primary">Criar conta</button><button type="button" class="lc-btn lc-btn--outline">Responder</button></div>
+        <div class="states__cell"><span class="states__label">Hover</span><button type="button" class="lc-btn lc-btn--primary is-hover">Criar conta</button><button type="button" class="lc-btn lc-btn--outline is-hover">Responder</button></div>
+        <div class="states__cell"><span class="states__label">Foco <span class="doc-pill doc-pill--proposed">Proposto</span></span><button type="button" class="lc-btn lc-btn--primary is-focus">Criar conta</button><button type="button" class="lc-btn lc-btn--outline is-focus">Responder</button></div>
+        <div class="states__cell"><span class="states__label">Desabilitado</span><button type="button" class="lc-btn lc-btn--primary" disabled>Criar conta</button><button type="button" class="lc-btn lc-btn--outline" disabled>Responder</button></div>
+        <div class="states__cell"><span class="states__label">Ocupado</span><button type="button" class="lc-btn lc-btn--primary" disabled>Um instante…</button></div>
+      </div>
+    </div>
+    <p class="ex__caption">Foco proposto: contorno de 2px em <code>--ring</code> (verde) a 2px de distância, só com <code>:focus-visible</code>. Ocupado: o código troca o texto ("Um instante…") e desabilita.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="cta">Convite (âmbar)</h2>
+  <p>Só no hero da home: fundo âmbar com texto em tinta, e ao lado um botão de contorno claro sobre a foto.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Par de botões do hero</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview" style="background:var(--ink)">
+      <div class="row">
+        <a href="#cta" class="lc-btn lc-btn--cta">Encontrar um clube</a>
+        <a href="#cta" class="lc-btn lc-btn--on-dark"><span aria-hidden="true">🌍</span> Explorar no mapa-múndi</a>
+      </div>
+    </div>
+    <p class="ex__caption">Texto em tinta sobre âmbar: 5,8:1. Use o âmbar uma vez por tela, no máximo.</p>
+    <script type="text/plain" class="ex__tw">
+      <Link className="inline-flex rounded-sm bg-accent px-6 py-3 font-medium text-ink transition-opacity hover:opacity-90">Encontrar um clube</Link>
+      <Link className="inline-flex items-center gap-2 rounded-sm border border-background/40 px-6 py-3 font-medium text-background transition-colors hover:bg-background/10">
+        <span aria-hidden>🌍</span> Explorar no mapa-múndi
+      </Link>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="contorno">Contorno</h2>
+  <p>Ação secundária ao lado de uma primária: borda <code>border-input</code>, fundo transparente, e no hover o fundo bege de <code>bg-muted</code>.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Primário + contorno</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <button type="button" class="lc-btn lc-btn--primary">Publicar comentário</button>
+        <button type="button" class="lc-btn lc-btn--outline">Cancelar</button>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <button className="rounded-sm bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">Publicar comentário</button>
+      <button className="rounded-sm border border-input px-4 py-2 text-sm hover:bg-muted">Cancelar</button>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="links">Links</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Os três links</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <p style="margin:0"><a href="#links" class="lc-link">Ver todos</a> <span class="lc-meta" data-doc-only>· link de conteúdo, verde sublinhado</span></p>
+        <p style="margin:0"><a href="#links" class="lc-link--quiet">← Todos os clubes</a> <span class="lc-meta" data-doc-only>· navegação discreta (voltar, menu, rodapé)</span></p>
+        <p class="lc-meta" style="margin:0;color:var(--foreground)"><button type="button" class="lc-link--action">avaliar anunciante</button> &nbsp; <button type="button" class="lc-link--action">denunciar anúncio</button> <span class="lc-meta" data-doc-only>· ações pequenas dentro de um cartão</span></p>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <Link className="text-sm text-primary underline underline-offset-4">Ver todos</Link>
+      <Link className="text-sm text-muted-foreground hover:text-foreground">← Todos os clubes</Link>
+      <button className="underline underline-offset-2 hover:text-foreground">avaliar anunciante</button>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="regras">Regras</h2>
+  <ul>
+    <li>Uma ação primária por bloco. Se houver duas, a segunda vira contorno ou link.</li>
+    <li>Texto do botão diz o resultado ("Criar minha conta"), em caixa normal.</li>
+    <li>Ícones são raros; quando aparecem, à esquerda e com <code>aria-hidden</code>.</li>
+    <li>Área de toque: o botão padrão tem 36px de altura. Para o celular, prefira o tamanho de formulário (40px) ou largura total.</li>
+  </ul>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

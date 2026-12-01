@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma e superfícies · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Fundamentos</p>
+  <h1>Forma e superfícies</h1>
+  <p>Cantos quase retos, bordas finas e uma sombra longa e suave, como uma folha de papel sobre a mesa.</p>
+  <p class="doc-source">Fonte: <code>src/styles.css</code> (<code>--radius</code>, <code>--shadow-paper</code>, <code>--shadow-lift</code>, <code>@utility surface-paper</code>).</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="raios">Raios</h2>
+  <p>O <code>--radius</code> base é 6px, e o Tailwind deriva os outros dele. As telas usam quase só <code>rounded-sm</code> (2px, 85 usos). Os componentes shadcn usam 4px, 6px e 10px.</p>
+  <div class="row" style="margin-top:1.25rem;gap:1rem">
+    <div class="states__cell"><div class="shape" style="border-radius:var(--radius-sm)">2px</div><span class="states__label"><code>rounded-sm</code> <span class="doc-pill doc-pill--code">Telas</span></span></div>
+    <div class="states__cell"><div class="shape" style="border-radius:var(--radius-md)">4px</div><span class="states__label"><code>rounded-md</code> shadcn</span></div>
+    <div class="states__cell"><div class="shape" style="border-radius:var(--radius-lg)">6px</div><span class="states__label"><code>rounded-lg</code> shadcn</span></div>
+    <div class="states__cell"><div class="shape" style="border-radius:var(--radius-xl)">10px</div><span class="states__label"><code>rounded-xl</code> Card</span></div>
+    <div class="states__cell"><div class="shape" style="border-radius:9999px">pílula</div><span class="states__label"><code>rounded-full</code> barras</span></div>
+  </div>
+  <div class="doc-callout doc-callout--warn">
+    <p><span class="doc-pill doc-pill--gap">Lacuna</span> Dois sistemas de raio convivem. Um botão shadcn (4px) ao lado de um botão das telas (2px) parece de outro produto. Pergunta em aberto: unificar tudo em 2px (mudando <code>--radius</code> para 0.25rem, por exemplo)?</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="superficies">Superfície de papel</h2>
+  <p><code>surface-paper</code> é a superfície padrão de quase todo bloco: cartão creme-claro, borda de 1px e <code>--shadow-paper</code>. Sempre acompanhada de <code>rounded-sm</code> e de um padding entre 20 e 28px.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">surface-paper</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="surface-paper lc-card max-md">
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Leitura atual</p>
+        <p class="lc-h3" style="margin-top:.5rem">Grande Sertão: Veredas</p>
+        <p class="lc-body-sm">João Guimarães Rosa · Brasil</p>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <section className="surface-paper rounded-sm p-6">
+        <p className="overline text-muted-foreground">Leitura atual</p>
+        <p className="mt-2 font-display text-xl">Grande Sertão: Veredas</p>
+        <p className="text-sm text-muted-foreground">João Guimarães Rosa · Brasil</p>
+      </section>
+
+      /* styles.css */
+      @utility surface-paper {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-paper);
+      }
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="sombras">Sombras</h2>
+  <div class="grid-3" style="margin-top:1.25rem">
+    <div class="states__cell"><div class="lc-card" style="width:100%;height:7rem;background:var(--card);box-shadow:var(--shadow-paper);border:1px solid var(--border)"></div><span class="states__label"><code>--shadow-paper</code> · superfícies</span></div>
+    <div class="states__cell"><div class="lc-card" style="width:100%;height:7rem;background:var(--card);box-shadow:var(--shadow-lift)"></div><span class="states__label"><code>--shadow-lift</code> · elevação (definida, sem uso nas telas)</span></div>
+    <div class="states__cell"><div class="lc-card" style="width:100%;height:7rem;background:var(--card);box-shadow:var(--shadow-sm)"></div><span class="states__label"><code>shadow-sm</code> · Tailwind, shadcn e capas de livro</span></div>
+  </div>
+  <p>Sombra é sempre tinta translúcida, longa e baixa. Nada de sombras coloridas ou brilho.</p>
+</section>
+
+<section class="doc-section">
+  <h2 id="bordas">Bordas e divisórias</h2>
+  <ul>
+    <li>Toda borda é 1px em <code>--border</code> (o <code>@layer base</code> já define <code>* { border-color }</code>).</li>
+    <li>Divisória horizontal entre seções da página: <code>border-t border-border</code>.</li>
+    <li>Filete de destaque: <code>border-l-2 border-l-accent</code> (nota do marketplace) e <code>border-b-2 border-accent</code> (aba ativa).</li>
+    <li>Campos usam <code>border-input</code>, que hoje tem o mesmo valor de <code>--border</code>.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2 id="movimento">Movimento</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Os três movimentos das telas</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview" data-no-html>
+      <div class="grid-3">
+        <div class="states__cell"><a href="#movimento" class="surface-paper lc-card lc-card--compact lc-card--link" style="width:100%">Passe o mouse</a><span class="states__label">Cartão sobe 2px · <code>hover:-translate-y-0.5</code></span></div>
+        <div class="states__cell"><button type="button" class="lc-btn lc-btn--primary">Passe o mouse</button><span class="states__label">Botão a 90% · <code>hover:opacity-90</code></span></div>
+        <div class="states__cell"><a href="#movimento" class="lc-link--quiet">Passe o mouse</a><span class="states__label">Texto escurece · <code>hover:text-foreground</code></span></div>
+      </div>
+    </div>
+    <p class="ex__caption">Duração padrão do Tailwind (150ms). Animações maiores só nos componentes shadcn (<code>tw-animate-css</code>: fade e zoom de diálogos e menus).</p>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

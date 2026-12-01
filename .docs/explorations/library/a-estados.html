@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · estados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .a-now { display: flex; gap: 1rem; border-radius: var(--radius-sm); padding: 1.25rem; }
+  .a-now__body { min-width: 0; flex: 1; }
+  .a-page { margin-top: 0.875rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+  @media (max-width: 480px) { .a-now > .ex-cover { display: none; } }
+  .a-page .lc-field { width: 6rem; }
+  .a-page__of { padding-bottom: 0.55rem; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .a-menu-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+  .ex-sheet .lc-field + .lc-field { margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="ex-states">
+  <div>
+    <p class="ex-state__cap"><b>1 · Atualizar página</b> — abre no próprio cartão, sem sair da estante. Enter salva.</p>
+    <div class="ex-state__frame">
+      <article class="surface-paper a-now">
+        <div class="ex-cover ex-cover--lg">Torto Arado<small>Itamar Vieira Junior</small></div>
+        <div class="a-now__body">
+          <h3 class="ex-row__title" style="font-size:var(--text-lg)">Torto Arado</h3>
+          <p class="ex-row__author">Itamar Vieira Junior</p>
+          <form class="a-page" onsubmit="return false">
+            <label class="lc-field"><span class="overline">Página</span><input class="lc-input is-focus" value="206" inputmode="numeric"></label>
+            <span class="a-page__of">de 264</span>
+            <button class="lc-btn lc-btn--primary lc-btn--sm" style="margin-bottom:.15rem">Salvar</button>
+            <button type="button" class="lc-link--action" style="margin-bottom:.45rem">Cancelar</button>
+          </form>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>2 · Terminei</b> — pede só a data (hoje já preenchido). A resenha é opcional e pode vir depois.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper ex-sheet" role="dialog" aria-labelledby="t-fim">
+        <p class="overline" style="color:var(--muted-foreground)">Mover para Lidos</p>
+        <h3 class="ex-sheet__title" id="t-fim" style="margin-top:.25rem">Você terminou <em style="color:var(--wine)">Torto Arado</em></h3>
+        <label class="lc-field" style="margin-top:1rem"><span class="overline">Terminei em</span><input class="lc-input" value="18/11/2026"></label>
+        <label class="lc-field"><span class="overline">Resenha (opcional)</span><textarea class="lc-input" rows="3" placeholder="O que ficou com você?"></textarea></label>
+        <label class="lc-check" style="margin-top:1rem"><input type="checkbox"> Disponível para troca</label>
+        <div class="ex-sheet__actions">
+          <button class="lc-btn lc-btn--outline">Cancelar</button>
+          <button class="lc-btn lc-btn--primary">Mover para Lidos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>3 · Depois de mover</b> — o livro muda de prateleira e um aviso permite desfazer. A meta do ano sobe para 15 de 24.</p>
+    <div class="ex-state__frame">
+      <div class="ex-toast" role="status"><span>Torto Arado foi para Lidos.</span><button>Desfazer</button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>4 · Menu ⋯ de um livro em A ler</b> — mudar de estado, marcar troca/venda e planejar no ano ficam aqui, não no cartão.</p>
+    <div class="ex-state__frame">
+      <div class="a-menu-wrap">
+        <button class="ex-icon-btn" style="background:var(--muted);color:var(--foreground)" aria-expanded="true" aria-label="Mais ações para Memórias Póstumas de Brás Cubas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        <div class="ex-menu" role="menu">
+          <p class="ex-menu__label overline">Mover para</p>
+          <button class="ex-menu__item" role="menuitem">Lendo</button>
+          <button class="ex-menu__item" role="menuitem">Lidos…</button>
+          <button class="ex-menu__item" role="menuitem">Desejados</button>
+          <hr>
+          <button class="ex-menu__item is-hover" role="menuitemcheckbox" aria-checked="true">Disponível para troca</button>
+          <button class="ex-menu__item" role="menuitemcheckbox" aria-checked="false">Disponível para venda</button>
+          <button class="ex-menu__item" role="menuitem">Planejar na lista do ano…</button>
+          <button class="ex-menu__item" role="menuitem">Edição e histórico</button>
+          <hr>
+          <button class="ex-menu__item ex-menu__item--danger" role="menuitem">Remover da biblioteca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>5 · Nada sendo lido</b> — a prateleira não some: sugere o primeiro da estante.</p>
+    <div class="ex-state__frame">
+      <div class="ex-section__head"><h2 class="lc-h2">Lendo agora<span class="ex-count">0</span></h2></div>
+      <div class="surface-paper lc-state--boxed" style="margin-top:1rem;padding:1.5rem;text-align:left;display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+        <p class="lc-state" style="flex:1;min-width:12rem">Nenhum livro aberto agora. O próximo da sua lista do ano é <strong style="color:var(--foreground)">Grande Sertão: Veredas</strong>.</p>
+        <button class="lc-btn lc-btn--primary lc-btn--sm">Começar a ler</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

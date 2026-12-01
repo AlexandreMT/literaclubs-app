@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de estilo · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Guia de estilo · versão 1 · 17 de novembro de 2026</p>
+  <h1>Papel, tinta e <em>companhia</em></h1>
+  <p>Referência visual do LiteraClubs: tokens, padrões das telas e uma seleção de componentes shadcn com a paleta da marca. Tudo em HTML e CSS puros, para servir a qualquer framework.</p>
+  <p class="doc-source">Fonte: <code>literaclubs-estilo-completo/</code>, extraída do projeto Lovable "Book Club Atlas". Brief: <code>DESIGN.md</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="por-onde-comecar">Por onde começar</h2>
+  <div class="doc-cards">
+    <a class="doc-card surface-paper" href="cores.html">
+      <span class="overline" style="color:var(--muted-foreground)">Fundamentos</span>
+      <h3>Cores, tipos e forma</h3>
+      <p>Paleta creme e tinta, Fraunces e Karla, cantos de 2px, superfície de papel.</p>
+    </a>
+    <a class="doc-card surface-paper" href="botoes.html">
+      <span class="overline" style="color:var(--muted-foreground)">Padrões das telas</span>
+      <h3>O que as telas usam</h3>
+      <p>Botões, campos, abas, cartões, progresso e a estrutura das páginas, como estão no código.</p>
+    </a>
+    <a class="doc-card surface-paper" href="shadcn-formularios.html">
+      <span class="overline" style="color:var(--muted-foreground)">Componentes shadcn</span>
+      <h3>Seleção do shadcn/ui</h3>
+      <p>21 dos 46 componentes, com a paleta aplicada e as lacunas apontadas.</p>
+    </a>
+    <a class="doc-card surface-paper" href="componentes.html">
+      <span class="overline" style="color:var(--muted-foreground)">Índice</span>
+      <h3>Todos os componentes</h3>
+      <p>Cada peça, onde mora no código e se já está documentada.</p>
+    </a>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="clima">Clima</h2>
+  <p>Um clube de leitura em papel: creme de fundo, tinta escura, títulos serifados, cantos quase retos e sombras que parecem papel sobre a mesa. Verde-musgo para ações, âmbar para o convite principal e vinho para um detalhe ou outro.</p>
+  <h3>Nunca como</h3>
+  <ul>
+    <li><strong>SaaS genérico:</strong> degradês roxo/azul, cartões muito arredondados, ícones 3D, cara de painel de startup.</li>
+    <li><strong>Gamificado infantil:</strong> cores saturadas, confete, mascotes, medalhas brilhantes, mesmo havendo níveis e conquistas.</li>
+    <li><strong>Classificados lotados:</strong> preços gritando, banners, tudo disputando atenção.</li>
+    <li><strong>Feed de rede social:</strong> rolagem infinita, contador de curtidas em tudo, bolinhas vermelhas.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2 id="como-ler">Como ler este guia</h2>
+  <p>Cada exemplo é desenhado ao vivo com o CSS do guia. Em "Ver código" há duas abas: <strong>HTML + CSS do guia</strong> (classes <code>.lc-*</code> e <code>.ui-*</code>, sem framework) e <strong>Tailwind (Lovable)</strong>, com as classes exatamente como estão no código de origem.</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Selo</th><th>Significa</th></tr></thead>
+      <tbody>
+        <tr><td><span class="doc-pill doc-pill--code">No código</span></td><td>Existe no projeto Lovable com esses valores.</td></tr>
+        <tr><td><span class="doc-pill doc-pill--proposed">Proposto</span></td><td>O código não define. Desenhado aqui como sugestão, ainda sem aprovação.</td></tr>
+        <tr><td><span class="doc-pill doc-pill--gap">Lacuna</span></td><td>Problema encontrado no código: contraste, inconsistência ou falta de estado.</td></tr>
+        <tr><td><span class="doc-pill doc-pill--off">Fora da paleta</span></td><td>Valor padrão do shadcn que não foi adaptado à marca.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="arquivos">Arquivos</h2>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Arquivo</th><th>O que tem</th></tr></thead>
+      <tbody>
+        <tr><td><code>assets/tokens.css</code></td><td>Os tokens do código como custom properties, com os mesmos nomes (<code>--primary</code>, <code>--shadow-paper</code>…), mais as escalas do Tailwind que as telas usam.</td></tr>
+        <tr><td><code>assets/lc.css</code></td><td>Base (corpo, seleção, títulos), <code>.surface-paper</code>, <code>.overline</code> e os padrões das telas em classes <code>.lc-*</code>.</td></tr>
+        <tr><td><code>assets/shadcn.css</code></td><td>A seleção de componentes shadcn em classes <code>.ui-*</code>.</td></tr>
+        <tr><td><code>assets/docs.css</code>, <code>assets/docs.js</code></td><td>Só a casca desta documentação: navegação, índice da página, abas de código e demos.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="doc-callout">
+    <p>Para usar num projeto: importe <code>tokens.css</code> e <code>lc.css</code> (e <code>shadcn.css</code> se quiser os <code>.ui-*</code>), e carregue Fraunces e Karla do Google Fonts. Para seguir com Tailwind v4, o <code>styles.css</code> original já tem tudo isso.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="lacunas">Lacunas encontradas</h2>
+  <p>O que o código não resolve ainda. Cada uma também está no <code>DESIGN.md</code> › Perguntas em aberto.</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Tema</th><th>O que acontece</th><th>Onde</th></tr></thead>
+      <tbody>
+        <tr><td>Contraste do âmbar</td><td>Texto <code>text-accent</code> sobre o creme dá <span class="bad">2,7:1</span>, abaixo do AA (4,5:1).</td><td><a class="lc-link" href="cores.html#contraste">Cores</a></td></tr>
+        <tr><td>Foco visível</td><td>Botões, abas e cartões feitos à mão não têm estilo de foco. Só o contorno padrão do navegador.</td><td><a class="lc-link" href="botoes.html#estados">Botões</a></td></tr>
+        <tr><td>Campos</td><td>Três receitas de campo diferentes: fundo, borda e foco variam por tela.</td><td><a class="lc-link" href="campos.html#variacoes">Campos</a></td></tr>
+        <tr><td>Dois raios</td><td>Telas usam 2px; shadcn usa 4px, 6px e 10px.</td><td><a class="lc-link" href="forma.html#raios">Forma</a></td></tr>
+        <tr><td>Hover em âmbar</td><td>No shadcn, <code>outline</code> e <code>ghost</code> ficam âmbar no hover, porque <code>accent</code> é âmbar aqui.</td><td><a class="lc-link" href="shadcn-formularios.html#button">shadcn</a></td></tr>
+        <tr><td>Erro em campos</td><td>Nenhum campo tem estado de erro; os erros vão para o toast.</td><td><a class="lc-link" href="campos.html#estados">Campos</a></td></tr>
+        <tr><td>Gráficos e sidebar</td><td><code>--chart-*</code> e <code>--sidebar-*</code> são os padrões do shadcn (laranja, azul-ardósia).</td><td><a class="lc-link" href="cores.html#fora-da-paleta">Cores</a></td></tr>
+        <tr><td>Tema escuro</td><td>O <code>.dark</code> é o azul-ardósia do shadcn. Fora deste guia até haver decisão.</td><td><code>DESIGN.md</code></td></tr>
+        <tr><td>404 e erro</td><td>Telas em inglês e com <code>rounded-md</code>.</td><td><code>__root.tsx</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

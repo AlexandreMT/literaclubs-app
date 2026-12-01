@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shadcn · Exibição · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Componentes shadcn</p>
+  <h1>Exibição</h1>
+  <p>Card, Badge, Avatar, Table, Tabs, Accordion e Separator, com a paleta da marca e os valores de cada <code>.tsx</code>.</p>
+  <p class="doc-source">Fonte: <code>src/components/ui/</code>. CSS do guia: <code>assets/shadcn.css</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="card">Card</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Card com cabeçalho, conteúdo e rodapé</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="grid-2">
+        <div class="ui-card">
+          <div class="ui-card__header"><h3 class="ui-card__title">Encontro de novembro</h3><p class="ui-card__description">Quinta, 20h · ao vivo</p></div>
+          <div class="ui-card__content"><p style="margin:0">Capítulos 5 a 9 de Pedro Páramo.</p></div>
+          <div class="ui-card__footer"><button type="button" class="ui-btn ui-btn--default ui-btn--sm">Confirmar presença</button></div>
+        </div>
+        <div class="surface-paper lc-card" data-doc-only>
+          <p class="overline" style="margin:0;color:var(--muted-foreground)">Para comparar: padrão das telas</p>
+          <h3 class="lc-h3" style="margin-top:.75rem">Encontro de novembro</h3>
+          <p class="lc-body-sm" style="margin-top:.5rem">Quinta, 20h · ao vivo</p>
+        </div>
+      </div>
+    </div>
+    <p class="ex__caption"><span class="doc-pill doc-pill--gap">Lacuna</span> O Card tem raio de 10px (<code>rounded-xl</code>), sombra <code>shadow</code> e título em Karla. A <code>surface-paper</code> ao lado é o que as telas usam: 2px, sombra de papel e título em Fraunces.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Encontro de novembro</CardTitle>
+          <CardDescription>Quinta, 20h · ao vivo</CardDescription>
+        </CardHeader>
+        <CardContent>Capítulos 5 a 9 de Pedro Páramo.</CardContent>
+        <CardFooter><Button size="sm">Confirmar presença</Button></CardFooter>
+      </Card>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="badge">Badge</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Variantes</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <span class="ui-badge ui-badge--default">Mediação</span>
+        <span class="ui-badge ui-badge--secondary">Gratuito</span>
+        <span class="ui-badge ui-badge--outline">E-book</span>
+        <span class="ui-badge ui-badge--destructive">Denunciado</span>
+      </div>
+    </div>
+    <p class="ex__caption">A variante <code>secondary</code> é quase igual à etiqueta <code>.lc-tag</code> das telas, mas em peso 600 e com raio de 4px.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Badge } from "@/components/ui/badge";
+
+      <Badge>Mediação</Badge>
+      <Badge variant="secondary">Gratuito</Badge>
+      <Badge variant="outline">E-book</Badge>
+      <Badge variant="destructive">Denunciado</Badge>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="avatar">Avatar</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Iniciais (fallback)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="row">
+        <span class="ui-avatar"><span class="ui-avatar__fallback">MA</span></span>
+        <span class="ui-avatar"><span class="ui-avatar__fallback">JR</span></span>
+        <span class="ui-avatar"><span class="ui-avatar__fallback">CL</span></span>
+      </div>
+    </div>
+    <p class="ex__caption">40px, círculo, fundo <code>bg-muted</code>. Com foto, a imagem cobre o círculo.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+      <Avatar>
+        <AvatarImage src={user.avatar_url} alt="" />
+        <AvatarFallback>MA</AvatarFallback>
+      </Avatar>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="table">Table</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Lista do ano</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <caption>Metas de leitura de 2026.</caption>
+          <thead><tr><th>#</th><th>Livro</th><th>Autoria</th><th style="text-align:right">Páginas</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Dom Casmurro</td><td>Machado de Assis</td><td style="text-align:right">256</td></tr>
+            <tr><td>2</td><td>Pedro Páramo</td><td>Juan Rulfo</td><td style="text-align:right">144</td></tr>
+            <tr><td>3</td><td>A hora da estrela</td><td>Clarice Lispector</td><td style="text-align:right">88</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+      <Table>
+        <TableCaption>Metas de leitura de 2026.</TableCaption>
+        <TableHeader>
+          <TableRow><TableHead>#</TableHead><TableHead>Livro</TableHead><TableHead>Autoria</TableHead><TableHead className="text-right">Páginas</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow><TableCell>1</TableCell><TableCell>Dom Casmurro</TableCell><TableCell>Machado de Assis</TableCell><TableCell className="text-right">256</TableCell></TableRow>
+        </TableBody>
+      </Table>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="tabs">Tabs</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Abas em trilho (clique ou use as setas)</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div data-demo-tabs>
+        <div class="ui-tabs__list" role="tablist" aria-label="Biblioteca">
+          <button type="button" class="ui-tabs__trigger" role="tab" id="st-1" aria-controls="sp-1" aria-selected="true">Lidos</button>
+          <button type="button" class="ui-tabs__trigger" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1">Desejados</button>
+          <button type="button" class="ui-tabs__trigger" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1">Lista do ano</button>
+        </div>
+        <div class="ui-tabs__panel" id="sp-1" role="tabpanel" aria-labelledby="st-1">12 livros lidos.</div>
+        <div class="ui-tabs__panel" id="sp-2" role="tabpanel" aria-labelledby="st-2" hidden>8 livros desejados.</div>
+        <div class="ui-tabs__panel" id="sp-3" role="tabpanel" aria-labelledby="st-3" hidden>20 livros na meta do ano.</div>
+      </div>
+    </div>
+    <p class="ex__caption">Trilho bege com a aba ativa em creme. É um terceiro desenho de abas, ao lado dos segmentados e das abas sublinhadas das telas; vale escolher um.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+      <Tabs defaultValue="lidos">
+        <TabsList>
+          <TabsTrigger value="lidos">Lidos</TabsTrigger>
+          <TabsTrigger value="desejados">Desejados</TabsTrigger>
+        </TabsList>
+        <TabsContent value="lidos">…</TabsContent>
+      </Tabs>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="accordion">Accordion</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Perguntas frequentes</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="max-md">
+        <details class="ui-accordion__item" open>
+          <summary class="ui-accordion__trigger">Qual é a taxa de um clube pago?</summary>
+          <div class="ui-accordion__content"><p>2% do valor fica com a plataforma como taxa administrativa.</p></div>
+        </details>
+        <details class="ui-accordion__item">
+          <summary class="ui-accordion__trigger">Posso vender livros usados?</summary>
+          <div class="ui-accordion__content"><p>Sim, no marketplace. O acordo é direto entre leitores.</p></div>
+        </details>
+      </div>
+    </div>
+    <p class="ex__caption">O guia usa <code>&lt;details&gt;</code> nativo; o shadcn usa Radix com animação de altura.</p>
+    <script type="text/plain" class="ex__tw">
+      import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+      <Accordion type="single" collapsible>
+        <AccordionItem value="taxa">
+          <AccordionTrigger>Qual é a taxa de um clube pago?</AccordionTrigger>
+          <AccordionContent>…</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="separator">Separator</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Horizontal e vertical</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="max-sm">
+        <p class="lc-h3">LiteraClubs</p>
+        <p class="lc-body-sm">Clubes, biblioteca e trocas.</p>
+        <hr class="ui-separator" style="margin-block:1rem">
+        <div class="row" style="font-size:var(--text-sm);height:1.25rem"><span>Clubes</span><span class="ui-separator ui-separator--v"></span><span>Biblioteca</span><span class="ui-separator ui-separator--v"></span><span>Trocas</span></div>
+      </div>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      import { Separator } from "@/components/ui/separator";
+
+      <Separator className="my-4" />
+      <div className="flex h-5 items-center gap-3 text-sm">
+        Clubes <Separator orientation="vertical" /> Biblioteca
+      </div>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

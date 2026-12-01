@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progresso e conquistas · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Progresso e conquistas</h1>
+  <p>A gamificação do LiteraClubs é discreta: uma barra fina, um número em Fraunces e conquistas que esmaecem até serem ganhas. Nada de confete nem medalha brilhante.</p>
+  <p class="doc-source">Fonte: <code>reader-gamification.tsx</code>, <code>club-community.tsx</code>, <code>book-detail.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="barra">Barras de progresso</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">As três barras em uso</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="stack max-md">
+        <div>
+          <p class="lc-meta" data-doc-only>Nível · 6px, pílula, âmbar</p>
+          <div class="lc-progress" style="margin-top:.5rem"><span style="width:62%"></span></div>
+        </div>
+        <div>
+          <p class="lc-meta" data-doc-only>Progresso de membro no clube · 4px, pílula, âmbar</p>
+          <div class="lc-progress lc-progress--thin" style="margin-top:.5rem"><span style="width:35%"></span></div>
+        </div>
+        <div>
+          <p class="lc-meta" data-doc-only>Páginas lidas de um livro · 6px, canto 2px, verde</p>
+          <div class="lc-progress lc-progress--square" style="margin-top:.5rem"><span style="width:80%"></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="ex__caption">Âmbar para jornada e clube; verde para a leitura de um livro. Nenhuma das barras tem <code>role="progressbar"</code> no código <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      {/* reader-gamification.tsx */}
+      <div className="mt-3 h-1.5 rounded-full bg-muted">
+        <div className="h-1.5 rounded-full bg-accent" style={{ width: `${pct}%` }} />
+      </div>
+
+      {/* club-community.tsx */}
+      <span className="mt-2 block h-1 rounded-full bg-muted">
+        <span className="block h-1 rounded-full bg-accent" style={{ width }} />
+      </span>
+
+      {/* book-detail.tsx */}
+      <div className="h-1.5 w-full rounded-sm bg-muted">
+        <div className="h-1.5 rounded-sm bg-primary" style={{ width }} />
+      </div>
+    </script>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Com papel de acessibilidade</p><span class="doc-pill doc-pill--proposed">Proposto</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="max-md">
+        <div class="lc-card__row lc-meta"><span>Páginas lidas</span><span id="pg-out">80%</span></div>
+        <div class="lc-progress lc-progress--square" style="margin-top:.5rem" role="progressbar" aria-label="Páginas lidas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><span id="pg-bar" style="width:80%"></span></div>
+        <input type="range" min="0" max="100" value="80" data-demo-range="pg-bar" data-demo-out="pg-out" aria-label="Demonstração: mudar o progresso" style="margin-top:1rem;width:100%;accent-color:var(--primary)" data-doc-only>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="jornada">Jornada de leitura</h2>
+  <p>Bloco do perfil: nível em Fraunces, pontos ao lado, barra e quanto falta para o próximo nível.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Bloco de nível</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <section class="surface-paper lc-card max-md" data-code-root>
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Jornada de leitura</p>
+        <div style="display:flex;align-items:baseline;gap:.75rem;margin-top:.5rem">
+          <span style="font-family:var(--font-display);font-size:var(--text-3xl)">Nível 3</span>
+          <span class="lc-body-sm">262 pontos</span>
+        </div>
+        <div class="lc-progress" style="margin-top:.75rem"><span style="width:62%"></span></div>
+        <p class="lc-meta" style="margin-top:.5rem">Faltam 38 pontos para o próximo nível · sequência de 5 dias.</p>
+      </section>
+    </div>
+    <p class="ex__caption">Fraunces fora de h1–h3 (este "Nível 3", o preço do clube, o número da trilha) sai em peso 400, porque só os títulos recebem o 600. Parece intencional; fica registrado para decidir.</p>
+    <script type="text/plain" class="ex__tw">
+      <section className="surface-paper rounded-sm p-6">
+        <p className="overline text-muted-foreground">Jornada de leitura</p>
+        <div className="mt-2 flex items-baseline gap-3">
+          <span className="font-display text-3xl">Nível {level}</span>
+          <span className="text-sm text-muted-foreground">{points} pontos</span>
+        </div>
+        <div className="mt-3 h-1.5 rounded-full bg-muted">…</div>
+        <p className="mt-2 text-xs text-muted-foreground">Faltam {toNext} pontos para o próximo nível · sequência de {streak} dias.</p>
+      </section>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="conquistas">Conquistas</h2>
+  <p>Grade de duas colunas. Ganhas aparecem inteiras; as que faltam ficam a 45% de opacidade.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Ganha e bloqueada</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="grid-2 max-md" style="gap:.75rem">
+        <div class="lc-achievement"><p class="lc-achievement__name">Primeira resenha</p><p class="lc-meta">Publicou uma resenha num clube.</p></div>
+        <div class="lc-achievement lc-achievement--locked"><p class="lc-achievement__name">Maratonista</p><p class="lc-meta">Leu 12 livros num ano.</p></div>
+      </div>
+    </div>
+    <p class="ex__caption">Os nomes das conquistas vêm de <code>@/lib/gamification</code>, que não veio na extração; estes são exemplos. Só a opacidade separa ganha de bloqueada, o que não chega a leitores de tela <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <div className={`rounded-sm border border-border p-3 text-sm ${has ? "" : "opacity-45"}`}>
+        <p className="font-medium">{badge.name}</p>
+        <p className="text-xs text-muted-foreground">{badge.description}</p>
+      </div>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

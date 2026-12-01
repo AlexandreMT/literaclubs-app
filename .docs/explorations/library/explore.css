@@ -1,0 +1,101 @@
+/*
+ * Exploração · Biblioteca (TEMPORÁRIO — apagar depois da escolha)
+ * Só peças que as opções precisam e o guia ainda não tem. Tudo via tokens.
+ */
+
+body { min-height: 100vh; }
+.ex-page { padding-block: 2.5rem 4rem; }
+@media (min-width: 768px) { .ex-page { padding-block: 3.5rem 5rem; } }
+
+/* ---- Capa tipográfica (placeholder de capa, cores da paleta) ---- */
+.ex-cover {
+  position: relative; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between;
+  width: 3.5rem; height: 5rem; padding: 0.375rem 0.375rem 0.3rem;
+  border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--primary); color: var(--primary-foreground);
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--ink) 22%, transparent), var(--shadow-sm);
+  font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em;
+  font-size: 0.5rem; line-height: 1.1;
+}
+.ex-cover small { font-family: var(--font-sans); font-weight: 500; font-size: 0.4rem; opacity: 0.8; letter-spacing: 0.04em; text-transform: uppercase; }
+.ex-cover--wine { background: var(--wine); color: var(--wine-foreground); }
+.ex-cover--ink { background: var(--ink); color: var(--background); }
+.ex-cover--amber { background: var(--accent); color: var(--ink); }
+.ex-cover--paper { background: var(--secondary); color: var(--secondary-foreground); }
+.ex-cover--muted { background: var(--muted-foreground); color: var(--background); }
+.ex-cover--xs { width: 2rem; height: 3rem; padding: 0.2rem; font-size: 0.3rem; }
+.ex-cover--xs small { display: none; }
+.ex-cover--sm { width: 2.75rem; height: 4rem; font-size: 0.42rem; }
+.ex-cover--lg { width: 5.5rem; height: 8rem; padding: 0.6rem; font-size: 0.78rem; }
+.ex-cover--lg small { font-size: 0.5rem; }
+.ex-cover--xl { width: 8rem; height: 11.75rem; padding: 0.8rem 0.75rem; font-size: 1.05rem; }
+.ex-cover--xl small { font-size: 0.6rem; }
+.ex-cover--fill { width: 100%; height: auto; aspect-ratio: 2 / 3; font-size: 0.7rem; padding: 0.55rem; }
+.ex-cover--fill small { font-size: 0.48rem; }
+
+/* ---- Cabeçalho da página ---- */
+.ex-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.ex-head .overline { color: var(--muted-foreground); }
+.ex-head .lc-h1 { margin-top: 0.25rem; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+@media (min-width: 768px) { .ex-head .lc-h1 { font-size: var(--text-4xl); line-height: var(--text-4xl--lh); } }
+
+/* ---- Meta do ano (linha discreta) ---- */
+.ex-goal { display: flex; align-items: center; gap: 0.75rem; font-size: var(--text-sm); color: var(--muted-foreground); }
+.ex-goal strong { color: var(--foreground); font-weight: 600; }
+.ex-goal .lc-progress { flex: 1; max-width: 10rem; }
+
+/* ---- Seção ---- */
+.ex-section { margin-top: 2.5rem; }
+.ex-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.ex-section__head .lc-h2 { font-size: var(--text-2xl); line-height: var(--text-2xl--lh); }
+.ex-count { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 400; color: var(--muted-foreground); letter-spacing: 0; margin-left: 0.375rem; }
+
+/* ---- Linha de livro ---- */
+.ex-row { display: flex; align-items: center; gap: 0.875rem; padding-block: 0.875rem; border-bottom: 1px solid var(--border); }
+.ex-row__body { min-width: 0; flex: 1; }
+.ex-row__title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--text-base); line-height: 1.3; letter-spacing: -0.01em; }
+.ex-row__author { margin: 0.125rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+.ex-row__meta { margin: 0.375rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+.ex-row__actions { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+
+/* Marca de disponibilidade / lista do ano (variação do .lc-tag) */
+.ex-flag { display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.0625rem 0.375rem; font-size: var(--text-xs); line-height: var(--text-xs--lh); color: var(--secondary-foreground); background: var(--card); }
+.ex-flag--trade { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); color: var(--primary); }
+.ex-flag--sale { border-color: color-mix(in oklab, var(--wine) 40%, var(--border)); color: var(--wine); }
+.ex-dot { color: var(--border); }
+
+/* Botão só ícone (menu ⋯) */
+.ex-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted-foreground); cursor: pointer; }
+.ex-icon-btn:hover { background: var(--muted); color: var(--foreground); }
+.ex-icon-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ex-icon-btn svg { width: 1.125rem; height: 1.125rem; }
+
+/* Menu suspenso */
+.ex-menu { min-width: 14rem; padding: 0.25rem; border-radius: var(--radius-sm); background: var(--popover); border: 1px solid var(--border); box-shadow: var(--shadow-lift); font-size: var(--text-sm); }
+.ex-menu__label { padding: 0.5rem 0.625rem 0.25rem; }
+.ex-menu__label.overline { color: var(--muted-foreground); }
+.ex-menu__item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem; border: 0; background: none; padding: 0.5rem 0.625rem; border-radius: var(--radius-sm); font: inherit; color: var(--foreground); text-align: left; cursor: pointer; }
+.ex-menu__item:hover, .ex-menu__item.is-hover { background: var(--muted); }
+.ex-menu__item[aria-checked="true"]::after { content: "✓"; color: var(--primary); }
+.ex-menu__item--danger { color: var(--destructive); }
+.ex-menu hr { margin: 0.25rem 0; border: 0; border-top: 1px solid var(--border); }
+
+/* Folha de baixo (celular) / painel */
+.ex-sheet { border-radius: var(--radius-sm); padding: 1.25rem; }
+.ex-sheet__title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--text-xl--lh); }
+.ex-sheet__actions { margin-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+
+/* Toast */
+.ex-toast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: var(--ink); color: var(--background); font-size: var(--text-sm); box-shadow: var(--shadow-lift); }
+.ex-toast button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--background); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Link "ver todos" */
+.ex-more { display: inline-flex; margin-top: 1rem; font-size: var(--text-sm); }
+
+/* Folha de estados */
+.ex-states { display: grid; gap: 2rem; padding: 1.5rem var(--gutter) 3rem; }
+.ex-state__cap { margin: 0 0 0.75rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+.ex-state__cap b { color: var(--foreground); font-weight: 600; }
+.ex-state__frame { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 1rem; background: var(--background); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

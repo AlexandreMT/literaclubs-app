@@ -1,0 +1,31 @@
+@import "tailwindcss";
+/* theme:start */
+/* theme:end */
+
+/* config-theme fills the block above with the theme tokens (`:root`) and their
+   Tailwind mappings (`@theme inline`). Keep project CSS outside the markers:
+   re-deriving the theme rewrites only what is between them. */
+
+/* The `dark:` variant follows the `dark` class that `src/app/theme.ts` puts on
+   <html> in a dark theme; a light theme never sets it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind v4 changed the default `border`/`outline` color from gray-200 to
+   `currentColor`. With light text on a dark theme, any border without an
+   explicit color class turned light. This restores the default using the
+   design-system token. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartões · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Cartões</h1>
+  <p>Todos partem da <code>surface-paper</code> com canto de 2px. A ordem interna se repete: overline, título em Fraunces, texto em cinza, metadado pequeno no pé.</p>
+  <p class="doc-source">Fonte: <code>routes/index.tsx</code>, <code>clubes.index.tsx</code>, <code>clubes.$slug.tsx</code>, <code>marketplace.tsx</code>, <code>marketplace-board.tsx</code>, <code>book-catalog-search.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="clube">Cartão de clube</h2>
+  <p>O cartão inteiro é um link e sobe 2px no hover. A versão da lista acrescenta a etiqueta de preço e mais metadados.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Home (compacto) e lista de clubes</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="grid-2">
+        <a href="#clube" class="surface-paper lc-card lc-card--link">
+          <p class="overline" style="margin:0;color:var(--muted-foreground)">Clássicos brasileiros</p>
+          <h3 class="lc-h3" style="margin-top:.75rem">Machado às quintas</h3>
+          <p class="lc-body-sm" style="margin-top:.5rem">Um romance de Machado por mês, lido devagar.</p>
+          <p class="lc-meta" style="margin-top:1.25rem">Lendo <strong>Dom Casmurro</strong> · 1.284 membros</p>
+        </a>
+        <a href="#clube" class="surface-paper lc-card lc-card--link">
+          <div class="lc-card__row">
+            <p class="overline" style="margin:0;color:var(--muted-foreground)">Ficção latino-americana</p>
+            <span class="lc-tag">R$ 19,90/mês</span>
+          </div>
+          <h2 class="lc-h2 lc-h2--sm" style="margin-top:.75rem">Vozes do Sul</h2>
+          <p class="lc-body-sm" style="margin-top:.5rem">Autoras e autores da América Latina, em português e espanhol.</p>
+          <p class="lc-meta" style="margin-top:1.25rem">Pedro Páramo · Juan Rulfo (México) · Português · Moderado · Intermediário · Terças, 20h (BRT)</p>
+        </a>
+      </div>
+    </div>
+    <p class="ex__caption">Na home, o título é h3 <code>text-xl</code>; na lista, h2 <code>text-2xl</code>. O foco visível do cartão é <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <Link className="surface-paper group rounded-sm p-6 transition-transform hover:-translate-y-0.5">
+        <p className="overline text-muted-foreground">{club.genre}</p>
+        <h3 className="mt-3 font-display text-xl">{club.name}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">{club.tagline}</p>
+        <p className="mt-5 text-xs text-muted-foreground">
+          Lendo <span className="text-foreground">{club.currentBook}</span> · {club.members.toLocaleString("pt-BR")} membros
+        </p>
+      </Link>
+
+      {/* lista: cabeçalho com etiqueta */}
+      <div className="flex items-center justify-between gap-4">
+        <p className="overline text-muted-foreground">{club.genre}</p>
+        <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">R$ 19,90/mês</span>
+      </div>
+      <h2 className="mt-3 font-display text-2xl">{club.name}</h2>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="anuncio">Cartão de anúncio</h2>
+  <p>Marketplace. O preço fica discreto, no canto, em <code>text-sm</code>: nada de preço gritando. A reputação de quem anuncia vem no metadado.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Anúncio de venda</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <article class="surface-paper lc-card max-md">
+        <div class="lc-card__row">
+          <span class="overline" style="color:var(--muted-foreground)">Venda · Físico</span>
+          <span style="font-size:var(--text-sm)">R$ 35,00</span>
+        </div>
+        <h3 class="lc-h3" style="margin-top:.75rem">A hora da estrela</h3>
+        <p class="lc-body-sm">Clarice Lispector</p>
+        <p class="lc-body-sm" style="margin-top:.25rem">Usado, bom estado</p>
+        <p class="lc-meta" style="margin-top:1rem">Marina · nota 4.8 (12) · Recife, Brasil</p>
+        <div class="row" style="margin-top:1rem;gap:1rem;font-size:var(--text-xs)">
+          <button type="button" class="lc-link--action">avaliar anunciante</button>
+          <button type="button" class="lc-link--action">denunciar anúncio</button>
+        </div>
+      </article>
+    </div>
+    <p class="ex__caption">Sem avaliações, o metadado diz "sem avaliações". Troca ou preço zero vira "Aberto a propostas". A nota usa ponto (<code>toFixed(1)</code>) <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>: em pt-BR seria "4,8".</p>
+    <script type="text/plain" class="ex__tw">
+      <article className="surface-paper rounded-sm p-6">
+        <div className="flex items-center justify-between gap-4">
+          <span className="overline text-muted-foreground">{MODE_LABEL[l.mode]} · {FORMAT_LABEL[l.format]}</span>
+          <span className="text-sm">{money(l.price)}</span>
+        </div>
+        <h3 className="mt-3 font-display text-xl">{l.title}</h3>
+        <p className="text-sm text-muted-foreground">{l.author}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{l.condition}</p>
+        <p className="mt-4 text-xs text-muted-foreground">{seller} · nota {avg} ({count}) · {city}, {country}</p>
+        <div className="mt-4 flex flex-wrap gap-4 text-xs">
+          <button className="underline underline-offset-2 hover:text-foreground">avaliar anunciante</button>
+        </div>
+      </article>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="trilha">Item de trilha</h2>
+  <p>Módulos do clube, numerados em Fraunces âmbar com dois dígitos.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Trilha do clube</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <ol class="lc-steps max-md">
+        <li class="surface-paper lc-step"><span class="lc-step__n">01</span><span><span class="lc-step__title">Boas-vindas e combinados</span><span class="lc-meta">Vídeo · 6 min</span></span></li>
+        <li class="surface-paper lc-step"><span class="lc-step__n">02</span><span><span class="lc-step__title">Contexto histórico da obra</span><span class="lc-meta">Texto · leitura de 8 min</span></span></li>
+        <li class="surface-paper lc-step"><span class="lc-step__n">03</span><span><span class="lc-step__title">Encontro ao vivo com perguntas</span><span class="lc-meta">Live · quinta, 20h</span></span></li>
+      </ol>
+    </div>
+    <p class="ex__caption">O número em âmbar sobre creme tem 2,9:1 <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>. Passa como texto grande só se for maior que 24px; hoje é 18px.</p>
+    <script type="text/plain" class="ex__tw">
+      <ol className="mt-4 space-y-3">
+        <li className="surface-paper flex items-baseline gap-4 rounded-sm p-5">
+          <span className="font-display text-lg text-accent">01</span>
+          <span>
+            <span className="block font-medium">{m.title}</span>
+            <span className="text-xs text-muted-foreground">{m.kind}</span>
+          </span>
+        </li>
+      </ol>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="assinatura">Painel de assinatura</h2>
+  <p>Coluna lateral da página do clube, fixa no desktop. Leitura atual, preço em Fraunces e o botão de largura total.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Lateral do clube</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <aside class="surface-paper lc-card max-sm">
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Leitura atual</p>
+        <p class="lc-h3" style="margin-top:.5rem">Pedro Páramo</p>
+        <p class="lc-body-sm">Juan Rulfo · México</p>
+        <p style="margin:1.5rem 0 0;font-family:var(--font-display);font-size:var(--text-2xl)">R$ 19,90 <span class="lc-body-sm" style="font-family:var(--font-sans);font-weight:400">/mês</span></p>
+        <button type="button" class="lc-btn lc-btn--primary lc-btn--block" style="margin-top:1rem">Assinar clube</button>
+        <p class="lc-meta" style="margin-top:.75rem">2% do valor fica com a plataforma como taxa administrativa.</p>
+      </aside>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <aside className="surface-paper h-fit rounded-sm p-6 lg:sticky lg:top-24">
+        <p className="overline text-muted-foreground">Leitura atual</p>
+        <p className="mt-2 font-display text-xl">{club.currentBook}</p>
+        <p className="text-sm text-muted-foreground">{club.author} · {club.authorCountry}</p>
+        <p className="mt-6 font-display text-2xl">R$ 19,90<span className="text-sm text-muted-foreground"> /mês</span></p>
+        <button className="mt-4 w-full rounded-sm bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90">Assinar clube</button>
+        <p className="mt-3 text-xs text-muted-foreground">2% do valor fica com a plataforma como taxa administrativa.</p>
+      </aside>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="livro">Resultado de livro</h2>
+  <p>Busca no catálogo. Capa 56×80px à esquerda, borda verde no hover. Sem capa, um retângulo bege no lugar.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Resultados do catálogo</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <ul class="grid-2" style="list-style:none;margin:0;padding:0">
+        <li><button type="button" class="lc-book"><span class="lc-book__cover" aria-hidden="true"></span><span style="min-width:0"><span class="lc-book__title">Dom Casmurro</span><span class="lc-meta" style="display:block">Machado de Assis</span><span class="lc-meta" style="display:block">Companhia das Letras · 2016 · 256 p.</span></span></button></li>
+        <li><button type="button" class="lc-book is-hover"><span class="lc-book__cover" aria-hidden="true"></span><span style="min-width:0"><span class="lc-book__title">Memórias póstumas de Brás Cubas</span><span class="lc-meta" style="display:block">Machado de Assis</span><span class="lc-meta" style="display:block">Penguin · 2014 · 368 p.</span></span></button></li>
+      </ul>
+    </div>
+    <p class="ex__caption">O segundo está em hover.</p>
+    <script type="text/plain" class="ex__tw">
+      <button className="flex w-full gap-3 rounded-sm border border-border bg-card p-3 text-left hover:border-primary">
+        <img className="h-20 w-14 shrink-0 rounded-sm object-cover" />  {/* ou <div className="h-20 w-14 shrink-0 rounded-sm bg-muted" /> */}
+        <span className="min-w-0">
+          <span className="block font-display text-sm leading-snug">{b.title}</span>
+          <span className="block truncate text-xs text-muted-foreground">{b.author}</span>
+          <span className="block text-xs text-muted-foreground">{publisher} · {year} · {pages} p.</span>
+        </span>
+      </button>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="nota">Nota com filete</h2>
+  <p>Aviso importante dentro do fluxo, com filete âmbar à esquerda. Usada no termo de responsabilidade do marketplace.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Aviso do marketplace</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <p class="surface-paper lc-note max-md" style="margin:0"><span style="font-weight:500;color:var(--foreground)">Termo de responsabilidade:</span> negociações, pagamentos, envios e o estado do exemplar são de responsabilidade exclusiva do anunciante. O LiteraClubs apenas hospeda o anúncio e não intermedia a transação <a href="#nota" class="lc-link">(leia as regras completas)</a>.</p>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <div className="surface-paper mt-8 rounded-sm border-l-2 border-l-accent p-5 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Termo de responsabilidade:</span> negociações, … não intermedia a transação{" "}
+        <Link to="/marketplace-regras" className="text-primary underline underline-offset-4">(leia as regras completas)</Link>.
+      </div>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

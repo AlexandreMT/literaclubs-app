@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · estados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .lc-tabs .lc-tab { font-size: var(--text-base); }
+  .b-n { margin-left: 0.25rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .b-tr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; padding-block: 0.75rem; border-bottom: 1px solid var(--border); }
+  .b-tr .ex-row__title { font-size: var(--text-sm); }
+  .b-tr .ex-row__author { font-size: var(--text-xs); }
+  .b-pg { display: flex; align-items: center; gap: 0.375rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .b-pg .lc-input { width: 4rem; margin: 0; text-align: right; }
+  .b-bar { margin-top: 0.375rem; max-width: 14rem; }
+  .b-tr--reading { grid-template-columns: auto 1fr; }
+  .b-tr--reading > :last-child { grid-column: 2; justify-content: space-between; }
+  @media (min-width: 640px) { .b-tr--reading { grid-template-columns: auto 1fr auto; } .b-tr--reading > :last-child { grid-column: auto; } }
+  .b-stars { font-size: var(--text-xs); color: var(--muted-foreground); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="ex-states">
+  <div>
+    <p class="ex-state__cap"><b>1 · Aba Lendo</b> — abre por padrão quando há algo sendo lido. A página se edita direto na linha.</p>
+    <div class="ex-state__frame">
+      <div class="lc-tabs" role="tablist">
+        <button class="lc-tab" role="tab" aria-selected="true">Lendo<span class="b-n">2</span></button>
+        <button class="lc-tab" role="tab" aria-selected="false">A ler<span class="b-n">23</span></button>
+        <button class="lc-tab" role="tab" aria-selected="false">Lidos<span class="b-n">142</span></button>
+      </div>
+      <div class="b-tr b-tr--reading">
+        <div class="ex-cover ex-cover--xs">Torto Arado</div>
+        <div class="ex-row__body">
+          <p class="ex-row__title">Torto Arado</p>
+          <p class="ex-row__author">Itamar Vieira Junior · com Sertões e Veredas</p>
+          <div class="lc-progress lc-progress--thin b-bar"><span style="width:69%"></span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <label class="b-pg">p.<input class="lc-input lc-input--sm" value="182" inputmode="numeric" aria-label="Página atual de Torto Arado">/ 264</label>
+          <button class="lc-btn lc-btn--primary lc-btn--sm">Terminei</button>
+        </div>
+      </div>
+      <div class="b-tr b-tr--reading">
+        <div class="ex-cover ex-cover--amber ex-cover--xs">Cem Anos</div>
+        <div class="ex-row__body">
+          <p class="ex-row__title">Cem Anos de Solidão</p>
+          <p class="ex-row__author">Gabriel García Márquez</p>
+          <div class="lc-progress lc-progress--thin b-bar"><span style="width:21%"></span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <label class="b-pg">p.<input class="lc-input lc-input--sm" value="96" inputmode="numeric" aria-label="Página atual de Cem Anos de Solidão">/ 448</label>
+          <button class="lc-btn lc-btn--primary lc-btn--sm">Terminei</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>2 · Aba Lidos</b> — ordenada pela data de término; troca/venda como marca.</p>
+    <div class="ex-state__frame">
+      <div class="b-tr">
+        <div class="ex-cover ex-cover--wine ex-cover--xs">Úrsula</div>
+        <div class="ex-row__body"><p class="ex-row__title">Úrsula</p><p class="ex-row__author">Maria Firmina dos Reis · terminado em 28/10</p></div>
+        <span class="ex-flag">Com resenha</span>
+      </div>
+      <div class="b-tr">
+        <div class="ex-cover ex-cover--muted ex-cover--xs">Vidas Secas</div>
+        <div class="ex-row__body"><p class="ex-row__title">Vidas Secas</p><p class="ex-row__author">Graciliano Ramos · terminado em 21/08</p></div>
+        <span class="ex-flag ex-flag--sale">À venda</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>3 · “Mover para…” em lote</b> — com 3 selecionados.</p>
+    <div class="ex-state__frame" style="display:flex;justify-content:flex-end">
+      <div class="ex-menu" role="menu">
+        <p class="ex-menu__label overline">Mover 3 livros para</p>
+        <button class="ex-menu__item is-hover" role="menuitem">Lendo</button>
+        <button class="ex-menu__item" role="menuitem">Lidos…</button>
+        <button class="ex-menu__item" role="menuitem">Desejados</button>
+        <hr>
+        <button class="ex-menu__item ex-menu__item--danger" role="menuitem">Remover 3 da biblioteca</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>4 · Busca sem resultado</b> — leva ao catálogo para adicionar.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper lc-state--boxed" style="padding:1.75rem">
+        <p class="lc-state">Nada com “saramago” em A ler.</p>
+        <p style="margin:.75rem 0 0;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;font-size:var(--text-sm)"><a href="#" class="lc-link">Procurar em toda a biblioteca</a><a href="#" class="lc-link">Adicionar do catálogo</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

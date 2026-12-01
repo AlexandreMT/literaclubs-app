@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipografia · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Fundamentos</p>
+  <h1>Tipografia</h1>
+  <p>Fraunces, uma serifa editorial, nos títulos. Karla, uma sem-serifa calma, em todo o resto. Os títulos usam peso 600 com espaçamento -0,02em.</p>
+  <p class="doc-source">Fonte: <code>src/styles.css</code> (<code>@theme</code> e <code>@layer base</code>) e <code>src/routes/__root.tsx</code> (carga das fontes).</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="familias">Famílias</h2>
+  <div class="grid-2" style="margin-top:1.25rem">
+    <div class="surface-paper lc-card">
+      <p class="overline" style="color:var(--muted-foreground);margin:0">--font-display · font-display</p>
+      <p style="margin:.75rem 0 0;font-family:var(--font-display);font-size:3rem;font-weight:600;letter-spacing:-0.02em;line-height:1">Fraunces</p>
+      <p class="lc-body-sm" style="margin-top:.75rem">Pesos 400, 600, 700 · eixo óptico 9–144. Títulos h1–h3, nomes de clube e livro, preços, números da trilha, logo.</p>
+    </div>
+    <div class="surface-paper lc-card">
+      <p class="overline" style="color:var(--muted-foreground);margin:0">--font-sans · font-sans</p>
+      <p style="margin:.75rem 0 0;font-family:var(--font-sans);font-size:3rem;font-weight:500;line-height:1">Karla</p>
+      <p class="lc-body-sm" style="margin-top:.75rem">Pesos 400, 500, 600, 700. Texto corrido, rótulos, botões, metadados. É a fonte do <code>body</code>.</p>
+    </div>
+  </div>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Carregar as fontes</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card"><p class="lc-body-sm">O mesmo link do <code>__root.tsx</code>. Em Next.js, <code>next/font/google</code> com Fraunces e Karla faz o mesmo sem chamada externa.</p></div>
+    <script type="text/plain" class="ex__tw">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" />
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="escala">Escala em uso</h2>
+  <p>Os tamanhos que as telas realmente usam, do maior para o menor, com a classe Tailwind de origem.</p>
+  <div class="surface-paper lc-card" style="margin-top:1.25rem">
+    <div class="type-row">
+      <div class="type-row__meta">Título do hero<br><code>text-4xl md:text-6xl leading-[1.05]</code><br>36 → 60px</div>
+      <p class="type-row__sample" style="font-family:var(--font-display);font-weight:600;letter-spacing:-0.02em;font-size:clamp(2.25rem,5vw,3.75rem);line-height:1.05">Ler é só o começo.</p>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Título de página (h1)<br><code>font-display text-4xl</code><br>36 / 40px</div>
+      <h1 class="type-row__sample lc-h1">Clubes de leitura</h1>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Título de seção (h2)<br><code>font-display text-3xl</code> · <code>text-2xl</code><br>30 / 24px</div>
+      <h2 class="type-row__sample lc-h2">Clubes lendo agora</h2>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Título de cartão (h3)<br><code>font-display text-xl</code><br>20 / 28px</div>
+      <h3 class="type-row__sample lc-h3">Clube das Vozes Latino-Americanas</h3>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Abertura (lead)<br><code>text-lg text-muted-foreground</code><br>18 / 28px</div>
+      <p class="type-row__sample lc-lead">Uma conversa por mês sobre o livro que estamos lendo.</p>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Texto corrido<br><code>text-base</code> (padrão)<br>16 / 24px</div>
+      <p class="type-row__sample">Com uma conta você monta sua biblioteca, organiza a lista de leituras do ano e entra em clubes.</p>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Texto de interface<br><code>text-sm</code> · 92 usos<br>14 / 20px</div>
+      <p class="type-row__sample lc-body-sm">Busque por título, autoria ou ISBN e preencha a edição automaticamente.</p>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Metadado<br><code>text-xs text-muted-foreground</code><br>12 / 16px</div>
+      <p class="type-row__sample lc-meta">Lendo <strong>Pedro Páramo</strong> · 1.284 membros</p>
+    </div>
+    <div class="type-row">
+      <div class="type-row__meta">Overline<br><code>overline</code> · 27 usos<br>11px · 700 · 0,18em</div>
+      <p class="type-row__sample overline" style="color:var(--muted-foreground)">Leitura atual</p>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="overline">Overline</h2>
+  <p>Rótulo em caixa alta que abre seções, nomeia campos e marca o gênero de um clube. É o utilitário <code>overline</code> do <code>styles.css</code>.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Overline nas três cores usadas</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview">
+      <div class="stack">
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Jornada de leitura</p>
+        <p class="overline" style="margin:0;color:var(--wine)">Catálogo de livros</p>
+        <p class="overline" style="margin:0;color:var(--accent)">Leitura em companhia <span class="doc-pill doc-pill--gap" data-doc-only>2,7:1 sobre creme</span></p>
+      </div>
+    </div>
+    <p class="ex__caption">Cinza é o padrão (rótulos, seções). Vinho marca o catálogo. Âmbar só passa no contraste sobre o hero escuro.</p>
+    <script type="text/plain" class="ex__tw">
+      <p className="overline text-muted-foreground">Jornada de leitura</p>
+      <span className="overline text-wine">Catálogo de livros</span>
+      <p className="overline text-accent">Leitura em companhia</p>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="detalhes">Detalhes</h2>
+  <ul>
+    <li><strong>Ênfase em título:</strong> <code>&lt;em&gt;</code> dentro de h1 e h2 fica vinho (e itálico, do navegador).</li>
+    <li><strong>Citação:</strong> notas do tipo citação usam <span class="lc-quote">Fraunces itálico entre aspas curvas</span> (<code>font-display italic</code>).</li>
+    <li><strong>Números:</strong> <code>toLocaleString("pt-BR")</code> para contagens (1.284) e <code>R$ 29,90</code> para preços.</li>
+    <li><strong>Altura de linha longa:</strong> <code>leading-relaxed</code> (1,625) nos textos legais e nos pilares da home.</li>
+    <li><strong>Peso:</strong> <code>font-medium</code> (500) em botões e títulos de item; <code>font-semibold</code> só no logo.</li>
+  </ul>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>

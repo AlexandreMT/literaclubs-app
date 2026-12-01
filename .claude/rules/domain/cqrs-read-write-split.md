@@ -1,0 +1,45 @@
+---
+title: Reads Go Through a Query Returning DTOs; Repositories Handle Entities
+impact: HIGH
+paths:
+  - 'modules/*/src/**/provider/*.ts'
+  - 'modules/*/src/**/use-case/*.use-case.ts'
+---
+
+# Reads Go Through a `*Query` Returning DTOs; Repositories Handle Entities
+
+Reads for the API or the frontend (listings, pagination, filters, reports) go through a dedicated `XxxQuery` interface in `provider/xxx.query.ts`, with `execute(...): Promise<Result<DTO>>`. The `*.repository.ts` contract serves commands: it loads and saves **entities** so their invariants are preserved. A repository that returns DTOs, or a listing that loads entities to turn them into JSON, mixes the two sides and forces a full rehydration on every read.
+
+## Incorrect
+
+The repository gets a method that returns a paginated DTO.
+
+```ts
+export interface ProjectRepository {
+  save(project: Project): Promise<Result<void>>;
+  findById(id: string): Promise<Result<Project | null>>;
+  list(page: number): Promise<Result<ProjectDTO[]>>;
+}
+```
+
+## Correct
+
+The listing gets its own query contract. The repository keeps only entities.
+
+```ts
+// provider/project.repository.ts
+export interface ProjectRepository {
+  save(project: Project): Promise<Result<void>>;
+  findById(id: string): Promise<Result<Project | null>>;
+}
+
+// provider/find-projects.query.ts
+export interface FindProjectsQuery {
+  execute(page: number, pageSize: number): Promise<Result<PaginatedResult<ProjectDTO>>>;
+}
+```
+
+## Reference (example paths)
+
+- `modules/project/src/project/provider/`
+- `modules/task/src/task/provider/find-tasks-by-project-id.query.ts`

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campos de formulário · LiteraClubs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/lc.css">
+<link rel="stylesheet" href="assets/shadcn.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body class="doc">
+<a class="doc-skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="doc-topbar"><a class="lc-logo" href="index.html">Litera<span>Clubs</span></a><button type="button" class="doc-menu-btn" aria-expanded="false" aria-controls="doc-sidebar">Menu</button></header>
+<aside class="doc-sidebar" id="doc-sidebar" aria-label="Navegação do guia"></aside>
+<div class="doc-scrim" hidden></div>
+<main class="doc-main" id="conteudo"><div class="doc-content">
+
+<header class="doc-header">
+  <p class="overline">Padrões das telas</p>
+  <h1>Campos de formulário</h1>
+  <p>Rótulo em overline cinza, campo creme-claro com borda bege e canto de 2px. É o mesmo desenho para texto, seleção e texto longo.</p>
+  <p class="doc-source">Fonte: <code>auth.tsx</code>, <code>perfil.tsx</code>, <code>biblioteca.tsx</code>, <code>clubes.index.tsx</code>, <code>book-detail.tsx</code>, <code>marketplace-board.tsx</code>.</p>
+</header>
+
+<section class="doc-section">
+  <h2 id="campo">Campo com rótulo</h2>
+  <p>O rótulo envolve o campo (<code>&lt;label class="block"&gt;</code>), então clicar no texto foca o campo sem precisar de <code>for</code>/<code>id</code>.</p>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Texto, seleção e texto longo</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <form class="stack max-md" onsubmit="return false">
+        <label class="lc-field">
+          <span class="overline">Nome de exibição</span>
+          <input class="lc-input" type="text" placeholder="Como você quer aparecer">
+        </label>
+        <label class="lc-field">
+          <span class="overline">País</span>
+          <select class="lc-input"><option>Brasil</option><option>Portugal</option><option>Angola</option></select>
+        </label>
+        <label class="lc-field">
+          <span class="overline">Sobre você</span>
+          <textarea class="lc-input" rows="3" placeholder="Gêneros favoritos, autoras do coração…"></textarea>
+        </label>
+      </form>
+    </div>
+    <script type="text/plain" class="ex__tw">
+      <label className="block">
+        <span className="overline text-muted-foreground">Nome de exibição</span>
+        <input className="mt-2 w-full rounded-sm border border-input bg-card px-3 py-2 text-sm" />
+      </label>
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="estados">Estados</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Matriz de estados</p></div>
+    <div class="ex__preview ex__preview--card" data-no-html>
+      <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))">
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Vazio <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" placeholder="Ex.: Dom Casmurro"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Preenchido <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" value="Dom Casmurro"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Foco <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush is-focus" value="Dom Cas"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Desabilitado <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" value="Aberto a propostas" disabled></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush is-invalid" value="12" aria-invalid="true"><p class="lc-error">A senha precisa de pelo menos 8 caracteres.</p></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Com dica <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush" placeholder="0,00"><p class="lc-hint">2% fica com a plataforma.</p></div>
+      </div>
+    </div>
+    <p class="ex__caption">Desabilitado aparece no preço do marketplace quando o modo é "troca". Foco, erro e dica não existem no código: os erros hoje só aparecem em toast.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="tamanhos">Tamanhos</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Pequeno, padrão e busca</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div class="stack">
+        <label class="lc-field max-sm"><span class="lc-meta">Páginas</span><input class="lc-input lc-input--sm" value="312"></label>
+        <label class="lc-field max-md"><span class="overline">E-mail</span><input class="lc-input" type="email" placeholder="voce@exemplo.com"></label>
+        <input class="lc-input lc-input--lg" type="search" placeholder="Buscar por nome do clube, livro ou autoria" aria-label="Buscar clubes">
+      </div>
+    </div>
+    <p class="ex__caption">Pequeno (<code>px-2 py-1.5 text-xs</code>, rótulo em <code>text-xs</code>) só nos formulários densos da edição de livro. Busca grande (<code>px-4 py-3</code>) na lista de clubes.</p>
+    <script type="text/plain" class="ex__tw">
+      {/* book-detail.tsx */}
+      const field = "mt-1 w-full rounded-sm border border-input bg-card px-2 py-1.5 text-xs";
+
+      {/* clubes.index.tsx */}
+      <input className="mt-8 w-full rounded-sm border border-input bg-card px-4 py-3 text-sm outline-none focus:border-ring" />
+    </script>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="variacoes">Variações no código</h2>
+  <p>Três receitas convivem. O guia adota a primeira, a mais usada, e propõe o mesmo foco para todas.</p>
+  <div class="doc-table-wrap">
+    <table class="doc-table">
+      <thead><tr><th>Onde</th><th>Fundo</th><th>Borda</th><th>Foco</th></tr></thead>
+      <tbody>
+        <tr><td><code>auth</code>, <code>perfil</code>, <code>biblioteca</code>, <code>club-community</code></td><td><code>bg-card</code></td><td><code>border-input</code></td><td>nenhum (contorno do navegador)</td></tr>
+        <tr><td><code>clubes.index</code> (busca)</td><td><code>bg-card</code></td><td><code>border-input</code></td><td><code>outline-none focus:border-ring</code></td></tr>
+        <tr><td><code>marketplace-board</code></td><td><code>bg-background</code></td><td><code>border-border</code></td><td><code>outline-none focus:border-primary</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="doc-callout doc-callout--warn">
+    <p><span class="doc-pill doc-pill--gap">Lacuna</span> <code>outline-none</code> com só a borda mudando de bege para verde é sutil demais para quem navega pelo teclado. O foco proposto soma um anel de 1px em <code>--ring</code> à borda.</p>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2 id="escolha">Caixa de seleção</h2>
+  <div class="ex">
+    <div class="ex__head"><p class="ex__title">Checkbox nativo</p><span class="doc-pill doc-pill--code">No código</span></div>
+    <div class="ex__preview ex__preview--card">
+      <div data-code-root>
+        <span class="overline" style="color:var(--muted-foreground)">Idiomas de leitura</span>
+        <div class="row" style="margin-top:.5rem">
+          <label class="lc-check"><input type="checkbox" checked> Português</label>
+          <label class="lc-check"><input type="checkbox" checked> Espanhol</label>
+          <label class="lc-check"><input type="checkbox"> Inglês</label>
+        </div>
+      </div>
+    </div>
+    <p class="ex__caption">Perfil (idiomas), biblioteca ("na lista do ano") e edição de livro usam o checkbox nativo do navegador. O guia aplica <code>accent-color: var(--primary)</code> para pintá-lo de verde <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <script type="text/plain" class="ex__tw">
+      <span className="overline text-muted-foreground">Idiomas de leitura</span>
+      <div className="mt-2 flex flex-wrap gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" /> Português
+        </label>
+      </div>
+    </script>
+  </div>
+</section>
+
+</div></main>
+<script src="assets/docs.js"></script>
+</body>
+</html>
