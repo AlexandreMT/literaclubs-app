@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Conta · B, Passo a passo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<style>
+  body { background: color-mix(in oklab, var(--muted) 70%, var(--background)); }
+  .bd { padding: 1.5rem var(--gutter) 4rem; }
+  .bd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .bd-top p { margin: 0; }
+  .bd-tag { display: inline-block; border: 1px dashed var(--muted-foreground); border-radius: var(--radius-sm); padding: 0.125rem 0.5rem; font-size: var(--text-xs); color: var(--muted-foreground); margin-left: 0.5rem; vertical-align: middle; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+
+  .legend { max-width: 76rem; border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .legend h1 { margin: 0; font-size: var(--text-2xl); }
+  .legend__lead { margin: 0.5rem 0 0; max-width: 52rem; color: var(--muted-foreground); font-size: var(--text-sm); }
+  .legend__grid { margin-top: 1.25rem; display: grid; gap: 1rem 2rem; }
+  @media (min-width: 900px) { .legend__grid { grid-template-columns: repeat(3, 1fr); } }
+  .legend__grid h2 { margin: 0; font-size: var(--text-lg); }
+  .legend__grid ul { margin: 0.375rem 0 0; padding-left: 1.1rem; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.25rem; }
+  .legend__foot { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.5rem; }
+  .legend__foot b { color: var(--foreground); }
+
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col); gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; }
+  .row-h { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 0.5rem; }
+  .row-h h2 { margin: 0; font-size: var(--text-lg); }
+  .row-h h2 span { font-family: var(--font-sans); font-weight: 400; font-size: var(--text-xs); color: var(--muted-foreground); letter-spacing: 0; margin-left: 0.375rem; }
+  .row-h a { font-size: var(--text-xs); }
+  .frame { width: var(--col); height: var(--h); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); box-shadow: var(--shadow-paper); }
+  .frame iframe { border: 0; width: var(--fw); height: calc(var(--h) / var(--s)); transform: scale(var(--s)); transform-origin: 0 0; display: block; }
+
+  /* Celular 390 px (1:1) ou desktop 1280 px (reduzido) */
+  .board[data-size="phone"] { --col: 390px; --fw: 390px; --s: 1; --h: 1100px; }
+  .board[data-size="desktop"] { --col: 540px; --fw: 1280px; --s: 0.421875; --h: 900px; }
+  .board[data-size="desktop"] .frame--states iframe { width: 800px; transform: scale(0.675); height: calc(900px / 0.675); }
+</style>
+</head>
+<body>
+<div class="bd">
+  <div class="bd-top">
+    <p class="lc-logo">Litera<span>Clubs</span> <span class="bd-tag">Mockup · referência para implementar · não é o produto</span></p>
+    <div class="lc-segmented" role="group" aria-label="Largura">
+      <button class="lc-segment lc-segment--outlined" aria-pressed="true" data-size="phone">Celular · 390 px</button>
+      <button class="lc-segment lc-segment--outlined" aria-pressed="false" data-size="desktop">Desktop · 1280 px</button>
+    </div>
+  </div>
+
+  <section class="surface-paper legend" aria-labelledby="lg">
+    <p class="overline" style="color:var(--muted-foreground)">Conta · LC-19, LC-20, LC-23 · direção escolhida em 1 de dezembro de 2026</p>
+    <h1 id="lg">B · Passo a passo</h1>
+    <p class="legend__lead">Uma porta só para entrar e criar conta, cadastro mínimo, boas-vindas em três passos que dá para pular, e perfil como resumo por seções, cada uma editada no lugar com o próprio Salvar.</p>
+    <div class="legend__grid">
+      <div>
+        <h2>Acesso</h2>
+        <ul>
+          <li>Um cartão só com as abas Entrar (<code>/sign-in</code>) e Criar conta (<code>/sign-up</code>); a recuperação fica no mesmo cartão.</li>
+          <li>Cadastro: e-mail, senha, nascimento e termos. O nome vem nas boas-vindas.</li>
+          <li>Confirmação por link; reenviar libera depois de 60 s.</li>
+          <li>“Continuar conectado neste aparelho” para a sessão persistente.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Boas-vindas</h2>
+        <ul>
+          <li>Logo depois da confirmação: 1 · nome, foto e frase; 2 · país, cidade e línguas; 3 · gêneros e autorias.</li>
+          <li>“Fazer depois” em todos os passos; quem pula vê uma linha discreta na página inicial.</li>
+          <li>Sem porcentagem, selo ou contagem de completude.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Perfil</h2>
+        <ul>
+          <li>Topo com capa, foto, nome e cidade, como os outros veem.</li>
+          <li>Seções em resumo; uma aberta por vez, com Salvar e Cancelar.</li>
+          <li>Conta e segurança: alterar e-mail (pede a senha atual e confirma no novo), alterar senha, sair de todos os aparelhos.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend__foot">
+      <span><b>Regras:</b> erros no campo, não só em toast. Nenhuma mensagem revela se o e-mail tem conta: um cadastro com e-mail já usado também cai em “Confira seu e-mail”, e quem já tem a conta recebe o aviso por e-mail. Bloqueio após 5 erros em 15 minutos, com a recuperação liberada. Senha com 10+ caracteres, letras e números, fora de listas de vazamento, checada ao vivo. Aceite dos termos guardado com data e versão. Mínimo de 18 anos. “Sair” no menu da foto.</span>
+      <span><b>Rotas</b> (sempre em inglês; o texto da tela é pt-BR): <code>/sign-in</code> · <code>/sign-up</code> · <code>/sign-up/verify-email</code> · <code>/welcome</code> · <code>/forgot-password</code> · <code>/reset-password</code> (destino do link de senha nova) · <code>/profile</code>. O placeholder <code>/join</code> sai e dá lugar a <code>/sign-in</code> e <code>/sign-up</code>.</span>
+      <span><b>Em aberto:</b> Validades dos links são propostas (24 h para confirmar o e-mail; 1 h para senha nova). A idade mínima de 18 anos segue o DESIGN.md até a decisão de proteção de menores. Um código de 6 dígitos como alternativa ao link ficou como ideia, fora desta direção.</span>
+    </div>
+  </section>
+
+  <div class="board" data-size="phone" id="board">
+    <div class="col">
+      <div class="row-h"><h2>Acesso <span>7 telas, role</span></h2><a class="lc-link" href="b-fluxo.html" target="_blank">Abrir</a></div>
+      <div class="frame"><iframe src="b-fluxo.html" title="Acesso" loading="lazy"></iframe></div>
+    </div>
+    <div class="col">
+      <div class="row-h"><h2>Perfil</h2><a class="lc-link" href="b-perfil.html" target="_blank">Abrir</a></div>
+      <div class="frame"><iframe src="b-perfil.html" title="Perfil" loading="lazy"></iframe></div>
+    </div>
+    <div class="col">
+      <div class="row-h"><h2>Estados</h2><a class="lc-link" href="b-estados.html" target="_blank">Abrir</a></div>
+      <div class="frame frame--states"><iframe src="b-estados.html" title="Estados" loading="lazy"></iframe></div>
+    </div>
+  </div>
+</div>
+<script>
+  const board = document.getElementById("board");
+  const setSize = (size) => {
+    board.dataset.size = size;
+    document.querySelectorAll("button[data-size]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.size === size)));
+  };
+  if (location.hash === "#desktop") setSize("desktop");
+  document.querySelectorAll("button[data-size]").forEach((b) => b.addEventListener("click", () => setSize(b.dataset.size)));
+</script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Passo a passo · acesso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  /* B: uma porta só (/sign-in e /sign-up no mesmo cartão, abas Entrar · Criar conta), cadastro mínimo e boas-vindas em 3 passos que dá para pular. */
+  .b-door { max-width: 26rem; margin-inline: auto; padding-block: 2rem 3.5rem; }
+  @media (min-width: 768px) { .b-door { padding-block: 4rem 5rem; } }
+  .b-door__logo { display: block; text-align: center; font-size: var(--text-2xl); }
+  .b-door__tag { margin: 0.25rem 0 0; text-align: center; font-family: var(--font-display); font-style: italic; color: var(--muted-foreground); }
+  .b-card { margin-top: 1.75rem; border-radius: var(--radius-sm); padding: 0 1.5rem 1.5rem; }
+  .b-card .lc-tabs { margin-inline: -1.5rem; padding-inline: 1rem; gap: 0; }
+  .b-card .lc-tab { flex: 1; padding-block: 0.875rem; font-weight: 500; }
+  .b-card__body { padding-top: 1.5rem; }
+  .b-card__title { margin: 0; font-size: var(--text-2xl); line-height: var(--text-2xl--lh); }
+  .b-card__lead { margin: 0.375rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .b-back { display: inline-flex; align-items: center; gap: 0.25rem; font-size: var(--text-sm); }
+  .b-back svg { width: 0.875rem; height: 0.875rem; }
+  .b-legal { margin: 1rem 0 0; text-align: center; font-size: var(--text-xs); color: var(--muted-foreground); }
+
+  .b-welcome { max-width: 32rem; margin-inline: auto; padding-block: 1.5rem 3.5rem; }
+  @media (min-width: 768px) { .b-welcome { padding-block: 3.5rem 5rem; } }
+  .b-welcome h1 { margin: 1.25rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  .b-welcome__lead { margin: 0.5rem 0 0; color: var(--muted-foreground); }
+  .b-photo { display: flex; align-items: center; gap: 1rem; }
+  .b-photo .lc-meta { margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Criar conta (aba) -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>1 · Criar conta</b> <code>/sign-up</code></p>
+  <div class="lc-container">
+    <div class="b-door">
+      <a href="#" class="lc-logo b-door__logo">Litera<span>Clubs</span></a>
+      <p class="b-door__tag">Leitura em companhia</p>
+      <div class="surface-paper b-card">
+        <div class="lc-tabs" role="tablist">
+          <button class="lc-tab" role="tab" aria-selected="false">Entrar</button>
+          <button class="lc-tab" role="tab" aria-selected="true">Criar conta</button>
+        </div>
+        <form class="b-card__body ex-form" onsubmit="return false">
+          <div>
+            <h1 class="b-card__title">Abra sua <em>estante</em></h1>
+            <p class="b-card__lead">Só o essencial agora. O perfil você monta depois, com calma.</p>
+          </div>
+          <label class="lc-field"><span class="overline">E-mail</span><input class="lc-input" type="email" value="helena.duarte@exemplo.com"></label>
+          <div class="lc-field">
+            <label for="b-pw" class="overline" style="color:var(--muted-foreground)">Senha</label>
+            <div class="ex-input-wrap"><input id="b-pw" class="lc-input is-focus" type="password" value="estante2026"><button type="button" class="ex-input-wrap__btn">Mostrar</button></div>
+            <ul class="ex-rules">
+              <li class="is-ok">Pelo menos 10 caracteres</li>
+              <li class="is-ok">Letras e números</li>
+              <li>Não é uma senha comum ou vazada</li>
+            </ul>
+          </div>
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Data de nascimento</legend>
+            <div class="ex-date">
+              <input class="lc-input" inputmode="numeric" value="14" aria-label="Dia">
+              <select class="lc-input" aria-label="Mês"><option>março</option></select>
+              <input class="lc-input" inputmode="numeric" value="1991" aria-label="Ano">
+            </div>
+            <p class="lc-hint">Só para maiores de 18. Não aparece no perfil.</p>
+          </fieldset>
+          <label class="ex-consent"><input type="checkbox" checked><span>Li e aceito os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a>.</span></label>
+          <button class="lc-btn lc-btn--primary lc-btn--block">Criar conta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Confira seu e-mail -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>2 · Confira seu e-mail</b> <code>/sign-up/verify-email</code></p>
+  <div class="lc-container">
+    <div class="b-door">
+      <a href="#" class="lc-logo b-door__logo">Litera<span>Clubs</span></a>
+      <div class="surface-paper b-card" style="padding-top:1.5rem;text-align:center">
+        <span class="ex-mail-mark" style="margin-bottom:1rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+        <h1 class="b-card__title">Falta um clique</h1>
+        <p class="lc-body-sm" style="margin-top:.5rem">Enviamos um link para <span class="ex-email">helena.duarte@<wbr>exemplo.com</span>. Abra o link neste aparelho e seguimos daqui.</p>
+        <p class="lc-meta" style="margin-top:.75rem">Vale por 24 horas. Não chegou? Veja o spam ou as promoções.</p>
+        <div style="margin-top:1.25rem;display:grid;gap:.75rem">
+          <button class="lc-btn lc-btn--outline lc-btn--block" disabled>Reenviar em <span class="ex-countdown">0:42</span></button>
+          <a href="#" class="lc-link" style="font-size:var(--text-sm)">Corrigir o e-mail</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Boas-vindas, passo 1 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>3 · Boas-vindas · passo 1 de 3</b> <code>/welcome</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Fazer depois</a></div>
+    <div class="b-welcome">
+      <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span></span><span></span></div><span>Passo 1 de 3</span></div>
+      <h1>Conta confirmada. <em>Boas-vindas!</em></h1>
+      <p class="b-welcome__lead">Como você quer aparecer para quem lê com você?</p>
+      <form class="ex-form ex-form--top" onsubmit="return false">
+        <div class="b-photo">
+          <span class="ex-avatar ex-avatar--md ex-avatar--empty" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+          <div><button class="lc-btn lc-btn--outline lc-btn--sm">Escolher foto</button><p class="lc-meta">Opcional. JPG ou PNG, até 5 MB.</p></div>
+        </div>
+        <label class="lc-field"><span class="overline">Nome de exibição</span><input class="lc-input is-focus" value="Helena Duarte"></label>
+        <label class="lc-field">
+          <span class="overline">Uma frase sobre você <span style="text-transform:none;letter-spacing:0;font-weight:400">(opcional)</span></span>
+          <textarea class="lc-input" rows="3" placeholder="Ex.: Leio de manhã, antes do café esfriar."></textarea>
+        </label>
+      </form>
+      <div class="ex-step-actions"><span></span><button class="lc-btn lc-btn--primary lc-btn--tall">Continuar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Boas-vindas, passo 2 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>4 · Boas-vindas · passo 2 de 3</b> <code>/welcome</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Fazer depois</a></div>
+    <div class="b-welcome">
+      <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span></span></div><span>Passo 2 de 3</span></div>
+      <h1>Onde você lê?</h1>
+      <p class="b-welcome__lead">Ajuda a achar clubes no seu fuso e trocas perto de você.</p>
+      <form class="ex-form ex-form--top" onsubmit="return false">
+        <div class="ex-grid-2">
+          <label class="lc-field"><span class="overline">País</span><select class="lc-input"><option>Brasil</option></select></label>
+          <label class="lc-field"><span class="overline">Cidade</span><input class="lc-input" value="Belo Horizonte"></label>
+        </div>
+        <div class="lc-field">
+          <span class="overline" style="color:var(--muted-foreground)">Línguas em que você lê</span>
+          <div class="ex-tokens">
+            <span class="ex-token">Português <button aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+            <span class="ex-token">Espanhol <button aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+            <input placeholder="Adicionar língua" aria-label="Adicionar língua">
+          </div>
+        </div>
+      </form>
+      <div class="ex-step-actions"><a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Voltar</a><button class="lc-btn lc-btn--primary lc-btn--tall">Continuar</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Boas-vindas, passo 3 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>5 · Boas-vindas · passo 3 de 3</b> <code>/welcome</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Fazer depois</a></div>
+    <div class="b-welcome">
+      <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span></div><span>Passo 3 de 3</span></div>
+      <h1>O que você gosta de ler?</h1>
+      <p class="b-welcome__lead">Escolha quantos quiser. Usamos isso para sugerir clubes.</p>
+      <div class="ex-form ex-form--top">
+        <div class="lc-field">
+          <span class="overline" style="color:var(--muted-foreground)">Gêneros</span>
+          <div class="ex-choices">
+            <button class="ex-choice" aria-pressed="true">Romance</button>
+            <button class="ex-choice" aria-pressed="true">Poesia</button>
+            <button class="ex-choice" aria-pressed="true">Ficção latino-americana</button>
+            <button class="ex-choice" aria-pressed="true">Ensaio</button>
+            <button class="ex-choice" aria-pressed="false">Fantasia</button>
+            <button class="ex-choice" aria-pressed="false">Policial</button>
+            <button class="ex-choice" aria-pressed="false">Biografia</button>
+            <button class="ex-choice" aria-pressed="false">Clássicos</button>
+          </div>
+        </div>
+        <div class="lc-field">
+          <span class="overline" style="color:var(--muted-foreground)">Autorias favoritas</span>
+          <div class="ex-tokens">
+            <span class="ex-token">Clarice Lispector <button aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+            <span class="ex-token">Gabriel García Márquez <button aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+            <span class="ex-token">Conceição Evaristo <button aria-label="Remover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+            <input placeholder="Buscar autoria" aria-label="Adicionar autoria">
+          </div>
+        </div>
+      </div>
+      <div class="ex-step-actions"><a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Voltar</a><button class="lc-btn lc-btn--cta">Ver clubes para mim</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Entrar (aba) -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>6 · Entrar</b> <code>/sign-in</code></p>
+  <div class="lc-container">
+    <div class="b-door">
+      <a href="#" class="lc-logo b-door__logo">Litera<span>Clubs</span></a>
+      <p class="b-door__tag">Leitura em companhia</p>
+      <div class="surface-paper b-card">
+        <div class="lc-tabs" role="tablist">
+          <button class="lc-tab" role="tab" aria-selected="true">Entrar</button>
+          <button class="lc-tab" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+        <form class="b-card__body ex-form" onsubmit="return false">
+          <label class="lc-field"><span class="overline">E-mail</span><input class="lc-input" type="email" value="helena.duarte@exemplo.com"></label>
+          <div class="lc-field">
+            <div class="ex-label-row"><label for="b-pw2" class="overline">Senha</label><a href="#" class="lc-link">Esqueci a senha</a></div>
+            <div class="ex-input-wrap"><input id="b-pw2" class="lc-input" type="password" value="estante2026"><button type="button" class="ex-input-wrap__btn">Mostrar</button></div>
+          </div>
+          <label class="lc-check"><input type="checkbox" checked> Continuar conectado neste aparelho</label>
+          <button class="lc-btn lc-btn--primary lc-btn--block">Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Recuperar senha, no mesmo cartão -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>7 · Recuperar senha</b> <code>/forgot-password</code></p>
+  <div class="lc-container">
+    <div class="b-door">
+      <a href="#" class="lc-logo b-door__logo">Litera<span>Clubs</span></a>
+      <p class="b-door__tag">Leitura em companhia</p>
+      <div class="surface-paper b-card" style="padding-top:1.25rem">
+        <a href="#" class="lc-link--quiet b-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Entrar</a>
+        <form class="b-card__body ex-form" style="padding-top:1rem" onsubmit="return false">
+          <div>
+            <h1 class="b-card__title">Esqueceu a senha?</h1>
+            <p class="b-card__lead">Enviamos um link para você criar uma nova.</p>
+          </div>
+          <label class="lc-field"><span class="overline">E-mail da conta</span><input class="lc-input" type="email" value="helena.duarte@exemplo.com"></label>
+          <button class="lc-btn lc-btn--primary lc-btn--block">Enviar link</button>
+        </form>
+      </div>
+      <div class="ex-notice" style="margin-top:1rem" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+        <div><p>Se houver uma conta com esse e-mail, o link chega em alguns minutos.</p><p>Vale por 1 hora e só uma vez.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

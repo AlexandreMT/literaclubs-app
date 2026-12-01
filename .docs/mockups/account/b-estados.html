@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Passo a passo · estados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .b-card { border-radius: var(--radius-sm); padding: 0 1.25rem 1.25rem; }
+  .b-card .lc-tabs { margin-inline: -1.25rem; padding-inline: 0.75rem; gap: 0; }
+  .b-card .lc-tab { flex: 1; padding-block: 0.75rem; font-weight: 500; }
+  .b-sec { border-radius: var(--radius-sm); padding: 1.25rem; }
+  .b-sec--open { box-shadow: var(--shadow-lift); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
+  .b-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .b-sec__head h2 { margin: 0; font-size: var(--text-lg); line-height: var(--text-lg--lh); }
+  .b-resume { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: var(--radius-sm); padding: 1rem 1.25rem; }
+  .b-resume p { margin: 0; }
+</style>
+</head>
+<body>
+<div class="ex-states">
+
+  <div>
+    <p class="ex-state__cap"><b>Entrar · e-mail ou senha errados.</b> Erro dentro do cartão, acima dos campos; a mesma frase para e-mail sem conta.</p>
+    <div class="surface-paper b-card">
+      <div class="lc-tabs" role="tablist"><button class="lc-tab" role="tab" aria-selected="true">Entrar</button><button class="lc-tab" role="tab" aria-selected="false">Criar conta</button></div>
+      <div class="ex-form" style="padding-top:1.25rem">
+        <div class="ex-notice ex-notice--error" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div><p>E-mail ou senha não conferem.</p><p>Confira os dois ou <a href="#" class="lc-link">crie uma senha nova</a>.</p></div>
+        </div>
+        <label class="lc-field"><span class="overline">E-mail</span><input class="lc-input" value="helena.duarte@exemplo.com"></label>
+        <div class="lc-field"><div class="ex-label-row"><span class="overline">Senha</span><a href="#" class="lc-link">Esqueci a senha</a></div><div class="ex-input-wrap"><input class="lc-input is-focus" type="password" value=""><button class="ex-input-wrap__btn">Mostrar</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Entrar · muitas tentativas.</b> 5 erros em 15 minutos bloqueiam esta porta por um tempo; recuperar a senha continua liberado.</p>
+    <div class="ex-state__frame ex-form">
+      <div class="ex-notice ex-notice--wait" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        <div><p>Muitas tentativas seguidas. Por segurança, espere um pouco.</p><p>Tente de novo em 14 minutos, ou <a href="#" class="lc-link">receba um link para criar uma senha nova</a>.</p></div>
+      </div>
+      <button class="lc-btn lc-btn--primary lc-btn--block" disabled>Entrar</button>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Criar conta · senha fraca e termos.</b> Os erros aparecem ao sair do campo e de novo no envio; o foco vai para o primeiro erro.</p>
+    <div class="ex-state__frame ex-form">
+      <div class="lc-field">
+        <span class="overline" style="color:var(--muted-foreground)">Senha</span>
+        <div class="ex-input-wrap"><input class="lc-input is-invalid" aria-invalid="true" type="password" value="12345678"><button class="ex-input-wrap__btn">Mostrar</button></div>
+        <ul class="ex-rules"><li class="is-bad">Pelo menos 10 caracteres</li><li class="is-bad">Letras e números</li><li class="is-bad">Essa senha aparece em vazamentos conhecidos. Escolha outra.</li></ul>
+      </div>
+      <label class="ex-consent"><input type="checkbox" aria-invalid="true"><span>Li e aceito os <a href="#">Termos de uso</a> e a <a href="#">Política de privacidade</a>.</span></label>
+      <p class="lc-error" style="margin-top:-.5rem">Para criar a conta, aceite os termos.</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Criar conta · menos de 18 anos.</b> Nenhum dado fica guardado; o aviso aparece no lugar do botão.</p>
+    <div class="ex-state__frame">
+      <div class="ex-notice ex-notice--error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div><p>Ainda não dá para criar a conta.</p><p>O LiteraClubs é para pessoas com 18 anos ou mais. Seus dados não foram guardados.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Link vencido ou já usado</b> (confirmação de e-mail ou senha nova). Aparece no mesmo cartão da porta.</p>
+    <div class="ex-state__frame surface-paper" style="text-align:center">
+      <h2 class="lc-h3">Este link não vale mais</h2>
+      <p class="lc-body-sm" style="margin-top:.5rem">Os links valem por pouco tempo e só uma vez. Peça um novo; ele chega em alguns minutos.</p>
+      <button class="lc-btn lc-btn--primary lc-btn--block" style="margin-top:1rem">Enviar um link novo</button>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Boas-vindas puladas.</b> Quem tocou em “Fazer depois” vê uma linha discreta no topo da página inicial, sem porcentagem nem selo. Some ao concluir ou ao fechar.</p>
+    <div class="b-resume surface-paper">
+      <div><p style="font-weight:600">Falta contar o que você gosta de ler.</p><p class="lc-meta" style="margin-top:.125rem">Assim sugerimos clubes com mais a ver com você.</p></div>
+      <div style="display:flex;gap:.25rem;align-items:center;flex-shrink:0"><a href="#" class="lc-btn lc-btn--primary lc-btn--sm">Continuar</a><button class="lc-btn lc-btn--sm" style="background:none;color:var(--muted-foreground)" aria-label="Fechar">✕</button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Perfil · Alterar e-mail, aberto no lugar.</b> Só uma seção aberta por vez; as outras ficam no resumo.</p>
+    <section class="b-sec surface-paper b-sec--open">
+      <div class="b-sec__head"><h2>Conta e segurança</h2><span class="lc-meta">Alterando e-mail</span></div>
+      <p class="lc-body-sm" style="margin-top:.5rem">Hoje: helena.duarte@exemplo.com</p>
+      <div class="ex-form" style="margin-top:1rem">
+        <label class="lc-field"><span class="overline">E-mail novo</span><input class="lc-input" value="helena@duarte.com.br"></label>
+        <div class="lc-field"><span class="overline" style="color:var(--muted-foreground)">Senha atual</span><div class="ex-input-wrap"><input class="lc-input is-focus" type="password" value="estante20"><button class="ex-input-wrap__btn">Mostrar</button></div></div>
+        <p class="lc-hint" style="margin:0">Enviamos um link ao e-mail novo. O antigo vale até você confirmar e recebe um aviso.</p>
+      </div>
+      <div style="margin-top:1rem;display:flex;justify-content:flex-end;gap:.5rem"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--primary">Enviar confirmação</button></div>
+    </section>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Perfil · abrir outra seção com alterações pendentes.</b> Pergunta no lugar, sem janela.</p>
+    <section class="b-sec surface-paper b-sec--open">
+      <div class="b-sec__head"><h2>Sobre você</h2><span class="lc-meta">Editando</span></div>
+      <div class="ex-notice ex-notice--wait" style="margin-top:1rem" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div><p>Salvar o que mudou em “Sobre você”?</p><p style="margin-top:.5rem;display:flex;gap:.5rem"><button class="lc-btn lc-btn--primary lc-btn--sm">Salvar</button><button class="lc-btn lc-btn--outline lc-btn--sm">Descartar</button></p></div>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Seção salva.</b> A seção volta ao resumo; aviso curto embaixo.</p>
+    <div class="ex-state__frame"><div class="ex-toast" role="status"><span>“Sobre você” salvo.</span></div></div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Sair.</b> Menu da foto no cabeçalho; sai só deste aparelho. Para sair de todos, use Conta e segurança.</p>
+    <div class="ex-state__frame" style="display:flex;justify-content:flex-end">
+      <div class="ex-menu" role="menu">
+        <div class="ex-menu__head"><p style="font-weight:600">Helena Duarte</p><p class="lc-meta">helena.duarte@exemplo.com</p></div>
+        <a href="#" class="ex-menu__item" role="menuitem">Ver meu perfil</a>
+        <a href="#" class="ex-menu__item is-hover" role="menuitem">Seu perfil e conta</a>
+        <hr>
+        <button class="ex-menu__item" role="menuitem">Sair</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
