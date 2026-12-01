@@ -14,6 +14,14 @@ TurboRepo monorepo: Next.js (App Router, `src/`) with Tailwind CSS and next-intl
 - `modules/*`: domain modules (entities, value objects, use cases, tests)
 - `.docs`: project documentation (the leading dot keeps it at the top of the folder view). `.docs/design-system` holds the style material: the sources the theme came from, copied as-is (Prettier skips them), and `style-source.md`; `DESIGN.md` there is the design brief and style reference. `.docs/mockups/<screen>/` holds temporary HTML layout proposals for screens (not part of the design system). Put new general documentation in `.docs`, not in a `docs/` folder.
 
+## Documents written by skills
+
+This project never has a root `docs/` folder. Any skill or plugin whose default path starts with `docs/` writes under `.docs/` instead; this preference overrides the skill's default:
+
+- superpowers `brainstorming` specs: `.docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- superpowers `writing-plans` plans: `.docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+- When a skill refers to a file under `docs/superpowers/...`, read it as the same path under `.docs/superpowers/...`.
+
 ## Commands
 
 - `npm run dev`: starts Postgres via Docker and both apps
