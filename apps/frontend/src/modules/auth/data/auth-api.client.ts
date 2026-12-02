@@ -3,17 +3,15 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import type { UserDTO } from '@literaclubs/auth';
+import { DEFAULT_API_ERROR, SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from './auth.constant';
 import { getSessionToken } from './session';
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; errors: string[] };
 export type SignInData = { accessToken: string; user: AuthenticatedUser };
 
-const DEFAULT_API_ERROR = 'DEFAULT_API_ERROR';
 const NETWORK_ERROR_STATUS = 0;
 const SERVER_ERROR_STATUS = 500;
 const UNAUTHORIZED_STATUS = 401;
-const SIGN_IN_ROUTE = '/sign-in';
-const SIGN_OUT_ROUTE = '/sign-out';
 
 export async function signUpRequest(body: { name: string; email: string; password: string }): Promise<ApiResult<UserDTO>> {
   return postJson('/auth/sign-up', body, isUserDTO);

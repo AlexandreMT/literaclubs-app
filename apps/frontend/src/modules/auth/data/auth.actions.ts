@@ -2,13 +2,11 @@
 
 import { redirect } from 'next/navigation';
 import { signInRequest, signUpRequest } from './auth-api.client';
+import { DEFAULT_API_ERROR, SIGN_IN_ROUTE } from './auth.constant';
 import { deleteSessionCookie, setSessionCookie } from './session';
 import { decodeSessionToken } from './session-token';
 
 export type AuthActionResult = { ok: true } | { ok: false; errors: string[] };
-
-const DEFAULT_API_ERROR = 'DEFAULT_API_ERROR';
-const SIGN_IN_ROUTE = '/sign-in';
 
 export async function signUpAction(input: { name: string; email: string; password: string }): Promise<AuthActionResult> {
   const result = await signUpRequest({ name: input.name, email: input.email, password: input.password });

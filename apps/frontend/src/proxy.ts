@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { HOME_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
 import { decodeSessionToken, SESSION_COOKIE } from '@/modules/auth/data/session-token';
 
-const SIGN_IN_ROUTE = '/sign-in';
-const HOME_ROUTE = '/dashboard';
-const PUBLIC_ROUTES = ['/', '/sign-in', '/sign-up', '/sign-out'];
-const AUTH_ROUTES = ['/sign-in', '/sign-up'];
+const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE];
+const AUTH_ROUTES = [SIGN_IN_ROUTE, SIGN_UP_ROUTE];
 
 // Optimistic check only: the backend validates the JWT on every call. A cookie that
 // `decodeSessionToken` refuses (expired, corrupt) counts as absent and is deleted on the response.
