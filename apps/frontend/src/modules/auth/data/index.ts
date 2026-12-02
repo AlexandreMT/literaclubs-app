@@ -1,2 +1,4 @@
 // Frontend-only API clients, schemas, hooks and browser state for auth.
-export {};
+// `session.ts` and `auth-api.client.ts` are server-only: import them by path, never from this barrel.
+export * from './session-token';
+export * from './auth.actions';
