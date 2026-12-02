@@ -1,6 +1,6 @@
 {
   "mode": "light",
-  "fonts": { "sans": "Karla" },
+  "fonts": { "sans": "Karla", "display": "Fraunces", "displayStyles": ["normal", "italic"], "displayAxes": ["opsz"] },
   "radius": "0.375rem",
   "colors": {
     "background": "oklch(0.951 0.019 88)",

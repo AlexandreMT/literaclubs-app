@@ -77,8 +77,25 @@
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
 }
 /* theme:end */
+
+/* Style guide tokens (.docs/design-system/style-guide/assets/tokens.css) that
+   the theme contract has no role for. Kept outside the markers on purpose. */
+:root {
+  --wine: oklch(0.36 0.12 20);
+  --wine-foreground: oklch(0.968 0.018 88);
+  --ink: oklch(0.203 0.006 70);
+  --shadow-paper: 0 1px 0 oklch(0.865 0.024 82), 0 18px 40px -28px oklch(0.203 0.006 70 / 45%);
+}
+
+@theme inline {
+  --color-wine: var(--wine);
+  --color-wine-foreground: var(--wine-foreground);
+  --color-ink: var(--ink);
+  --shadow-paper: var(--shadow-paper);
+}
 
 /* config-theme fills the block above with the theme tokens (`:root`) and their
    Tailwind mappings (`@theme inline`). Keep project CSS outside the markers:
@@ -100,6 +117,32 @@
   ::file-selector-button {
     border-color: var(--border);
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em,
+  h2 em {
+    color: var(--wine);
+  }
+}
+
+@utility surface-paper {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-paper);
+}
+
+@utility overline {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
 }
 
 body {
