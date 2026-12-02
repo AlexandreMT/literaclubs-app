@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { assertLocalSeedTarget } from './seed-target.guard';
+import { seedUsers } from './users.seed';
 
 type SeedTask = (prisma: PrismaClient) => Promise<void>;
 
-const seedTasks: SeedTask[] = [];
+const seedTasks: SeedTask[] = [seedUsers];
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL ?? '',
@@ -15,9 +17,7 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL is required to run prisma/seed/main.ts');
-  }
+  assertLocalSeedTarget(process.env);
 
   for (const task of seedTasks) {
     await task(prisma);
