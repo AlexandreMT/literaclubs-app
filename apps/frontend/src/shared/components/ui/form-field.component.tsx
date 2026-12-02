@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/class-name.util';
 import { FormErrorMessage } from './form-error-message';
+import * as LabelPrimitive from '@radix-ui/react-label';
 import { Label } from './label';
 
 export type FormFieldControlProps = {
@@ -40,10 +41,14 @@ export function FormField({
 
   return (
     <div className={cn(overline ? 'space-y-0' : 'space-y-1.5', className)}>
-      <div className={cn('flex items-center justify-between gap-2', overline && 'mb-2')}>
-        <Label htmlFor={id} className={cn(overline && 'overline! leading-normal text-muted-foreground')}>
-          {label}
-        </Label>
+      <div className={cn('flex items-center justify-between gap-2', overline && 'mb-3')}>
+        {overline ? (
+          <LabelPrimitive.Root htmlFor={id} className="overline-label leading-[1.2] text-muted-foreground">
+            {label}
+          </LabelPrimitive.Root>
+        ) : (
+          <Label htmlFor={id}>{label}</Label>
+        )}
         {labelAction}
       </div>
       {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': describedBy })}
