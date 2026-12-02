@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
+import { SessionUserProvider } from '@/modules/auth';
+import { getSessionUser } from '@/modules/auth/data/session';
 import { Toaster } from '@/shared/components/ui/toaster';
 import './globals.css';
 
@@ -14,11 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getSessionUser();
+
   return (
     <html lang={await getLocale()} className={themeClassName}>
       <body className="antialiased">
         <NextIntlClientProvider>
-          {children}
+          <SessionUserProvider user={user}>{children}</SessionUserProvider>
           <Toaster />
         </NextIntlClientProvider>
       </body>

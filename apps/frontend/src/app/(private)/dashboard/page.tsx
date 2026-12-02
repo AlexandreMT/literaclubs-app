@@ -4,8 +4,8 @@ import { Card } from '@/shared/components/ui/card';
 /**
  * Example dashboard (route `/dashboard`, private group).
  *
- * Rendered inside the AdminShell (see the private group layout). It is an open
- * route — there is no auth guard. Replace the cards with real widgets.
+ * Rendered inside the AdminShell (see the private group layout). It is guarded
+ * by `proxy.ts` (no session cookie redirects to /sign-in). Replace the cards with real widgets.
  */
 export default async function DashboardPage() {
   const t = await getTranslations();

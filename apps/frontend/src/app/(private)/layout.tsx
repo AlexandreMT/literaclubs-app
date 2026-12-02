@@ -1,7 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 import { LayoutDashboard } from 'lucide-react';
+import { signOutAction, useSessionUser } from '@/modules/auth';
 import { ShellProvider } from '@/shared/context/shell.context';
 import { AdminShell } from '@/shared/template/admin-shell.component';
 import { SidebarMenu, type SidebarMenuSection } from '@/shared/components/ui/sidebar-menu.component';
@@ -33,17 +34,19 @@ const NAVIGATION_SECTIONS: SidebarMenuSection[] = [
 ];
 
 const HOME_ROUTE = '/dashboard';
-const LANDING_ROUTE = '/';
 
 export default function PrivateGroupLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
+  const user = useSessionUser();
+  const [, startTransition] = useTransition();
 
   return (
     <ShellProvider defaultOpen>
       <AdminShell
         sidebar={<SidebarMenu sections={NAVIGATION_SECTIONS} homeHref={HOME_ROUTE} />}
         logoHref={HOME_ROUTE}
-        onLogout={() => router.push(LANDING_ROUTE)}
+        userName={user?.name}
+        userEmail={user?.email}
+        onLogout={() => startTransition(() => signOutAction())}
       >
         {children}
       </AdminShell>

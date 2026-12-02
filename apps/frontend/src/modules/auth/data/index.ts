@@ -6,3 +6,4 @@ export * from './sign-in.schema';
 export * from './sign-up.schema';
 export * from './use-sign-in';
 export * from './use-sign-up';
+export * from './use-session-user';
