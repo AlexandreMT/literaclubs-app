@@ -27,7 +27,8 @@ describe('assertLocalSeedTarget', () => {
     `${LOCAL}?hostaddr=10.0.0.1`,
     LOCAL.replace('localhost', 'localhost.evil.com'),
   ])('refuses %s', (url) =>
-    expect(() => assertLocalSeedTarget({ DATABASE_URL: url })).toThrow());
+    expect(() => assertLocalSeedTarget({ DATABASE_URL: url })).toThrow(),
+  );
 
   test('refuses a missing DATABASE_URL', () =>
     expect(() => assertLocalSeedTarget({})).toThrow());

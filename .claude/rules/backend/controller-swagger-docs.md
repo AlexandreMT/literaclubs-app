@@ -14,10 +14,8 @@ The Swagger page at `/docs` is the API contract the frontend reads, so it lists 
 3. One decorator per error status, with `type: ApiErrorResponse` (from `shared/errors`) and a `description` that names the error codes:
    - `@ApiBadRequestResponse`: on every route that takes input (params, query, body) or calls a use case, since invalid input and unmapped error codes answer 400.
 
-
 - `@ApiUnauthorizedResponse`: always, except on `@Public()` routes, since the global JWT guard answers 401.
 - `@ApiForbiddenResponse`: when the controller maps an `UNAUTHORIZED` (ownership) code to 403.
-
 
 - `@ApiNotFoundResponse`: when the controller maps a `*_NOT_FOUND` code to 404.
 - `@ApiConflictResponse`, or another status: when the controller throws it.
@@ -42,7 +40,6 @@ async findById(@Param('id') id: string) {
 
 Every status the route can answer has its decorator, and every body has a type.
 
-
 ```ts
 @ApiTags('task')
 @ApiBearerAuth()
@@ -60,7 +57,6 @@ export class TaskController {
   }
 }
 ```
-
 
 ## Reference (example paths)
 

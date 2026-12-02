@@ -7,7 +7,6 @@ paths:
 
 # Command Use Cases Verify Record Ownership
 
-
 All data is per user. Every use case that changes or removes an existing record takes `userId` in its input, loads the record, and checks `entity.userId === input.userId` **before** changing anything. Without this check, anyone who knows another user's record `id` can edit or delete that user's data. The `userId` comes from the token (`@CurrentUser`), never from the request body.
 
 The CRUD scaffold that `/module-aggregate` generates already has `userId` and this check (`ensureOwnedBy`). Keep it, and add it to every new command use case that changes or removes a record.

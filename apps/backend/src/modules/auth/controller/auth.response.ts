@@ -1,7 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserResponse {
-  @ApiProperty({ example: '0b7c1e2a-5f3d-4a8e-9c61-2d4f8e7a1b90', format: 'uuid' })
+  @ApiProperty({
+    example: '0b7c1e2a-5f3d-4a8e-9c61-2d4f8e7a1b90',
+    format: 'uuid',
+  })
   id!: string;
 
   @ApiProperty({ example: 'Ana Souza' })
@@ -10,12 +13,18 @@ export class UserResponse {
   @ApiProperty({ example: 'ana.souza@exemplo.com', format: 'email' })
   email!: string;
 
-  @ApiProperty({ example: 'https://exemplo.com/avatars/ana.png', required: false })
+  @ApiProperty({
+    example: 'https://exemplo.com/avatars/ana.png',
+    required: false,
+  })
   avatarUrl?: string;
 }
 
 export class AuthenticatedUserResponse {
-  @ApiProperty({ example: '0b7c1e2a-5f3d-4a8e-9c61-2d4f8e7a1b90', format: 'uuid' })
+  @ApiProperty({
+    example: '0b7c1e2a-5f3d-4a8e-9c61-2d4f8e7a1b90',
+    format: 'uuid',
+  })
   id!: string;
 
   @ApiProperty({ example: 'Ana Souza' })
@@ -26,7 +35,10 @@ export class AuthenticatedUserResponse {
 }
 
 export class SignInResponse {
-  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl' })
+  @ApiProperty({
+    example:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl',
+  })
   accessToken!: string;
 
   @ApiProperty({ type: AuthenticatedUserResponse })

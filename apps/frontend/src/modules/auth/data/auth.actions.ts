@@ -8,7 +8,11 @@ import { decodeSessionToken } from './session-token';
 
 export type AuthActionResult = { ok: true } | { ok: false; errors: string[] };
 
-export async function signUpAction(input: { name: string; email: string; password: string }): Promise<AuthActionResult> {
+export async function signUpAction(input: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<AuthActionResult> {
   const result = await signUpRequest({ name: input.name, email: input.email, password: input.password });
   return result.ok ? { ok: true } : { ok: false, errors: result.errors };
 }

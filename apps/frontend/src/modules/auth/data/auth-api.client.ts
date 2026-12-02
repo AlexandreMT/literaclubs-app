@@ -13,7 +13,11 @@ const NETWORK_ERROR_STATUS = 0;
 const SERVER_ERROR_STATUS = 500;
 const UNAUTHORIZED_STATUS = 401;
 
-export async function signUpRequest(body: { name: string; email: string; password: string }): Promise<ApiResult<UserDTO>> {
+export async function signUpRequest(body: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<ApiResult<UserDTO>> {
   return postJson('/auth/sign-up', body, isUserDTO);
 }
 

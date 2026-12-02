@@ -19,7 +19,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { CreateUser, CreateUserErrors, SignIn, SignInErrors } from '@literaclubs/auth';
+import {
+  CreateUser,
+  CreateUserErrors,
+  SignIn,
+  SignInErrors,
+} from '@literaclubs/auth';
 import { PrismaService } from '../../../db/prisma.service';
 import { Public } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
@@ -44,14 +49,23 @@ export class AuthController {
   @Public()
   @Post('sign-up')
   @HttpCode(201)
-  @ApiOperation({ summary: 'Create an account with name, e-mail and a strong password' })
+  @ApiOperation({
+    summary: 'Create an account with name, e-mail and a strong password',
+  })
   @ApiCreatedResponse({ type: UserResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Invalid input: error codes such as INVALID_EMAIL, NAME_TOO_SHORT, WEAK_PASSWORD',
+    description:
+      'Invalid input: error codes such as INVALID_EMAIL, NAME_TOO_SHORT, WEAK_PASSWORD',
   })
-  @ApiConflictResponse({ type: ApiErrorResponse, description: 'EMAIL_ALREADY_IN_USE' })
-  @ApiInternalServerErrorResponse({ type: ApiErrorResponse, description: 'Unexpected error' })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description: 'EMAIL_ALREADY_IN_USE',
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponse,
+    description: 'Unexpected error',
+  })
   async signUp(@Body() body: SignUpBody): Promise<UserResponse> {
     const result = await new CreateUser(
       this.userPrisma,
@@ -77,13 +91,28 @@ export class AuthController {
   @Public()
   @Post('sign-in')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Sign in with e-mail and password and receive an access token' })
+  @ApiOperation({
+    summary: 'Sign in with e-mail and password and receive an access token',
+  })
   @ApiOkResponse({ type: SignInResponse })
-  @ApiBadRequestResponse({ type: ApiErrorResponse, description: 'Unmapped error codes' })
-  @ApiUnauthorizedResponse({ type: ApiErrorResponse, description: 'INVALID_CREDENTIALS' })
-  @ApiInternalServerErrorResponse({ type: ApiErrorResponse, description: 'Unexpected error' })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'Unmapped error codes',
+  })
+  @ApiUnauthorizedResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_CREDENTIALS',
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponse,
+    description: 'Unexpected error',
+  })
   async signIn(@Body() body: SignInBody): Promise<SignInResponse> {
-    const result = await new SignIn(this.userPrisma, this.passwordPrisma, this.passwordCrypto).execute({
+    const result = await new SignIn(
+      this.userPrisma,
+      this.passwordPrisma,
+      this.passwordCrypto,
+    ).execute({
       email: body?.email,
       password: body?.password,
     });
@@ -95,7 +124,11 @@ export class AuthController {
       throw new BadRequestException(errors);
     }
     const user = result.instance;
-    const payload = { sub: user.id, name: user.name, email: user.email } satisfies JwtPayload;
+    const payload = {
+      sub: user.id,
+      name: user.name,
+      email: user.email,
+    } satisfies JwtPayload;
     return { accessToken: this.jwtService.sign(payload), user };
   }
 }

@@ -20,7 +20,9 @@ export function assertLocalSeedTarget(env: NodeJS.ProcessEnv): void {
 
   // pg honours ?host= and ?hostaddr= over the URL host, so they could point the seed elsewhere.
   if (params.has('host') || params.has('hostaddr')) {
-    throw new Error('The seed refuses a DATABASE_URL with host or hostaddr query parameters');
+    throw new Error(
+      'The seed refuses a DATABASE_URL with host or hostaddr query parameters',
+    );
   }
 
   if (!LOCAL_HOSTS.includes(hostname)) {

@@ -20,11 +20,15 @@ describe('AuthController (e2e)', () => {
     created.push(email);
     return email;
   };
-  const signUp = (body: object) => request(app.getHttpServer()).post('/api/v1/auth/sign-up').send(body);
-  const signIn = (body: object) => request(app.getHttpServer()).post('/api/v1/auth/sign-in').send(body);
+  const signUp = (body: object) =>
+    request(app.getHttpServer()).post('/api/v1/auth/sign-up').send(body);
+  const signIn = (body: object) =>
+    request(app.getHttpServer()).post('/api/v1/auth/sign-in').send(body);
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
     app = moduleRef.createNestApplication();
     applyApiPrefix(app);
     await app.init();
@@ -38,7 +42,11 @@ describe('AuthController (e2e)', () => {
 
   test('sign-up answers 201 with the user, without the password', async () => {
     const email = emailFor('created');
-    const res = await signUp({ name: 'Ana Souza', email: `  ${email.toUpperCase()} `, password: PASSWORD }).expect(201);
+    const res = await signUp({
+      name: 'Ana Souza',
+      email: `  ${email.toUpperCase()} `,
+      password: PASSWORD,
+    }).expect(201);
     expect(res.body).toMatchObject({ name: 'Ana Souza', email });
     expect(res.body.id).toEqual(expect.any(String));
     expect(res.body).not.toHaveProperty('password');
@@ -47,12 +55,20 @@ describe('AuthController (e2e)', () => {
   test('sign-up with the same email in another case answers 409 EMAIL_ALREADY_IN_USE', async () => {
     const email = emailFor('case');
     await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
-    const res = await signUp({ name: 'Ana Souza', email: email.toUpperCase(), password: PASSWORD }).expect(409);
+    const res = await signUp({
+      name: 'Ana Souza',
+      email: email.toUpperCase(),
+      password: PASSWORD,
+    }).expect(409);
     expect(res.body.message).toContain('EMAIL_ALREADY_IN_USE');
   });
 
   test('sign-up with a weak password answers 400 WEAK_PASSWORD', async () => {
-    const res = await signUp({ name: 'Ana Souza', email: emailFor('weak'), password: 'abc' }).expect(400);
+    const res = await signUp({
+      name: 'Ana Souza',
+      email: emailFor('weak'),
+      password: 'abc',
+    }).expect(400);
     expect(JSON.stringify(res.body.message)).toContain('WEAK_PASSWORD');
   });
 
@@ -62,7 +78,11 @@ describe('AuthController (e2e)', () => {
   });
 
   test('two simultaneous sign-ups with one email answer 201 and 409', async () => {
-    const same = { name: 'Ana Souza', email: emailFor('race'), password: PASSWORD };
+    const same = {
+      name: 'Ana Souza',
+      email: emailFor('race'),
+      password: PASSWORD,
+    };
     const [a, b] = await Promise.all([signUp(same), signUp(same)]);
     expect([a.status, b.status].sort((x, y) => x - y)).toEqual([201, 409]);
     const conflict = a.status === 409 ? a : b;
@@ -72,7 +92,10 @@ describe('AuthController (e2e)', () => {
   test('sign-in answers 200 with a token that opens a protected route', async () => {
     const email = emailFor('signin');
     await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
-    const res = await signIn({ email: email.toUpperCase(), password: PASSWORD }).expect(200);
+    const res = await signIn({
+      email: email.toUpperCase(),
+      password: PASSWORD,
+    }).expect(200);
     expect(res.body.user).toMatchObject({ name: 'Ana Souza', email });
     await request(app.getHttpServer())
       .get('/api/v1')
@@ -88,7 +111,10 @@ describe('AuthController (e2e)', () => {
   });
 
   test('sign-in with an unknown email answers the same 401 INVALID_CREDENTIALS', async () => {
-    const res = await signIn({ email: emailFor('unknown'), password: PASSWORD }).expect(401);
+    const res = await signIn({
+      email: emailFor('unknown'),
+      password: PASSWORD,
+    }).expect(401);
     expect(res.body.message).toContain('INVALID_CREDENTIALS');
   });
 

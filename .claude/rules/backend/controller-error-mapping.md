@@ -13,7 +13,6 @@ A controller turns HTTP into use case input and `Result` into an HTTP response. 
 
 The controller checks the duplicate itself, calls Prisma directly, and answers 500 for any failure.
 
-
 ```ts
 @Post()
 async create(@Body() body: SaveProjectBody, @CurrentUser() user: AuthUser) {
@@ -25,11 +24,9 @@ async create(@Body() body: SaveProjectBody, @CurrentUser() user: AuthUser) {
 }
 ```
 
-
 ## Correct
 
 The rule lives in the use case. The controller only translates the code to a status.
-
 
 ```ts
 @Post()
@@ -46,7 +43,6 @@ async create(@Body() body: SaveProjectBody, @CurrentUser() user: AuthUser) {
   return { success: true };
 }
 ```
-
 
 ## Reference (example paths)
 
