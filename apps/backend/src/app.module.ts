@@ -3,9 +3,11 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DbModule } from './db/db.module';
 import { SharedModule } from './shared/shared.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
-  imports: [SharedModule, DbModule],
+  imports: [
+    AuthModule,SharedModule, DbModule],
   controllers: [AppController],
   providers: [AppService],
 })

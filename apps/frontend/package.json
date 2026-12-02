@@ -32,7 +32,8 @@
     "react-hook-form": "^7.92.0",
     "recharts": "^3.11.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.2"
+    "tailwind-merge": "^3.7.2",
+    "@literaclubs/auth": "*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -45,7 +45,8 @@
     "passport-jwt": "^4.0.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "@literaclubs/auth": "*"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
