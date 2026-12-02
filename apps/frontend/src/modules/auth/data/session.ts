@@ -1,11 +1,14 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import { decodeSessionToken, SESSION_COOKIE, sessionCookieOptions } from './session-token';
 
 /** The signed-in user read from the session cookie, or null when the cookie is missing, expired or unreadable. */
 export async function getSessionUser(): Promise<AuthenticatedUser | null> {
+  // Token expiry compares against the clock, which Cache Components only allows at request time.
+  await connection();
   const cookieStore = await cookies();
   return decodeSessionToken(cookieStore.get(SESSION_COOKIE)?.value);
 }
