@@ -1,0 +1,36 @@
+---
+title: Screens Match Their Mockup and the Style Guide Tokens
+impact: MEDIUM
+paths:
+  - 'apps/frontend/src/**'
+---
+
+# Screens Match Their Mockup and the Style Guide Tokens
+
+When a screen has a mockup in `.docs/mockups/<screen>/`, check font, color, spacing and component against the mockup's HTML/CSS before calling it done. A guide token or font the theme lacks (`--wine`, Fraunces) is added to the theme (or to the `config-theme` contract), never swapped for a similar one such as `chart-3`. A generic kit component that differs from the guide (pill tabs) is adjusted to the guide. A guide utility whose name collides with a Tailwind built-in gets a non-colliding name (`.overline` became `overline-label`) instead of an `!important` override.
+
+## Incorrect
+
+A nearby token stands in for the wine color, and the kit's pill tabs stay.
+
+```tsx
+<h1 className="text-chart-3">Entrar</h1>
+<TabsList className="rounded-full bg-muted">
+  <TabsTrigger value="sign-in">Entrar</TabsTrigger>
+</TabsList>
+```
+
+## Correct
+
+The guide token is used, and the tabs are the underlined ones from the mockup.
+
+```tsx
+<h1 className="text-wine">Entrar</h1>
+<LinkTabs ariaLabel={t('tabs')} items={[{ href: '/sign-in', label: t('signIn') }]} />
+```
+
+## Reference (example paths)
+
+- `apps/frontend/src/shared/components/ui/link-tabs.component.tsx`
+- `apps/frontend/src/app/globals.css` (`--wine`, `surface-paper`, `overline-label`)
+- `.docs/mockups/<screen>/`
