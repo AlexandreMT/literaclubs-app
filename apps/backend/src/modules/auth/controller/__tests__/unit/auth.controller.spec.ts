@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -14,6 +15,7 @@ import { Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { BcryptPasswordCrypto } from '../../../provider/bcrypt-password-crypto.provider';
 import { PasswordPrisma } from '../../../provider/password.prisma';
+import { ProfilePrisma } from '../../../provider/profile.prisma';
 import { UserPrisma } from '../../../provider/user.prisma';
 import { AuthController } from '../../auth.controller';
 
@@ -34,6 +36,7 @@ describe('AuthController', () => {
     controller = new AuthController(
       {} as UserPrisma,
       {} as PasswordPrisma,
+      {} as ProfilePrisma,
       {} as BcryptPasswordCrypto,
       {} as PrismaService,
       { sign } as unknown as JwtService,
@@ -73,6 +76,15 @@ describe('AuthController', () => {
       .mockResolvedValue(Result.fail(SignInErrors.INVALID_CREDENTIALS));
     await expect(controller.signIn(CREDENTIALS)).rejects.toBeInstanceOf(
       UnauthorizedException,
+    );
+  });
+
+  test('signIn maps PROFILE_MISSING to 500', async () => {
+    jest
+      .spyOn(SignIn.prototype, 'execute')
+      .mockResolvedValue(Result.fail(SignInErrors.PROFILE_MISSING));
+    await expect(controller.signIn(CREDENTIALS)).rejects.toBeInstanceOf(
+      InternalServerErrorException,
     );
   });
 

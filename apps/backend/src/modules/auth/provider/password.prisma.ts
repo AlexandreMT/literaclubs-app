@@ -8,11 +8,18 @@ import {
 
 interface PasswordRow {
   id: string;
+  userId: string;
   value: string;
+  createdAt: Date;
 }
 
 function toDomain(row: PasswordRow): Result<Password> {
-  return Password.tryCreate({ id: row.id, value: row.value });
+  return Password.tryCreate({
+    id: row.id,
+    userId: row.userId,
+    value: row.value,
+    createdAt: row.createdAt,
+  });
 }
 
 @Injectable()
@@ -28,15 +35,20 @@ export class PasswordPrisma implements PasswordRepository {
       this.prisma.client;
     return Result.tryAsync(async () => {
       await client.password.create({
-        data: { id: password.id, value: password.value },
+        data: {
+          id: password.id,
+          userId: password.userId,
+          value: password.value,
+        },
       });
     });
   }
 
-  async findById(id: string): Promise<Result<Password | null>> {
+  async findCurrentByUserId(userId: string): Promise<Result<Password | null>> {
     return Result.tryAsync(async () => {
-      const row = await this.prisma.client.password.findUnique({
-        where: { id },
+      const row = await this.prisma.client.password.findFirst({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
       });
       return row ? toDomain(row) : Result.ok(null);
     });

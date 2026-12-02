@@ -9,18 +9,11 @@ import {
 
 interface UserRow {
   id: string;
-  name: string;
   email: string;
-  avatarUrl: string | null;
 }
 
 function toDomain(row: UserRow): Result<User> {
-  return User.tryCreate({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    avatarUrl: row.avatarUrl ?? undefined,
-  });
+  return User.tryCreate({ id: row.id, email: row.email });
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -41,12 +34,7 @@ export class UserPrisma implements UserRepository {
     return Result.tryAsync(async () => {
       try {
         await client.user.create({
-          data: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            avatarUrl: user.avatarUrl ?? null,
-          },
+          data: { id: user.id, email: user.email },
         });
         return Result.ok();
       } catch (error: unknown) {

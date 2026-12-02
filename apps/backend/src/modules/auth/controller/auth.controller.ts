@@ -5,6 +5,7 @@ import {
   ConflictException,
   Controller,
   HttpCode,
+  InternalServerErrorException,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -31,6 +32,7 @@ import { ApiErrorResponse } from '../../../shared/errors';
 import { JwtPayload } from '../../../shared/types/jwt-payload.type';
 import { BcryptPasswordCrypto } from '../provider/bcrypt-password-crypto.provider';
 import { PasswordPrisma } from '../provider/password.prisma';
+import { ProfilePrisma } from '../provider/profile.prisma';
 import { UserPrisma } from '../provider/user.prisma';
 import { SignInBody, SignUpBody } from './auth.request';
 import { SignInResponse, UserResponse } from './auth.response';
@@ -41,6 +43,7 @@ export class AuthController {
   constructor(
     private readonly userPrisma: UserPrisma,
     private readonly passwordPrisma: PasswordPrisma,
+    private readonly profilePrisma: ProfilePrisma,
     private readonly passwordCrypto: BcryptPasswordCrypto,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
@@ -70,6 +73,7 @@ export class AuthController {
     const result = await new CreateUser(
       this.userPrisma,
       this.passwordPrisma,
+      this.profilePrisma,
       this.passwordCrypto,
       this.prisma,
     ).execute({
@@ -111,6 +115,7 @@ export class AuthController {
     const result = await new SignIn(
       this.userPrisma,
       this.passwordPrisma,
+      this.profilePrisma,
       this.passwordCrypto,
     ).execute({
       email: body?.email,
@@ -120,6 +125,9 @@ export class AuthController {
       const errors = result.errors ?? [];
       if (errors.includes(SignInErrors.INVALID_CREDENTIALS)) {
         throw new UnauthorizedException(SignInErrors.INVALID_CREDENTIALS);
+      }
+      if (errors.includes(SignInErrors.PROFILE_MISSING)) {
+        throw new InternalServerErrorException();
       }
       throw new BadRequestException(errors);
     }

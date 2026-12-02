@@ -1,22 +1,33 @@
 model User {
-  id        String    @id
-  name      String
-  email     String    @unique
-  avatarUrl String?   @map("avatar_url")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
-  password  Password?
+  id        String     @id
+  email     String     @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  deletedAt DateTime?  @map("deleted_at")
+  passwords Password[]
+  profile   Profile?
 
   @@map("user")
 }
 
 model Password {
   id        String   @id
+  userId    String   @map("user_id")
   value     String
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("password")
+}
+
+model Profile {
+  id        String   @id
+  name      String
+  avatarUrl String?  @map("avatar_url")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   user      User     @relation(fields: [id], references: [id], onDelete: Cascade)
 
-  @@map("password")
+  @@map("profile")
 }

@@ -50,6 +50,15 @@ describe('AuthController (e2e)', () => {
     expect(res.body).toMatchObject({ name: 'Ana Souza', email });
     expect(res.body.id).toEqual(expect.any(String));
     expect(res.body).not.toHaveProperty('password');
+    const profile = await prisma.client.profile.findUnique({
+      where: { id: res.body.id },
+    });
+    expect(profile?.name).toBe('Ana Souza');
+    const passwords = await prisma.client.password.findMany({
+      where: { userId: res.body.id },
+    });
+    expect(passwords).toHaveLength(1);
+    expect(passwords[0].id).not.toBe(res.body.id);
   });
 
   test('sign-up with the same email in another case answers 409 EMAIL_ALREADY_IN_USE', async () => {
