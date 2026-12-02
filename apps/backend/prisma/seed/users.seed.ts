@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Password, User } from '@literaclubs/auth';
+import { Password, Profile, User } from '@literaclubs/auth';
+import { Id } from '@literaclubs/shared';
 import { PrismaClient } from '@prisma/client';
 import { BcryptPasswordCrypto } from '../../src/modules/auth/provider/bcrypt-password-crypto.provider';
 
@@ -13,27 +14,34 @@ export function loadUserSeedRows(): UserSeedRow[] {
   return JSON.parse(content) as UserSeedRow[];
 }
 
-export function toUsers(rows: UserSeedRow[]): User[] {
-  const users: User[] = [];
+export type UserSeed = { user: User; profile: Profile };
+
+export function toUserSeeds(rows: UserSeedRow[]): UserSeed[] {
+  const seeds: UserSeed[] = [];
   const refused: string[] = [];
 
   for (const row of rows) {
-    const result = User.tryCreate(row);
-    if (result.isFailure) {
-      refused.push(`${row.email}: ${result.errors.join(', ')}`);
+    const user = User.tryCreate({ id: row.id, email: row.email });
+    const profile = Profile.tryCreate({ id: row.id, name: row.name });
+    const errors = [
+      ...(user.isFailure ? user.errors : []),
+      ...(profile.isFailure ? profile.errors : []),
+    ];
+    if (errors.length > 0) {
+      refused.push(`${row.email}: ${errors.join(', ')}`);
     } else {
-      users.push(result.instance);
+      seeds.push({ user: user.instance, profile: profile.instance });
     }
   }
 
   if (refused.length > 0) {
     throw new Error(`Invalid user seed rows:\n${refused.join('\n')}`);
   }
-  return users;
+  return seeds;
 }
 
 export async function seedUsers(prisma: PrismaClient): Promise<void> {
-  const users = toUsers(loadUserSeedRows());
+  const seeds = toUserSeeds(loadUserSeedRows());
 
   const hashed = await new BcryptPasswordCrypto().hash(SEED_PASSWORD);
   if (hashed.isFailure) {
@@ -42,18 +50,32 @@ export async function seedUsers(prisma: PrismaClient): Promise<void> {
     );
   }
 
-  for (const user of users) {
-    const password = Password.create({ id: user.id, value: hashed.instance });
+  for (const { user, profile } of seeds) {
+    const password = Password.create({
+      id: Id.createUUID(),
+      userId: user.id,
+      value: hashed.instance,
+    });
 
-    await prisma.user.upsert({
-      where: { id: user.id },
-      create: { id: user.id, name: user.name, email: user.email },
-      update: { name: user.name, email: user.email },
-    });
-    await prisma.password.upsert({
-      where: { id: user.id },
-      create: { id: password.id, value: password.value },
-      update: { value: password.value },
-    });
+    await prisma.$transaction([
+      prisma.user.upsert({
+        where: { id: user.id },
+        create: { id: user.id, email: user.email },
+        update: { email: user.email },
+      }),
+      prisma.profile.upsert({
+        where: { id: profile.id },
+        create: { id: profile.id, name: profile.name },
+        update: { name: profile.name },
+      }),
+      prisma.password.deleteMany({ where: { userId: user.id } }),
+      prisma.password.create({
+        data: {
+          id: password.id,
+          userId: password.userId,
+          value: password.value,
+        },
+      }),
+    ]);
   }
 }
