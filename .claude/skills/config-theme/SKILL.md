@@ -7,7 +7,7 @@ description: Use when writing the frontend theme (colors, fonts, radius, dark or
 
 ## Overview
 
-The target is fixed, the source is not. Every theme fills the same contract (`references/theme-contract.md`): `mode` (`dark` or `light`), `fonts.sans`/`fonts.mono`, `radius` and 32 color tokens. `scripts/apply-theme.mjs` turns a theme file in that shape into:
+The target is fixed, the source is not. Every theme fills the same contract (`references/theme-contract.md`): `mode` (`dark` or `light`), `fonts.sans`/`fonts.mono` (plus optional `fonts.display`), `radius` and 32 color tokens. `scripts/apply-theme.mjs` turns a theme file in that shape into:
 
 - the block between `/* theme:start */` and `/* theme:end */` in `<frontendAppPath>/src/app/globals.css` (inserted right after `@import "tailwindcss";` when the markers are missing);
 - `<frontendAppPath>/src/app/theme.ts` (`next/font/google` loaders and `themeClassName`, used by the root layout on `<html>`).
@@ -48,7 +48,7 @@ node .claude/skills/config-theme/scripts/apply-theme.mjs --theme .claude/skills/
    - a URL: the browser (computed styles of the body, buttons, cards, inputs, menus);
    - screenshots or images: read the image and sample the colors you see;
    - anything else described in text: ask the user only for what you cannot find.
-3. **Fill the contract.** Write `.claude/skills/.env/theme.json` in the shape of `references/theme-contract.md`: pick `mode` from the source's page background, map each source color to the token whose role matches (surfaces, text on them, primary action, borders, focus ring, chart series, side panel), keep each `<token>`/`<token>-foreground` pair readable, and use Google Fonts families for `fonts`. Prefer variable fonts; for a family that is not variable, list the weights the source uses in `fonts.sansWeights` / `fonts.monoWeights` (for example `["400", "700"]`), or `next build` fails. Leave out what the source does not give you: the script keeps the default and lists it.
+3. **Fill the contract.** Write `.claude/skills/.env/theme.json` in the shape of `references/theme-contract.md`: pick `mode` from the source's page background, map each source color to the token whose role matches (surfaces, text on them, primary action, borders, focus ring, chart series, side panel), keep each `<token>`/`<token>-foreground` pair readable, and use Google Fonts families for `fonts`. Prefer variable fonts; for a family that is not variable, list the weights the source uses in `fonts.sansWeights` / `fonts.monoWeights` (for example `["400", "700"]`), or `next build` fails. `fonts.display` is optional (headings font); each role also accepts `<role>Styles` (`"normal"`/`"italic"`) and `<role>Axes` (such as `["opsz"]`). Leave out what the source does not give you: the script keeps the default and lists it.
 4. **Apply:**
 
    Write the source description (where the style came from, with the `.docs/design-system/` path for a local source) with the Write tool to `.claude/skills/.env/theme-source.txt`, then run:
