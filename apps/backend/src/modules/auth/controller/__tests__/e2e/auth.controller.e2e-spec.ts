@@ -1,39 +1,99 @@
 import { INestApplication } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../../../../../app.module';
+import { PrismaService } from '../../../../../db/prisma.service';
 import { applyApiPrefix } from '../../../../../shared/http/api-prefix.config';
-import { JwtPayload } from '../../../../../shared/types/jwt-payload.type';
 
 // Routes answer under /api/v1, as in main.ts. Needs what the app needs to start: Postgres running and JWT_SECRET in .env.
+// Uses unique e-mails per run and deletes only the users it created (the password goes by cascade).
 describe('AuthController (e2e)', () => {
   let app: INestApplication<App>;
-  let token: string;
+  let prisma: PrismaService;
+  const created: string[] = [];
+  const run = Date.now();
+  const PASSWORD = '#Senha123';
 
-  beforeEach(async () => {
+  const emailFor = (name: string): string => {
+    const email = `e2e.${run}.${name}@exemplo.com`;
+    created.push(email);
+    return email;
+  };
+  const signUp = (body: object) => request(app.getHttpServer()).post('/api/v1/auth/sign-up').send(body);
+  const signIn = (body: object) => request(app.getHttpServer()).post('/api/v1/auth/sign-in').send(body);
+
+  beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication();
     applyApiPrefix(app);
     await app.init();
-    const payload: JwtPayload = { sub: 'e2e-user', name: 'E2E User', email: 'e2e@example.com' };
-    token = app.get(JwtService).sign(payload);
+    prisma = app.get(PrismaService);
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
+    await prisma.client.user.deleteMany({ where: { email: { in: created } } });
     await app.close();
   });
 
-  it('GET /api/v1/auth refuses a request without a token', () => {
-    return request(app.getHttpServer()).get('/api/v1/auth').expect(401);
+  test('sign-up answers 201 with the user, without the password', async () => {
+    const email = emailFor('created');
+    const res = await signUp({ name: 'Ana Souza', email: `  ${email.toUpperCase()} `, password: PASSWORD }).expect(201);
+    expect(res.body).toMatchObject({ name: 'Ana Souza', email });
+    expect(res.body.id).toEqual(expect.any(String));
+    expect(res.body).not.toHaveProperty('password');
   });
 
-  it('GET /api/v1/auth answers the example payload with a token', () => {
-    return request(app.getHttpServer())
-      .get('/api/v1/auth')
-      .set('Authorization', `Bearer ${token}`)
-      .expect(200)
-      .expect({ module: 'auth', message: 'auth endpoint is working' });
+  test('sign-up with the same email in another case answers 409 EMAIL_ALREADY_IN_USE', async () => {
+    const email = emailFor('case');
+    await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
+    const res = await signUp({ name: 'Ana Souza', email: email.toUpperCase(), password: PASSWORD }).expect(409);
+    expect(res.body.message).toContain('EMAIL_ALREADY_IN_USE');
+  });
+
+  test('sign-up with a weak password answers 400 WEAK_PASSWORD', async () => {
+    const res = await signUp({ name: 'Ana Souza', email: emailFor('weak'), password: 'abc' }).expect(400);
+    expect(JSON.stringify(res.body.message)).toContain('WEAK_PASSWORD');
+  });
+
+  test('sign-up with an empty body answers 400 with a translatable code', async () => {
+    const res = await signUp({}).expect(400);
+    expect(res.body.message).toContain('INVALID_EMAIL');
+  });
+
+  test('two simultaneous sign-ups with one email answer 201 and 409', async () => {
+    const same = { name: 'Ana Souza', email: emailFor('race'), password: PASSWORD };
+    const [a, b] = await Promise.all([signUp(same), signUp(same)]);
+    expect([a.status, b.status].sort((x, y) => x - y)).toEqual([201, 409]);
+    const conflict = a.status === 409 ? a : b;
+    expect(conflict.body.message).toContain('EMAIL_ALREADY_IN_USE');
+  });
+
+  test('sign-in answers 200 with a token that opens a protected route', async () => {
+    const email = emailFor('signin');
+    await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
+    const res = await signIn({ email: email.toUpperCase(), password: PASSWORD }).expect(200);
+    expect(res.body.user).toMatchObject({ name: 'Ana Souza', email });
+    await request(app.getHttpServer())
+      .get('/api/v1')
+      .set('Authorization', `Bearer ${res.body.accessToken}`)
+      .expect(200);
+  });
+
+  test('sign-in with a wrong password answers 401 INVALID_CREDENTIALS', async () => {
+    const email = emailFor('wrong');
+    await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
+    const res = await signIn({ email, password: '#Outra1234' }).expect(401);
+    expect(res.body.message).toContain('INVALID_CREDENTIALS');
+  });
+
+  test('sign-in with an unknown email answers the same 401 INVALID_CREDENTIALS', async () => {
+    const res = await signIn({ email: emailFor('unknown'), password: PASSWORD }).expect(401);
+    expect(res.body.message).toContain('INVALID_CREDENTIALS');
+  });
+
+  test('sign-in with an empty body answers 401 INVALID_CREDENTIALS', async () => {
+    const res = await signIn({}).expect(401);
+    expect(res.body.message).toContain('INVALID_CREDENTIALS');
   });
 });
