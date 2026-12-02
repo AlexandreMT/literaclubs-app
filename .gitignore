@@ -16,3 +16,4 @@ coverage/
 .claude/skills/.env/theme-source.txt
 .superpowers/
 *.tsbuildinfo
+.tmp

@@ -3,7 +3,7 @@ services:
   postgres:
     image: postgres:19-alpine
     container_name: literaclubs-postgres
-    restart: unless-stopped
+    restart: 'no'
     environment:
       POSTGRES_USER: docker
       POSTGRES_PASSWORD: docker

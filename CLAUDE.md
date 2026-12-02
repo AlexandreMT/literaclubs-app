@@ -24,7 +24,7 @@ This project never has a root `docs/` folder. Any skill or plugin whose default 
 
 ## Commands
 
-- `npm run dev`: starts Postgres via Docker and both apps
+- `npm run dev`: starts Postgres via Docker and both apps (`scripts/dev.mjs`); stopping it also stops and removes the Postgres container
 - `npm run build`
 - `npm run lint`
 - `npm test`
