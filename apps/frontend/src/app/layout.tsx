@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
+import { Toaster } from '@/shared/components/ui/toaster';
 import './globals.css';
 
 // The locale comes from the NEXT_LOCALE cookie, so routes render per request (blocking under Cache Components).
@@ -16,7 +17,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={await getLocale()} className={themeClassName}>
       <body className="antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <Toaster />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

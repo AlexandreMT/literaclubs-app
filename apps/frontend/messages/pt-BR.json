@@ -17,10 +17,34 @@
     "openDashboard": "Acessar o dashboard",
     "goToSignIn": "Ir para autenticação"
   },
-  "signIn": {
-    "title": "Autenticação",
-    "description": "Formulário de login em desenvolvimento.",
-    "goToDashboard": "Ir para o dashboard"
+  "auth": {
+    "tagline": "Leitura em companhia",
+    "tabsLabel": "Entrar ou criar conta",
+    "tabs": {
+      "signIn": "Entrar",
+      "signUp": "Criar conta"
+    },
+    "fields": {
+      "name": "Nome completo",
+      "email": "E-mail",
+      "password": "Senha"
+    },
+    "signIn": {
+      "title": "Que bom ter você de volta",
+      "description": "Entre para continuar de onde parou.",
+      "rememberMe": "Continuar conectado neste aparelho",
+      "submit": "Entrar",
+      "submitting": "Entrando...",
+      "welcome": "Bem-vindo de volta!",
+      "credentialsHint": "Confira os dois ou crie uma conta nova."
+    },
+    "signUp": {
+      "title": "Abra sua estante",
+      "description": "Só o essencial agora. O perfil você monta depois, com calma.",
+      "submit": "Criar conta",
+      "submitting": "Criando conta...",
+      "success": "Conta criada. Agora é só entrar."
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -152,6 +176,7 @@
     "DESCRIPTION_TOO_LONG": "A descrição está muito longa.",
     "DESCRIPTION_TOO_SHORT": "A descrição está muito curta.",
     "DURATION_NEGATIVE": "A duração não pode ser negativa.",
+    "EMAIL_ALREADY_IN_USE": "Este e-mail já tem uma conta.",
     "EMAIL_INVALID": "E-mail inválido.",
     "EMAIL_IS_REQUIRED": "Informe um e-mail.",
     "ENCRYPTED_PASSWORD_INVALID": "Senha criptografada inválida.",
@@ -160,6 +185,7 @@
     "ID_INVALID": "ID inválido. Verifique os dados e tente novamente.",
     "INVALID_ALIAS": "Alias inválido.",
     "INVALID_ARRAY": "O valor deve ser uma lista.",
+    "INVALID_CREDENTIALS": "E-mail ou senha não conferem.",
     "INVALID_DATE_ONLY": "Data inválida.",
     "INVALID_DAY_OF_MONTH": "Dia do mês inválido.",
     "INVALID_EMAIL": "E-mail inválido.",
