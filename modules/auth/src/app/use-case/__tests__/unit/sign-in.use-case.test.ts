@@ -1,3 +1,4 @@
+import { Result } from '@literaclubs/shared';
 import { CreateUser } from '../../create-user.use-case';
 import { SignIn, SignInErrors, SignInInput } from '../../sign-in.use-case';
 import { FakePasswordCrypto } from '../mock/fake-password-crypto.provider';
@@ -40,6 +41,10 @@ describe('SignIn', () => {
     [{ email: 'ana.souza@exemplo.com', password: '' }],
     [{ email: 'ana.souza@exemplo.com', password: undefined }],
     [{ email: undefined, password: undefined }],
+    [{ email: 'ana.souza@exemplo.com', password: 123 }],
+    [{ email: 'outra.pessoa@exemplo.com', password: 123 }],
+    [{ email: 'ana.souza@exemplo.com', password: {} }],
+    [{ email: 'ana.souza@exemplo.com', password: true }],
   ])('answers INVALID_CREDENTIALS for %o', async (input) => {
     const result = await signIn.execute(input as unknown as SignInInput);
     expect(result.errors).toEqual([SignInErrors.INVALID_CREDENTIALS]);
@@ -55,5 +60,24 @@ describe('SignIn', () => {
     const before = crypto.hashCalls + crypto.compareCalls;
     await signIn.execute({ email: 'outra.pessoa@exemplo.com', password: '#Senha123' });
     expect(crypto.hashCalls + crypto.compareCalls).toBe(before + 1);
+  });
+
+  test('spends one bcrypt operation when the email is known and the password is empty', async () => {
+    const before = crypto.hashCalls + crypto.compareCalls;
+    await signIn.execute({ email: INPUT.email, password: '' });
+    expect(crypto.hashCalls + crypto.compareCalls).toBe(before + 1);
+  });
+
+  test('spends one bcrypt operation when the user has no password row', async () => {
+    passwords.items.clear();
+    const before = crypto.hashCalls + crypto.compareCalls;
+    await signIn.execute({ email: INPUT.email, password: '#Senha123' });
+    expect(crypto.hashCalls + crypto.compareCalls).toBe(before + 1);
+  });
+
+  test('turns a compare failure into INVALID_CREDENTIALS', async () => {
+    crypto.compare = async () => Result.fail('data and hash must be strings');
+    const result = await signIn.execute({ email: INPUT.email, password: '#Senha123' });
+    expect(result.errors).toEqual([SignInErrors.INVALID_CREDENTIALS]);
   });
 });

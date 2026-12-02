@@ -9,10 +9,18 @@ export function assertLocalSeedTarget(env: NodeJS.ProcessEnv): void {
   }
 
   let hostname: string;
+  let params: URLSearchParams;
   try {
-    hostname = new URL(env.DATABASE_URL).hostname;
+    const url = new URL(env.DATABASE_URL);
+    hostname = url.hostname;
+    params = url.searchParams;
   } catch {
     throw new Error('The seed refuses an unparseable DATABASE_URL');
+  }
+
+  // pg honours ?host= and ?hostaddr= over the URL host, so they could point the seed elsewhere.
+  if (params.has('host') || params.has('hostaddr')) {
+    throw new Error('The seed refuses a DATABASE_URL with host or hostaddr query parameters');
   }
 
   if (!LOCAL_HOSTS.includes(hostname)) {

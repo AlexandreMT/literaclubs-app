@@ -51,6 +51,9 @@ describe('CreateUser', () => {
     [{ name: undefined }, 'NAME_TOO_SHORT'],
     [{ email: undefined }, 'INVALID_EMAIL'],
     [{ password: undefined }, 'WEAK_PASSWORD'],
+    [{ email: 123 }, 'INVALID_EMAIL'],
+    [{ name: 123 }, 'NAME_TOO_SHORT'],
+    [{ password: 123 }, 'WEAK_PASSWORD'],
   ])('fails %o with %s and saves nothing', async (override, code) => {
     const { users, passwords, useCase } = setup();
     const result = await useCase.execute({ ...INPUT, ...override } as unknown as CreateUserInput);

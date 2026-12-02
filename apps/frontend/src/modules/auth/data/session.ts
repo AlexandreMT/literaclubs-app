@@ -15,6 +15,8 @@ export async function getSessionUser(): Promise<AuthenticatedUser | null> {
 
 /** The raw JWT, only when `decodeSessionToken` accepts it. */
 export async function getSessionToken(): Promise<string | null> {
+  // Token expiry compares against the clock, which Cache Components only allows at request time.
+  await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   return token !== undefined && decodeSessionToken(token) !== null ? token : null;

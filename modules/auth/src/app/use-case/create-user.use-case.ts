@@ -44,8 +44,8 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     return this.toOutput(user.instance);
   }
 
-  private async ensureEmailAvailable(value?: string): Promise<Result<Email>> {
-    const email = Email.tryCreate(value ?? '');
+  private async ensureEmailAvailable(value?: unknown): Promise<Result<Email>> {
+    const email = Email.tryCreate(typeof value === 'string' ? value : '');
     if (email.isFailure) return Result.fail(email.errors!);
     const existing = await this.userRepository.findByEmail(email.instance.value);
     if (existing.isFailure) return Result.fail(existing.errors!);
@@ -53,12 +53,12 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     return email;
   }
 
-  private validateName(value?: string): Result<PersonName> {
-    return PersonName.tryCreate(value ?? '');
+  private validateName(value?: unknown): Result<PersonName> {
+    return PersonName.tryCreate(typeof value === 'string' ? value : '');
   }
 
-  private validatePassword(value?: string): Result<StrongPassword> {
-    return StrongPassword.tryCreate(value ?? '');
+  private validatePassword(value?: unknown): Result<StrongPassword> {
+    return StrongPassword.tryCreate(typeof value === 'string' ? value : '');
   }
 
   private hashPassword(password: StrongPassword): Promise<Result<string>> {

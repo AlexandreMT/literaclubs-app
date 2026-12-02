@@ -92,6 +92,13 @@ describe('AuthController (e2e)', () => {
     expect(res.body.message).toContain('INVALID_CREDENTIALS');
   });
 
+  test('sign-in with a known email and a non-string password answers 401 INVALID_CREDENTIALS', async () => {
+    const email = emailFor('numeric');
+    await signUp({ name: 'Ana Souza', email, password: PASSWORD }).expect(201);
+    const res = await signIn({ email, password: 123 }).expect(401);
+    expect(res.body.message).toContain('INVALID_CREDENTIALS');
+  });
+
   test('sign-in with an empty body answers 401 INVALID_CREDENTIALS', async () => {
     const res = await signIn({}).expect(401);
     expect(res.body.message).toContain('INVALID_CREDENTIALS');

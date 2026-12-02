@@ -19,39 +19,44 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
   ) {}
 
   async execute(input: SignInInput): Promise<Result<AuthenticatedUser>> {
-    const user = await this.loadUser(input.email, input.password);
+    const candidate = typeof input.password === 'string' ? input.password : '';
+    const user = await this.loadUser(input.email, candidate);
     if (user.isFailure) return Result.fail(user.errors!);
-    const password = await this.loadPassword(user.instance.id);
+    const password = await this.loadPassword(user.instance.id, candidate);
     if (password.isFailure) return Result.fail(password.errors!);
-    const matches = await this.ensurePasswordMatches(input.password, password.instance.value);
+    const matches = await this.ensurePasswordMatches(candidate, password.instance.value);
     if (matches.isFailure) return Result.fail(matches.errors!);
     return this.toOutput(user.instance);
   }
 
-  private async loadUser(email?: string, plain?: string): Promise<Result<User>> {
-    const parsed = Email.tryCreate(email ?? '');
+  private async loadUser(email: string | undefined, candidate: string): Promise<Result<User>> {
+    const parsed = Email.tryCreate(typeof email === 'string' ? email : '');
     const found = parsed.isFailure ? undefined : await this.userRepository.findByEmail(parsed.instance.value);
     if (found?.isFailure) return Result.fail(found.errors!);
     if (!found?.instance) {
       // Same bcrypt cost as a wrong password, so the response time does not reveal the email.
-      await this.passwordCrypto.hash(plain ?? '');
+      await this.passwordCrypto.hash(candidate);
       return Result.fail(SignInErrors.INVALID_CREDENTIALS);
     }
     return Result.ok(found.instance);
   }
 
-  private async loadPassword(id: string): Promise<Result<Password>> {
+  private async loadPassword(id: string, candidate: string): Promise<Result<Password>> {
     const found = await this.passwordRepository.findById(id);
     if (found.isFailure) return Result.fail(found.errors!);
-    if (!found.instance) return Result.fail(SignInErrors.INVALID_CREDENTIALS);
+    if (!found.instance) {
+      await this.passwordCrypto.hash(candidate);
+      return Result.fail(SignInErrors.INVALID_CREDENTIALS);
+    }
     return Result.ok(found.instance);
   }
 
-  private async ensurePasswordMatches(plain: string | undefined, hash: string): Promise<Result<void>> {
-    if (!plain) return Result.fail(SignInErrors.INVALID_CREDENTIALS);
-    const compared = await this.passwordCrypto.compare(plain, hash);
-    if (compared.isFailure) return Result.fail(compared.errors!);
-    if (!compared.instance) return Result.fail(SignInErrors.INVALID_CREDENTIALS);
+  private async ensurePasswordMatches(candidate: string, hash: string): Promise<Result<void>> {
+    // An empty candidate still pays for one compare, then fails; a compare failure never leaks its message.
+    const compared = await this.passwordCrypto.compare(candidate, hash);
+    if (compared.isFailure || !compared.instance || candidate === '') {
+      return Result.fail(SignInErrors.INVALID_CREDENTIALS);
+    }
     return Result.ok();
   }
 
