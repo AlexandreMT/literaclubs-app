@@ -105,6 +105,19 @@
     "localeSwitcher": {
       "label": "Idioma"
     },
+    "passwordInput": {
+      "show": "Mostrar senha",
+      "hide": "Ocultar senha"
+    },
+    "passwordRequirements": {
+      "minLength": "Pelo menos {min} caracteres",
+      "uppercase": "Uma letra maiúscula",
+      "lowercase": "Uma letra minúscula",
+      "number": "Um número",
+      "symbol": "Um símbolo",
+      "met": "atendido",
+      "unmet": "pendente"
+    },
     "orderableObjectList": {
       "empty": "Nenhum item adicionado.",
       "itemTitle": "Item {number}",
