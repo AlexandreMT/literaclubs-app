@@ -30,8 +30,6 @@
       "password": "Senha"
     },
     "signIn": {
-      "title": "Que bom ter você de volta",
-      "description": "Entre para continuar de onde parou.",
       "rememberMe": "Continuar conectado neste aparelho",
       "submit": "Entrar",
       "submitting": "Entrando...",
@@ -39,7 +37,7 @@
       "credentialsHint": "Confira os dois ou crie uma conta nova."
     },
     "signUp": {
-      "title": "Abra sua estante",
+      "title": "Abra sua <em>estante</em>",
       "description": "Só o essencial agora. O perfil você monta depois, com calma.",
       "submit": "Criar conta",
       "submitting": "Criando conta...",

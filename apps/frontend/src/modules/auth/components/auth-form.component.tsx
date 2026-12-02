@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@/shared/components/branding/app-logo.component';
-import { Card } from '@/shared/components/ui/card';
 import { LinkTabs } from '@/shared/components/ui/link-tabs.component';
 import { SignInForm } from './sign-in-form.component';
 import { SignUpForm } from './sign-up-form.component';
@@ -9,32 +8,33 @@ type AuthFormProps = { mode: 'sign-in' | 'sign-up'; defaultEmail?: string };
 
 export function AuthForm({ mode, defaultEmail }: AuthFormProps) {
   const t = useTranslations();
-  const key = mode === 'sign-in' ? 'auth.signIn' : 'auth.signUp';
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,color-mix(in_oklab,var(--primary)_16%,transparent),transparent_45%)]" />
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto w-full max-w-[26rem] px-4 pt-8 pb-14 md:pt-16 md:pb-20">
+        <div className="flex flex-col items-center">
+          <AppLogo size="lg" priority />
+          <p className="mt-1 text-center font-display text-base italic text-muted-foreground">{t('auth.tagline')}</p>
+        </div>
 
-      <div className="relative flex w-full max-w-md flex-col items-center gap-2">
-        <AppLogo size="lg" priority />
-        <p className="mb-4 text-sm text-muted-foreground">{t('auth.tagline')}</p>
-
-        <Card className="w-full border-border bg-card/80 p-6 backdrop-blur-xl sm:p-8">
-          <div className="space-y-6">
-            <LinkTabs
-              ariaLabel={t('auth.tabsLabel')}
-              items={[
-                { href: '/sign-in', label: t('auth.tabs.signIn') },
-                { href: '/sign-up', label: t('auth.tabs.signUp') },
-              ]}
-            />
-            <div className="space-y-1">
-              <h1 className="text-2xl font-semibold">{t(`${key}.title`)}</h1>
-              <p className="text-sm text-muted-foreground">{t(`${key}.description`)}</p>
-            </div>
+        <div className="surface-paper mt-7 rounded-sm px-6 pb-6">
+          <LinkTabs
+            ariaLabel={t('auth.tabsLabel')}
+            items={[
+              { href: '/sign-in', label: t('auth.tabs.signIn') },
+              { href: '/sign-up', label: t('auth.tabs.signUp') },
+            ]}
+          />
+          <div className="space-y-6 pt-6">
+            {mode === 'sign-up' ? (
+              <div>
+                <h1 className="text-2xl">{t.rich('auth.signUp.title', { em: (chunks) => <em>{chunks}</em> })}</h1>
+                <p className="mt-1.5 text-sm text-muted-foreground">{t('auth.signUp.description')}</p>
+              </div>
+            ) : null}
             {mode === 'sign-in' ? <SignInForm defaultEmail={defaultEmail} /> : <SignUpForm />}
           </div>
-        </Card>
+        </div>
       </div>
     </main>
   );

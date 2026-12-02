@@ -17,7 +17,7 @@ export function LinkTabs({ items, ariaLabel, className }: LinkTabsProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={ariaLabel} className={cn('flex h-10 w-full items-center rounded-md bg-muted p-1', className)}>
+    <nav aria-label={ariaLabel} className={cn('-mx-6 flex border-b px-4', className)}>
       {items.map(({ href, label }) => {
         const active = pathname === href;
         return (
@@ -26,8 +26,8 @@ export function LinkTabs({ items, ariaLabel, className }: LinkTabsProps) {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'inline-flex h-full flex-1 items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium text-muted-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              active && 'bg-card text-foreground shadow-sm',
+              '-mb-px flex-1 border-b-2 border-transparent py-3.5 text-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+              active && 'border-accent text-foreground',
             )}
           >
             {label}
