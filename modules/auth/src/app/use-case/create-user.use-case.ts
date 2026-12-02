@@ -1,6 +1,8 @@
-import { Email, PersonName, Result, StrongPassword, TransactionManager, UseCase } from '@literaclubs/shared';
+import { Email, Id, PersonName, Result, StrongPassword, TransactionManager, UseCase } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
-import { User, UserDTO, UserErrors, UserRepository } from '../../user';
+import { Profile, ProfileRepository } from '../../profile';
+import { User, UserErrors, UserRepository } from '../../user';
+import { AccountDTO } from '../dto';
 
 export const CreateUserErrors = {
   EMAIL_ALREADY_IN_USE: UserErrors.EMAIL_ALREADY_IN_USE,
@@ -14,12 +16,13 @@ export interface CreateUserInput {
   avatarUrl?: string;
 }
 
-export type CreateUserOutput = UserDTO;
+export type CreateUserOutput = AccountDTO;
 
 export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly passwordRepository: PasswordRepository,
+    private readonly profileRepository: ProfileRepository,
     private readonly passwordCrypto: PasswordCryptoProvider,
     private readonly transactionManager: TransactionManager,
   ) {}
@@ -38,10 +41,12 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     if (passwordEntity.isFailure) return Result.fail(passwordEntity.errors!);
     const user = this.buildUser(input);
     if (user.isFailure) return Result.fail(user.errors!);
+    const profile = this.buildProfile(input);
+    if (profile.isFailure) return Result.fail(profile.errors!);
 
-    const persisted = await this.persist(user.instance, passwordEntity.instance);
+    const persisted = await this.persist(user.instance, passwordEntity.instance, profile.instance);
     if (persisted.isFailure) return Result.fail(persisted.errors!);
-    return this.toOutput(user.instance);
+    return this.toOutput(user.instance, profile.instance);
   }
 
   private async ensureEmailAvailable(value?: unknown): Promise<Result<Email>> {
@@ -65,34 +70,34 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     return this.passwordCrypto.hash(password.value);
   }
 
-  private buildPassword(id: string, hash: string): Result<Password> {
-    return Password.tryCreate({ id, value: hash });
+  private buildPassword(userId: string, hash: string): Result<Password> {
+    return Password.tryCreate({ id: Id.createUUID(), userId, value: hash });
   }
 
   private buildUser(input: CreateUserInput): Result<User> {
-    return User.tryCreate({
-      id: input.id,
-      name: input.name,
-      email: input.email,
-      avatarUrl: input.avatarUrl,
-    });
+    return User.tryCreate({ id: input.id, email: input.email });
   }
 
-  private persist(user: User, password: Password): Promise<Result<void>> {
+  private buildProfile(input: CreateUserInput): Result<Profile> {
+    return Profile.tryCreate({ id: input.id, name: input.name, avatarUrl: input.avatarUrl });
+  }
+
+  private persist(user: User, password: Password, profile: Profile): Promise<Result<void>> {
     return Result.tryAsync(() =>
       this.transactionManager.runInTransaction(async (tx) => {
         (await this.userRepository.create(user, tx)).validator.throwsIfFailed();
         (await this.passwordRepository.create(password, tx)).validator.throwsIfFailed();
+        (await this.profileRepository.create(profile, tx)).validator.throwsIfFailed();
       }),
     );
   }
 
-  private toOutput(user: User): Result<CreateUserOutput> {
+  private toOutput(user: User, profile: Profile): Result<CreateUserOutput> {
     return Result.ok({
       id: user.id,
-      name: user.name,
+      name: profile.name,
       email: user.email,
-      avatarUrl: user.avatarUrl,
+      avatarUrl: profile.avatarUrl,
     });
   }
 }

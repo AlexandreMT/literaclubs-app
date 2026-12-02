@@ -13,8 +13,13 @@ export class InMemoryPasswordRepository implements PasswordRepository, Snapshott
     return Result.ok();
   }
 
-  async findById(id: string): Promise<Result<Password | null>> {
-    return Result.ok(this.items.get(id) ?? null);
+  async findCurrentByUserId(userId: string): Promise<Result<Password | null>> {
+    const owned = [...this.items.values()].filter((password) => password.userId === userId);
+    const current = owned.reduce<Password | null>(
+      (latest, password) => (!latest || password.createdAt > latest.createdAt ? password : latest),
+      null,
+    );
+    return Result.ok(current);
   }
 
   snapshot(): () => void {

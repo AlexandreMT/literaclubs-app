@@ -2,7 +2,7 @@ import 'server-only';
 
 import { redirect } from 'next/navigation';
 import type { AuthenticatedUser } from '@literaclubs/shared';
-import type { UserDTO } from '@literaclubs/auth';
+import type { AccountDTO } from '@literaclubs/auth';
 import { DEFAULT_API_ERROR, SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from './auth.constant';
 import { getSessionToken } from './session';
 
@@ -17,8 +17,8 @@ export async function signUpRequest(body: {
   name: string;
   email: string;
   password: string;
-}): Promise<ApiResult<UserDTO>> {
-  return postJson('/auth/sign-up', body, isUserDTO);
+}): Promise<ApiResult<AccountDTO>> {
+  return postJson('/auth/sign-up', body, isAccountDTO);
 }
 
 export async function signInRequest(body: { email: string; password: string }): Promise<ApiResult<SignInData>> {
@@ -101,7 +101,7 @@ function isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
   );
 }
 
-function isUserDTO(value: unknown): value is UserDTO {
+function isAccountDTO(value: unknown): value is AccountDTO {
   return isAuthenticatedUser(value) && (!('avatarUrl' in value) || typeof value.avatarUrl === 'string');
 }
 

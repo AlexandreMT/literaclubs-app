@@ -1,9 +1,11 @@
 import { AuthenticatedUser, Email, Result, UseCase } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
+import { Profile, ProfileRepository } from '../../profile';
 import { User, UserRepository } from '../../user';
 
 export const SignInErrors = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  PROFILE_MISSING: 'PROFILE_MISSING',
 } as const;
 
 export interface SignInInput {
@@ -15,6 +17,7 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly passwordRepository: PasswordRepository,
+    private readonly profileRepository: ProfileRepository,
     private readonly passwordCrypto: PasswordCryptoProvider,
   ) {}
 
@@ -26,7 +29,9 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
     if (password.isFailure) return Result.fail(password.errors!);
     const matches = await this.ensurePasswordMatches(candidate, password.instance.value);
     if (matches.isFailure) return Result.fail(matches.errors!);
-    return this.toOutput(user.instance);
+    const profile = await this.loadProfile(user.instance.id);
+    if (profile.isFailure) return Result.fail(profile.errors!);
+    return this.toOutput(user.instance, profile.instance);
   }
 
   private async loadUser(email: string | undefined, candidate: string): Promise<Result<User>> {
@@ -41,13 +46,20 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
     return Result.ok(found.instance);
   }
 
-  private async loadPassword(id: string, candidate: string): Promise<Result<Password>> {
-    const found = await this.passwordRepository.findById(id);
+  private async loadPassword(userId: string, candidate: string): Promise<Result<Password>> {
+    const found = await this.passwordRepository.findCurrentByUserId(userId);
     if (found.isFailure) return Result.fail(found.errors!);
     if (!found.instance) {
       await this.passwordCrypto.hash(candidate);
       return Result.fail(SignInErrors.INVALID_CREDENTIALS);
     }
+    return Result.ok(found.instance);
+  }
+
+  private async loadProfile(userId: string): Promise<Result<Profile>> {
+    const found = await this.profileRepository.findById(userId);
+    if (found.isFailure) return Result.fail(found.errors!);
+    if (!found.instance) return Result.fail(SignInErrors.PROFILE_MISSING);
     return Result.ok(found.instance);
   }
 
@@ -60,7 +72,7 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
     return Result.ok();
   }
 
-  private toOutput(user: User): Result<AuthenticatedUser> {
-    return Result.ok({ id: user.id, name: user.name, email: user.email });
+  private toOutput(user: User, profile: Profile): Result<AuthenticatedUser> {
+    return Result.ok({ id: user.id, name: profile.name, email: user.email });
   }
 }

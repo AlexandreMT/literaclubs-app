@@ -1,6 +1,7 @@
 import { CreateUser, CreateUserErrors, CreateUserInput } from '../../create-user.use-case';
 import { FakePasswordCrypto } from '../mock/fake-password-crypto.provider';
 import { InMemoryPasswordRepository } from '../mock/in-memory-password.repository';
+import { InMemoryProfileRepository } from '../mock/in-memory-profile.repository';
 import { InMemoryTransactionManager } from '../mock/in-memory-transaction.manager';
 import { InMemoryUserRepository } from '../mock/in-memory-user.repository';
 
@@ -14,14 +15,15 @@ const INPUT = {
 function setup() {
   const users = new InMemoryUserRepository();
   const passwords = new InMemoryPasswordRepository();
+  const profiles = new InMemoryProfileRepository();
   const crypto = new FakePasswordCrypto();
-  const tx = new InMemoryTransactionManager([users, passwords]);
-  return { users, passwords, crypto, useCase: new CreateUser(users, passwords, crypto, tx) };
+  const tx = new InMemoryTransactionManager([users, passwords, profiles]);
+  return { users, passwords, profiles, crypto, useCase: new CreateUser(users, passwords, profiles, crypto, tx) };
 }
 
 describe('CreateUser', () => {
-  test('creates the user and a hashed password with the same id', async () => {
-    const { users, passwords, useCase } = setup();
+  test('creates the user, a profile with the same id and a hashed password owned by the user', async () => {
+    const { users, passwords, profiles, useCase } = setup();
     const result = await useCase.execute({ ...INPUT, email: '  Ana.Souza@Exemplo.COM ' });
     expect(result.instance).toEqual({
       id: INPUT.id,
@@ -30,7 +32,12 @@ describe('CreateUser', () => {
       avatarUrl: undefined,
     });
     expect(users.items.get(INPUT.id)?.email).toBe('ana.souza@exemplo.com');
-    expect(passwords.items.get(INPUT.id)?.value).not.toBe('#Senha123');
+    expect(profiles.items.get(INPUT.id)?.name).toBe('Ana Souza');
+    const [password] = [...passwords.items.values()];
+    expect(passwords.items.size).toBe(1);
+    expect(password.id).not.toBe(INPUT.id);
+    expect(password.userId).toBe(INPUT.id);
+    expect(password.value).not.toBe('#Senha123');
   });
 
   test('refuses an email already in use, whatever its case', async () => {
@@ -55,10 +62,10 @@ describe('CreateUser', () => {
     [{ name: 123 }, 'NAME_TOO_SHORT'],
     [{ password: 123 }, 'WEAK_PASSWORD'],
   ])('fails %o with %s and saves nothing', async (override, code) => {
-    const { users, passwords, useCase } = setup();
+    const { users, passwords, profiles, useCase } = setup();
     const result = await useCase.execute({ ...INPUT, ...override } as unknown as CreateUserInput);
     expect(result.errors).toContain(code);
-    expect(users.items.size + passwords.items.size).toBe(0);
+    expect(users.items.size + passwords.items.size + profiles.items.size).toBe(0);
   });
 
   test('fails when hashing fails', async () => {
@@ -73,5 +80,12 @@ describe('CreateUser', () => {
     passwords.failOnCreate = 'DB_ERROR';
     expect((await useCase.execute(INPUT)).errors).toContain('DB_ERROR');
     expect(users.items.size).toBe(0);
+  });
+
+  test('leaves nothing behind when saving the profile fails', async () => {
+    const { users, passwords, profiles, useCase } = setup();
+    profiles.failOnCreate = 'DB_ERROR';
+    expect((await useCase.execute(INPUT)).errors).toContain('DB_ERROR');
+    expect(users.items.size + passwords.items.size + profiles.items.size).toBe(0);
   });
 });

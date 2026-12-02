@@ -1,4 +1,4 @@
-export type UserDTO = {
+export type AccountDTO = {
   id: string;
   name: string;
   email: string;

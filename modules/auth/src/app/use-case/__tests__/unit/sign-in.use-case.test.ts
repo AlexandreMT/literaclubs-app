@@ -1,8 +1,10 @@
 import { Result } from '@literaclubs/shared';
+import { Password } from '../../../../password';
 import { CreateUser } from '../../create-user.use-case';
 import { SignIn, SignInErrors, SignInInput } from '../../sign-in.use-case';
 import { FakePasswordCrypto } from '../mock/fake-password-crypto.provider';
 import { InMemoryPasswordRepository } from '../mock/in-memory-password.repository';
+import { InMemoryProfileRepository } from '../mock/in-memory-profile.repository';
 import { InMemoryTransactionManager } from '../mock/in-memory-transaction.manager';
 import { InMemoryUserRepository } from '../mock/in-memory-user.repository';
 
@@ -16,17 +18,19 @@ const INPUT = {
 describe('SignIn', () => {
   let users: InMemoryUserRepository;
   let passwords: InMemoryPasswordRepository;
+  let profiles: InMemoryProfileRepository;
   let crypto: FakePasswordCrypto;
   let signIn: SignIn;
 
   beforeEach(async () => {
     users = new InMemoryUserRepository();
     passwords = new InMemoryPasswordRepository();
+    profiles = new InMemoryProfileRepository();
     crypto = new FakePasswordCrypto();
-    const tx = new InMemoryTransactionManager([users, passwords]);
-    const created = await new CreateUser(users, passwords, crypto, tx).execute(INPUT);
+    const tx = new InMemoryTransactionManager([users, passwords, profiles]);
+    const created = await new CreateUser(users, passwords, profiles, crypto, tx).execute(INPUT);
     expect(created.isFailure).toBe(false);
-    signIn = new SignIn(users, passwords, crypto);
+    signIn = new SignIn(users, passwords, profiles, crypto);
   });
 
   test('answers the authenticated user for the right password, whatever the email case', async () => {
@@ -79,5 +83,28 @@ describe('SignIn', () => {
     crypto.compare = async () => Result.fail('data and hash must be strings');
     const result = await signIn.execute({ email: INPUT.email, password: '#Senha123' });
     expect(result.errors).toEqual([SignInErrors.INVALID_CREDENTIALS]);
+  });
+
+  test('uses the most recent password and refuses the older one', async () => {
+    const hash = (await crypto.hash('#Nova1234')).instance;
+    await passwords.create(
+      Password.create({
+        id: 'b5d2f1c3-5e6a-4f7b-9c8d-0e1f2a3b4c5d',
+        userId: INPUT.id,
+        value: hash,
+        createdAt: new Date(Date.now() + 60_000),
+      }),
+    );
+    expect((await signIn.execute({ email: INPUT.email, password: '#Senha123' })).errors).toEqual([
+      SignInErrors.INVALID_CREDENTIALS,
+    ]);
+    expect((await signIn.execute({ email: INPUT.email, password: '#Nova1234' })).instance?.name).toBe('Ana Souza');
+  });
+
+  test('answers PROFILE_MISSING, not INVALID_CREDENTIALS, when the profile row is gone', async () => {
+    profiles.items.clear();
+    expect((await signIn.execute({ email: INPUT.email, password: '#Senha123' })).errors).toEqual([
+      SignInErrors.PROFILE_MISSING,
+    ]);
   });
 });
