@@ -6,8 +6,7 @@ import { SharedModule } from './shared/shared.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
-  imports: [
-    AuthModule,SharedModule, DbModule],
+  imports: [AuthModule, SharedModule, DbModule],
   controllers: [AppController],
   providers: [AppService],
 })

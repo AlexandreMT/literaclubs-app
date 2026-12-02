@@ -1,2 +1,22 @@
-// Prisma models for module: auth
-// Add concrete models for this module below.
+model User {
+  id        String    @id
+  name      String
+  email     String    @unique
+  avatarUrl String?   @map("avatar_url")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  password  Password?
+
+  @@map("user")
+}
+
+model Password {
+  id        String   @id
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@map("password")
+}
