@@ -22,10 +22,10 @@ A nearby token stands in for the wine color, and the kit's pill tabs stay.
 
 ## Correct
 
-The guide token is used, and the tabs are the underlined ones from the mockup.
+The heading's `<em>` takes the wine color from the base rule (`h1 em, h2 em` in `globals.css`), and the tabs are the underlined ones from the mockup.
 
 ```tsx
-<h1 className="text-wine">Entrar</h1>
+<h1>Abra sua <em>estante</em></h1>
 <LinkTabs ariaLabel={t('tabs')} items={[{ href: '/sign-in', label: t('signIn') }]} />
 ```
 

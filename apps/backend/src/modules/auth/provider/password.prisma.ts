@@ -39,6 +39,7 @@ export class PasswordPrisma implements PasswordRepository {
           id: password.id,
           userId: password.userId,
           value: password.value,
+          createdAt: password.createdAt,
         },
       });
     });

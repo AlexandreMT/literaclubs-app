@@ -6,6 +6,7 @@ import {
   Controller,
   HttpCode,
   InternalServerErrorException,
+  Logger,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -40,6 +41,8 @@ import { SignInResponse, UserResponse } from './auth.response';
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly userPrisma: UserPrisma,
     private readonly passwordPrisma: PasswordPrisma,
@@ -127,6 +130,9 @@ export class AuthController {
         throw new UnauthorizedException(SignInErrors.INVALID_CREDENTIALS);
       }
       if (errors.includes(SignInErrors.PROFILE_MISSING)) {
+        this.logger.error(
+          'Sign-in found no profile for an existing user (PROFILE_MISSING)',
+        );
         throw new InternalServerErrorException();
       }
       throw new BadRequestException(errors);

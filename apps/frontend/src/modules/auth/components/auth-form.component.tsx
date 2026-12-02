@@ -26,6 +26,7 @@ export function AuthForm({ mode, defaultEmail }: AuthFormProps) {
             ]}
           />
           <div className="space-y-6 pt-6">
+            {mode === 'sign-in' ? <h1 className="sr-only">{t('auth.tabs.signIn')}</h1> : null}
             {mode === 'sign-up' ? (
               <div>
                 <h1 className="text-2xl">{t.rich('auth.signUp.title', { em: (chunks) => <em>{chunks}</em> })}</h1>

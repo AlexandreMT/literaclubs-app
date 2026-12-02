@@ -63,7 +63,7 @@ Pairs `<token>` / `<token>-foreground` are a surface and the text drawn on it; k
 
 ## Fonts
 
-`theme.ts` loads both families with `variable: '--font-sans'` / `'--font-mono'` and `themeClassName` carries both `.variable` classes (plus `dark ` in dark mode). next/font declares the variables on `<html>` in plain, unlayered CSS; the `@theme inline` entries `--font-sans: var(--font-sans)` only make Tailwind's `font-sans`/`font-mono` utilities (and `font-display` with `fonts.display`, loaded with `variable: '--font-display'`) and its base font read them. Tailwind also emits that self-reference on `:root` inside `@layer theme`, but unlayered CSS wins the cascade over layered CSS, so the next/font value is the one used; without the class the variable falls back to the browser's default sans font.
+`theme.ts` loads the sans and mono families (plus the display family when the optional `display` role is set) with `variable: '--font-sans'` / `'--font-mono'` (and `'--font-display'`), and `themeClassName` carries their `.variable` classes (two or three) (plus `dark ` in dark mode). next/font declares the variables on `<html>` in plain, unlayered CSS; the `@theme inline` entries `--font-sans: var(--font-sans)` only make Tailwind's `font-sans`/`font-mono` utilities (and `font-display` with `fonts.display`, loaded with `variable: '--font-display'`) and its base font read them. Tailwind also emits that self-reference on `:root` inside `@layer theme`, but unlayered CSS wins the cascade over layered CSS, so the next/font value is the one used; without the class the variable falls back to the browser's default sans font.
 
 ## Adding a token
 
