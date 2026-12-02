@@ -3,3 +3,17 @@ import ptBR from '../../messages/pt-BR.json';
 export const MESSAGES = {
   'pt-BR': ptBR,
 };
+
+/**
+ * Top-level message groups that client components read through `useTranslations()`. Only these
+ * go to `NextIntlClientProvider`, so every RSC payload stops carrying the whole catalog.
+ * `errors`, `landing` and `metadata` stay out: server components read them with `getTranslations()`,
+ * and client code reads `errors` through `getErrorMessage` (`@/shared/i18n`), which imports `MESSAGES`.
+ * A client component that reads a new group needs it added here.
+ */
+export const CLIENT_MESSAGE_GROUPS = ['common', 'auth', 'dashboard', 'navigation', 'shell', 'components'] as const;
+
+export function pickClientMessages<T extends Record<string, unknown>>(messages: T): Partial<T> {
+  const entries = CLIENT_MESSAGE_GROUPS.filter((group) => group in messages).map((group) => [group, messages[group]]);
+  return Object.fromEntries(entries) as Partial<T>;
+}
