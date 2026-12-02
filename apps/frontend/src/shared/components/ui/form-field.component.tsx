@@ -15,29 +15,45 @@ type FormFieldProps = {
   labelAction?: ReactNode;
   hint?: ReactNode;
   error?: string;
+  labelVariant?: 'default' | 'overline';
+  hideErrorText?: boolean;
   className?: string;
   children: (control: FormFieldControlProps) => ReactNode;
 };
 
-export function FormField({ id, label, labelAction, hint, error, className, children }: FormFieldProps) {
+export function FormField({
+  id,
+  label,
+  labelAction,
+  hint,
+  error,
+  labelVariant = 'default',
+  hideErrorText = false,
+  className,
+  children,
+}: FormFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
+  const errorId = error && !hideErrorText ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
+  const overline = labelVariant === 'overline';
+
   return (
-    <div className={cn('space-y-1.5', className)}>
-      <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id}>{label}</Label>
+    <div className={cn(overline ? 'space-y-0' : 'space-y-1.5', className)}>
+      <div className={cn('flex items-center justify-between gap-2', overline && 'mb-2')}>
+        <Label htmlFor={id} className={cn(overline && 'overline! leading-normal text-muted-foreground')}>
+          {label}
+        </Label>
         {labelAction}
       </div>
       {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': describedBy })}
       {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <p id={hintId} className={cn('text-xs text-muted-foreground', overline && 'mt-1.5')}>
           {hint}
         </p>
       ) : null}
-      {error ? (
-        <FormErrorMessage>
+      {error && !hideErrorText ? (
+        <FormErrorMessage className={cn(overline && 'mt-1.5')}>
           <span id={errorId}>{error}</span>
         </FormErrorMessage>
       ) : null}

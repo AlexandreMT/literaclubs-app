@@ -129,7 +129,9 @@
     },
     "passwordInput": {
       "show": "Mostrar senha",
-      "hide": "Ocultar senha"
+      "hide": "Ocultar senha",
+      "showText": "Mostrar",
+      "hideText": "Ocultar"
     },
     "passwordRequirements": {
       "minLength": "Pelo menos {min} caracteres",
