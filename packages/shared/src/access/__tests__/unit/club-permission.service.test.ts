@@ -1,4 +1,4 @@
-import { CLUB_PERMISSIONS } from '../../permission.constant';
+import { CLUB_PERMISSIONS, type ClubPermission } from '../../permission.constant';
 import { clubPermissionsOf } from '../../club-permission.service';
 
 describe('clubPermissionsOf', () => {
@@ -12,5 +12,10 @@ describe('clubPermissionsOf', () => {
 
   test('member has none', () => {
     expect(clubPermissionsOf('member', [...CLUB_PERMISSIONS])).toEqual([]);
+  });
+
+  test('moderator ignores a stored key that is no longer in the catalog', () => {
+    const stale = 'club.renamed' as unknown as ClubPermission;
+    expect(clubPermissionsOf('moderator', [stale, 'club.members.approve'])).toEqual(['club.members.approve']);
   });
 });

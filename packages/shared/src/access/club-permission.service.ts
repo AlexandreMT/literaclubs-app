@@ -1,5 +1,5 @@
 import type { ClubRole } from './club-role.enum';
-import { permissionDefinitionOf, sortByCatalog } from './permission-catalog.service';
+import { isClubPermission, permissionDefinitionOf, sortByCatalog } from './permission-catalog.service';
 import { CLUB_PERMISSIONS, type ClubPermission } from './permission.constant';
 
 /** What a club role can do: the owner everything, a moderator only the delegable grants, a member nothing. */
