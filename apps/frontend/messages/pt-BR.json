@@ -168,6 +168,17 @@
       "goHome": "Ir para o início"
     }
   },
+  "notFound": {
+    "title": "Esta página não está na estante",
+    "description": "O endereço pode ter mudado, ou a página saiu de circulação.",
+    "home": "Voltar ao início"
+  },
+  "errorPage": {
+    "title": "Algo saiu do lugar",
+    "description": "A página não abriu desta vez. Tente de novo em instantes.",
+    "retry": "Tentar de novo",
+    "home": "Voltar ao início"
+  },
   "errors": {
     "ALIAS_INVALID": "Alias inválido.",
     "DAY_OF_MONTH_OUT_OF_RANGE": "O dia está fora do intervalo do mês.",

@@ -11,7 +11,15 @@ export const MESSAGES = {
  * and client code reads `errors` through `getErrorMessage` (`@/shared/i18n`), which imports `MESSAGES`.
  * A client component that reads a new group needs it added here.
  */
-export const CLIENT_MESSAGE_GROUPS = ['common', 'auth', 'dashboard', 'navigation', 'shell', 'components'] as const;
+export const CLIENT_MESSAGE_GROUPS = [
+  'common',
+  'auth',
+  'dashboard',
+  'navigation',
+  'shell',
+  'components',
+  'errorPage',
+] as const;
 
 export function pickClientMessages<T extends Record<string, unknown>>(messages: T): Partial<T> {
   const entries = CLIENT_MESSAGE_GROUPS.filter((group) => group in messages).map((group) => [group, messages[group]]);
