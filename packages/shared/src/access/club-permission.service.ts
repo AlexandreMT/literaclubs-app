@@ -6,5 +6,7 @@ import { CLUB_PERMISSIONS, type ClubPermission } from './permission.constant';
 export function clubPermissionsOf(role: ClubRole, moderatorGrants: readonly ClubPermission[]): ClubPermission[] {
   if (role === 'owner') return [...CLUB_PERMISSIONS];
   if (role === 'member') return [];
-  return sortByCatalog(moderatorGrants.filter((key) => permissionDefinitionOf(key).category === 'delegable'));
+  return sortByCatalog(
+    moderatorGrants.filter((key) => isClubPermission(key) && permissionDefinitionOf(key).category === 'delegable'),
+  );
 }
