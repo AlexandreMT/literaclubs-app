@@ -2,11 +2,12 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { assertLocalSeedTarget } from './seed-target.guard';
+import { seedAccess } from './access.seed';
 import { seedUsers } from './users.seed';
 
 type SeedTask = (prisma: PrismaClient) => Promise<void>;
 
-const seedTasks: SeedTask[] = [seedUsers];
+const seedTasks: SeedTask[] = [seedUsers, seedAccess];
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL ?? '',
