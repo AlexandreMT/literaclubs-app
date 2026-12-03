@@ -1,4 +1,4 @@
-import type { PlatformPermission } from '@literaclubs/shared';
+import { sortByCatalog, type PlatformPermission } from '@literaclubs/shared';
 import {
   BENEDITO,
   buildAccessScenario,
@@ -106,12 +106,46 @@ describe('AccessEffectCalculator', () => {
         .map((effect) => effect.accountId)
         .sort(),
     ).toEqual([CAIO, MARINA].sort());
-    expect(AccessEffectCalculator.confirmationFor(result).lost).toEqual(['data_requests.handle']);
+    expect(AccessEffectCalculator.confirmationFor(result)).toEqual({
+      required: true,
+      gained: [],
+      lost: ['data_requests.handle'],
+    });
     expect(result.find((effect) => effect.accountId === TOMAS)?.losses).toEqual([]);
   });
 
   test('adding a guarded permission to a role nobody has still asks for confirmation', () => {
     expect(AccessEffectCalculator.confirmationFor([], { added: ['audit.view'], removed: [] }).required).toBe(true);
+  });
+
+  test('removing a guarded permission from a role nobody has still asks for confirmation', () => {
+    expect(AccessEffectCalculator.confirmationFor([], { added: [], removed: ['audit.view'] })).toEqual({
+      required: true,
+      gained: [],
+      lost: ['audit.view'],
+    });
+  });
+
+  test('compare lists accounts ordered by id, including one that only exists after', () => {
+    const withNewHolder: AccessScenario = {
+      ...before,
+      assignments: [{ accountId: PAULO, roleId: MODERATOR_ROLE }, ...[...before.assignments].reverse()],
+    };
+    const result = AccessEffectCalculator.compare(
+      { ...before, assignments: [...before.assignments].reverse() },
+      withNewHolder,
+    );
+    const ids = result.map((effect) => effect.accountId);
+    expect(ids).toEqual([JOANA, LUIZA, ROSA, BENEDITO, CAIO, MARINA, TOMAS, HELENA, PAULO]);
+    expect(result[result.length - 1]).toMatchObject({ accountId: PAULO, before: [], losses: [] });
+    expect(result[result.length - 1]?.gains.length).toBeGreaterThan(0);
+  });
+
+  test('permissions held through two roles are de-duplicated and in catalog order', () => {
+    const { after: caioAfter } = effectOf(CAIO);
+    expect(new Set(caioAfter).size).toBe(caioAfter.length);
+    expect(caioAfter).toEqual(sortByCatalog(caioAfter));
+    expect(caioAfter).toEqual(expect.arrayContaining(AccessEffectCalculator.permissionsOf(before, MARINA)));
   });
 
   test('non-guarded changes need no confirmation', () => {
