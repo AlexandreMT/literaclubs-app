@@ -1,5 +1,6 @@
 import { Entity, EntityProps, Id, Result, sortByCatalog, type PlatformPermission } from '@literaclubs/shared';
 import { AccessErrors } from '../../access.errors';
+import type { RoleRefDTO } from '../dto';
 import { RoleDescription } from './role-description.vo';
 import { RoleName } from './role-name.vo';
 import { RolePolicy } from './role-policy.service';
@@ -60,16 +61,16 @@ export class Role extends Entity<Role, RoleProps> {
 
   static createTeamRole(input: {
     id: string;
-    name: string;
-    description: string;
+    name: unknown;
+    description: unknown;
     actorId: string;
     now: Date;
   }): Result<Role> {
     return Role.tryCreate({
       id: input.id,
       key: null,
-      name: input.name,
-      description: input.description,
+      name: textOf(input.name),
+      description: textOf(input.description),
       permissions: [],
       version: 1,
       updatedBy: input.actorId,
@@ -126,11 +127,19 @@ export class Role extends Entity<Role, RoleProps> {
     return this.props.key !== null;
   }
 
+  /** How the role is named to the outside: by ref, with its id, key and current name. */
+  toRef(): RoleRefDTO {
+    return { ref: this.ref, id: this.id, key: this.key, name: this.name };
+  }
+
+  /** The role as the draft would leave it, before anyone applies it: same version and author. */
+  withDraft(draft: RoleDraft): Result<Role> {
+    return this.cloneWith(Role.draftProps(draft));
+  }
+
   revise(draft: RoleDraft, actorId: string, now: Date): Result<Role> {
     return this.cloneWith({
-      name: textOf(draft.name),
-      description: textOf(draft.description),
-      permissions: draft.permissions as PlatformPermission[],
+      ...Role.draftProps(draft),
       version: this.version + 1,
       updatedBy: actorId,
       updatedAt: now,
@@ -150,5 +159,14 @@ export class Role extends Entity<Role, RoleProps> {
   softDelete(actorId: string, now: Date): Result<Role> {
     if (this.isSystem) return Result.fail(AccessErrors.SYSTEM_ROLE_NOT_DELETABLE);
     return this.cloneWith({ deletedAt: now, updatedBy: actorId, updatedAt: now });
+  }
+
+  // Non-string text becomes '' so the name and description VOs answer with their own codes.
+  private static draftProps(draft: RoleDraft): Partial<RoleProps> {
+    return {
+      name: textOf(draft.name),
+      description: textOf(draft.description),
+      permissions: draft.permissions as PlatformPermission[],
+    };
   }
 }

@@ -90,6 +90,34 @@ describe('Role', () => {
     expect(result.errors).toContain('ROLE_NAME_TOO_SHORT');
   });
 
+  test('withDraft applies and validates the draft but keeps the version and the author', () => {
+    const next = teamRole().withDraft({ name: 'Curadoria', description: 'Obras.', permissions: ['catalog.edit'] });
+    expect([next.instance.name, next.instance.permissions, next.instance.version, next.instance.updatedBy]).toEqual([
+      'Curadoria',
+      ['catalog.edit'],
+      1,
+      ACTOR,
+    ]);
+    expect(
+      teamRole().withDraft({ name: 'Curadoria', description: 'Obras.', permissions: 'catalog.edit' }).errors,
+    ).toEqual(['PERMISSION_UNKNOWN']);
+  });
+
+  test('a team role with non-text name or description fails with validation codes', () => {
+    const result = Role.createTeamRole({ id: ID, name: 42, description: null, actorId: ACTOR, now });
+    expect(result.errors).toEqual(['ROLE_NAME_TOO_SHORT', 'ROLE_DESCRIPTION_TOO_SHORT']);
+  });
+
+  test('toRef names a team role by id and a system role by key', () => {
+    expect(teamRole().toRef()).toEqual({ ref: ID, id: ID, key: null, name: 'Curadoria de catálogo' });
+    expect(Role.createSystemRole('moderator', { id: ID, now }).instance.toRef()).toEqual({
+      ref: 'moderator',
+      id: ID,
+      key: 'moderator',
+      name: 'Moderação',
+    });
+  });
+
   test('super admin cannot lose roles.manage through revise', () => {
     const result = Role.createSystemRole('super_admin', { id: ID, now }).instance.revise(
       { name: 'Super admin', description: 'x', permissions: ['metrics.view'] },
