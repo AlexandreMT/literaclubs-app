@@ -192,3 +192,25 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Sonner toast on the ink surface: its own description grey, hover fill and
+   dark focus ring assume a light toast. Selectors are one step more specific. */
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-description] {
+  color: color-mix(in oklab, var(--background) 80%, transparent);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  border-color: color-mix(in oklab, var(--background) 30%, var(--ink));
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true']:hover [data-close-button]:hover {
+  background: color-mix(in oklab, var(--background) 18%, var(--ink));
+  border-color: color-mix(in oklab, var(--background) 60%, var(--ink));
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-close-button]:focus-visible,
+[data-sonner-toaster] [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--background);
+  outline-offset: 2px;
+}

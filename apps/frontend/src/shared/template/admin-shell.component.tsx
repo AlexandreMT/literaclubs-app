@@ -90,7 +90,8 @@ export function AdminShell({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    aria-label={t('shell.userMenu')}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full p-1 transition-[opacity,background-color,color] duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {resolvedAvatarUrl ? (
                       <Image

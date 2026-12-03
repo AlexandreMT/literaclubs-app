@@ -112,6 +112,7 @@ export function ComposedBarLineChart<TData extends ChartDatum>({
           />
           <Legend
             verticalAlign="top"
+            formatter={(value) => <span className="text-muted-foreground">{value}</span>}
             height={32}
             wrapperStyle={{ fontSize: '12px', color: 'var(--muted-foreground)' }}
           />

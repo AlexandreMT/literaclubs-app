@@ -32,7 +32,7 @@ Origem: `literaclubs-estilo-completo/src/styles.css` (Tailwind v4, tokens oklch,
 - Tipografia: Fraunces 600 nos títulos (h1–h3, `letter-spacing: -0.02em`, classe `font-display`), Karla 400–700 no texto (`font-sans`, padrão do body).
 - Forma: `rounded-sm` (2px) em tudo, o visual "papel"; `rounded-full` só em avatar, barra de progresso, rádio, bolinha de status, switch, marcador de requisito de senha, ícone em círculo e botão de avatar. `--radius` continua 0.375rem no tema, mas os componentes usam `rounded-sm` explicitamente.
 - Superfícies: `surface-paper` (cartão + borda 1px + sombra de papel), `--shadow-lift` para elevação.
-- Detalhes: `overline` (11px, caixa alta, 0,18em, peso 700), `<em>` em vinho dentro de h1/h2, seleção de texto em vinho.
+- Detalhes: `overline-label` (11px, caixa alta, 0,18em, peso 700), `<em>` em vinho dentro de h1/h2, seleção de texto em vinho.
 
 ### Fontes
 
@@ -71,9 +71,9 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 
 - `--gradient-hero`: véu escuro sobre a foto da capa (78% → 45% → 88% de tinta).
 - `--shadow-paper`: linha de 1px + sombra suave (usado por `surface-paper`).
-- `--shadow-lift`: sombra mais profunda para elevação (menu, popover, toast, diálogo, sheet) e hover de cartão-link.
+- `--shadow-lift`: sombra mais profunda para elevação (menu, popover, toast, diálogo, sheet); o hover do cartão-link só o desloca, sem trocar a sombra.
 - `surface-paper`: fundo `card`, borda de 1px, `--shadow-paper`.
-- `overline`: 11px, maiúsculas, `letter-spacing: 0.18em`, peso 700.
+- `overline-label`: 11px, maiúsculas, `letter-spacing: 0.18em`, peso 700.
 - `::selection` em vinho com texto creme; `<em>` dentro de `h1`/`h2` fica vinho (ex.: `<h2>Leia <em>junto</em></h2>`).
 
 ### Padrões de uso (página inicial da origem)
@@ -83,7 +83,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 <img className="absolute inset-0 -z-10 h-full w-full object-cover" ... />
 <div className="absolute inset-0 -z-10" style={{ backgroundImage: "var(--gradient-hero)" }} aria-hidden />
 <div className="mx-auto max-w-6xl px-5 py-28 md:py-40">
-  <p className="overline text-accent">Leitura em companhia</p> {/* só sobre o hero escuro */}
+  <p className="overline-label text-accent">Leitura em companhia</p> {/* só sobre o hero escuro */}
   <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] text-background md:text-6xl">…</h1>
   <p className="mt-6 max-w-xl text-lg text-background/80">…</p>
 </div>
@@ -97,7 +97,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 
 {/* Card de clube */}
 <Link className="surface-paper group rounded-sm p-6 transition-transform hover:-translate-y-0.5">
-  <p className="overline text-muted-foreground">{club.genre}</p>
+  <p className="overline-label text-muted-foreground">{club.genre}</p>
   <h3 className="mt-3 font-display …">…</h3>
 </Link>
 ```

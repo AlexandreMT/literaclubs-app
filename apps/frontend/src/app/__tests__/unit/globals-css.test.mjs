@@ -99,3 +99,10 @@ test('disabled native controls and their labels do not', () => {
     assert.ok(cssRuleWith(css, s, 'cursor: not-allowed'), s);
   }
 });
+
+test('sonner toast gets readable description, close hover and visible focus on ink', () => {
+  assert.ok(cssRuleWith(source, "[data-sonner-toast][data-styled='true'] [data-description]", 'var(--background)'));
+  assert.ok(cssRuleWith(source, '[data-close-button]:hover', 'var(--ink)'));
+  assert.ok(cssRuleWith(source, '[data-close-button]:focus-visible', 'outline: 2px solid var(--background)'));
+  assert.ok(cssRuleWith(source, '[data-button]:focus-visible', 'outline-offset: 2px'));
+});

@@ -50,7 +50,8 @@
     "defaultUserName": "User",
     "avatarAlt": "Avatar of {name}",
     "profile": "Profile",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "userMenu": "User menu"
   },
   "components": {
     "appLogo": {

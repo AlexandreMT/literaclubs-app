@@ -7,7 +7,18 @@ paths:
 
 # Shared UI Follows the Guide's One Recipe
 
-Every component and screen uses the design system's single `lc-*` recipe, not shadcn defaults: `rounded-sm` corners (`rounded-full` only for circles such as avatars), `hover:opacity-90` on filled buttons, `hover:bg-muted` on outline, ghost and menu items (never `bg-accent`), the focus outline `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`, only `shadow-paper` and `shadow-lift`, headings from the base Fraunces rule, no gradients, and amber never as text on a light background. A component the guide does not draw applies the recipe and gets a line in `DESIGN.md`. `npm run lint` in `apps/frontend` enforces this through `scripts/check-design-recipe.mjs`; the only exemption is a `design-recipe-allow: <reason>` comment on the same line or the line before.
+Every component and screen uses the design system's single `lc-*` recipe, not shadcn defaults:
+
+- `rounded-sm` corners; `rounded-full` only for avatar, progress bar, radio, status dot, switch, password-rule marker, round icon and avatar button.
+- `hover:opacity-90` on filled buttons; `hover:bg-muted` on outline, ghost and menu items (never `bg-accent`).
+- Focus: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`.
+- Disabled: `disabled:opacity-60 disabled:cursor-not-allowed`; every clickable control has `cursor-pointer`.
+- Transition: `transition-[opacity,background-color,color] duration-150`.
+- Only `shadow-paper` and `shadow-lift`; headings from the base Fraunces rule; no gradients; amber never as text on a light background.
+- Numbers and dates go through the active locale's formatter, never a fixed locale or `toFixed` for display.
+- Theme tokens only: no hex, oklch or color-mix in `className`; a mix becomes a `@utility`.
+
+A component the guide does not draw applies the recipe and gets a line in `DESIGN.md`. `npm run lint` in `apps/frontend` enforces this through `scripts/check-design-recipe.mjs`; the only exemption is a `design-recipe-allow: <reason>` comment on the same line or the line before.
 
 ## Incorrect
 
@@ -29,6 +40,6 @@ The same elements on the recipe.
 
 ## Reference (example paths)
 
-- `apps/frontend/src/shared/components/ui/button.component.tsx`
+- `apps/frontend/src/shared/components/ui/button.tsx`
 - `apps/frontend/scripts/check-design-recipe.mjs`
 - `.docs/design-system/DESIGN.md`

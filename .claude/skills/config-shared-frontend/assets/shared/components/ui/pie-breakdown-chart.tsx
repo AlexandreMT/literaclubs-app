@@ -97,6 +97,7 @@ export function PieBreakdownChart({
           {showLegend ? (
             <Legend
               verticalAlign="bottom"
+              formatter={(value) => <span className="text-muted-foreground">{value}</span>}
               align="center"
               iconType="circle"
               wrapperStyle={{ fontSize: '12px', color: 'var(--muted-foreground)' }}

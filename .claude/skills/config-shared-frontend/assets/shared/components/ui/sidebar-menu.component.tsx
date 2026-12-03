@@ -39,8 +39,8 @@ export type SidebarMenuProps = {
 };
 
 const ITEM_BASE_CLASS =
-  'group relative box-border flex h-11 w-full max-w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-sm text-sidebar-foreground transition-[opacity,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const INACTIVE_CLASS = 'hover:bg-muted';
+  'group relative box-border flex h-11 w-full max-w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-sm transition-[opacity,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const INACTIVE_CLASS = 'text-sidebar-foreground hover:bg-muted';
 const COLLAPSED_CLASS = 'justify-center px-2';
 const ACTIVE_CLASS = 'bg-sidebar-accent font-medium text-foreground';
 const MENU_HEADER_HEIGHT_CLASS = 'h-16';

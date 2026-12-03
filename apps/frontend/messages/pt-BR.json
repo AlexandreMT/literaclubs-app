@@ -72,7 +72,8 @@
     "defaultUserName": "Usuário",
     "avatarAlt": "Avatar de {name}",
     "profile": "Perfil",
-    "logout": "Sair"
+    "logout": "Sair",
+    "userMenu": "Menu do usuário"
   },
   "components": {
     "appLogo": {

@@ -31,5 +31,5 @@ The `block` size gives the full width; the variant already carries the rest.
 
 ## Reference (example paths)
 
-- `apps/frontend/src/shared/components/ui/button.component.tsx`
-- `apps/frontend/src/app/(public)/sign-in/page.tsx`
+- `apps/frontend/src/shared/components/ui/button.tsx`
+- `apps/frontend/src/modules/auth/components/sign-in-form.component.tsx`

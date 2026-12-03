@@ -31,19 +31,19 @@ export function Calendar({ className, classNames, showOutsideDays = true, format
         caption_label: 'text-sm font-semibold',
         nav: 'flex items-center gap-1',
         button_previous:
-          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         button_next:
-          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         month_grid: 'w-full border-collapse space-y-1',
         weekdays: 'flex',
         weekday: 'w-9 text-[0.8rem] font-normal text-muted-foreground',
         week: 'mt-2 flex w-full',
         day: 'relative size-9 p-0 text-center text-sm',
         day_button:
-          'inline-flex size-9 items-center justify-center rounded-sm text-sm font-normal transition enabled:hover:bg-muted aria-selected:opacity-100',
+          'inline-flex size-9 items-center justify-center rounded-sm text-sm font-normal transition enabled:hover:not-aria-disabled:not-in-aria-selected:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         selected:
-          'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground',
-        today: 'font-semibold underline underline-offset-4',
+          '[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground',
+        today: '[&>button]:font-semibold [&>button]:underline [&>button]:underline-offset-4',
         outside: 'text-muted-foreground opacity-50',
         disabled: 'text-muted-foreground opacity-40',
         hidden: 'invisible',
