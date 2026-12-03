@@ -12,11 +12,11 @@ Web responsiva / PWA, sem app nativo no MVP. Trabalho principal da tela mais usa
 ## Público e voz
 
 Adultos (18+, idade autodeclarada), leitores no Brasil. Português do Brasil, linguagem neutra quanto a gênero ("pessoas usuárias", "autoria"). Tom acolhedor, literário, frases curtas e concretas ("Procurando nas estantes…", "Leitura em companhia").
-Formatos: datas 7 de agosto de 2026 ou 07/08, números com `toLocaleString("pt-BR")`, dinheiro R$ 45,00.
+Formatos: datas 7 de agosto de 2026 ou 07/08; números e dinheiro pelo formatador do idioma ativo (pt-BR hoje: 4,8 · R$ 45,00; en-US: 4.8 · $45.00).
 
 ## Clima
 
-Palavras: papel e tinta, editorial, acolhedor (assumed: vêm do código, não da pessoa).
+Palavras: papel e tinta, editorial, acolhedor.
 Nunca como:
 
 - SaaS genérico: degradês roxo/azul, cartões muito arredondados, ícones 3D, cara de painel de startup.
@@ -30,7 +30,7 @@ Origem: `literaclubs-estilo-completo/src/styles.css` (Tailwind v4, tokens oklch,
 
 - Logo: wordmark em Fraunces, "Litera" em tinta + "Clubs" em verde-musgo.
 - Tipografia: Fraunces 600 nos títulos (h1–h3, `letter-spacing: -0.02em`, classe `font-display`), Karla 400–700 no texto (`font-sans`, padrão do body).
-- Forma: `rounded-sm` (2px) é o padrão das telas, o visual "papel"; `--radius` 6px (0.375rem) só nos componentes shadcn.
+- Forma: `rounded-sm` (2px) em tudo, o visual "papel"; `rounded-full` só em avatar, barra de progresso, rádio, bolinha de status, switch, marcador de requisito de senha, ícone em círculo e botão de avatar. `--radius` continua 0.375rem no tema, mas os componentes usam `rounded-sm` explicitamente.
 - Superfícies: `surface-paper` (cartão + borda 1px + sombra de papel), `--shadow-lift` para elevação.
 - Detalhes: `overline` (11px, caixa alta, 0,18em, peso 700), `<em>` em vinho dentro de h1/h2, seleção de texto em vinho.
 
@@ -47,23 +47,23 @@ Origem: `literaclubs-estilo-completo/src/styles.css` (Tailwind v4, tokens oklch,
 
 ### Paleta (tema claro)
 
-| Token                  | oklch           | Hex aprox. | Uso                                         |
-| ---------------------- | --------------- | ---------- | ------------------------------------------- |
-| `background`           | 0.951 0.019 88  | `#f4eee1`  | Creme/papel, fundo geral                    |
-| `foreground` / `ink`   | 0.203 0.006 70  | `#191614`  | Tinta escura, texto                         |
-| `card` / `popover`     | 0.975 0.013 88  | `#faf6ed`  | Creme mais claro                            |
-| `primary` / `ring`     | 0.435 0.048 155 | `#3b5946`  | Verde-musgo (links, botão padrão)           |
-| `primary-foreground`   | 0.968 0.018 88  |            | Creme                                       |
-| `secondary`            | 0.915 0.025 85  |            | Bege                                        |
-| `secondary-foreground` | 0.283 0.02 120  |            | Verde-escuro                                |
-| `muted`                | 0.915 0.022 85  |            | Bege                                        |
-| `muted-foreground`     | 0.475 0.021 75  |            | Marrom-acinzentado                          |
-| `accent`               | 0.665 0.107 71  | `#bd8844`  | Âmbar/dourado (CTA principal, overlines)    |
-| `accent-foreground`    | 0.203 0.006 70  |            | Tinta                                       |
-| `wine`                 | 0.36 0.12 20    | `#6f1821`  | Vinho (seleção de texto, `<em>` em títulos) |
-| `wine-foreground`      | 0.968 0.018 88  |            | Creme                                       |
-| `destructive`          | 0.505 0.17 27   | `#b12d29`  | Vermelho                                    |
-| `border` / `input`     | 0.865 0.024 82  | `#dbd1c1`  | Bege médio                                  |
+| Token                  | oklch           | Hex aprox. | Uso                                                                                  |
+| ---------------------- | --------------- | ---------- | ------------------------------------------------------------------------------------ |
+| `background`           | 0.951 0.019 88  | `#f4eee1`  | Creme/papel, fundo geral                                                             |
+| `foreground` / `ink`   | 0.203 0.006 70  | `#191614`  | Tinta escura, texto                                                                  |
+| `card` / `popover`     | 0.975 0.013 88  | `#faf6ed`  | Creme mais claro                                                                     |
+| `primary` / `ring`     | 0.435 0.048 155 | `#3b5946`  | Verde-musgo (links, botão padrão)                                                    |
+| `primary-foreground`   | 0.968 0.018 88  |            | Creme                                                                                |
+| `secondary`            | 0.915 0.025 85  |            | Bege                                                                                 |
+| `secondary-foreground` | 0.283 0.02 120  |            | Verde-escuro                                                                         |
+| `muted`                | 0.915 0.022 85  |            | Bege                                                                                 |
+| `muted-foreground`     | 0.475 0.021 75  |            | Marrom-acinzentado                                                                   |
+| `accent`               | 0.665 0.107 71  | `#bd8844`  | Âmbar/dourado (fundo do CTA, aba ativa, barra de progresso; nunca texto sobre claro) |
+| `accent-foreground`    | 0.203 0.006 70  |            | Tinta                                                                                |
+| `wine`                 | 0.36 0.12 20    | `#6f1821`  | Vinho (seleção de texto, `<em>` em títulos)                                          |
+| `wine-foreground`      | 0.968 0.018 88  |            | Creme                                                                                |
+| `destructive`          | 0.505 0.17 27   | `#b12d29`  | Vermelho                                                                             |
+| `border` / `input`     | 0.865 0.024 82  | `#dbd1c1`  | Bege médio                                                                           |
 
 O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado à paleta.
 
@@ -71,7 +71,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 
 - `--gradient-hero`: véu escuro sobre a foto da capa (78% → 45% → 88% de tinta).
 - `--shadow-paper`: linha de 1px + sombra suave (usado por `surface-paper`).
-- `--shadow-lift`: sombra mais profunda para hover/elevação.
+- `--shadow-lift`: sombra mais profunda para elevação (menu, popover, toast, diálogo, sheet) e hover de cartão-link.
 - `surface-paper`: fundo `card`, borda de 1px, `--shadow-paper`.
 - `overline`: 11px, maiúsculas, `letter-spacing: 0.18em`, peso 700.
 - `::selection` em vinho com texto creme; `<em>` dentro de `h1`/`h2` fica vinho (ex.: `<h2>Leia <em>junto</em></h2>`).
@@ -83,7 +83,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 <img className="absolute inset-0 -z-10 h-full w-full object-cover" ... />
 <div className="absolute inset-0 -z-10" style={{ backgroundImage: "var(--gradient-hero)" }} aria-hidden />
 <div className="mx-auto max-w-6xl px-5 py-28 md:py-40">
-  <p className="overline text-accent">Leitura em companhia</p>
+  <p className="overline text-accent">Leitura em companhia</p> {/* só sobre o hero escuro */}
   <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] text-background md:text-6xl">…</h1>
   <p className="mt-6 max-w-xl text-lg text-background/80">…</p>
 </div>
@@ -104,7 +104,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 
 ## Referências
 
-Nenhuma ainda (ver Perguntas em aberto).
+O próprio design system em código, o guia em [`style-guide/`](style-guide/index.html), é a referência visual. Onde duas fontes discordam, vale: mockup da tela (`.docs/mockups/`), receita (`style-guide/assets/lc.css`), `shadcn.css`.
 
 ## Restrições
 
@@ -124,19 +124,24 @@ Nenhuma ainda (ver Perguntas em aberto).
 - 2026-11-17 — Estados que o código não define (foco visível, erro em campo, dica, `aria-pressed`/`role="tab"`) desenhados como "Proposto" no guia, sem mudar o código.
 - 2026-11-30 — `GUIA-DE-ESTILO.md` fundido neste arquivo; `design-sync.json` removido (o registro do craft-sync apontava para a origem Lovable, que não está no repositório, e repetia `tokens.css`); `explorations/` virou `.docs/mockups/`.
 
+- 2026-12-02 — Uma receita só, a do `lc-*`; do `shadcn.css` fica a estrutura dos componentes que o `lc-*` não cobre — coerência entre todos os componentes, em vez de dois sistemas (2px e 6–10px) lado a lado. Precedência: mockup, receita, `shadcn.css`. Escolha da pessoa.
+- 2026-12-02 — Raio: `rounded-sm` (2px) em tudo, `rounded-full` só nas formas redondas listadas em Forma. Fecha a pergunta "unificar em 2px?".
+- 2026-12-02 — Hover: preenchidos `hover:opacity-90`; outline, ghost, item de menu e opção de lista `hover:bg-muted`, nunca `bg-accent` (âmbar); link discreto, aba e chip só mudam a cor do texto; cartão-link `hover:-translate-y-0.5`.
+- 2026-12-02 — Foco visível: contorno de 2px em `--ring` a 2px de distância (abas: -2px); campos com `border-ring` e anel de 1px. Desabilitado: opacidade 60% e cursor `not-allowed`; cursor `pointer` em todo controle clicável.
+- 2026-12-02 — Campos: uma receita só (`bg-card`, borda `input`, foco `border-ring ring-1`, `aria-invalid` com borda `destructive`).
+- 2026-12-02 — Abas: o desenho sublinhado (`.lc-tab`) é o único para navegar entre vistas; o segmentado (`.lc-segment`, `aria-pressed`) continua, mas só para filtros e escolhas, não para abas; o pílula do shadcn sai. Escolha minha.
+- 2026-12-02 — Elevação e sobreposição: só `--shadow-paper` e `--shadow-lift`, sem `shadow-sm/md/lg` nem `inset-shadow`; véu de modal `foreground` a 40%; toast com fundo tinta, texto creme, 2px, sombra de elevação e ação sublinhada, sem as cores ricas do Sonner (o sentido vem do texto e do ícone); avisos em `Notice` com tons padrão, erro e aguarde.
+- 2026-12-02 — Referências visuais: o próprio design system (`style-guide/`, em código) é a referência.
+- 2026-12-02 — Palavras do clima (papel e tinta, editorial, acolhedor) confirmadas pela pessoa.
+- 2026-12-02 — Tema escuro: não há no MVP.
+- 2026-12-02 — Contraste do âmbar: âmbar nunca é texto sobre fundo claro (2,7:1, abaixo do AA); só fundo, borda ou texto sobre o hero escuro. Números de trilha, seções legais e selos usam `muted-foreground`. Não há âmbar escuro para texto.
+- 2026-12-02 — Tokens de gráfico (`--chart-*`) e de sidebar (`--sidebar-*`): já derivados da paleta; a pergunta saiu.
+- 2026-12-02 — Telas 404 e de erro: existem em pt-BR e seguem a receita (`not-found.tsx` e `error.tsx` do frontend); a pergunta sobre `__root.tsx` saiu, pois o arquivo era do Lovable e não existe aqui.
+- 2026-12-02 — Menu no celular: o painel já tem gaveta; o cabeçalho público, quando existir, terá menu no celular.
+- 2026-12-02 — Formato de números ("4,8"): sempre pelo formatador do idioma ativo, nunca locale fixo nem `toFixed` para exibir.
+- 2026-12-02 — Foto do hero: escolhida quando a home ganhar mockup; até lá não há hero.
+- 2026-12-02 — A receita é verificada por `scripts/check-design-recipe.mjs`, ligado ao `npm run lint`; a única isenção é o comentário `design-recipe-allow: <motivo>`.
+
 ## Perguntas em aberto
 
-- Referências visuais: nenhuma escolhida. Pedir 2–5 com o que pegar e o que evitar.
-- Tema escuro: criar um da marca ou não ter?
-- Contraste: o âmbar (`text-accent`) sobre o creme dá 2,7:1, abaixo do AA (4,5:1 texto, 3:1 texto grande). Hoje é usado em `overline` sobre creme e nos números das seções legais. Escurecer o âmbar para texto ou usá-lo só sobre fundo escuro?
-- Raio: as telas usam 2px e o shadcn usa 6px. Unificar em 2px?
-- Tokens de gráfico (`--chart-*`) e de sidebar (`--sidebar-*`) são os padrões do shadcn (laranja, azul-ardósia), fora da paleta. Adaptar?
-- Telas 404 e de erro em `__root.tsx` estão em inglês e com `rounded-md`; traduzir e alinhar.
-- Foto do hero (`hero-reading-community.jpg`) não veio na extração.
-- Foco visível: botões, abas, chips e cartões feitos à mão não têm estilo de foco. Adotar o proposto (contorno 2px em `--ring`)?
-- Campos: três receitas diferentes (fundo `bg-card`/`bg-background`, foco ausente/`border-ring`/`border-primary`). Unificar na primeira?
-- Três desenhos de abas (segmentado, sublinhado, Tabs do shadcn). Qual fica?
-- No shadcn, `outline` e `ghost` ficam âmbar no hover porque `--accent` é âmbar. Trocar o hover para `bg-muted`?
-- O cabeçalho esconde a navegação abaixo de 768px e não tem menu no celular.
-- A nota do anunciante usa ponto decimal ("4.8"); em pt-BR seria "4,8".
-- Palavras do clima marcadas como (assumed).
+Nenhuma no momento.

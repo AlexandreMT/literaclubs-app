@@ -64,10 +64,10 @@
       <div class="states" style="grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))">
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Vazio <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" placeholder="Ex.: Dom Casmurro"></div>
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Preenchido <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" value="Dom Casmurro"></div>
-        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Foco <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush is-focus" value="Dom Cas"></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Foco</span><input class="lc-input lc-input--flush is-focus" value="Dom Cas"></div>
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Desabilitado <span class="doc-pill doc-pill--code">No código</span></span><input class="lc-input lc-input--flush" value="Aberto a propostas" disabled></div>
-        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush is-invalid" value="12" aria-invalid="true"><p class="lc-error">A senha precisa de pelo menos 8 caracteres.</p></div>
-        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Com dica <span class="doc-pill doc-pill--proposed">Proposto</span></span><input class="lc-input lc-input--flush" placeholder="0,00"><p class="lc-hint">2% fica com a plataforma.</p></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro</span><input class="lc-input lc-input--flush is-invalid" value="12" aria-invalid="true"><p class="lc-error">A senha precisa de pelo menos 8 caracteres.</p></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Com dica</span><input class="lc-input lc-input--flush" placeholder="0,00"><p class="lc-hint">2% fica com a plataforma.</p></div>
       </div>
     </div>
     <p class="ex__caption">Desabilitado aparece no preço do marketplace quando o modo é "troca". Foco, erro e dica não existem no código: os erros hoje só aparecem em toast.</p>
@@ -110,7 +110,7 @@
     </table>
   </div>
   <div class="doc-callout doc-callout--warn">
-    <p><span class="doc-pill doc-pill--gap">Lacuna</span> <code>outline-none</code> com só a borda mudando de bege para verde é sutil demais para quem navega pelo teclado. O foco proposto soma um anel de 1px em <code>--ring</code> à borda.</p>
+    <p>Decisão (2026-12-02): todos os campos têm a mesma receita, <code>bg-card</code>, borda <code>border-ring</code> e anel de 1px em <code>--ring</code> no foco, <code>aria-invalid</code> com borda <code>--destructive</code> e desabilitado a 60%.</p>
   </div>
 </section>
 
@@ -128,7 +128,7 @@
         </div>
       </div>
     </div>
-    <p class="ex__caption">Perfil (idiomas), biblioteca ("na lista do ano") e edição de livro usam o checkbox nativo do navegador. O guia aplica <code>accent-color: var(--primary)</code> para pintá-lo de verde <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <p class="ex__caption">Perfil (idiomas), biblioteca ("na lista do ano") e edição de livro usam o checkbox nativo do navegador. O guia aplica <code>accent-color: var(--primary)</code> para pintá-lo de verde.</p>
     <script type="text/plain" class="ex__tw">
       <span className="overline text-muted-foreground">Idiomas de leitura</span>
       <div className="mt-2 flex flex-wrap gap-3 text-sm">

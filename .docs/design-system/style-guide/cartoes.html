@@ -50,7 +50,7 @@
         </a>
       </div>
     </div>
-    <p class="ex__caption">Na home, o título é h3 <code>text-xl</code>; na lista, h2 <code>text-2xl</code>. O foco visível do cartão é <span class="doc-pill doc-pill--proposed" data-doc-only>Proposto</span>.</p>
+    <p class="ex__caption">Na home, o título é h3 <code>text-xl</code>; na lista, h2 <code>text-2xl</code>. O foco visível do cartão é.</p>
     <script type="text/plain" class="ex__tw">
       <Link className="surface-paper group rounded-sm p-6 transition-transform hover:-translate-y-0.5">
         <p className="overline text-muted-foreground">{club.genre}</p>
@@ -92,7 +92,7 @@
         </div>
       </article>
     </div>
-    <p class="ex__caption">Sem avaliações, o metadado diz "sem avaliações". Troca ou preço zero vira "Aberto a propostas". A nota usa ponto (<code>toFixed(1)</code>) <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>: em pt-BR seria "4,8".</p>
+    <p class="ex__caption">Sem avaliações, o metadado diz "sem avaliações". Troca ou preço zero vira "Aberto a propostas". A nota sai do formatador do idioma ativo (pt-BR: "4,8"; en-US: "4.8"), nunca de <code>toFixed</code>.</p>
     <script type="text/plain" class="ex__tw">
       <article className="surface-paper rounded-sm p-6">
         <div className="flex items-center justify-between gap-4">
@@ -113,7 +113,7 @@
 
 <section class="doc-section">
   <h2 id="trilha">Item de trilha</h2>
-  <p>Módulos do clube, numerados em Fraunces âmbar com dois dígitos.</p>
+  <p>Módulos do clube, numerados em Fraunces cinza (<code>muted-foreground</code>) com dois dígitos.</p>
   <div class="ex">
     <div class="ex__head"><p class="ex__title">Trilha do clube</p><span class="doc-pill doc-pill--code">No código</span></div>
     <div class="ex__preview">
@@ -123,11 +123,11 @@
         <li class="surface-paper lc-step"><span class="lc-step__n">03</span><span><span class="lc-step__title">Encontro ao vivo com perguntas</span><span class="lc-meta">Live · quinta, 20h</span></span></li>
       </ol>
     </div>
-    <p class="ex__caption">O número em âmbar sobre creme tem 2,9:1 <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>. Passa como texto grande só se for maior que 24px; hoje é 18px.</p>
+    <p class="ex__caption">O número fica em <code>muted-foreground</code>: âmbar sobre creme dá 2,9:1, abaixo do AA, então o âmbar nunca é texto em fundo claro.</p>
     <script type="text/plain" class="ex__tw">
       <ol className="mt-4 space-y-3">
         <li className="surface-paper flex items-baseline gap-4 rounded-sm p-5">
-          <span className="font-display text-lg text-accent">01</span>
+          <span className="font-display text-lg text-muted-foreground">01</span>
           <span>
             <span className="block font-medium">{m.title}</span>
             <span className="text-xs text-muted-foreground">{m.kind}</span>

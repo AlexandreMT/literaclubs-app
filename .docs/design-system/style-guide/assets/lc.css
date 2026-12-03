@@ -3,7 +3,7 @@
  * Cada classe reproduz uma combinação de utilitários Tailwind que as telas do
  * projeto Lovable usam (ver a aba "Tailwind (Lovable)" em cada exemplo).
  * Nomes do código mantidos: .surface-paper e .overline.
- * Classes novas usam o prefixo .lc-. Estados marcados "PROPOSTO" não existem no código.
+ * Classes novas usam o prefixo .lc-. Foco, erro e dica de campo, e o desenho sublinhado das abas já são decisão e estão no código.
  * Depende de tokens.css.
  */
 
@@ -80,7 +80,7 @@ h1 em, h2 em { color: var(--wine); }
 .lc-btn--outline:hover, .lc-btn--outline.is-hover { background: var(--muted); }
 .lc-btn--on-dark:hover, .lc-btn--on-dark.is-hover { background: color-mix(in oklab, var(--background) 10%, transparent); }
 .lc-btn:disabled, .lc-btn.is-disabled { opacity: 0.6; cursor: not-allowed; }
-/* PROPOSTO: o código não define foco visível nos botões feitos à mão */
+/* Foco visível: contorno de 2px em --ring, a 2px de distância */
 .lc-btn:focus-visible, .lc-btn.is-focus { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* ============ Links ============ */
@@ -93,7 +93,7 @@ h1 em, h2 em { color: var(--wine); }
 }
 .lc-link--action:hover { color: var(--foreground); }
 .lc-link:focus-visible, .lc-link--quiet:focus-visible, .lc-link--action:focus-visible {
-  outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 1px;   /* PROPOSTO */
+  outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 1px;
 }
 
 /* ============ Campos ============ */
@@ -116,13 +116,12 @@ select.lc-input {
 .lc-input--lg { padding: 0.75rem 1rem; }                       /* busca de clubes */
 .lc-input--sm { margin-top: 0.25rem; padding: 0.375rem 0.5rem; font-size: var(--text-xs); line-height: var(--text-xs--lh); }
 .lc-input--flush { margin-top: 0; }
-/* No código: só a busca de clubes (focus:border-ring) e o marketplace (focus:border-primary)
-   mudam a borda no foco. PROPOSTO: o mesmo foco em todos os campos. */
+/* O mesmo foco em todos os campos: borda e anel de 1px em --ring */
 .lc-input:focus, .lc-input.is-focus { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
 .lc-input:disabled, .lc-input.is-disabled { opacity: 0.6; cursor: not-allowed; }
-.lc-input[aria-invalid="true"], .lc-input.is-invalid { border-color: var(--destructive); } /* PROPOSTO */
+.lc-input[aria-invalid="true"], .lc-input.is-invalid { border-color: var(--destructive); }
 .lc-hint { margin: 0.375rem 0 0; font-size: var(--text-xs); color: var(--muted-foreground); }
-.lc-error { margin: 0.375rem 0 0; font-size: var(--text-xs); color: var(--destructive); }  /* PROPOSTO */
+.lc-error { margin: 0.375rem 0 0; font-size: var(--text-xs); color: var(--destructive); }
 
 .lc-check { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--text-sm); cursor: pointer; }
 .lc-check input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--primary); }
@@ -137,7 +136,7 @@ select.lc-input {
 .lc-segment[aria-pressed="true"], .lc-segment[aria-selected="true"] {
   background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
 }
-.lc-segment:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } /* PROPOSTO */
+.lc-segment:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .lc-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border); }
 .lc-tab {
@@ -147,7 +146,7 @@ select.lc-input {
 }
 .lc-tab:hover, .lc-tab.is-hover { color: var(--foreground); }
 .lc-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--foreground); }
-.lc-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; } /* PROPOSTO */
+.lc-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 .lc-chip {
   display: inline-block; border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -170,14 +169,14 @@ select.lc-input {
 .lc-card--roomy { padding: 1.75rem; }
 .lc-card--link { display: block; color: inherit; text-decoration: none; transition: transform 150ms; }
 .lc-card--link:hover, .lc-card--link.is-hover { transform: translateY(-2px); }
-.lc-card--link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; } /* PROPOSTO */
+.lc-card--link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .lc-card__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 
 .lc-note { border-left: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 1.25rem; font-size: var(--text-sm); color: var(--muted-foreground); }
 
 .lc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .lc-step { display: flex; align-items: baseline; gap: 1rem; border-radius: var(--radius-sm); padding: 1.25rem; }
-.lc-step__n { font-family: var(--font-display); font-size: var(--text-lg); color: var(--accent); }
+.lc-step__n { font-family: var(--font-display); font-size: var(--text-lg); color: var(--muted-foreground); }
 .lc-step__title { display: block; font-weight: 500; }
 
 .lc-book {
@@ -236,7 +235,7 @@ select.lc-input {
 
 .lc-legal-section { border-radius: var(--radius-sm); padding: 1.5rem; }
 .lc-legal-section h2 { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl--lh); }
-.lc-legal-section h2 span { margin-right: 0.5rem; color: var(--accent); }
+.lc-legal-section h2 span { margin-right: 0.5rem; color: var(--muted-foreground); }
 .lc-legal-section__body { margin-top: 0.75rem; display: grid; gap: 0.75rem; font-size: var(--text-sm); line-height: 1.625; color: var(--muted-foreground); }
 .lc-legal-section__body p { margin: 0; }
 

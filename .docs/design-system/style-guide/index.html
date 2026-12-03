@@ -42,7 +42,7 @@
     <a class="doc-card surface-paper" href="shadcn-formularios.html">
       <span class="overline" style="color:var(--muted-foreground)">Componentes shadcn</span>
       <h3>Seleção do shadcn/ui</h3>
-      <p>21 dos 46 componentes, com a paleta aplicada e as lacunas apontadas.</p>
+      <p>21 dos 46 componentes, com a paleta aplicada e a receita única das telas.</p>
     </a>
     <a class="doc-card surface-paper" href="componentes.html">
       <span class="overline" style="color:var(--muted-foreground)">Índice</span>
@@ -100,20 +100,15 @@
 
 <section class="doc-section">
   <h2 id="lacunas">Lacunas encontradas</h2>
-  <p>O que o código não resolve ainda. Cada uma também está no <code>DESIGN.md</code> › Perguntas em aberto.</p>
+  <p>O que ainda está aberto. Raio, hover, foco, campos, abas, contraste do âmbar, 404 e erro e formato de números já estão decididos no <code>DESIGN.md</code> › Registro de decisões.</p>
   <div class="doc-table-wrap">
     <table class="doc-table">
       <thead><tr><th>Tema</th><th>O que acontece</th><th>Onde</th></tr></thead>
       <tbody>
-        <tr><td>Contraste do âmbar</td><td>Texto <code>text-accent</code> sobre o creme dá <span class="bad">2,7:1</span>, abaixo do AA (4,5:1).</td><td><a class="lc-link" href="cores.html#contraste">Cores</a></td></tr>
-        <tr><td>Foco visível</td><td>Botões, abas e cartões feitos à mão não têm estilo de foco. Só o contorno padrão do navegador.</td><td><a class="lc-link" href="botoes.html#estados">Botões</a></td></tr>
-        <tr><td>Campos</td><td>Três receitas de campo diferentes: fundo, borda e foco variam por tela.</td><td><a class="lc-link" href="campos.html#variacoes">Campos</a></td></tr>
-        <tr><td>Dois raios</td><td>Telas usam 2px; shadcn usa 4px, 6px e 10px.</td><td><a class="lc-link" href="forma.html#raios">Forma</a></td></tr>
-        <tr><td>Hover em âmbar</td><td>No shadcn, <code>outline</code> e <code>ghost</code> ficam âmbar no hover, porque <code>accent</code> é âmbar aqui.</td><td><a class="lc-link" href="shadcn-formularios.html#button">shadcn</a></td></tr>
-        <tr><td>Erro em campos</td><td>Nenhum campo tem estado de erro; os erros vão para o toast.</td><td><a class="lc-link" href="campos.html#estados">Campos</a></td></tr>
-        <tr><td>Gráficos e sidebar</td><td><code>--chart-*</code> e <code>--sidebar-*</code> são os padrões do shadcn (laranja, azul-ardósia).</td><td><a class="lc-link" href="cores.html#fora-da-paleta">Cores</a></td></tr>
-        <tr><td>Tema escuro</td><td>O <code>.dark</code> é o azul-ardósia do shadcn. Fora deste guia até haver decisão.</td><td><code>DESIGN.md</code></td></tr>
-        <tr><td>404 e erro</td><td>Telas em inglês e com <code>rounded-md</code>.</td><td><code>__root.tsx</code></td></tr>
+        <tr><td>Contraste do switch</td><td>O bege do switch desligado contra o creme dá 1,3:1.</td><td><a class="lc-link" href="shadcn-formularios.html#switch">shadcn</a></td></tr>
+        <tr><td>Barras sem <code>role</code></td><td>Nenhuma barra de progresso tem <code>role="progressbar"</code> no código.</td><td><a class="lc-link" href="progresso.html">Progresso</a></td></tr>
+        <tr><td>Conquistas só por opacidade</td><td>Ganha e bloqueada se distinguem só pela opacidade, o que não chega a leitores de tela.</td><td><a class="lc-link" href="progresso.html">Progresso</a></td></tr>
+        <tr><td>Foco do modal</td><td>O modal não prende o foco nem fecha com Esc; o <code>&lt;dialog&gt;</code> nativo ou o Dialog resolvem.</td><td><a class="lc-link" href="estrutura.html">Estrutura</a></td></tr>
       </tbody>
     </table>
   </div>

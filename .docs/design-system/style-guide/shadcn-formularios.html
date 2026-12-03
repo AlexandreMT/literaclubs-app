@@ -27,7 +27,7 @@
 </header>
 
 <div class="doc-callout doc-callout--warn" style="margin-top:2rem">
-  <p><span class="doc-pill doc-pill--gap">Lacuna</span> Os componentes shadcn têm raio de 4–6px e sombra <code>shadow-sm</code>, enquanto as telas usam 2px e nenhuma sombra nos botões. Antes de adotá-los, decida se eles se ajustam às telas ou o contrário.</p>
+  <p>Decisão (2026-12-02): os componentes seguem a receita única das telas: canto de 2px, sem sombra, hover <code>bg-muted</code>, foco com contorno de 2px e desabilitado a 60%. Vale: mockup, receita (<code>lc.css</code>), <code>shadcn.css</code>.</p>
 </div>
 
 <section class="doc-section">
@@ -82,7 +82,7 @@
         <div class="states__cell"><span class="states__label">Desabilitado</span><button type="button" class="ui-btn ui-btn--default" disabled>Default</button><button type="button" class="ui-btn ui-btn--outline" disabled>Outline</button></div>
       </div>
     </div>
-    <p class="ex__caption"><span class="doc-pill doc-pill--gap">Lacuna</span> <code>outline</code> e <code>ghost</code> usam <code>hover:bg-accent</code>. No shadcn, <code>accent</code> é um cinza neutro; aqui é o âmbar da marca, então o hover fica dourado. O padrão das telas usa <code>hover:bg-muted</code>. O foco é um anel de 1px em <code>--ring</code>, pouco visível.</p>
+    <p class="ex__caption"><code>outline</code> e <code>ghost</code> usam <code>hover:bg-muted</code>, nunca <code>bg-accent</code> (âmbar). O foco é um contorno de 2px em <code>--ring</code>, a 2px de distância.</p>
   </div>
 </section>
 
@@ -116,7 +116,7 @@
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Padrão</span><input class="ui-input" placeholder="Título do livro"></div>
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Foco</span><input class="ui-input is-focus" value="Dom Cas"></div>
         <div class="states__cell" style="justify-items:stretch"><span class="states__label">Desabilitado</span><input class="ui-input" value="Bloqueado" disabled></div>
-        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro <span class="doc-pill doc-pill--gap">Lacuna</span></span><span class="lc-meta">O Input não tem estado de erro. Só o <code>form.tsx</code> pinta o Label e a FormMessage de <code>text-destructive</code>.</span></div>
+        <div class="states__cell" style="justify-items:stretch"><span class="states__label">Erro</span><input class="ui-input" value="12" aria-invalid="true"></div>
       </div>
     </div>
   </div>
@@ -131,7 +131,7 @@
         <select class="ui-input" id="sh-pace"><option>Tranquilo</option><option>Moderado</option><option>Intenso</option></select>
       </div>
     </div>
-    <p class="ex__caption">O guia desenha só o gatilho, com um <code>&lt;select&gt;</code> nativo. O menu aberto do Radix (fundo <code>popover</code>, borda, <code>shadow-md</code>, item em foco com <code>bg-accent</code> âmbar) não está desenhado.</p>
+    <p class="ex__caption">O guia desenha só o gatilho, com um <code>&lt;select&gt;</code> nativo. O menu aberto do Radix (fundo <code>popover</code>, borda, <code>shadow-lift</code>, item em foco com <code>bg-muted</code>) não está desenhado.</p>
     <script type="text/plain" class="ex__tw">
       import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 

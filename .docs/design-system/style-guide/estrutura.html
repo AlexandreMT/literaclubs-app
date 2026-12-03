@@ -65,7 +65,7 @@
       </header>
       </div>
     </div>
-    <p class="ex__caption">Exibido com 800px de largura (role para os lados no celular). Página ativa em tinta; as outras em cinza. Abaixo de 768px a navegação some e não há menu substituto <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>: no celular só dá para chegar a Clubes pela home.</p>
+    <p class="ex__caption">Exibido com 800px de largura (role para os lados no celular). Página ativa em tinta; as outras em cinza. Abaixo de 768px a navegação some. Decisão (2026-12-02): o painel já tem gaveta no celular; o cabeçalho público, quando existir, terá menu no celular.</p>
     <script type="text/plain" class="ex__tw">
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
@@ -154,7 +154,7 @@
 
 <section class="doc-section">
   <h2 id="legal">Página legal</h2>
-  <p>Coluna de 768px, navegação por chips entre os três documentos e cada cláusula numa <code>surface-paper</code> com o número em âmbar.</p>
+  <p>Coluna de 768px, navegação por chips entre os três documentos e cada cláusula numa <code>surface-paper</code> com o número em cinza.</p>
   <div class="ex">
     <div class="ex__head"><p class="ex__title">Seção legal</p><span class="doc-pill doc-pill--code">No código</span></div>
     <div class="ex__preview">
@@ -166,11 +166,11 @@
         </div>
       </section>
     </div>
-    <p class="ex__caption">O corpo do texto aqui é exemplo. Número em âmbar sobre cartão: 2,9:1 <span class="doc-pill doc-pill--gap" data-doc-only>Lacuna</span>.</p>
+    <p class="ex__caption">O corpo do texto aqui é exemplo. O número é <code>muted-foreground</code>: âmbar sobre cartão claro dá 2,9:1, abaixo do AA.</p>
     <script type="text/plain" class="ex__tw">
       <section className="surface-paper rounded-sm p-6">
         <h2 className="font-display text-xl">
-          <span className="mr-2 text-accent">{n}</span>
+          <span className="mr-2 text-muted-foreground">{n}</span>
           {title}
         </h2>
         <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">{children}</div>
