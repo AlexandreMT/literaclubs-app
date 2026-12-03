@@ -1,4 +1,5 @@
 import { DeleteRole } from '../../delete-role.use-case';
+import { ReviseRole } from '../../revise-role.use-case';
 import {
   buildAccessScenario,
   CURATION_ROLE,
@@ -118,5 +119,26 @@ describe('DeleteRole', () => {
     ]);
     expect(rolesOfLuiza()).toContain(CURADORIA);
     expect(world.changes.items).toEqual([]);
+  });
+  describe('against a change that lands between load and save', () => {
+    const deleteCuration = () => deleteRole.execute({ roleRef: CURADORIA, actorId: HELENA, now: NOW });
+
+    test('a revise read before the delete cannot bring the role back', async () => {
+      const revise = new ReviseRole(world.roles, world.accountRoles, world.changes, world.transactions);
+      world.roles.interleaveAtNextFindActive(deleteCuration);
+      const draft = { name: 'Curadoria', description: 'Obras.', permissions: ['catalog.review'] };
+      const stale = await revise.execute({ roleRef: CURADORIA, actorId: HELENA, expectedVersion: 1, draft, now: NOW });
+      expect(stale.errors).toEqual(['ROLE_NOT_FOUND']);
+      expect((await world.roles.findByRef(CURADORIA)).instance).toBeNull();
+      expect(world.roles.items.get(CURADORIA)?.deletedAt).toEqual(NOW);
+      expect(world.changes.items.map((c) => c.action)).toEqual(['role.deleted']);
+    });
+
+    test('of two deletes at the same version, only one goes through and logs', async () => {
+      world.roles.interleaveAtNextFindActive(deleteCuration);
+      expect((await deleteCuration()).errors).toEqual(['ROLE_NOT_FOUND']);
+      expect(world.changes.items.map((c) => c.action)).toEqual(['role.deleted']);
+      expect(rolesOfLuiza()).toEqual([MODERATOR_ROLE]);
+    });
   });
 });

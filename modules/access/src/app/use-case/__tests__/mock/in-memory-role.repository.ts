@@ -8,6 +8,7 @@ const isUuid = (value: string): boolean => Id.tryCreate(value).isOk;
 export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
   readonly items = new Map<string, Role>();
   private readonly bumpRefs = new Set<string>();
+  private pendingInterleave: (() => Promise<unknown>) | null = null;
 
   async create(role: Role, _tx?: TransactionContext): Promise<Result<void>> {
     this.items.set(role.id, role);
@@ -20,14 +21,16 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
   }
 
   async findActive(_tx?: TransactionContext): Promise<Result<Role[]>> {
+    await this.runPendingInterleave();
     return Result.ok(this.active());
   }
 
-  /** Checks the version the way the database will; a soft-deleted role is written through as well. */
+  /** Matches the contract: a missing or deleted stored role is ROLE_NOT_FOUND, another version a conflict. */
   async update(role: Role, expectedVersion: number, _tx?: TransactionContext): Promise<Result<void>> {
     this.applyPendingBump(role);
     const stored = this.items.get(role.id);
-    if (!stored || stored.version !== expectedVersion) return Result.fail(AccessErrors.ROLE_VERSION_CONFLICT);
+    if (!stored || stored.deletedAt !== null) return Result.fail(AccessErrors.ROLE_NOT_FOUND);
+    if (stored.version !== expectedVersion) return Result.fail(AccessErrors.ROLE_VERSION_CONFLICT);
     this.items.set(role.id, role);
     return Result.ok();
   }
@@ -35,6 +38,14 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
   /** Test helper: someone else saves the role right before the next update of it reaches the store. */
   bumpOnNextUpdate(ref: string): void {
     this.bumpRefs.add(ref);
+  }
+
+  /**
+   * Test helper: runs another operation to completion at the next findActive, which use cases call after loading
+   * the role and before their transaction, so it lands between their read and their write.
+   */
+  interleaveAtNextFindActive(operation: () => Promise<unknown>): void {
+    this.pendingInterleave = operation;
   }
 
   /** Test helper: the active role with this key. */
@@ -46,6 +57,12 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
 
   active(): Role[] {
     return [...this.items.values()].filter((role) => role.deletedAt === null);
+  }
+
+  private async runPendingInterleave(): Promise<void> {
+    const operation = this.pendingInterleave;
+    this.pendingInterleave = null;
+    if (operation) await operation();
   }
 
   private applyPendingBump(role: Role): void {

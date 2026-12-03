@@ -156,9 +156,10 @@ export class Role extends Entity<Role, RoleProps> {
     });
   }
 
+  /** Bumps the version too, so no save made at the version read before the delete still matches. */
   softDelete(actorId: string, now: Date): Result<Role> {
     if (this.isSystem) return Result.fail(AccessErrors.SYSTEM_ROLE_NOT_DELETABLE);
-    return this.cloneWith({ deletedAt: now, updatedBy: actorId, updatedAt: now });
+    return this.cloneWith({ deletedAt: now, version: this.version + 1, updatedBy: actorId, updatedAt: now });
   }
 
   // Non-string text becomes '' so the name and description VOs answer with their own codes.

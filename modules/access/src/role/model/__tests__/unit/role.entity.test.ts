@@ -145,6 +145,10 @@ describe('Role', () => {
     expect(teamRole().softDelete(ACTOR, later).instance.deletedAt).toEqual(later);
   });
 
+  test('deleting bumps the version, so a save made at the old version no longer matches', () => {
+    expect(Role.create(props({ version: 3 })).softDelete(ACTOR, later).instance.version).toBe(4);
+  });
+
   test('system defaults match the spec', () => {
     expect(Role.createSystemRole('ops_admin', { id: ID, now }).instance.permissions).toHaveLength(12);
     expect(Role.createSystemRole('moderator', { id: ID, now }).instance.permissions).toHaveLength(6);
