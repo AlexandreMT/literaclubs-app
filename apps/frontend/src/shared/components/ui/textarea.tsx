@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/shared/lib/class-name.util';
-import { fieldClassName } from './input';
+import { fieldClassName } from '@/shared/components/ui/input';
 
 export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 

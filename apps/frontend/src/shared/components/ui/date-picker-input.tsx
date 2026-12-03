@@ -57,7 +57,7 @@ export function DatePickerInput({
           disabled={disabled}
           className={cn(
             fieldClassName,
-            'flex h-10 cursor-pointer items-center justify-between text-left hover:bg-muted',
+            'flex h-10 cursor-pointer items-center justify-between text-left enabled:hover:bg-muted',
             !selectedDate && 'text-muted-foreground',
             className,
           )}

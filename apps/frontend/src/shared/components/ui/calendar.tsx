@@ -31,16 +31,16 @@ export function Calendar({ className, classNames, showOutsideDays = true, format
         caption_label: 'text-sm font-semibold',
         nav: 'flex items-center gap-1',
         button_previous:
-          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:bg-muted',
+          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition enabled:hover:bg-muted',
         button_next:
-          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:bg-muted',
+          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition enabled:hover:bg-muted',
         month_grid: 'w-full border-collapse space-y-1',
         weekdays: 'flex',
         weekday: 'w-9 text-[0.8rem] font-normal text-muted-foreground',
         week: 'mt-2 flex w-full',
         day: 'relative size-9 p-0 text-center text-sm',
         day_button:
-          'inline-flex size-9 items-center justify-center rounded-sm text-sm font-normal transition hover:bg-muted aria-selected:opacity-100',
+          'inline-flex size-9 items-center justify-center rounded-sm text-sm font-normal transition enabled:hover:bg-muted aria-selected:opacity-100',
         selected:
           'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground',
         today: 'font-semibold underline underline-offset-4',
