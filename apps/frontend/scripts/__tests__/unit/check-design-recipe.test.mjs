@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { findViolations } from '../../check-design-recipe.mjs';
 
@@ -36,6 +41,8 @@ const clean = [
   `const fallback = '#000000';`,
   `style={{ color: '#0F172A' }}`,
   `'drop-shadow-none'`,
+  `cn('a', rounded)`,
+  `const label = t('x'); const rounded = 1;`,
 ];
 
 for (const [rule, source] of flagged) {
@@ -63,4 +70,23 @@ test('an exemption with a reason on the same line or the line before passes', ()
 test('an exemption without a reason, or two lines above, does not pass', () => {
   assert.equal(findViolations(`'text-accent' // design-recipe-allow:`).length, 1);
   assert.equal(findViolations(`// design-recipe-allow: hero\n\n'text-accent'`).length, 1);
+});
+
+const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../check-design-recipe.mjs');
+
+test('the CLI walks a folder, skips node_modules, and exits 1 on violations', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'recipe-'));
+  mkdirSync(path.join(root, 'ui/node_modules'), { recursive: true });
+  writeFileSync(path.join(root, 'ui/bad.tsx'), `const a = 'rounded-lg';\n`);
+  writeFileSync(path.join(root, 'ui/node_modules/skip.tsx'), `const a = 'rounded-lg';\n`);
+  const result = spawnSync('node', [cli, 'ui'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /^ui\/bad\.tsx:1 {2}radius/);
+  assert.doesNotMatch(result.stdout, /node_modules/);
+});
+
+test('the CLI exits 2 with a one-line error for a missing path', () => {
+  const result = spawnSync('node', [cli, 'nope-does-not-exist'], { encoding: 'utf8' });
+  assert.equal(result.status, 2);
+  assert.equal(result.stderr.trim().split('\n').length, 1);
 });
