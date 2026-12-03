@@ -169,6 +169,169 @@
       "goHome": "Ir para o início"
     }
   },
+  "access": {
+    "permissions": {
+      "reports": {
+        "review": {
+          "name": "Analisar denúncias",
+          "description": "Abrir a fila de denúncias, ver o conteúdo denunciado e encerrar cada caso."
+        }
+      },
+      "content": {
+        "hide": {
+          "name": "Ocultar conteúdo",
+          "description": "Tirar de vista publicações, comentários e resenhas. Quem escreveu é avisado."
+        }
+      },
+      "account": {
+        "warn": {
+          "name": "Advertir contas",
+          "description": "Enviar uma advertência formal, que fica no histórico da conta."
+        },
+        "suspend": {
+          "name": "Suspender contas temporariamente",
+          "description": "Bloquear o acesso de uma conta por um prazo definido."
+        },
+        "ban": {
+          "name": "Banir contas",
+          "description": "Encerrar uma conta de vez. Só quem tem esta permissão pode desfazer."
+        },
+        "view_personal": {
+          "name": "Ver dados pessoais",
+          "description": "Ver o e-mail e a data de nascimento de qualquer conta."
+        }
+      },
+      "club": {
+        "suspend": {
+          "name": "Suspender clubes",
+          "description": "Tirar um clube do ar enquanto um caso é analisado."
+        },
+        "members": {
+          "approve": {
+            "name": "Aprovar pedidos de entrada",
+            "description": "Aceitar ou recusar quem pede para entrar no clube."
+          },
+          "invite": {
+            "name": "Convidar pessoas",
+            "description": "Enviar convites para o clube."
+          },
+          "remove": {
+            "name": "Remover e suspender membros",
+            "description": "Tirar alguém do clube ou suspender por um prazo."
+          }
+        },
+        "content": {
+          "moderate": {
+            "name": "Moderar publicações e comentários",
+            "description": "Ocultar e fixar publicações e comentários do clube."
+          }
+        },
+        "meetings": {
+          "manage": {
+            "name": "Gerenciar encontros",
+            "description": "Criar, mudar e cancelar encontros ao vivo."
+          }
+        },
+        "readings": {
+          "manage": {
+            "name": "Gerenciar leituras coletivas e etapas",
+            "description": "Montar a leitura, os módulos e o ritmo das etapas."
+          }
+        },
+        "announcements": {
+          "post": {
+            "name": "Publicar avisos e fixar",
+            "description": "Mandar avisos para todo o clube e fixar no topo."
+          }
+        },
+        "settings": {
+          "edit": {
+            "name": "Editar configurações do clube",
+            "description": "Mudar nome, descrição, capa e regras de entrada."
+          }
+        },
+        "moderators": {
+          "manage": {
+            "name": "Gerenciar a moderação",
+            "description": "Nomear e tirar pessoas da moderação, e ajustar o que cada uma pode fazer."
+          }
+        },
+        "transfer": {
+          "name": "Transferir o clube",
+          "description": "Passar o clube para outra pessoa."
+        },
+        "delete": {
+          "name": "Apagar o clube",
+          "description": "Encerrar o clube e tudo o que há nele."
+        }
+      },
+      "links": {
+        "manage": {
+          "name": "Gerenciar links verificados",
+          "description": "Dar e retirar o selo de link verificado de perfis e clubes."
+        }
+      },
+      "data_requests": {
+        "handle": {
+          "name": "Atender pedidos de dados",
+          "description": "Gerar a exportação dos dados de uma pessoa e executar pedidos de exclusão."
+        }
+      },
+      "catalog": {
+        "review": {
+          "name": "Revisar sugestões de catálogo",
+          "description": "Aceitar ou recusar obras e edições sugeridas pelas pessoas usuárias."
+        },
+        "edit": {
+          "name": "Editar obras e edições",
+          "description": "Corrigir título, autoria, capa e dados de qualquer obra."
+        }
+      },
+      "genres": {
+        "manage": {
+          "name": "Gerenciar gêneros",
+          "description": "Criar, renomear e juntar gêneros literários."
+        }
+      },
+      "legal_docs": {
+        "publish": {
+          "name": "Publicar termos e política de privacidade",
+          "description": "Publicar uma versão nova, que passa a valer para todas as contas."
+        }
+      },
+      "metrics": {
+        "view": {
+          "name": "Ver métricas da plataforma",
+          "description": "Ver os números de uso, clubes e trocas."
+        }
+      },
+      "audit": {
+        "view": {
+          "name": "Ver registro de auditoria",
+          "description": "Ver quem fez o quê no painel, com os dados das contas envolvidas."
+        }
+      },
+      "roles": {
+        "manage": {
+          "name": "Gerenciar papéis e permissões",
+          "description": "Abrir esta área: criar papéis, mudar permissões e atribuir papéis a pessoas."
+        }
+      }
+    },
+    "areas": {
+      "moderation": "Moderação",
+      "accounts_privacy": "Contas e privacidade",
+      "catalog": "Catálogo",
+      "legal_docs": "Documentos legais",
+      "administration": "Administração",
+      "club": "Clube"
+    },
+    "flags": {
+      "sensitive": "Dados pessoais",
+      "critical": "Crítica"
+    }
+  },
+  "admin": {},
   "notFound": {
     "title": "Esta página não está na estante",
     "description": "O endereço pode ter mudado, ou a página saiu de circulação.",
@@ -181,7 +344,16 @@
     "home": "Voltar ao início"
   },
   "errors": {
+    "ACCESS_CHANGE_ACTION_INVALID": "Esta mudança de acesso não é reconhecida.",
+    "ACCESS_CHANGE_REASON_TOO_LONG": "O motivo está muito longo.",
+    "ACCOUNT_NOT_FOUND": "Nenhuma conta com este e-mail.",
     "ALIAS_INVALID": "Alias inválido.",
+    "ASSIGNMENT_NOT_FOUND": "Esta pessoa já não tem este papel.",
+    "CANNOT_REMOVE_OWN_SUPER_ADMIN": "Você não pode remover o próprio Super admin. Outra pessoa com Super admin pode.",
+    "CLUB_MODERATOR_DEFAULT_INVALID": "Os padrões da moderação de clubes não estão no formato esperado.",
+    "CONFIRMATION_REQUIRED": "Esta mudança mexe com permissão sensível ou crítica. Marque a confirmação para continuar.",
+    "CRITICAL_PERMISSION_LOCKED": "Esta permissão crítica está sempre ativa neste papel.",
+    "CRITICAL_PERMISSION_SUPER_ADMIN_ONLY": "Permissão crítica só pode ficar no Super admin.",
     "DAY_OF_MONTH_OUT_OF_RANGE": "O dia está fora do intervalo do mês.",
     "DB_ERROR": "Ocorreu um erro ao acessar o banco de dados.",
     "DEFAULT_API_ERROR": "Ocorreu um erro inesperado na comunicação com o servidor.",
@@ -193,6 +365,7 @@
     "EMAIL_IS_REQUIRED": "Informe um e-mail.",
     "ENCRYPTED_PASSWORD_INVALID": "Senha criptografada inválida.",
     "ENTITY_CLONE_ERROR": "Não foi possível clonar a entidade.",
+    "FORBIDDEN": "Você não tem permissão para fazer isto.",
     "HEXCOLOR_INVALID": "Cor hexadecimal inválida.",
     "ID_INVALID": "ID inválido. Verifique os dados e tente novamente.",
     "INVALID_ALIAS": "Alias inválido.",
@@ -209,6 +382,7 @@
     "INVALID_POSITIVE_INTEGER": "O valor deve ser um número inteiro positivo.",
     "INVALID_URL": "URL inválida.",
     "INVALID_VALUE": "Valor inválido.",
+    "LAST_SUPER_ADMIN": "Única pessoa com Super admin. Sem ela, ninguém abre esta área. Atribua Super admin a outra pessoa antes.",
     "MAX_ITEMS": "Máximo de {max} itens.",
     "MIN_ITEMS": "Mínimo de {min} itens.",
     "MUST_HAVE_FIRST_AND_LAST_NAME": "Informe nome e sobrenome.",
@@ -221,6 +395,8 @@
     "PASSWORD_EMPTY": "A senha não pode ficar vazia.",
     "PASSWORD_INVALID_FORMAT": "Formato de senha inválido.",
     "PASSWORD_WEAK": "A senha é muito fraca.",
+    "PERMISSION_NOT_DELEGABLE": "Esta permissão é só da pessoa dona do clube e não vai para a moderação.",
+    "PERMISSION_UNKNOWN": "Permissão desconhecida.",
     "PERSON_NAME_SURNAME_MISSING": "Informe nome e sobrenome.",
     "REQUIRED_FIELD": "Campo de preenchimento obrigatório.",
     "RESULT_EXPRESSION_FALSE": "A expressão deveria ser falsa.",
@@ -231,15 +407,25 @@
     "RESULT_INSTANCE_NOT_NULL": "A instância deveria ser nula.",
     "RESULT_INSTANCE_NULL": "A instância não pode ser nula.",
     "RESULT_UNDEFINED": "O resultado está indefinido.",
+    "ROLES_REQUIRED": "Escolha pelo menos um papel.",
+    "ROLE_DESCRIPTION_TOO_LONG": "A descrição do papel está muito longa.",
+    "ROLE_DESCRIPTION_TOO_SHORT": "A descrição do papel está muito curta.",
+    "ROLE_NAME_TOO_LONG": "O nome do papel está muito longo.",
+    "ROLE_NAME_TOO_SHORT": "O nome do papel está muito curto.",
+    "ROLE_NOT_FOUND": "Este papel não existe mais.",
+    "ROLE_VERSION_CONFLICT": "Outra pessoa alterou este papel enquanto você editava.",
+    "ROLE_VERSION_INVALID": "A versão do papel não é válida.",
     "SHELL_CONTEXT_PROVIDER_REQUIRED": "useShellContext deve ser usado dentro de ShellProvider.",
     "SHORT_DESCRIPTION_TOO_LONG": "A descrição curta está muito longa.",
     "SHORT_DESCRIPTION_TOO_SHORT": "A descrição curta está muito curta.",
     "STRONG_PASSWORD_TOO_WEAK": "A senha é muito fraca.",
+    "SYSTEM_ROLE_NOT_DELETABLE": "Papéis do sistema não podem ser apagados.",
     "TEXT_INVALID": "Texto inválido.",
     "TEXT_TOO_LONG": "O texto está muito longo.",
     "TEXT_TOO_SHORT": "O texto está muito curto.",
     "UNKNOWN_ERROR_CODE": "Erro desconhecido: {code}",
     "URL_INVALID": "URL inválida.",
+    "USER_ROLE_LOCKED": "O papel Pessoa usuária é de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
     "WEAK_PASSWORD": "A senha é muito fraca."
   }
 }

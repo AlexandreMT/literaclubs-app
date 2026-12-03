@@ -1,12 +1,13 @@
 import 'server-only';
 
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import type { AccountDTO } from '@literaclubs/auth';
 import { DEFAULT_API_ERROR, SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from './auth.constant';
 import { getSessionToken } from './session';
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; errors: string[] };
+export type ApiFailure = { ok: false; status: number; errors: string[]; details: unknown[] };
+export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
 export type SignInData = { accessToken: string; user: AuthenticatedUser };
 
 const NETWORK_ERROR_STATUS = 0;
@@ -43,6 +44,27 @@ export async function authenticatedFetch(path: string, init?: RequestInit): Prom
   return response;
 }
 
+/**
+ * Calls the backend as the signed-in user and reads the JSON answer: the data when it has the
+ * expected shape, otherwise the error codes and their `details`. An unreachable API is the generic
+ * API error; the session redirects of `authenticatedFetch` still happen.
+ */
+export async function authenticatedJson<T>(
+  path: string,
+  init: RequestInit | undefined,
+  isData: (value: unknown) => value is T,
+): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await authenticatedFetch(path, init);
+  } catch (error: unknown) {
+    unstable_rethrow(error);
+    return failure(NETWORK_ERROR_STATUS, [DEFAULT_API_ERROR]);
+  }
+
+  return readResult(response, isData);
+}
+
 async function postJson<T>(path: string, body: object, isData: (value: unknown) => value is T): Promise<ApiResult<T>> {
   let response: Response;
   try {
@@ -55,12 +77,16 @@ async function postJson<T>(path: string, body: object, isData: (value: unknown) 
     return failure(NETWORK_ERROR_STATUS, [DEFAULT_API_ERROR]);
   }
 
+  return readResult(response, isData);
+}
+
+async function readResult<T>(response: Response, isData: (value: unknown) => value is T): Promise<ApiResult<T>> {
   const payload = await readJson(response);
   if (response.ok) {
     return isData(payload) ? { ok: true, data: payload } : failure(response.status, [DEFAULT_API_ERROR]);
   }
 
-  return failure(response.status, errorCodesOf(response.status, payload));
+  return failure(response.status, errorCodesOf(response.status, payload), errorDetailsOf(response.status, payload));
 }
 
 function apiUrl(path: string): string {
@@ -87,8 +113,14 @@ function errorCodesOf(status: number, payload: unknown): string[] {
   return codes.length > 0 ? codes : [DEFAULT_API_ERROR];
 }
 
-function failure(status: number, errors: string[]): { ok: false; status: number; errors: string[] } {
-  return { ok: false, status, errors };
+// `details` carries the parameters of the codes (e.g. the current role on ROLE_VERSION_CONFLICT).
+function errorDetailsOf(status: number, payload: unknown): unknown[] {
+  if (status >= SERVER_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.details)) return [];
+  return payload.details;
+}
+
+function failure(status: number, errors: string[], details: unknown[] = []): ApiFailure {
+  return { ok: false, status, errors, details };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

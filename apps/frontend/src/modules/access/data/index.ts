@@ -1,2 +1,4 @@
-// Frontend-only API clients, schemas, hooks and browser state for access.
-export {};
+// Frontend-only API clients, hooks and browser state for access.
+// `access-api.client.ts` and `require-permission.ts` are server-only: import them by path, never from this barrel.
+export * from './access.actions';
+export * from './use-can';

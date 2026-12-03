@@ -19,6 +19,8 @@ export const CLIENT_MESSAGE_GROUPS = [
   'shell',
   'components',
   'errorPage',
+  'access',
+  'admin',
 ] as const;
 
 export function pickClientMessages<T extends Record<string, unknown>>(messages: T): Partial<T> {
