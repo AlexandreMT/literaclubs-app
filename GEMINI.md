@@ -21,6 +21,15 @@ TurboRepo monorepo: Next.js (App Router, `src/`) with Tailwind CSS and next-intl
 9. Secrets never enter the repository.
 10. Every task points to a board item (`LC-123`) and a PRD requirement (`REQ-55`).
 
+## Notion workflow
+
+Product, PRD, decisions and the task board live in the [LiteraClubs project hub](https://app.notion.com/p/41a1e26e25a681b490f4f79322bd36ce) on Notion; read it when a task needs that context.
+
+- The task's acceptance criteria are its definition of done: check each one before calling the task finished.
+- A finished task does not mean its requirement is delivered: the `REQ-xx` delivery status is set by hand after validation in the product, never by the agent.
+- A new technical decision becomes an entry in _Tecnologias e Decisões Técnicas_ with status Decidido and a short reason: propose the entry to the user.
+- Before building something, check whether a ready-made service can be integrated more safely and cheaply.
+
 ## Paths
 
 - `apps/frontend`: Next.js app
