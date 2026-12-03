@@ -11,17 +11,13 @@ export function EmptyDashboardState({ moduleName }: EmptyDashboardStateProps) {
 
   return (
     <section className="flex min-h-[calc(100vh-9rem)] w-full items-center justify-center">
-      <article className="w-full max-w-5xl bg-transparent p-2 md:p-4">
+      <article className="surface-paper w-full max-w-5xl rounded-sm p-10 text-center text-sm text-muted-foreground">
         <div className="mb-3 text-center md:mb-4">
-          <h1 className="text-2xl font-black tracking-tight text-foreground md:text-4xl">
+          <h1 className="text-2xl text-foreground md:text-4xl">
             {normalizedModuleName
               ? t.rich('components.emptyDashboardState.moduleTitle', {
                   name: normalizedModuleName,
-                  highlight: (chunks) => (
-                    <span className="bg-gradient-to-r from-foreground via-foreground/80 to-muted-foreground bg-clip-text text-transparent">
-                      {chunks}
-                    </span>
-                  ),
+                  highlight: (chunks) => <em>{chunks}</em>,
                 })
               : t('components.emptyDashboardState.emptyTitle')}
           </h1>

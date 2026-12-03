@@ -71,7 +71,7 @@ export function PaginationControls({
         </div>
       ) : null}
 
-      <div className={`flex flex-wrap items-center gap-1 ${showSummary ? '' : 'justify-center'} sm:justify-end`}>
+      <div className={`flex flex-wrap items-stretch gap-1 ${showSummary ? '' : 'justify-center'} sm:justify-end`}>
         <Button
           type="button"
           variant="outline"

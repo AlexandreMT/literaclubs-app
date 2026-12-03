@@ -50,11 +50,7 @@ export function TableCard({
         <CardHeader className={cn(title ? 'gap-4' : 'gap-2', !title && 'py-3 md:py-4', headerClassName)}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className={cn('space-y-1.5', !title && 'space-y-0')}>
-              {title ? (
-                <CardTitle className={cn('text-lg font-bold tracking-tight', toneClasses[tone].title)}>
-                  {title}
-                </CardTitle>
-              ) : null}
+              {title ? <CardTitle className={cn('text-lg', toneClasses[tone].title)}>{title}</CardTitle> : null}
               {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : null}
             </div>
             {headerAside ? <div className="text-xs text-muted-foreground">{headerAside}</div> : null}

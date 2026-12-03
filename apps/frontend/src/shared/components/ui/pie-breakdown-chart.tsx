@@ -28,7 +28,7 @@ function ChartEmptyState() {
   const t = useTranslations();
 
   return (
-    <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
+    <div className="flex h-full items-center justify-center rounded-sm border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
       {t('components.chart.empty')}
     </div>
   );
@@ -74,11 +74,11 @@ export function PieBreakdownChart({
           <Tooltip
             contentStyle={{
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: 2,
               backgroundColor: 'var(--popover)',
               color: 'var(--popover-foreground)',
             }}
-            wrapperClassName="shadow-xl"
+            wrapperClassName="shadow-lift"
             formatter={(value, name, item) => {
               const numericValue = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
 
@@ -109,7 +109,7 @@ export function PieBreakdownChart({
             innerRadius={72}
             outerRadius={108}
             paddingAngle={2}
-            cornerRadius={8}
+            cornerRadius={2}
             stroke="var(--card)"
             strokeWidth={1}
           >
