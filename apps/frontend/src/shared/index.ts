@@ -29,6 +29,7 @@ export * from './components/ui/metric-card';
 export * from './components/ui/sidebar-menu.component';
 export * from './components/ui/table-card';
 export * from './components/ui/navigation-link-card';
+export * from './components/ui/notice.component';
 export * from './components/ui/orderable-object-list';
 export * from './components/ui/pagination-controls';
 export * from './components/ui/password-input.component';

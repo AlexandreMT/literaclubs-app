@@ -50,11 +50,7 @@ export function SignUpForm() {
           </>
         )}
       </FormField>
-      <Button
-        type="submit"
-        className="w-full rounded-sm text-sm font-medium bg-primary hover:bg-primary hover:opacity-90"
-        disabled={isPending}
-      >
+      <Button type="submit" size="block" disabled={isPending}>
         {isPending ? t('auth.signUp.submitting') : t('auth.signUp.submit')}
       </Button>
     </form>
