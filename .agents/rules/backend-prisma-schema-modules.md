@@ -8,7 +8,7 @@ description: 'Prisma Models Live in Per-Module Files With snake_case Mapping'
 
 # Prisma Models Live in Per-Module Files With snake_case Mapping
 
-The schema is modular: `schema.prisma` holds only `generator` and `datasource`. Each module's models and enums live in `apps/backend/prisma/models/<module>.model.prisma`. Fields are camelCase in Prisma and snake_case in the database via `@map`, tables use a singular snake_case `@@map`, and soft-deleted entities have `deletedAt DateTime? @map("deleted_at")`. A model in `schema.prisma` or without `@map` breaks the convention the existing migrations rely on. After changing a model, also update the module's `*.prisma.ts` adapter, the seed when a required field is added, and generate the migration.
+The schema is modular: `schema.prisma` holds only `generator` and `datasource`. Each module's models and enums live in `apps/backend/prisma/models/<module>.model.prisma`. Fields are camelCase in Prisma and snake_case in the database via `@map`, tables use a singular snake_case `@@map`, and soft-deleted entities have `deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)` (see `date-time-storage.md`). A model in `schema.prisma` or without `@map` breaks the convention the existing migrations rely on. After changing a model, also update the module's `*.prisma.ts` adapter, the seed when a required field is added, and generate the migration.
 
 ## Incorrect
 
@@ -34,8 +34,8 @@ model Milestone {
   id          String    @id
   userId      String    @map("user_id")
   targetCount Int       @map("target_count")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   @@map("milestone")
 }
