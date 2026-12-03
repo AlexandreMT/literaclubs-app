@@ -16,8 +16,6 @@ export default async function LandingPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,color-mix(in_oklab,var(--primary)_18%,transparent),transparent_45%),radial-gradient(circle_at_bottom_right,color-mix(in_oklab,var(--muted)_50%,transparent),transparent_40%)]" />
-
       <div className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-8">
         <header className="flex items-center justify-between">
           <AppLogo size="md" priority />
@@ -30,18 +28,14 @@ export default async function LandingPage() {
         </header>
 
         <section className="flex flex-1 flex-col items-center justify-center gap-8 py-16 text-center">
-          <span className="rounded-full border border-border bg-muted/40 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {t('landing.badge')}
-          </span>
+          <span className="overline-label text-muted-foreground">{t('landing.badge')}</span>
 
-          <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-            {t('landing.title')}
-          </h1>
+          <h1 className="max-w-3xl text-4xl leading-tight sm:text-6xl">{t('landing.title')}</h1>
 
           <p className="max-w-2xl text-lg text-muted-foreground">{t('landing.description')}</p>
 
-          <div className="flex flex-col items-center gap-3 sm:flex-row">
-            <Button asChild size="lg">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-stretch">
+            <Button asChild variant="cta" size="lg">
               <Link href="/dashboard">
                 <LayoutDashboard className="size-4" />
                 {t('landing.openDashboard')}

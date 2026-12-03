@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('dashboard.title')}</h1>
+        <h1 className="text-2xl">{t('dashboard.title')}</h1>
         <p className="text-muted-foreground">{t('dashboard.description')}</p>
       </div>
 
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
         {metrics.map((title) => (
           <Card key={title} className="p-6">
             <p className="text-sm text-muted-foreground">{title}</p>
-            <p className="mt-2 text-3xl font-semibold">—</p>
+            <p className="mt-2 font-display text-3xl font-semibold">—</p>
           </Card>
         ))}
       </div>

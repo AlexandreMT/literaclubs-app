@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/shared/lib/class-name.util';
 
+const APP_NAME = 'LiteraClubs';
 const LOGO_PREFIX = 'Litera';
 const LOGO_SUFFIX = 'Clubs';
 
@@ -29,9 +30,7 @@ export function AppLogo({ size = 'md', showText = true, className }: AppLogoProp
         textSizeClasses[size],
         className,
       )}
-      {...(showText
-        ? {}
-        : { role: 'img', 'aria-label': t('components.appLogo.label', { name: LOGO_PREFIX + LOGO_SUFFIX }) })}
+      {...(showText ? {} : { role: 'img', 'aria-label': t('components.appLogo.label', { name: APP_NAME }) })}
     >
       <span className="text-foreground" aria-hidden={showText ? undefined : true}>
         {showText ? LOGO_PREFIX : LOGO_PREFIX[0]}
