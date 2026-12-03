@@ -88,6 +88,13 @@
   --wine-foreground: oklch(0.968 0.018 88);
   --ink: oklch(0.203 0.006 70);
   --shadow-paper: 0 1px 0 oklch(0.865 0.024 82), 0 18px 40px -28px oklch(0.203 0.006 70 / 45%);
+  --shadow-lift: 0 24px 60px -32px oklch(0.203 0.006 70 / 55%);
+  --gradient-hero: linear-gradient(
+    180deg,
+    color-mix(in oklab, oklch(0.203 0.006 70) 78%, transparent) 0%,
+    color-mix(in oklab, oklch(0.203 0.006 70) 45%, transparent) 60%,
+    color-mix(in oklab, oklch(0.203 0.006 70) 88%, transparent) 100%
+  );
 }
 
 @theme inline {
@@ -95,6 +102,7 @@
   --color-wine-foreground: var(--wine-foreground);
   --color-ink: var(--ink);
   --shadow-paper: var(--shadow-paper);
+  --shadow-lift: var(--shadow-lift);
 }
 
 /* config-theme fills the block above with the theme tokens (`:root`) and their
@@ -130,12 +138,46 @@
   h2 em {
     color: var(--wine);
   }
+
+  ::selection {
+    background: var(--wine);
+    color: var(--wine-foreground);
+  }
+
+  /* Clickable controls get the hand. Utilities (`cursor-not-allowed`,
+     `cursor-default`) are unlayered-by-order later, so they still win. */
+  button:not(:disabled),
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='option'],
+  summary,
+  select,
+  label:has(input[type='checkbox'], input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'] {
+    cursor: pointer;
+  }
+
+  /* Same or higher specificity than the rules above and declared after them. */
+  input:disabled,
+  select:disabled,
+  label:has(input:disabled) {
+    cursor: not-allowed;
+  }
 }
 
 @utility surface-paper {
   background-color: var(--card);
-  border: 1px solid var(--border);
+  border-width: 1px;
+  border-style: solid;
   box-shadow: var(--shadow-paper);
+}
+
+@utility notice-error {
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+  background-color: color-mix(in oklab, var(--destructive) 6%, var(--card));
 }
 
 @utility overline-label {
