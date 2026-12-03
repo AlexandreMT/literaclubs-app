@@ -660,8 +660,8 @@ function renderBootstrapModelPrismaFile() {
 // Remove this file once real domain models/migrations are in place.
 model PrismaBootstrap {
   id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
 `;
 }
