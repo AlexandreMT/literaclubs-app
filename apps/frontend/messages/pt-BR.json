@@ -330,6 +330,70 @@
     "flags": {
       "sensitive": "Dados pessoais",
       "critical": "Crítica"
+    },
+    "roles": {
+      "head": {
+        "overline": "Plataforma",
+        "title": "Papéis e permissões",
+        "lead": "Quem pode fazer o quê no painel e nos clubes. Toda mudança vale na hora e fica no registro de auditoria.",
+        "tabsLabel": "Seções de papéis e permissões",
+        "tabs": {
+          "roles": "Papéis",
+          "people": "Pessoas da equipe",
+          "clubModerators": "Moderação de clubes"
+        }
+      },
+      "list": {
+        "groups": {
+          "system": {
+            "title": "Do sistema",
+            "description": "Podem ser editados, não apagados."
+          },
+          "team": {
+            "title": "Criados pela equipe",
+            "description": "Podem ser apagados."
+          }
+        },
+        "columns": {
+          "role": "Papel",
+          "permissions": "Permissões",
+          "people": "Pessoas",
+          "lastChange": "Última alteração"
+        },
+        "systemTag": "Sistema",
+        "permissions": {
+          "all": "Todas",
+          "allDetail": "{count, plural, =1 {# permissão} other {# permissões}}",
+          "none": "administrativas",
+          "some": "{count, plural, =1 {permissão} other {permissões}}"
+        },
+        "people": "{count, plural, =1 {pessoa} other {pessoas}}",
+        "changedBy": "por <b>{name}</b>",
+        "system": "Sistema",
+        "removedAccount": "conta removida",
+        "emptyTeam": {
+          "title": "Nenhum papel criado pela equipe",
+          "description": "Os quatro papéis do sistema cobrem o básico. Crie um papel quando alguém precisar de um conjunto diferente, como cuidar só do catálogo."
+        }
+      },
+      "loading": "Carregando papéis…",
+      "loadError": {
+        "title": "Não conseguimos carregar os papéis.",
+        "description": "Pode ser a conexão ou o servidor. Nada foi alterado.",
+        "retry": "Tentar de novo"
+      },
+      "newRole": {
+        "open": "Novo papel",
+        "title": "Novo papel",
+        "description": "Dê um nome e diga para que serve. As permissões você escolhe em seguida, no rascunho do papel.",
+        "name": "Nome",
+        "namePlaceholder": "Ex.: Curadoria de catálogo",
+        "descriptionLabel": "Descrição",
+        "descriptionPlaceholder": "Ex.: Mantém obras, edições e gêneros em ordem.",
+        "cancel": "Cancelar",
+        "submit": "Criar papel",
+        "submitting": "Criando…"
+      }
     }
   },
   "admin": {
