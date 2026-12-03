@@ -1,55 +1,29 @@
-'use client';
+import type { ReactNode } from 'react';
+import type { PlatformPermission } from '@literaclubs/shared';
+import { AccessProvider } from '@/modules/access';
+import { AccessUnavailableError } from '@/modules/access/data/access-api.client';
+import { getMyAccess } from '@/modules/access/data/require-permission';
+import { PrivateShell } from './private-shell.component';
 
-import { useTransition } from 'react';
-import { LayoutDashboard } from 'lucide-react';
-import { signOutAction, useSessionUser } from '@/modules/auth';
-import { ShellProvider } from '@/shared/context/shell.context';
-import { AdminShell } from '@/shared/template/admin-shell.component';
-import { SidebarMenu, type SidebarMenuSection } from '@/shared/components/ui/sidebar-menu.component';
+// The permissions are read per request from the API, so the group renders per request (blocking under Cache Components).
+export const instant = false;
 
-/**
- * Application navigation.
- *
- * Navigation routes are application STATE, so they are defined here in the
- * layout — not in shared/. To change the menu (add items or sections, or
- * restructure it), edit NAVIGATION_SECTIONS below.
- * Every `href` must point to a route inside the (private) group. Labels are
- * message keys (`navigation.sections.*`, `navigation.items.*`) present in every
- * `messages/<locale>.json`.
- */
-const NAVIGATION_SECTIONS: SidebarMenuSection[] = [
-  {
-    id: 'main',
-    labelKey: 'navigation.sections.main',
-    items: [
-      {
-        id: 'dashboard',
-        labelKey: 'navigation.items.dashboard',
-        href: '/dashboard',
-        icon: LayoutDashboard,
-        match: 'prefix',
-      },
-    ],
-  },
-];
+/** In the app, permissions that could not be read count as none: the app still opens, only without the panel link. */
+async function readMyAccess(): Promise<PlatformPermission[]> {
+  try {
+    return await getMyAccess();
+  } catch (error: unknown) {
+    if (error instanceof AccessUnavailableError) return [];
+    throw error;
+  }
+}
 
-const HOME_ROUTE = '/dashboard';
-
-export default function PrivateGroupLayout({ children }: { children: React.ReactNode }) {
-  const user = useSessionUser();
-  const [, startTransition] = useTransition();
+export default async function PrivateGroupLayout({ children }: { children: ReactNode }) {
+  const permissions = await readMyAccess();
 
   return (
-    <ShellProvider defaultOpen>
-      <AdminShell
-        sidebar={<SidebarMenu sections={NAVIGATION_SECTIONS} homeHref={HOME_ROUTE} />}
-        logoHref={HOME_ROUTE}
-        userName={user?.name}
-        userEmail={user?.email}
-        onLogout={() => startTransition(() => signOutAction())}
-      >
-        {children}
-      </AdminShell>
-    </ShellProvider>
+    <AccessProvider permissions={permissions}>
+      <PrivateShell>{children}</PrivateShell>
+    </AccessProvider>
   );
 }

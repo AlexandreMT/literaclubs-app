@@ -2,3 +2,4 @@
 // `access-api.client.ts` and `require-permission.ts` are server-only: import them by path, never from this barrel.
 export * from './access.actions';
 export * from './use-can';
+export * from './admin-navigation.constant';

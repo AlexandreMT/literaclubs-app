@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, LogOut, Menu, UserRound } from 'lucide-react';
@@ -18,6 +18,13 @@ import { useShell } from '@/shared/hooks/shell.hook';
 import { cn } from '@/shared/lib/class-name.util';
 import Image from 'next/image';
 
+export type AdminShellMenuItem = {
+  /** Message key of the item label, e.g. `shell.adminPanel`. */
+  labelKey: string;
+  href: string;
+  icon: ComponentType<{ className?: string }>;
+};
+
 type AdminShellProps = {
   sidebar: ReactNode;
   children: ReactNode;
@@ -28,6 +35,8 @@ type AdminShellProps = {
   userEmail?: string;
   userAvatarUrl?: string | null;
   profileHref?: string;
+  /** Extra links in the user menu, before "Perfil". */
+  extraMenuItems?: AdminShellMenuItem[];
   onLogout?: () => void;
 };
 
@@ -39,6 +48,7 @@ export function AdminShell({
   userEmail = 'user@example.com',
   userAvatarUrl,
   profileHref = '/profile',
+  extraMenuItems = [],
   onLogout,
 }: AdminShellProps) {
   const router = useRouter();
@@ -121,6 +131,12 @@ export function AdminShell({
                     <p className="truncate text-xs text-muted-foreground">{userEmail}</p>
                   </div>
                   <Separator className="my-1" />
+                  {extraMenuItems.map(({ labelKey, href, icon: Icon }) => (
+                    <DropdownMenuItem key={href} onSelect={() => router.push(href)}>
+                      <Icon className="size-4" />
+                      {t(labelKey)}
+                    </DropdownMenuItem>
+                  ))}
                   <DropdownMenuItem onSelect={() => router.push(profileHref)}>
                     <UserRound className="size-4" />
                     {t('shell.profile')}

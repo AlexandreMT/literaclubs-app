@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/shar
 import { usePathname } from 'next/navigation';
 import { useShell } from '@/shared/hooks/shell.hook';
 import Link from 'next/link';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 type SidebarIcon = ComponentType<{ className?: string }>;
 
@@ -36,6 +36,8 @@ export type SidebarMenuProps = {
   collapsed?: boolean;
   /** Target route when the logo is clicked. Default: '/'. */
   homeHref?: string;
+  /** Shown next to the logo while the menu is open (e.g. the admin panel badge). */
+  logoBadge?: ReactNode;
 };
 
 const ITEM_BASE_CLASS =
@@ -148,7 +150,7 @@ function MenuSections({
  * state and do NOT live here in shared/ — this component is presentation only.
  * To change the menu, edit the sections in the target layout.
  */
-export function SidebarMenu({ mainItem, sections, collapsed, homeHref = '/' }: SidebarMenuProps) {
+export function SidebarMenu({ mainItem, sections, collapsed, homeHref = '/', logoBadge }: SidebarMenuProps) {
   const pathname = usePathname();
   const { isMobile, isSidebarOpen } = useShell();
   const isCollapsed = collapsed ?? (!isMobile && !isSidebarOpen);
@@ -157,17 +159,22 @@ export function SidebarMenu({ mainItem, sections, collapsed, homeHref = '/' }: S
   return (
     <TooltipProvider>
       <nav className="flex min-h-full flex-col px-2 pb-4">
-        <Link
-          href={homeHref}
-          aria-label={t('components.sidebarMenu.goHome')}
+        <div
           className={joinClassNames([
             MENU_HEADER_HEIGHT_CLASS,
-            'mb-3 flex shrink-0 items-center border-b border-sidebar-border',
+            'mb-3 flex shrink-0 items-center gap-2 border-b border-sidebar-border',
             isCollapsed ? 'justify-center px-0' : 'px-2',
           ])}
         >
-          <AppLogo size="md" showText={!isCollapsed} priority />
-        </Link>
+          <Link
+            href={homeHref}
+            aria-label={t('components.sidebarMenu.goHome')}
+            className="flex cursor-pointer items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <AppLogo size="md" showText={!isCollapsed} priority />
+          </Link>
+          {logoBadge && !isCollapsed ? logoBadge : null}
+        </div>
 
         {mainItem ? (
           <>

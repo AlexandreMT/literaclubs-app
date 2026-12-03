@@ -73,7 +73,8 @@
     "avatarAlt": "Avatar de {name}",
     "profile": "Perfil",
     "logout": "Sair",
-    "userMenu": "Menu do usuário"
+    "userMenu": "Menu do usuário",
+    "adminPanel": "Painel administrativo"
   },
   "components": {
     "appLogo": {
@@ -331,7 +332,23 @@
       "critical": "Crítica"
     }
   },
-  "admin": {},
+  "admin": {
+    "badge": "Painel",
+    "navigation": {
+      "sections": {
+        "moderation": "Moderação",
+        "catalog": "Catálogo",
+        "platform": "Plataforma"
+      },
+      "items": {
+        "roles": "Papéis e permissões"
+      }
+    },
+    "empty": {
+      "title": "Nada para você aqui ainda",
+      "description": "As áreas do painel que usam as suas permissões ainda estão sendo construídas. Elas aparecem aqui assim que ficarem prontas."
+    }
+  },
   "notFound": {
     "title": "Esta página não está na estante",
     "description": "O endereço pode ter mudado, ou a página saiu de circulação.",
