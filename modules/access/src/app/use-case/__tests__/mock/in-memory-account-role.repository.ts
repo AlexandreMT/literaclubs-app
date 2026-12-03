@@ -1,14 +1,41 @@
 import { Result, type TransactionContext } from '@literaclubs/shared';
 import type { AccountRole, AccountRoleRepository } from '../../../../account-role';
+import type { Role } from '../../../../role';
+import type { TeamAssignmentDTO } from '../../../dto';
+import type { TeamQuery } from '../../../provider';
 import type { InMemoryRoleRepository } from './in-memory-role.repository';
 import type { Snapshottable } from './in-memory-transaction.manager';
 
-export class InMemoryAccountRoleRepository implements AccountRoleRepository, Snapshottable {
+export class InMemoryAccountRoleRepository implements AccountRoleRepository, TeamQuery, Snapshottable {
   readonly items = new Map<string, AccountRole>();
   readonly lockedRoleIds: string[] = [];
   private pendingInterleave: (() => Promise<unknown>) | null = null;
 
-  constructor(private readonly roles: InMemoryRoleRepository) {}
+  constructor(private readonly roles: InMemoryRoleRepository) {
+    roles.countAssignmentsWith((roleId) => [...this.items.values()].filter((entry) => entry.roleId === roleId).length);
+  }
+
+  /** The people with a role: only active roles count, as in the real query. */
+  async list(): Promise<Result<TeamAssignmentDTO[]>> {
+    const roles = new Map(this.roles.active().map((role) => [role.id, role]));
+    const toDTO = (assignment: AccountRole, role: Role): TeamAssignmentDTO => ({
+      accountId: assignment.accountId,
+      role: role.toRef(),
+      assignedAt: assignment.assignedAt.toISOString(),
+      assignedById: assignment.assignedBy,
+    });
+    return Result.ok(
+      [...this.items.values()].flatMap((assignment) => {
+        const role = roles.get(assignment.roleId);
+        return role ? [toDTO(assignment, role)] : [];
+      }),
+    );
+  }
+
+  async rolesOf(accountId: string): Promise<Result<TeamAssignmentDTO[]>> {
+    const team = await this.list();
+    return Result.ok(team.instance.filter((assignment) => assignment.accountId === accountId));
+  }
 
   async create(assignment: AccountRole, _tx?: TransactionContext): Promise<Result<void>> {
     const duplicate = [...this.items.values()].some(

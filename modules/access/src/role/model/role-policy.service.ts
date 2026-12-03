@@ -16,6 +16,11 @@ export class RolePolicy {
     return key === 'super_admin' ? [ROLES_MANAGE] : [];
   }
 
+  /** A role with a locked permission: its last holder is never removed, and nobody removes their own. */
+  static isLocked(key: SystemRoleKey | null): boolean {
+    return RolePolicy.lockedPermissions(key).length > 0;
+  }
+
   /** Permissions that cannot be put into the role. */
   static unavailablePermissions(key: SystemRoleKey | null): PlatformPermission[] {
     if (key === 'user') return [...PLATFORM_PERMISSIONS];

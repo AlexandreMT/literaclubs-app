@@ -3,6 +3,8 @@ import type { AccountDirectoryQuery, AccountSummaryDTO } from '@literaclubs/auth
 
 export class FakeAccountDirectoryQuery implements AccountDirectoryQuery {
   readonly accounts = new Map<string, AccountSummaryDTO>();
+  /** Test helper: overrides the count of active accounts, which the scenario's few people could not stand in for. */
+  activeCount: number | null = null;
 
   add(account: AccountSummaryDTO): void {
     this.accounts.set(account.id, account);
@@ -26,6 +28,6 @@ export class FakeAccountDirectoryQuery implements AccountDirectoryQuery {
   }
 
   async countActive(): Promise<Result<number>> {
-    return Result.ok(this.accounts.size);
+    return Result.ok(this.activeCount ?? this.accounts.size);
   }
 }

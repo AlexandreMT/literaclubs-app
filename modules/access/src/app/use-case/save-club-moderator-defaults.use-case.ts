@@ -6,6 +6,7 @@ import {
   type ClubModeratorDefaultRepository,
 } from '../../club-moderator-default';
 import type { ClubModeratorDefaultsDTO } from '../dto';
+import { ClubModeratorDefaultsView } from '../service';
 
 export interface SaveClubModeratorDefaultsInput {
   actorId: string;
@@ -33,7 +34,7 @@ export class SaveClubModeratorDefaults implements UseCase<SaveClubModeratorDefau
 
     const persisted = await this.persist(next.instance, change.instance, input);
     if (persisted.isFailure) return Result.fail(persisted.errors!);
-    return this.toOutput(next.instance);
+    return Result.ok(ClubModeratorDefaultsView.of(next.instance));
   }
 
   private changeOf(
@@ -63,9 +64,5 @@ export class SaveClubModeratorDefaults implements UseCase<SaveClubModeratorDefau
         (await this.changes.append(change, tx)).validator.throwsIfFailed();
       }),
     );
-  }
-
-  private toOutput(defaults: ClubModeratorDefaults): Result<ClubModeratorDefaultsDTO> {
-    return Result.ok({ delegable: defaults.entries(), ownerOnly: ClubModeratorDefaults.ownerOnly() });
   }
 }

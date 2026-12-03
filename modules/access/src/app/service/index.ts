@@ -4,3 +4,7 @@ export * from './role-change-effect.service';
 export * from './role-change-log.service';
 export * from './role-change-policy.service';
 export * from './assignment-change-effect.service';
+export * from './actor-lookup.service';
+export * from './role-order.service';
+export * from './role-detail-reader.service';
+export * from './club-moderator-defaults-view.service';

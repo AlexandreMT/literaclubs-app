@@ -31,10 +31,7 @@ export interface UnassignRoleInput {
 
 export type UnassignRoleOutput = { accountId: string; lostPermissions: PlatformPermission[]; opensPanel: boolean };
 
-const ROLES_MANAGE: PlatformPermission = 'roles.manage';
-
-/** A role locked to `roles.manage` (Super admin): its last holder never leaves, and nobody drops their own. */
-const isLockedRole = (role: Role): boolean => RolePolicy.lockedPermissions(role.key).includes(ROLES_MANAGE);
+const isLockedRole = (role: Role): boolean => RolePolicy.isLocked(role.key);
 
 /** The value inside a Result, or a throw that rolls the transaction back (and that Result.tryAsync turns back). */
 const unwrap = <T>(result: Result<T>): T => {

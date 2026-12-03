@@ -1,14 +1,15 @@
 import { Id, Result, type TransactionContext } from '@literaclubs/shared';
 import { AccessErrors } from '../../../../access.errors';
-import { Role, type RoleRepository } from '../../../../role';
+import { Role, type RoleQuery, type RoleRecordDTO, type RoleRepository } from '../../../../role';
 import type { Snapshottable } from './in-memory-transaction.manager';
 
 const isUuid = (value: string): boolean => Id.tryCreate(value).isOk;
 
-export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
+export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapshottable {
   readonly items = new Map<string, Role>();
   private readonly bumpRefs = new Set<string>();
   private pendingInterleave: (() => Promise<unknown>) | null = null;
+  private assignedCountOf: (roleId: string) => number = () => 0;
 
   async create(role: Role, _tx?: TransactionContext): Promise<Result<void>> {
     this.items.set(role.id, role);
@@ -18,6 +19,15 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
   async findByRef(ref: string, _tx?: TransactionContext): Promise<Result<Role | null>> {
     const found = this.active().find((role) => (isUuid(ref) ? role.id === ref.toLowerCase() : role.key === ref));
     return Result.ok(found ?? null);
+  }
+
+  async list(): Promise<Result<RoleRecordDTO[]>> {
+    return Result.ok(this.active().map((role) => this.toRecord(role)));
+  }
+
+  async findRecordByRef(ref: string): Promise<Result<RoleRecordDTO | null>> {
+    const found = await this.findByRef(ref);
+    return Result.ok(found.instance ? this.toRecord(found.instance) : null);
   }
 
   async findActive(_tx?: TransactionContext): Promise<Result<Role[]>> {
@@ -48,6 +58,11 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
     this.pendingInterleave = operation;
   }
 
+  /** Wired by the fake that holds the assignments, so a record carries how many people have the role. */
+  countAssignmentsWith(counter: (roleId: string) => number): void {
+    this.assignedCountOf = counter;
+  }
+
   /** Test helper: the active role with this key. */
   byKey(key: string): Role {
     const found = this.active().find((role) => role.key === key);
@@ -57,6 +72,21 @@ export class InMemoryRoleRepository implements RoleRepository, Snapshottable {
 
   active(): Role[] {
     return [...this.items.values()].filter((role) => role.deletedAt === null);
+  }
+
+  private toRecord(role: Role): RoleRecordDTO {
+    return {
+      id: role.id,
+      key: role.key,
+      name: role.name,
+      description: role.description,
+      isSystem: role.isSystem,
+      permissions: role.permissions,
+      version: role.version,
+      assignedCount: this.assignedCountOf(role.id),
+      updatedAt: role.updatedAt.toISOString(),
+      updatedById: role.updatedBy,
+    };
   }
 
   private async runPendingInterleave(): Promise<void> {
