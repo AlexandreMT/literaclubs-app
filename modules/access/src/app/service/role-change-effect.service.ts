@@ -93,7 +93,7 @@ export class RoleChangeEffect {
     ];
   }
 
-  private static scenarioOf(roles: readonly Role[], assignments: readonly Assignment[]): AccessScenario {
+  static scenarioOf(roles: readonly Role[], assignments: readonly Assignment[]): AccessScenario {
     return {
       roles: roles.map((role) => ({ roleId: role.id, permissions: role.permissions })),
       assignments: assignments.map(({ accountId, roleId }) => ({ accountId, roleId })),

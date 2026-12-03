@@ -11,6 +11,10 @@ const DELEGABLE: readonly ClubPermission[] = CLUB_PERMISSIONS.filter(
   (permission) => permissionDefinitionOf(permission).category === 'delegable',
 );
 
+const OWNER_ONLY: readonly ClubPermission[] = CLUB_PERMISSIONS.filter(
+  (permission) => permissionDefinitionOf(permission).category === 'owner_only',
+);
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -39,6 +43,11 @@ export class ClubModeratorDefaults {
       flags[permission] = value;
     }
     return Result.ok(new ClubModeratorDefaults(flags));
+  }
+
+  /** The club permissions only the owner has, which never become a moderator default; in catalog order. */
+  static ownerOnly(): ClubPermission[] {
+    return [...OWNER_ONLY];
   }
 
   /** Merges a partial change over the current values. */
