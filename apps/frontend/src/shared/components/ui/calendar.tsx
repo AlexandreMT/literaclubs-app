@@ -31,9 +31,9 @@ export function Calendar({ className, classNames, showOutsideDays = true, format
         caption_label: 'text-sm font-semibold',
         nav: 'flex items-center gap-1',
         button_previous:
-          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition enabled:hover:bg-muted',
+          'absolute left-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         button_next:
-          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition enabled:hover:bg-muted',
+          'absolute right-1 inline-flex size-7 items-center justify-center rounded-sm border border-input bg-card text-foreground transition hover:not-aria-disabled:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         month_grid: 'w-full border-collapse space-y-1',
         weekdays: 'flex',
         weekday: 'w-9 text-[0.8rem] font-normal text-muted-foreground',
