@@ -6,6 +6,19 @@ Reference card for this repository. The working conventions live in `.claude/rul
 
 TurboRepo monorepo: Next.js (App Router, `src/`) with Tailwind CSS and next-intl (no locale routing), NestJS, Prisma + Postgres (Docker Compose), Jest. Versions are the latest stable releases at generation time; `package.json` files and `apps/backend/docker-compose.yml` record them.
 
+## Non-negotiable rules
+
+1. Each module owns its tables: another module never reads or writes them directly; it calls the owner's use case or query.
+2. Every external service sits behind a `.provider.ts` contract (`domain/external-service-provider.md`).
+3. Instants are stored in UTC (`timestamptz`), never in Brasília time; calendar dates travel as `YYYY-MM-DD` (`date-time-storage.md`).
+4. Money is an integer in minor units with its ISO 4217 currency, never a float (`money-minor-units.md`).
+5. No UI text in code: it lives in `apps/frontend/messages/<locale>.json`.
+6. The API answers with a stable error code and its parameters, never ready-made text; the frontend translates the code.
+7. Permissions are checked on the server; hiding a button is not access control.
+8. Code asks whether a feature (and its limit) is available, never which plan the user or club has.
+9. Secrets never enter the repository.
+10. Every task points to a board item (`LC-123`) and a PRD requirement (`REQ-55`).
+
 ## Paths
 
 - `apps/frontend`: Next.js app
@@ -48,3 +61,7 @@ This project never has a root `docs/` folder. Any skill or plugin whose default 
 - `create-rule`: turn a repeated mistake into a `.claude/rules` file
 - `config-i18n --add <locale>`: add a UI language
 - `config-theme`: re-derive the theme
+
+## Rule candidates
+
+At the end of every task, check whether something done or corrected in it is a convention that will come up again: a mistake you fixed, a choice the user corrected, a pattern you had to explain. If so, propose it as a rule and say where it applies, using the narrowest scope: one module (`modules/<module>/**`), one layer (domain, backend, frontend), or every file. Something every task needs belongs in this file instead. Write it with `create-rule` only after the user approves.
