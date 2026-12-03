@@ -69,12 +69,7 @@ export function DeleteConfirmationDialog({
             <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>
               {cancelLabel ?? t('common.cancel')}
             </Button>
-            <Button
-              type="button"
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={onConfirm}
-              disabled={!canConfirm}
-            >
+            <Button type="button" variant="destructive" onClick={onConfirm} disabled={!canConfirm}>
               {isConfirming ? t('components.deleteConfirmationDialog.deleting') : (confirmLabel ?? t('common.delete'))}
             </Button>
           </>

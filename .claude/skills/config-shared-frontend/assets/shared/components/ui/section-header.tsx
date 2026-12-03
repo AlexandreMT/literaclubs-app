@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Badge } from '@/shared/components/ui/badge';
 import { cn } from '@/shared/lib/class-name.util';
 
 type SectionHeaderProps = {
@@ -32,11 +31,7 @@ export function SectionHeader({
       {divider ? <div className={cn('h-px w-full bg-border/70', dividerClassName)} aria-hidden="true" /> : null}
 
       <header className="space-y-2">
-        {badge ? (
-          <Badge variant="secondary" className="px-2.5 py-1 text-[13px] font-semibold">
-            {badge}
-          </Badge>
-        ) : null}
+        {badge ? <div className="overline-label text-muted-foreground">{badge}</div> : null}
 
         <div
           className={cn(
@@ -45,14 +40,7 @@ export function SectionHeader({
           )}
         >
           <div className="flex flex-col space-y-1">
-            <h2
-              className={cn(
-                'inline-block w-fit self-start bg-linear-to-r from-foreground to-muted-foreground bg-clip-text text-2xl font-bold tracking-tight text-transparent',
-                titleClassName,
-              )}
-            >
-              {title}
-            </h2>
+            <h2 className={cn('w-fit self-start text-2xl text-foreground', titleClassName)}>{title}</h2>
 
             {subtitle ? <p className={cn('text-sm text-muted-foreground', subtitleClassName)}>{subtitle}</p> : null}
           </div>

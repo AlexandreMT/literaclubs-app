@@ -9,7 +9,7 @@ type FormErrorMessageProps = {
 
 export function FormErrorMessage({ children, size = 'xs', className }: FormErrorMessageProps) {
   return (
-    <p role="alert" className={cn(size === 'xs' ? 'text-xs' : 'text-sm', 'font-medium text-destructive', className)}>
+    <p role="alert" className={cn(size === 'xs' ? 'text-xs' : 'text-sm', 'text-destructive', className)}>
       {children}
     </p>
   );

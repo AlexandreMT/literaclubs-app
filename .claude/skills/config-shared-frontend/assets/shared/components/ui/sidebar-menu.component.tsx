@@ -39,10 +39,10 @@ export type SidebarMenuProps = {
 };
 
 const ITEM_BASE_CLASS =
-  'group relative box-border flex h-11 w-full max-w-full items-center gap-3 rounded-xl px-3 text-[15px] text-sidebar-foreground/80 transition-all duration-200 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring';
+  'group relative box-border flex h-11 w-full max-w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-sm text-sidebar-foreground transition-[opacity,background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const INACTIVE_CLASS = 'hover:bg-muted';
 const COLLAPSED_CLASS = 'justify-center px-2';
-const ACTIVE_CLASS =
-  'border border-sidebar-border bg-linear-to-r from-sidebar-accent via-sidebar-accent/70 to-sidebar-accent/40 text-sidebar-accent-foreground inset-shadow-2xs inset-shadow-sidebar-foreground/4';
+const ACTIVE_CLASS = 'bg-sidebar-accent font-medium text-foreground';
 const MENU_HEADER_HEIGHT_CLASS = 'h-16';
 
 function joinClassNames(values: Array<string | false | null | undefined>) {
@@ -80,7 +80,11 @@ function SidebarItemLink({
       href={item.href}
       aria-label={collapsed ? label : undefined}
       onClick={onNavigate}
-      className={joinClassNames([ITEM_BASE_CLASS, collapsed && COLLAPSED_CLASS, active && ACTIVE_CLASS])}
+      className={joinClassNames([
+        ITEM_BASE_CLASS,
+        collapsed && COLLAPSED_CLASS,
+        active ? ACTIVE_CLASS : INACTIVE_CLASS,
+      ])}
     >
       <Icon className="size-4 shrink-0" />
       <span className={joinClassNames(['truncate', collapsed && 'sr-only'])}>{label}</span>
@@ -117,9 +121,7 @@ function MenuSections({
       {sections.map((section) => (
         <div key={section.id}>
           {section.labelKey && !isCollapsed ? (
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              {t(section.labelKey)}
-            </p>
+            <p className="overline-label px-3 pb-2 text-muted-foreground">{t(section.labelKey)}</p>
           ) : null}
 
           <div className="space-y-1">

@@ -11,7 +11,7 @@ export function EmptyListState({ title, subtitle, imageAlt }: EmptyListStateProp
   const t = useTranslations();
 
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
+    <div className="surface-paper flex flex-col items-center gap-3 rounded-sm p-10 text-center text-sm text-muted-foreground">
       <div className="w-full max-w-4xl">
         <Image
           src="/illustrations/empty-list-dark.svg"
@@ -24,9 +24,7 @@ export function EmptyListState({ title, subtitle, imageAlt }: EmptyListStateProp
       </div>
 
       <div className="space-y-1">
-        <h3 className="bg-gradient-to-r from-foreground via-foreground/80 to-muted-foreground bg-clip-text text-xl font-black text-transparent md:text-2xl">
-          {title}
-        </h3>
+        <h3 className="text-xl text-foreground md:text-2xl">{title}</h3>
         <p className="text-sm text-muted-foreground md:text-base">{subtitle}</p>
       </div>
     </div>

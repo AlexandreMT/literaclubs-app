@@ -29,7 +29,7 @@ function ChartEmptyState() {
   const t = useTranslations();
 
   return (
-    <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
+    <div className="flex h-full items-center justify-center rounded-sm border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
       {t('components.chart.empty')}
     </div>
   );
@@ -94,11 +94,11 @@ export function ComposedBarLineChart<TData extends ChartDatum>({
           <Tooltip
             contentStyle={{
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: 2,
               backgroundColor: 'var(--popover)',
               color: 'var(--popover-foreground)',
             }}
-            wrapperClassName="shadow-xl"
+            wrapperClassName="shadow-lift"
             cursor={{ fill: 'var(--muted)', fillOpacity: 0.4 }}
             formatter={(value, name) => {
               const numericValue = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
@@ -119,7 +119,7 @@ export function ComposedBarLineChart<TData extends ChartDatum>({
             dataKey={barKey as string}
             fill={barColor}
             name={barLabel ?? t('components.chart.bars')}
-            radius={[10, 10, 4, 4]}
+            radius={[2, 2, 0, 0]}
             maxBarSize={40}
           />
           <Line

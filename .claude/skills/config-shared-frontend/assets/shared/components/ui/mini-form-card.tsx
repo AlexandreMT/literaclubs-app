@@ -41,7 +41,7 @@ export function MiniFormCard({
   return (
     <Card className={cn('overflow-hidden', toneClasses[tone].card, className)}>
       <CardHeader>
-        <CardTitle className={cn('text-lg font-bold tracking-tight', toneClasses[tone].title)}>{title}</CardTitle>
+        <CardTitle className={cn('text-lg', toneClasses[tone].title)}>{title}</CardTitle>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </CardHeader>
 

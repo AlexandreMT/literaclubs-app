@@ -2,6 +2,30 @@
 /* theme:start */
 /* theme:end */
 
+/* Style guide tokens (.docs/design-system/style-guide/assets/tokens.css) that
+   the theme contract has no role for. Kept outside the markers on purpose. */
+:root {
+  --wine: oklch(0.36 0.12 20);
+  --wine-foreground: oklch(0.968 0.018 88);
+  --ink: oklch(0.203 0.006 70);
+  --shadow-paper: 0 1px 0 oklch(0.865 0.024 82), 0 18px 40px -28px oklch(0.203 0.006 70 / 45%);
+  --shadow-lift: 0 24px 60px -32px oklch(0.203 0.006 70 / 55%);
+  --gradient-hero: linear-gradient(
+    180deg,
+    color-mix(in oklab, oklch(0.203 0.006 70) 78%, transparent) 0%,
+    color-mix(in oklab, oklch(0.203 0.006 70) 45%, transparent) 60%,
+    color-mix(in oklab, oklch(0.203 0.006 70) 88%, transparent) 100%
+  );
+}
+
+@theme inline {
+  --color-wine: var(--wine);
+  --color-wine-foreground: var(--wine-foreground);
+  --color-ink: var(--ink);
+  --shadow-paper: var(--shadow-paper);
+  --shadow-lift: var(--shadow-lift);
+}
+
 /* config-theme fills the block above with the theme tokens (`:root`) and their
    Tailwind mappings (`@theme inline`). Keep project CSS outside the markers:
    re-deriving the theme rewrites only what is between them. */
@@ -22,6 +46,66 @@
   ::file-selector-button {
     border-color: var(--border);
   }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em,
+  h2 em {
+    color: var(--wine);
+  }
+
+  ::selection {
+    background: var(--wine);
+    color: var(--wine-foreground);
+  }
+
+  /* Clickable controls get the hand. Utilities (`cursor-not-allowed`,
+     `cursor-default`) are unlayered-by-order later, so they still win. */
+  button:not(:disabled),
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='option'],
+  summary,
+  select,
+  label:has(input[type='checkbox'], input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'] {
+    cursor: pointer;
+  }
+
+  /* Same or higher specificity than the rules above and declared after them. */
+  input:disabled,
+  select:disabled,
+  label:has(input:disabled) {
+    cursor: not-allowed;
+  }
+}
+
+@utility surface-paper {
+  background-color: var(--card);
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: var(--shadow-paper);
+}
+
+@utility notice-error {
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+  background-color: color-mix(in oklab, var(--destructive) 6%, var(--card));
+}
+
+@utility overline-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
 }
 
 body {

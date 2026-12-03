@@ -4,7 +4,7 @@ import * as React from 'react';
 import { format, parseISO } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/shared/components/ui/button';
+import { fieldClassName } from '@/shared/components/ui/input';
 import { Calendar } from '@/shared/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { cn } from '@/shared/lib/class-name.util';
@@ -51,13 +51,13 @@ export function DatePickerInput({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <button
           id={id}
           type="button"
-          variant="outline"
           disabled={disabled}
           className={cn(
-            'h-10 w-full justify-between border-input bg-background px-3 font-normal text-left hover:bg-accent/40',
+            fieldClassName,
+            'flex h-10 cursor-pointer items-center justify-between text-left enabled:hover:bg-muted',
             !selectedDate && 'text-muted-foreground',
             className,
           )}
@@ -68,7 +68,7 @@ export function DatePickerInput({
               : (placeholder ?? t('components.datePickerInput.placeholder'))}
           </span>
           <CalendarDays className="size-4 shrink-0 opacity-70" />
-        </Button>
+        </button>
       </PopoverTrigger>
 
       <PopoverContent className="w-auto p-0" align="start">

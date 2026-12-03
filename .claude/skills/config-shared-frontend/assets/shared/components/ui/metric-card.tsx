@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/shared/components/ui/card';
 import { cn } from '@/shared/lib/class-name.util';
 
 type MetricCardProps = {
@@ -9,7 +9,6 @@ type MetricCardProps = {
   icon?: ReactNode;
   iconColorClassName?: string;
   className?: string;
-  overlayClassName?: string;
   headerClassName?: string;
   contentClassName?: string;
   titleClassName?: string;
@@ -25,7 +24,6 @@ export function MetricCard({
   icon,
   iconColorClassName,
   className,
-  overlayClassName,
   headerClassName,
   contentClassName,
   titleClassName,
@@ -34,25 +32,11 @@ export function MetricCard({
   iconContainerClassName,
 }: MetricCardProps) {
   return (
-    <Card
-      className={cn(
-        'relative overflow-hidden border border-border bg-linear-to-br from-card via-card/95 to-muted/45 inset-shadow-2xs inset-shadow-foreground/7',
-        className,
-      )}
-    >
-      <div
-        className={cn(
-          'pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_120%_120%,color-mix(in_oklab,var(--primary)_12%,transparent),transparent_52%)]',
-          overlayClassName,
-        )}
-      />
-
+    <Card className={cn('relative overflow-hidden', className)}>
       <CardHeader className={cn('relative space-y-0 pb-0.5', headerClassName)}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-1">
-            <CardTitle className={cn('truncate text-[15px] font-semibold text-foreground', titleClassName)}>
-              {title}
-            </CardTitle>
+            <p className={cn('overline-label truncate text-muted-foreground', titleClassName)}>{title}</p>
             {subtitle ? (
               <p className={cn('truncate text-xs leading-snug text-muted-foreground', subtitleClassName)}>{subtitle}</p>
             ) : null}
@@ -61,7 +45,7 @@ export function MetricCard({
           {icon ? (
             <span
               className={cn(
-                'shrink-0 rounded-xl border border-border bg-muted/40 p-3 text-muted-foreground [&_svg]:size-7',
+                'shrink-0 rounded-sm border border-border bg-muted/40 p-3 text-muted-foreground [&_svg]:size-7',
                 iconColorClassName,
                 iconContainerClassName,
               )}
@@ -73,7 +57,7 @@ export function MetricCard({
       </CardHeader>
 
       <CardContent className={cn('relative -mt-3', contentClassName)}>
-        <p className={cn('text-2xl md:text-3xl font-black tracking-tight text-foreground', valueClassName)}>{value}</p>
+        <p className={cn('font-display text-2xl font-semibold text-foreground md:text-3xl', valueClassName)}>{value}</p>
       </CardContent>
     </Card>
   );

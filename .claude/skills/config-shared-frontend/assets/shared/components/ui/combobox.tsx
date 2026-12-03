@@ -61,8 +61,8 @@ export function Combobox({ options, value, onChange, placeholder, emptyText }: C
                   setOpen(false);
                 }}
                 className={cn(
-                  'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent',
-                  option.value === value && 'bg-accent',
+                  'flex w-full items-center justify-between rounded-sm cursor-pointer px-2 py-1.5 text-left text-sm hover:bg-muted',
+                  option.value === value && 'bg-muted',
                 )}
               >
                 <span>{option.label}</span>

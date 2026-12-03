@@ -2,7 +2,8 @@ export type VOResult<T> = {
   isFailure: boolean;
   isOk: boolean;
   errors?: string[];
-  instance?: { value: T };
+  // `value` is optional because the kernel `Password` declares it optional.
+  instance?: { value?: T };
 };
 
 // `object`, not `Record<string, unknown>`: the VO configs are interfaces (`TextConfig`), which have no index signature.

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Combobox } from '@/shared/components/ui/combobox';
+import { Notice } from '@/shared/components/ui/notice.component';
 import { cn } from '@/shared/lib/class-name.util';
 
 type DashboardRankingListCardProps = {
@@ -21,7 +22,6 @@ type DashboardRankingListCardProps = {
   selectedLimitValue: string;
   setSelectedLimitValue: (value: string) => void;
   onRefresh: () => Promise<void>;
-  accentClassName: string;
   amountClassName: string;
   /** Options such as `DASHBOARD_RANKING_LIMIT_OPTIONS`; `labelKey` is a message with a `{count}` argument. */
   limitOptions: ReadonlyArray<{
@@ -43,7 +43,6 @@ export function DashboardRankingListCard({
   selectedLimitValue,
   setSelectedLimitValue,
   onRefresh,
-  accentClassName,
   amountClassName,
   limitOptions,
   emptyMessage,
@@ -57,13 +56,11 @@ export function DashboardRankingListCard({
   }));
 
   return (
-    <Card className="relative overflow-hidden border-border bg-linear-to-br from-card via-card/95 to-muted/45 inset-shadow-2xs inset-shadow-foreground/7">
-      <div className={cn('pointer-events-none absolute inset-0 opacity-90', accentClassName)} />
-
+    <Card className="relative overflow-hidden">
       <CardHeader className="relative gap-4 border-b border-border pb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
-            <CardTitle className="text-lg font-semibold text-foreground">{title}</CardTitle>
+            <CardTitle className="text-lg text-foreground">{title}</CardTitle>
             <p className="max-w-xl text-sm text-muted-foreground">{subtitle}</p>
           </div>
 
@@ -85,7 +82,6 @@ export function DashboardRankingListCard({
               disabled={isLoading}
               aria-label={refreshLabel}
               title={refreshLabel}
-              className="border-border bg-muted/40 text-foreground hover:bg-muted"
             >
               <RefreshCcw className="size-4" />
             </Button>
@@ -94,22 +90,18 @@ export function DashboardRankingListCard({
       </CardHeader>
 
       <CardContent className="relative pt-6">
-        {error ? (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {error}
-          </div>
-        ) : null}
+        {error ? <Notice tone="error">{error}</Notice> : null}
 
         {!error ? (
           <div className="space-y-3">
             {isLoading ? (
-              <div className="rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
+              <div className="rounded-sm border border-dashed border-border bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
                 {t('components.dashboardCard.loading', { title })}
               </div>
             ) : null}
 
             {!isLoading && items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
+              <div className="rounded-sm border border-dashed border-border bg-muted/40 px-4 py-8 text-center text-sm text-muted-foreground">
                 {emptyMessage}
               </div>
             ) : null}
@@ -119,7 +111,7 @@ export function DashboardRankingListCard({
                 {items.map((item, index) => (
                   <div
                     key={item.id ?? `${item.description}-${item.dateLabel}-${index}`}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-muted/40 px-4 py-3"
+                    className="flex items-center justify-between gap-4 rounded-sm border border-border bg-muted/40 px-4 py-3"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">

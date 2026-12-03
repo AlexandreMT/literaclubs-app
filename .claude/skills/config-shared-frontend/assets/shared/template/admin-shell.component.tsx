@@ -56,11 +56,10 @@ export function AdminShell({
       <div className="flex h-full">
         <aside
           className={cn(
-            'relative hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-linear-to-br from-sidebar via-sidebar/98 to-sidebar-accent/40 text-sidebar-foreground inset-shadow-2xs inset-shadow-sidebar-foreground/7 lg:flex lg:flex-col',
+            'relative hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex lg:flex-col',
             collapsed ? 'w-18' : 'w-84 xl:w-88',
           )}
         >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_110%_120%,color-mix(in_oklab,var(--sidebar-primary)_10%,transparent),transparent_40%),radial-gradient(circle_at_0%_0%,color-mix(in_oklab,var(--sidebar-accent)_40%,transparent),transparent_34%)]" />
           <div className="relative flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
           </div>
@@ -69,18 +68,16 @@ export function AdminShell({
         <Sheet open={isMobile && isSidebarOpen} onOpenChange={setSidebarOpen}>
           <SheetContent
             side="left"
-            className="w-[22rem] max-w-[95vw] overflow-hidden border-sidebar-border bg-linear-to-br from-sidebar via-sidebar/98 to-sidebar-accent/40 text-sidebar-foreground p-0 inset-shadow-2xs inset-shadow-sidebar-foreground/7"
+            className="w-[22rem] max-w-[95vw] overflow-hidden border-sidebar-border p-0 text-sidebar-foreground"
           >
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_110%_120%,color-mix(in_oklab,var(--sidebar-primary)_10%,transparent),transparent_40%),radial-gradient(circle_at_0%_0%,color-mix(in_oklab,var(--sidebar-accent)_40%,transparent),transparent_34%)]" />
-            <div className="relative flex h-full min-h-0 flex-col">
+            <div className="relative flex h-full min-h-0 flex-col bg-sidebar">
               <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
             </div>
           </SheetContent>
         </Sheet>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-linear-to-br from-background via-background to-muted/20">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_100%_100%,color-mix(in_oklab,var(--primary)_6%,transparent),transparent_38%),radial-gradient(circle_at_0%_0%,color-mix(in_oklab,var(--muted)_30%,transparent),transparent_28%),linear-gradient(180deg,color-mix(in_oklab,var(--muted)_15%,transparent),transparent_18%)]" />
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/35 px-4 backdrop-blur-xl md:px-6">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-sm md:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label={t('shell.toggleSidebar')}>
                 <Menu className="size-5" />
@@ -91,7 +88,10 @@ export function AdminShell({
               <LocaleSwitcher />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-auto gap-2 px-2.5 py-1.5">
+                  <button
+                    type="button"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
                     {resolvedAvatarUrl ? (
                       <Image
                         src={resolvedAvatarUrl}
@@ -112,7 +112,7 @@ export function AdminShell({
                       <span className="max-w-35 truncate text-xs text-muted-foreground">{userEmail}</span>
                     </span>
                     <ChevronDown className="size-4" />
-                  </Button>
+                  </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-64">
                   <div className="px-2 py-2">
@@ -121,14 +121,11 @@ export function AdminShell({
                   </div>
                   <Separator className="my-1" />
                   <DropdownMenuItem onSelect={() => router.push(profileHref)}>
-                    <UserRound className="mr-2 size-4" />
+                    <UserRound className="size-4" />
                     {t('shell.profile')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={onLogout}
-                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
-                  >
-                    <LogOut className="mr-2 size-4" />
+                  <DropdownMenuItem onSelect={onLogout} variant="destructive">
+                    <LogOut className="size-4" />
                     {t('shell.logout')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>

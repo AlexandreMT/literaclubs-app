@@ -16,16 +16,16 @@ export function FormSkeleton({ sections = 1, rowsPerSection = 4, className }: Fo
           aria-hidden="true"
         >
           <div className="hidden space-y-3 md:block">
-            <div className="h-5 w-36 animate-pulse rounded bg-muted/60" />
-            <div className="h-4 w-52 animate-pulse rounded bg-muted/50" />
-            <div className="h-4 w-40 animate-pulse rounded bg-muted/40" />
+            <div className="h-5 w-36 motion-safe:animate-pulse rounded-sm bg-primary/10" />
+            <div className="h-4 w-52 motion-safe:animate-pulse rounded-sm bg-primary/10" />
+            <div className="h-4 w-40 motion-safe:animate-pulse rounded-sm bg-primary/10" />
           </div>
 
           <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-6 md:col-span-2">
             {Array.from({ length: rowsPerSection }).map((_, rowIndex) => (
               <div key={`form-skeleton-row-${sectionIndex}-${rowIndex}`} className="space-y-2">
-                <div className="h-4 w-24 animate-pulse rounded bg-muted/60" />
-                <div className="h-10 w-full animate-pulse rounded-md bg-muted/45" />
+                <div className="h-4 w-24 motion-safe:animate-pulse rounded-sm bg-primary/10" />
+                <div className="h-10 w-full motion-safe:animate-pulse rounded-sm bg-primary/10" />
               </div>
             ))}
           </div>
