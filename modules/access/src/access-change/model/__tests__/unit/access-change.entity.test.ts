@@ -51,6 +51,11 @@ describe('AccessChange', () => {
   test('a reason of exactly 500 characters is kept', () =>
     expect(AccessChange.record({ ...base, reason: 'x'.repeat(500) }).isOk).toBe(true));
 
+  test('refuses an unknown action', () =>
+    expect(AccessChange.record({ ...base, action: 'role.exploded' as AccessChangeAction }).errors).toContain(
+      'ACCESS_CHANGE_ACTION_INVALID',
+    ));
+
   test('refuses an invalid target id', () =>
     expect(AccessChange.record({ ...base, targetId: 'x' }).isFailure).toBe(true));
 });

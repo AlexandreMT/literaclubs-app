@@ -10,6 +10,11 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Sna
   constructor(private readonly roles: InMemoryRoleRepository) {}
 
   async create(assignment: AccountRole, _tx?: TransactionContext): Promise<Result<void>> {
+    const duplicate = [...this.items.values()].some(
+      (stored) => stored.accountId === assignment.accountId && stored.roleId === assignment.roleId,
+    );
+    // Mirrors the unique constraint the database will enforce.
+    if (duplicate) return Result.fail('UNIQUE_VIOLATION: account_role(account_id, role_id)');
     this.items.set(assignment.id, assignment);
     return Result.ok();
   }

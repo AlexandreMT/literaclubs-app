@@ -41,7 +41,7 @@ export class AccessChange extends Entity<AccessChange, AccessChangeProps> {
     const targetId = Id.tryCreate(props.targetId);
     const action = isAccessChangeAction(props.action)
       ? Result.ok(props.action)
-      : Result.fail<AccessChangeAction>('ACCESS_CHANGE_ACTION_INVALID');
+      : Result.fail<AccessChangeAction>(AccessErrors.ACCESS_CHANGE_ACTION_INVALID);
     const reason =
       props.reason !== null && props.reason.length > ACCESS_CHANGE_REASON_MAX_LENGTH
         ? Result.fail<string | null>(AccessErrors.ACCESS_CHANGE_REASON_TOO_LONG)
