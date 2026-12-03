@@ -28,6 +28,34 @@ describe('DateOnly', () => {
     expect(result.instance.value).toBe('2026-03-16');
   });
 
+  test('should keep the written date when the string has a negative offset late at night', () => {
+    const result = DateOnly.tryCreate('2026-12-03T22:00:00-03:00');
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance.value).toBe('2026-12-03');
+  });
+
+  test('should keep the written date when the string has a positive offset at midnight', () => {
+    const result = DateOnly.tryCreate('2026-12-03T00:00:00+09:00');
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance.value).toBe('2026-12-03');
+  });
+
+  test('should fail when the date part of a datetime string is invalid', () => {
+    const result = DateOnly.tryCreate('2026-02-30T10:00:00Z');
+
+    expect(result.isFailure).toBe(true);
+    expect(result.errors).toContain('INVALID_DATE_ONLY');
+  });
+
+  test('should fail when the string does not start with YYYY-MM-DD', () => {
+    const result = DateOnly.tryCreate('March 16, 2026');
+
+    expect(result.isFailure).toBe(true);
+    expect(result.errors).toContain('INVALID_DATE_ONLY');
+  });
+
   test('should create from date instance', () => {
     const result = DateOnly.tryCreate(new Date('2026-03-16T23:59:59.000Z'));
 

@@ -152,7 +152,7 @@ Todos os VOs e entidades seguem este contrato:
 | `PositiveInteger` | Inteiro finito ≥ 1                                                                                                                                            |
 | `NonNegative`     | Número ≥ 0                                                                                                                                                    |
 | `DayOfMonth`      | Inteiro 1–31                                                                                                                                                  |
-| `DateOnly`        | Data sem hora; aceita `string` ou `Date`; normaliza para `YYYY-MM-DD`; expõe `asDate`                                                                         |
+| `DateOnly`        | Data sem hora; aceita `string` que começa com `YYYY-MM-DD` (usa a data escrita, sem converter para UTC) ou `Date` (lido em UTC); expõe `asDate`               |
 | `Duration`        | Tempo em segundos; fábricas `from({ d, h, m, s })`, `inSeconds(n)`, `zero()`; getters `inMinutes/Hours/Days`, `toHMS`, `toHM`, `toMS`; método `add(duration)` |
 
 ### Outros

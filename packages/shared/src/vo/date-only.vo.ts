@@ -42,30 +42,27 @@ export class DateOnly extends ValueObject<string, ValueObjectConfig> {
       throw new Error(DateOnly.INVALID_DATE_ONLY);
     }
 
-    const plainDateMatch = rawValue.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (plainDateMatch) {
-      const [, yearValue, monthValue, dayValue] = plainDateMatch;
-      const year = Number(yearValue);
-      const month = Number(monthValue);
-      const day = Number(dayValue);
-      const normalizedDate = new Date(Date.UTC(year, month - 1, day));
-      const isExactDate =
-        normalizedDate.getUTCFullYear() === year &&
-        normalizedDate.getUTCMonth() === month - 1 &&
-        normalizedDate.getUTCDate() === day;
-
-      if (!isExactDate) {
-        throw new Error(DateOnly.INVALID_DATE_ONLY);
-      }
-
-      return normalizedDate.toISOString().slice(0, 10);
-    }
-
-    const parsedDate = new Date(rawValue);
-    if (Number.isNaN(parsedDate.getTime())) {
+    // A calendar date is the day as written: a time or offset after it is ignored, never converted
+    // to UTC, or "2026-12-03T22:00-03:00" would become 2026-12-04.
+    const dateMatch = rawValue.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/);
+    if (!dateMatch) {
       throw new Error(DateOnly.INVALID_DATE_ONLY);
     }
 
-    return parsedDate.toISOString().slice(0, 10);
+    const [, yearValue, monthValue, dayValue] = dateMatch;
+    const year = Number(yearValue);
+    const month = Number(monthValue);
+    const day = Number(dayValue);
+    const normalizedDate = new Date(Date.UTC(year, month - 1, day));
+    const isExactDate =
+      normalizedDate.getUTCFullYear() === year &&
+      normalizedDate.getUTCMonth() === month - 1 &&
+      normalizedDate.getUTCDate() === day;
+
+    if (!isExactDate) {
+      throw new Error(DateOnly.INVALID_DATE_ONLY);
+    }
+
+    return `${yearValue}-${monthValue}-${dayValue}`;
   }
 }
