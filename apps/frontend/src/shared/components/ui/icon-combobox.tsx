@@ -110,8 +110,8 @@ export function IconCombobox({
               setOpen(false);
             }}
             className={cn(
-              'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent',
-              !selectedIconName && !value && 'bg-accent',
+              'flex w-full items-center justify-between rounded-sm cursor-pointer px-2 py-1.5 text-left text-sm hover:bg-muted',
+              !selectedIconName && !value && 'bg-muted',
             )}
           >
             <span>{clearLabel ?? t('components.iconCombobox.clear')}</span>
@@ -133,8 +133,8 @@ export function IconCombobox({
                     setOpen(false);
                   }}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent',
-                    isSelected && 'bg-accent',
+                    'flex w-full items-center justify-between rounded-sm cursor-pointer px-2 py-1.5 text-left text-sm hover:bg-muted',
+                    isSelected && 'bg-muted',
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">

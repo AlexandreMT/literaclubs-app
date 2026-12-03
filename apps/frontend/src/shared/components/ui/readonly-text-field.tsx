@@ -60,7 +60,7 @@ export function ReadonlyTextField({
         id={id}
         aria-readonly="true"
         className={cn(
-          'pointer-events-none flex h-10 w-full cursor-default items-center rounded-md border border-input bg-muted/35 px-3 py-2 text-sm text-muted-foreground select-none',
+          'pointer-events-none flex h-10 w-full cursor-default items-center rounded-sm border border-input bg-card px-3 py-2 text-sm text-muted-foreground select-none',
           className,
         )}
       >
