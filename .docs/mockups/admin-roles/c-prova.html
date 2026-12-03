@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Rascunho e prova · papéis · Papéis e permissões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  /* Direção C, escolhida em 2026-12-03: a edição é um rascunho com o efeito escrito na margem; salvar leva a uma página de prova, pessoa por pessoa, antes de aplicar. */
+  .c-role-head { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  .c-role-head h1 { margin: 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  .c-meta { margin: 0.375rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .c-sec { margin-top: 2rem; }
+  .c-sec__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+  .c-sec__h h2 { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl--lh); }
+
+  /* Linha com margem de efeito */
+  .c-group .pm-group__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .c-row { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; gap: 0; }
+  .c-row__main { display: flex; gap: 0.75rem; padding: 0.875rem 1.25rem; }
+  .c-margin { font-size: var(--text-xs); line-height: 1.125rem; color: var(--muted-foreground); }
+  .c-margin:empty { display: none; }
+  .c-margin:not(:empty) { padding: 0 1.25rem 0.875rem 3rem; }
+  @media (min-width: 720px) {
+    .c-group .pm-group__head { grid-template-columns: minmax(0, 1fr) 15rem; }
+    .c-group .pm-group__head .c-mh { display: block; }
+    .c-row { grid-template-columns: minmax(0, 1fr) 15rem; }
+    .c-margin { border-left: 1px dashed var(--border); }
+    .c-margin:empty { display: block; }
+    .c-margin:not(:empty), .c-margin:empty { padding: 0.875rem 1rem; }
+  }
+  .c-mh { display: none; font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--muted-foreground); padding-left: 1rem; }
+  .c-note { margin: 0; color: var(--foreground); }
+  .c-note b { font-weight: 700; }
+  .c-note--add b { color: var(--primary); }
+  .c-note--rem b { color: var(--destructive); }
+  .c-note--sens b { color: var(--wine); }
+  .c-note + .c-note { margin-top: 0.25rem; color: var(--muted-foreground); }
+
+  /* Prova */
+  .c-proof h1 { margin: 0.75rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  .c-sentence { margin: 1rem 0 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.3; letter-spacing: -0.01em; max-width: 40rem; }
+  .c-sentence .add { color: var(--primary); }
+  .c-sentence .rem { color: var(--destructive); }
+  .c-sentence + p { margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .c-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .c-table th, .c-table td { text-align: left; padding: 0.75rem 1.25rem; border-top: 1px solid var(--border); vertical-align: top; }
+  .c-table thead th { border-top: 0; font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--muted-foreground); padding-block: 0.875rem 0.5rem; }
+  .c-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-table .sign { font-weight: 700; margin-right: 0.375rem; }
+  .c-table .sign--add { color: var(--primary); }
+  .c-table .sign--rem { color: var(--destructive); }
+  @media (max-width: 719px) { .c-table .hide-sm { display: none; } .c-table th, .c-table td { padding-inline: 1rem; } }
+
+  .c-people { list-style: none; margin: 0; padding: 0; }
+  .c-person { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.75rem; padding: 0.875rem 1.25rem; border-top: 1px solid var(--border); }
+  .c-person:first-child { border-top: 0; }
+  .c-person__name { margin: 0; font-weight: 600; font-size: var(--text-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+  .c-person__fx { margin: 0.125rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .c-person__fx .g { color: var(--primary); font-weight: 600; }
+  .c-person__fx .l { color: var(--destructive); font-weight: 600; }
+  .c-person.is-same { background: color-mix(in oklab, var(--muted) 35%, var(--card)); }
+
+  .c-apply { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+  .c-apply p { margin: 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .c-apply div { display: flex; gap: 0.5rem; margin-left: auto; }
+  .c-danger { margin-top: 2rem; border-radius: var(--radius-sm); padding: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid color-mix(in oklab, var(--destructive) 30%, var(--border)); background: var(--card); }
+  .c-danger p { margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- C1 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C1 · Papéis</b> · lista dos papéis, separados em do sistema e criados pela equipe; abrir um papel leva ao rascunho</span><code>/admin/roles</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <div data-head="roles" data-action="new"></div>
+      <div data-role-list></div>
+    </div>
+  </div>
+</section>
+
+<!-- C2 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C2 · Rascunho do papel</b> · cada mudança escreve o próprio efeito na margem, em pessoas, antes de qualquer gravação</span><code>/admin/roles/moderator</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <p class="crumbs"><a href="#">Papéis e permissões</a><i data-icon="chevronRight" class="ic--sm"></i><span>Moderação</span></p>
+      <div class="c-role-head">
+        <div><h1>Moderação <span class="tg tg--system">Sistema</span></h1><p class="c-meta">5 pessoas · alterado em 28 de nov. de 2026 por Helena Duarte · <a href="#" class="lc-link">Ver histórico</a></p></div>
+      </div>
+      <div class="c-sec">
+        <div class="role-form">
+          <label class="lc-field"><span class="overline">Nome</span><input class="lc-input" value="Moderação"></label>
+          <label class="lc-field"><span class="overline">Descrição</span><input class="lc-input" value="Cuida das denúncias e do que aparece nos clubes."><p class="lc-hint">Chave do sistema: <code>moderator</code>. Papéis do sistema não podem ser apagados.</p></label>
+        </div>
+      </div>
+      <div class="c-sec">
+        <div class="c-sec__h">
+          <h2>Permissões</h2>
+          <div class="marks"><span><span class="tg tg--sensitive">Dados pessoais</span> dá acesso a dados de contas</span><span><span class="tg tg--critical">Crítica</span> controla esta área</span></div>
+        </div>
+        <div id="c2"></div>
+      </div>
+      <div class="savebar" role="status">
+        <p><b>Rascunho: 3 entram, 1 sai</b> <span>· 4 das 5 pessoas mudam de acesso · nada foi gravado</span></p>
+        <div class="savebar__actions"><button class="lc-btn lc-btn--ghostdark">Descartar</button><button class="lc-btn lc-btn--cta">Revisar mudanças<i data-icon="arrowRight"></i></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C3 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C3 · Prova</b> · página de revisão: o que muda, para quem, as confirmações e o motivo que vai para a auditoria</span><code>/admin/roles/moderator/review</code></p>
+  <div data-shell>
+    <div class="adm-wrap c-proof">
+      <p class="crumbs"><a href="#">Papéis e permissões</a><i data-icon="chevronRight" class="ic--sm"></i><a href="#">Moderação</a><i data-icon="chevronRight" class="ic--sm"></i><span>Revisar</span></p>
+      <h1>Revisar mudanças em <em>Moderação</em></h1>
+      <p class="c-sentence"><span class="add">3 permissões entram</span>, <span class="rem">1 sai</span>. 4 pessoas mudam de acesso.</p>
+      <p>Nada foi gravado ainda. Ao aplicar, vale na hora.</p>
+
+      <div class="c-sec">
+        <div class="c-sec__h"><h2>O que muda</h2><span class="lc-meta">Têm acesso: contando todos os papéis</span></div>
+        <div class="surface-paper" style="border-radius:var(--radius-sm);overflow:hidden">
+          <table class="c-table">
+            <thead><tr><th>Permissão</th><th class="hide-sm">Hoje em</th><th>Têm acesso</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sign sign--add">+</span>Banir contas</td><td class="hide-sm">Super admin, Operações</td><td class="num">4 → <b style="color:var(--primary)">8</b></td></tr>
+              <tr><td><span class="sign sign--add">+</span>Ver dados pessoais <span class="tg tg--sensitive">Dados pessoais</span></td><td class="hide-sm">Super admin, Operações</td><td class="num">4 → <b style="color:var(--primary)">8</b></td></tr>
+              <tr><td><span class="sign sign--add">+</span>Ver métricas da plataforma</td><td class="hide-sm">Super admin, Operações</td><td class="num">4 → <b style="color:var(--primary)">8</b></td></tr>
+              <tr><td><span class="sign sign--rem">−</span>Gerenciar links verificados</td><td class="hide-sm">Super admin, Moderação, Operações</td><td class="num">8 → <b style="color:var(--destructive)">4</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="c-sec">
+        <div class="c-sec__h"><h2>Para cada pessoa</h2><span class="lc-meta">5 pessoas têm o papel Moderação</span></div>
+        <ul class="c-people surface-paper" style="border-radius:var(--radius-sm)">
+          <li class="c-person"><span class="av">JB</span><div><p class="c-person__name">Joana Bastos</p><p class="c-person__fx"><span class="g">Ganha</span> banir contas, ver dados pessoais e ver métricas. <span class="l">Perde</span> gerenciar links verificados.</p></div></li>
+          <li class="c-person"><span class="av">LA</span><div><p class="c-person__name">Luiza Almeida</p><p class="c-person__fx"><span class="g">Ganha</span> banir contas, ver dados pessoais e ver métricas. <span class="l">Perde</span> gerenciar links verificados.</p></div></li>
+          <li class="c-person"><span class="av">RF</span><div><p class="c-person__name">Rosa Figueiredo</p><p class="c-person__fx"><span class="g">Ganha</span> banir contas, ver dados pessoais e ver métricas. <span class="l">Perde</span> gerenciar links verificados.</p></div></li>
+          <li class="c-person"><span class="av">BS</span><div><p class="c-person__name">Benedito Santos <span class="tg tg--flag"><i data-icon="ban" class="ic--xs"></i>Conta suspensa até 10 de dez.</span></p><p class="c-person__fx"><span class="g">Ganha</span> e <span class="l">perde</span> o mesmo que as outras pessoas, mas só usa quando a suspensão acabar.</p></div></li>
+          <li class="c-person is-same"><span class="av">CN</span><div><p class="c-person__name">Caio Nishimura</p><p class="c-person__fx">Nada muda: já tem tudo isso pelo papel Operações.</p></div></li>
+        </ul>
+      </div>
+
+      <div class="c-sec">
+        <div class="c-sec__h"><h2>Confirmações</h2></div>
+        <label class="ack ack--wine" style="margin-top:0"><input type="checkbox" checked><span>Confirmo que Joana Bastos, Luiza Almeida, Rosa Figueiredo e Benedito Santos passam a ver o <b>e-mail e a data de nascimento de qualquer conta</b>.</span></label>
+        <label class="lc-field" style="margin-top:1.25rem"><span class="overline">Motivo (opcional)</span><textarea class="lc-input" rows="2" style="min-height:4rem">A moderação passa a cuidar dos banimentos a partir de dezembro.</textarea><p class="lc-hint">Vai para o registro de auditoria junto com as mudanças.</p></label>
+      </div>
+
+      <div class="c-apply">
+        <p>Fica no registro de auditoria com o seu nome e o motivo.</p>
+        <div><button class="lc-btn lc-btn--outline">Voltar e editar</button><button class="lc-btn lc-btn--primary">Aplicar 4 mudanças</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C4 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C4 · Prova com remoção sensível</b> · Operações perde “Atender pedidos de dados”; Aplicar só libera com a confirmação marcada</span><code>/admin/roles/ops_admin/review</code></p>
+  <div data-shell>
+    <div class="adm-wrap c-proof">
+      <p class="crumbs"><a href="#">Papéis e permissões</a><i data-icon="chevronRight" class="ic--sm"></i><a href="#">Operações</a><i data-icon="chevronRight" class="ic--sm"></i><span>Revisar</span></p>
+      <h1>Revisar mudanças em <em>Operações</em></h1>
+      <p class="c-sentence"><span class="rem">1 permissão sai</span>. 2 pessoas perdem o acesso.</p>
+      <p>Depois disso, só o Super admin (2 pessoas) atende pedidos de dados.</p>
+      <div class="c-sec">
+        <ul class="c-people surface-paper" style="border-radius:var(--radius-sm)">
+          <li class="c-person"><span class="av">CN</span><div><p class="c-person__name">Caio Nishimura</p><p class="c-person__fx"><span class="l">Perde</span> atender pedidos de dados.</p></div></li>
+          <li class="c-person"><span class="av">MC</span><div><p class="c-person__name">Marina Couto</p><p class="c-person__fx"><span class="l">Perde</span> atender pedidos de dados.</p></div></li>
+          <li class="c-person is-same"><span class="av av--moss">TR</span><div><p class="c-person__name">Tomás Ribeiro</p><p class="c-person__fx">Nada muda: continua pelo papel Super admin.</p></div></li>
+        </ul>
+      </div>
+      <label class="ack" style="margin-top:1.25rem"><input type="checkbox"><span>Entendo que Caio Nishimura e Marina Couto deixam de atender <b>pedidos de exportação e exclusão de dados</b>.</span></label>
+      <div class="c-apply">
+        <p></p>
+        <div><button class="lc-btn lc-btn--outline">Voltar e editar</button><button class="lc-btn lc-btn--danger" disabled>Aplicar e remover</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C5 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C5 · Super admin</b> · trecho do rascunho: a permissão crítica fica marcada e travada; papéis do sistema não têm Apagar</span><code>/admin/roles/super_admin</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <p class="crumbs"><a href="#">Papéis e permissões</a><i data-icon="chevronRight" class="ic--sm"></i><span>Super admin</span></p>
+      <div class="c-role-head"><div><h1>Super admin <span class="tg tg--system">Sistema</span></h1><p class="c-meta">2 pessoas · alterado em 2 de out. de 2026 por Tomás Ribeiro · <a href="#" class="lc-link">Ver histórico</a></p></div></div>
+      <div class="c-sec"><div id="c5"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- C6 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>C6 · Papel criado pela equipe</b> · fim do rascunho de Curadoria de catálogo, com Apagar (a confirmação está na folha de estados)</span><code>/admin/roles/:roleId (id do papel, nunca o nome)</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <div id="c6"></div>
+      <div class="c-danger">
+        <div><p style="font-weight:600">Apagar este papel</p><p class="lc-body-sm">Luiza Almeida perde o papel. O que ela tem por outros papéis continua.</p></div>
+        <button class="lc-btn lc-btn--outline" style="color:var(--destructive);border-color:color-mix(in oklab,var(--destructive) 45%,var(--border))"><i data-icon="trash"></i>Apagar papel</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="explore.js"></script>
+<script>
+  const NOTES = {
+    ban: '<p class="c-note c-note--add"><b>+4 pessoas</b> passam a poder banir contas.</p><p class="c-note">Caio Nishimura já podia, por Operações.</p>',
+    pii: '<p class="c-note c-note--sens"><b>+4 pessoas</b> passam a ver e-mail e data de nascimento de qualquer conta.</p><p class="c-note">Pede confirmação na revisão.</p>',
+    metrics: '<p class="c-note c-note--add"><b>+4 pessoas</b> passam a ver as métricas.</p>',
+    links: '<p class="c-note c-note--rem"><b>−4 pessoas</b> deixam de dar e retirar selos.</p><p class="c-note">Caio continua, por Operações.</p>',
+  };
+  const withMarginHead = (html) => html.replace(/<div class="pm-group__head"><h3>([^<]+)<\/h3><p>([^<]+)<\/p><\/div>/g, '<div class="pm-group__head"><div style="display:flex;justify-content:space-between;gap:1rem;align-items:baseline"><h3>$1</h3><p>$2</p></div><span class="c-mh">Efeito da mudança</span></div>');
+  document.getElementById('c2').innerHTML = withMarginHead(permGroups({ uid: 'c2', role: 'mod', added: ['ban', 'pii', 'metrics'], removed: ['links'], note: (id) => NOTES[id] || '' }));
+  document.getElementById('c5').innerHTML = withMarginHead(permGroups({ uid: 'c5', role: 'super', only: ['Administração'], note: () => '' }));
+  document.getElementById('c6').innerHTML = withMarginHead(permGroups({ uid: 'c6', role: 'cur', only: ['Catálogo', 'Documentos legais'], note: () => '' }));
+  mount();
+</script>
+</body>
+</html>

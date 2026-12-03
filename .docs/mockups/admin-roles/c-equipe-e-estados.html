@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Rascunho e prova · equipe, clubes e estados · Papéis e permissões</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  /* Direção C, escolhida em 2026-12-03: Pessoas da equipe, Moderação de clubes e a folha de estados. */
+  .k-tools { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+  .k-tools .search { flex: 1; max-width: 24rem; min-width: 14rem; }
+  .k-list { margin-top: 1rem; list-style: none; padding: 0; border-radius: var(--radius-sm); }
+  .k-row { display: grid; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
+  .k-row:first-child { border-top: 0; }
+  @media (min-width: 720px) { .k-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; } }
+  .k-who { display: flex; gap: 0.75rem; min-width: 0; }
+  .k-who p { margin: 0; }
+  .k-who__name { font-weight: 600; font-size: var(--text-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+  .k-who__mail { font-size: var(--text-xs); color: var(--muted-foreground); overflow-wrap: anywhere; }
+  .k-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .k-roles li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.625rem; }
+  .k-roles .lc-meta { font-variant-numeric: tabular-nums; }
+  .k-row--flagged { background: color-mix(in oklab, var(--destructive) 3%, var(--card)); }
+  .k-lockmsg { flex-basis: 100%; display: flex; gap: 0.375rem; align-items: flex-start; font-size: var(--text-xs); color: var(--muted-foreground); }
+
+  .k-found { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); }
+  .k-found p { margin: 0; }
+  .k-pick { list-style: none; margin: 0.5rem 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .k-pick li { border-top: 1px solid var(--border); }
+  .k-pick li:first-child { border-top: 0; }
+  .k-pick label { display: flex; gap: 0.75rem; padding: 0.625rem 0.75rem; cursor: pointer; font-size: var(--text-sm); }
+  .k-pick input { width: 1rem; height: 1rem; margin: 0.15rem 0 0; accent-color: var(--primary); }
+  .k-pick span span { display: block; font-size: var(--text-xs); color: var(--muted-foreground); }
+
+  /* Moderação de clubes */
+  .m-intro { margin-top: 1.5rem; max-width: 42rem; }
+  .m-group { margin-top: 1.5rem; border-radius: var(--radius-sm); }
+  .m-group__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--border); }
+  .m-group__head h2 { margin: 0; font-size: var(--text-lg); line-height: var(--text-lg--lh); }
+  .m-group__head span { font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--muted-foreground); }
+  .m-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.875rem 1.25rem; border-top: 1px solid var(--border); position: relative; }
+  .m-row:first-child { border-top: 0; }
+  .m-row p { margin: 0; }
+  .m-row__name { font-size: var(--text-sm); font-weight: 500; display: flex; flex-wrap: wrap; gap: 0.375rem 0.5rem; align-items: center; }
+  .m-row__what { font-size: var(--text-xs); color: var(--muted-foreground); margin-top: 0.125rem !important; }
+  .m-row.is-changed { background: color-mix(in oklab, var(--primary) 5%, var(--card)); }
+  .m-row.is-changed::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--primary); }
+  .m-row.is-locked { color: var(--muted-foreground); }
+  .m-row.is-locked .m-row__name { color: var(--foreground); }
+  .m-reach { margin-top: 0.625rem !important; display: flex; gap: 0.5rem; align-items: flex-start; font-size: var(--text-xs); line-height: 1.125rem; color: var(--foreground); padding: 0.5rem 0.75rem; border-left: 2px solid var(--accent); background: var(--card); border-radius: var(--radius-sm); }
+  .m-reach .ic { margin-top: 0.0625rem; color: var(--ink); }
+  .m-future { margin: 0; padding: 0.875rem 1.25rem; border-top: 1px dashed var(--border); font-size: var(--text-xs); color: var(--muted-foreground); }
+
+  .st-wrap { padding: 1.5rem 1rem 3rem; }
+  @media (min-width: 768px) { .st-wrap { padding: 2rem 1.5rem 3.5rem; } }
+  .st-wrap > h2 { margin: 0 0 1.25rem; font-size: var(--text-2xl); }
+  @media (min-width: 1000px) { .st-grid--2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .st__frame .dlg { box-shadow: var(--shadow-lift); }
+  .st__frame .rl, .st__frame .rl__group { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- P1 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>Pessoas da equipe</b> · quem tem algum papel além de Pessoa usuária; cada papel com quando e por quem</span><code>/admin/roles/people</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <div data-head="people" data-action="assign"></div>
+      <div class="k-tools">
+        <label class="search"><span class="sr-only">Buscar por nome ou e-mail</span><i data-icon="search"></i><input class="lc-input" placeholder="Buscar por nome ou e-mail"></label>
+        <span class="lc-meta">8 pessoas</span>
+      </div>
+      <ul class="k-list surface-paper" id="p1"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- P2 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>Atribuir papel</b> · buscar a conta pelo e-mail e escolher um ou mais papéis; o efeito aparece antes de confirmar</span><code>diálogo</code></p>
+  <div data-shell>
+    <div class="dlg-stage" style="min-height:46rem">
+      <div class="adm-wrap" style="opacity:.5" aria-hidden="true"><div data-head="people" data-action="assign"></div></div>
+      <div class="dlg-stage__veil">
+        <div class="dlg surface-paper" role="dialog" aria-labelledby="p2t">
+          <h2 id="p2t">Atribuir papel</h2>
+          <label class="lc-field" style="margin-top:1rem"><span class="overline">E-mail da conta</span><input class="lc-input is-focus" value="paulo.mendes@exemplo.com.br"></label>
+          <div class="k-found"><span class="av av--lg">PM</span><div><p style="font-weight:600;font-size:var(--text-sm)">Paulo Mendes</p><p class="lc-meta">Conta desde março de 2025 · hoje só Pessoa usuária</p></div></div>
+          <p class="overline" style="margin:1.25rem 0 0;color:var(--muted-foreground)">Papéis</p>
+          <ul class="k-pick">
+            <li><label><input type="checkbox"><span>Super admin<span>Todas as permissões, inclusive esta área</span></span></label></li>
+            <li><label><input type="checkbox" checked><span>Moderação<span>6 permissões</span></span></label></li>
+            <li><label><input type="checkbox"><span>Operações<span>12 permissões, 3 com dados pessoais</span></span></label></li>
+            <li><label><input type="checkbox" checked><span>Curadoria de catálogo<span>3 permissões</span></span></label></li>
+          </ul>
+          <p class="lc-body-sm" style="margin-top:.75rem;color:var(--foreground)">Paulo passa a abrir o painel, com 9 permissões. Nenhuma dá acesso a dados pessoais.</p>
+          <div class="dlg__actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--primary">Atribuir 2 papéis</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- M1 -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>Moderação de clubes</b> · o padrão copiado para quem for nomeado; uma mudança pendente com o alcance (só novas nomeações)</span><code>/admin/roles/club-moderators</code></p>
+  <div data-shell>
+    <div class="adm-wrap">
+      <div data-head="club"></div>
+      <p class="lc-body-sm m-intro">O que uma pessoa recebe quando é nomeada para a moderação de um clube. Cada pessoa dona de clube pode ajustar para a própria moderação; aqui fica só o ponto de partida.</p>
+      <section class="m-group surface-paper">
+        <div class="m-group__head"><h2>Podem ir para a moderação</h2><span>Ativa por padrão</span></div>
+        <div id="m1"></div>
+      </section>
+      <section class="m-group surface-paper">
+        <div class="m-group__head"><h2>Só da pessoa dona do clube</h2><span>Nunca para a moderação</span></div>
+        <div class="m-row is-locked"><div><p class="m-row__name"><i data-icon="lock" class="ic--sm"></i>Gerenciar a moderação</p><p class="m-row__what">Nomear e tirar pessoas da moderação, e ajustar o que cada uma pode fazer.</p></div><button class="sw" role="switch" aria-checked="false" disabled aria-label="Gerenciar a moderação: indisponível"></button></div>
+        <div class="m-row is-locked"><div><p class="m-row__name"><i data-icon="lock" class="ic--sm"></i>Transferir o clube</p><p class="m-row__what">Passar o clube para outra pessoa.</p></div><button class="sw" role="switch" aria-checked="false" disabled aria-label="Transferir o clube: indisponível"></button></div>
+        <div class="m-row is-locked"><div><p class="m-row__name"><i data-icon="lock" class="ic--sm"></i>Apagar o clube</p><p class="m-row__what">Encerrar o clube e tudo o que há nele.</p></div><button class="sw" role="switch" aria-checked="false" disabled aria-label="Apagar o clube: indisponível"></button></div>
+        <p class="m-future">Planos e finanças do clube entram nesta lista numa fase futura.</p>
+      </section>
+      <div class="savebar" role="status">
+        <p><b>1 padrão alterado</b> <span>· vale para novas nomeações</span></p>
+        <div class="savebar__actions"><button class="lc-btn lc-btn--ghostdark">Descartar</button><button class="lc-btn lc-btn--cta">Salvar padrão</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Estados -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><span><b>Estados</b> · as partes que mudam; o resto da tela fica como nas outras telas</span><code>folha de estados</code></p>
+  <div class="st-wrap">
+    <h2>Estados</h2>
+    <div class="st-grid st-grid--2">
+
+      <div><p class="st__cap"><b>Carregando</b> · esqueleto da lista de papéis</p>
+        <div class="st__frame"><div class="surface-paper" style="border-radius:var(--radius-sm)">
+          <div style="padding:1rem 1.25rem;display:grid;gap:.5rem;border-bottom:1px solid var(--border)"><span class="sk" style="width:40%;height:1.1rem"></span><span class="sk" style="width:70%;height:.75rem"></span></div>
+          <div style="padding:1rem 1.25rem;display:grid;gap:.5rem;border-bottom:1px solid var(--border)"><span class="sk" style="width:32%;height:1.1rem"></span><span class="sk" style="width:60%;height:.75rem"></span></div>
+          <div style="padding:1rem 1.25rem;display:grid;gap:.5rem"><span class="sk" style="width:36%;height:1.1rem"></span><span class="sk" style="width:66%;height:.75rem"></span></div>
+          <p class="sr-only" role="status">Carregando papéis…</p>
+        </div></div></div>
+
+      <div><p class="st__cap"><b>Erro ao carregar</b> · com tentar de novo; o resto do painel continua</p>
+        <div class="st__frame"><div class="ex-notice ex-notice--error" role="alert"><i data-icon="alertCircle"></i><div><p>Não conseguimos carregar os papéis.</p><p>Pode ser a conexão ou o servidor. Nada foi alterado.</p><div class="ex-notice__actions"><button class="lc-btn lc-btn--outline lc-btn--sm"><i data-icon="refresh" class="ic--sm"></i>Tentar de novo</button></div></div></div></div></div>
+
+      <div><p class="st__cap"><b>Nenhum papel criado pela equipe</b> · só os do sistema</p>
+        <div class="st__frame" id="s-empty"></div></div>
+
+      <div><p class="st__cap"><b>Busca sem resultado</b> · Pessoas da equipe</p>
+        <div class="st__frame">
+          <label class="search"><span class="sr-only">Buscar por nome ou e-mail</span><i data-icon="search"></i><input class="lc-input" value="fernanda"></label>
+          <div class="surface-paper lc-state--boxed" style="border-radius:var(--radius-sm);padding:2rem 1.25rem;margin-top:1rem">
+            <p class="lc-h3" style="font-size:var(--text-lg)">Ninguém da equipe com “fernanda”</p>
+            <p class="lc-body-sm" style="margin-top:.375rem">A busca olha só quem já tem papel. Para dar um papel a outra conta, use Atribuir papel.</p>
+            <div style="display:flex;justify-content:center;gap:.5rem;margin-top:1rem"><button class="lc-btn lc-btn--outline">Limpar busca</button><button class="lc-btn lc-btn--primary"><i data-icon="plus"></i>Atribuir papel</button></div>
+          </div>
+        </div></div>
+
+      <div><p class="st__cap"><b>Último Super admin</b> · se Helena fosse a única, o cadeado explica o motivo; Remover não aparece</p>
+        <div class="st__frame"><ul class="k-list surface-paper" style="margin:0"><li class="k-row">
+          <div class="k-who"><span class="av av--wine">HD</span><div><p class="k-who__name">Helena Duarte <span class="tg tg--muted">Você</span></p><p class="k-who__mail">helena@literaclubs.com.br</p></div></div>
+          <ul class="k-roles"><li><span class="role-chip role-chip--locked">Super admin <i data-icon="lock" class="ic--xs"></i></span><span class="lc-meta">12 de mar. de 2026 · por Tomás Ribeiro</span>
+            <span class="k-lockmsg"><i data-icon="lock" class="ic--xs"></i><span>Única pessoa com Super admin. Sem ela, ninguém abre esta área. Atribua Super admin a outra pessoa antes.</span></span></li></ul>
+        </li></ul></div></div>
+
+      <div><p class="st__cap"><b>Remover um papel de alguém</b> · confirmação com o efeito</p>
+        <div class="st__frame"><div class="dlg surface-paper" role="alertdialog" aria-labelledby="s-rm">
+          <h2 id="s-rm">Remover Moderação de Joana Bastos?</h2>
+          <p class="dlg__lead">Joana perde as 6 permissões de Moderação e deixa de abrir o painel, porque não tem outro papel.</p>
+          <div class="dlg__actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--danger">Remover papel</button></div>
+        </div></div></div>
+
+      <div><p class="st__cap"><b>Apagar papel criado pela equipe</b> · diz quantas pessoas perdem o papel</p>
+        <div class="st__frame"><div class="dlg surface-paper" role="alertdialog" aria-labelledby="s-del">
+          <h2 id="s-del">Apagar Curadoria de catálogo?</h2>
+          <p class="dlg__lead">1 pessoa perde o papel: Luiza Almeida. Ela continua com Moderação. Não dá para desfazer; o histórico fica no registro de auditoria.</p>
+          <div class="dlg__actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--danger"><i data-icon="trash"></i>Apagar papel</button></div>
+        </div></div></div>
+
+      <div><p class="st__cap"><b>Sair com rascunho não aplicado</b> · ao trocar de aba, voltar ou fechar (da prova para o rascunho não pergunta)</p>
+        <div class="st__frame"><div class="dlg surface-paper" role="alertdialog" aria-labelledby="s-leave">
+          <h2 id="s-leave">Sair e descartar o rascunho?</h2>
+          <p class="dlg__lead">As 4 mudanças em Moderação ainda não foram aplicadas e vão se perder.</p>
+          <div class="dlg__actions"><button class="lc-btn lc-btn--outline">Sair e descartar</button><button class="lc-btn lc-btn--primary">Continuar editando</button></div>
+        </div></div></div>
+
+      <div><p class="st__cap"><b>Conflito</b> · outra pessoa salvou o mesmo papel enquanto você editava (detectado ao abrir a prova e de novo ao aplicar)</p>
+        <div class="st__frame"><div class="ex-notice ex-notice--error" role="alert"><i data-icon="alert"></i><div>
+          <p><b>Tomás Ribeiro alterou Moderação às 14:32</b>, enquanto você editava.</p>
+          <p>Ele tirou “Suspender clubes”. Seu rascunho, com 4 mudanças, continua aqui. Carregue a versão nova com o seu rascunho por cima e revise a prova outra vez antes de aplicar.</p>
+          <div class="ex-notice__actions"><button class="lc-btn lc-btn--primary lc-btn--sm">Carregar versão nova com o meu rascunho</button><button class="lc-btn lc-btn--outline lc-btn--sm">Descartar o meu rascunho</button></div>
+        </div></div></div></div>
+
+      <div><p class="st__cap"><b>Sucesso ao aplicar</b> · aviso discreto, na lista de papéis, some sozinho; o link leva ao histórico</p>
+        <div class="st__frame" style="display:flex;justify-content:flex-end"><div class="ex-toast" role="status"><span>Mudanças aplicadas em Moderação. 4 pessoas já estão com o acesso novo.</span><a href="#">Ver histórico</a></div></div></div>
+
+    </div>
+  </div>
+</section>
+
+<script src="explore.js"></script>
+<script>
+  document.getElementById('p1').innerHTML = PEOPLE.map((p) => `
+    <li class="k-row${p.flag ? ' k-row--flagged' : ''}">
+      <div class="k-who"><span class="av${p.av ? ' av--' + p.av : ''}">${p.ini}</span><div>
+        <p class="k-who__name">${p.name}${p.me ? ' <span class="tg tg--muted">Você</span>' : ''}${p.flag ? ` <span class="tg tg--flag">${icon('ban', 'ic--xs')}${p.flag}</span>` : ''}</p>
+        <p class="k-who__mail">${p.email}</p></div></div>
+      <ul class="k-roles">${p.roles.map(([r, when, by]) => {
+        const lockedSelf = p.me && r === 'Super admin';
+        return `<li>${lockedSelf ? `<span class="role-chip role-chip--locked">${r} ${icon('lock', 'ic--xs')}</span>` : `<span class="role-chip">${r}<button aria-label="Remover ${r} de ${p.name}">${icon('x', 'ic--xs')}</button></span>`}<span class="lc-meta">${when} · por ${by}</span>${lockedSelf ? `<span class="k-lockmsg">${icon('lock', 'ic--xs')}<span>Você não pode remover o próprio Super admin. Outra pessoa com Super admin pode.</span></span>` : ''}</li>`;
+      }).join('')}</ul>
+    </li>`).join('');
+
+  const CLUB = [
+    ['Aprovar pedidos de entrada', 'Aceitar ou recusar quem pede para entrar no clube.', true],
+    ['Convidar pessoas', 'Enviar convites para o clube.', true],
+    ['Moderar publicações e comentários', 'Ocultar e fixar publicações e comentários do clube.', true],
+    ['Gerenciar encontros', 'Criar, mudar e cancelar encontros ao vivo.', true],
+    ['Gerenciar leituras coletivas e etapas', 'Montar a leitura, os módulos e o ritmo das etapas.', true],
+    ['Publicar avisos e fixar', 'Mandar avisos para todo o clube e fixar no topo.', true],
+    ['Remover e suspender membros', 'Tirar alguém do clube ou suspender por um prazo.', false, 'changed'],
+    ['Editar configurações do clube', 'Mudar nome, descrição, capa e regras de entrada.', false],
+  ];
+  document.getElementById('m1').innerHTML = CLUB.map(([n, w, on, st]) => {
+    const now = st === 'changed' ? !on : on;
+    const reach = st === 'changed' ? `<p class="m-reach">${icon('info', 'ic--sm')}<span>Vale para quem for nomeado para a moderação daqui em diante. A moderação atual de cada clube não muda.</span></p>` : '';
+    const sub = !on && st !== 'changed' ? ' <span class="tg tg--muted">A pessoa dona pode conceder</span>' : st === 'changed' ? ' <span class="tg tg--added">Desligada → ativa</span>' : '';
+    return `<div class="m-row${st === 'changed' ? ' is-changed' : ''}"><div><p class="m-row__name">${n}${sub}</p><p class="m-row__what">${w}</p>${reach}</div><button class="sw" role="switch" aria-checked="${now}" aria-label="${n}: ativa por padrão"></button></div>`;
+  }).join('');
+  document.getElementById('s-empty').innerHTML = roleList({ emptyTeam: true }).replace(/<section class="rl__group">[\s\S]*?<\/section>/, '');
+  mount();
+</script>
+</body>
+</html>
