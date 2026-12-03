@@ -50,14 +50,14 @@
         </a>
       </div>
     </div>
-    <p class="ex__caption">Na home, o título é h3 <code>text-xl</code>; na lista, h2 <code>text-2xl</code>. O foco visível do cartão é.</p>
+    <p class="ex__caption">Na home, o título é h3 <code>text-xl</code>; na lista, h2 <code>text-2xl</code>. O foco visível do cartão é o contorno de 2px em <code>--ring</code>, com 2px de afastamento.</p>
     <script type="text/plain" class="ex__tw">
       <Link className="surface-paper group rounded-sm p-6 transition-transform hover:-translate-y-0.5">
         <p className="overline text-muted-foreground">{club.genre}</p>
         <h3 className="mt-3 font-display text-xl">{club.name}</h3>
         <p className="mt-2 text-sm text-muted-foreground">{club.tagline}</p>
         <p className="mt-5 text-xs text-muted-foreground">
-          Lendo <span className="text-foreground">{club.currentBook}</span> · {club.members.toLocaleString("pt-BR")} membros
+          Lendo <span className="text-foreground">{club.currentBook}</span> · {format.number(club.members)} membros
         </p>
       </Link>
 

@@ -120,7 +120,7 @@
   <ul>
     <li><strong>Ênfase em título:</strong> <code>&lt;em&gt;</code> dentro de h1 e h2 fica vinho (e itálico, do navegador).</li>
     <li><strong>Citação:</strong> notas do tipo citação usam <span class="lc-quote">Fraunces itálico entre aspas curvas</span> (<code>font-display italic</code>).</li>
-    <li><strong>Números:</strong> <code>toLocaleString("pt-BR")</code> para contagens (1.284) e <code>R$ 29,90</code> para preços.</li>
+    <li><strong>Números:</strong> formatador do idioma ativo (<code>useFormatter()</code> do next-intl) para contagens (pt-BR: 1.284) e preços (pt-BR: <code>R$ 29,90</code>); nunca um idioma fixo.</li>
     <li><strong>Altura de linha longa:</strong> <code>leading-relaxed</code> (1,625) nos textos legais e nos pilares da home.</li>
     <li><strong>Peso:</strong> <code>font-medium</code> (500) em botões e títulos de item; <code>font-semibold</code> só no logo.</li>
   </ul>
