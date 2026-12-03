@@ -32,7 +32,7 @@ export function StandardDialogContent({
   return (
     <DialogContent className={cn('overflow-hidden p-0', className)}>
       <DialogHeader className={cn('space-y-0.5 px-6 pt-6', headerClassName)}>
-        <DialogTitle className="text-lg font-black tracking-tight">{title}</DialogTitle>
+        <DialogTitle className="text-lg">{title}</DialogTitle>
         {description ? (
           <DialogDescription className="text-sm leading-5 text-muted-foreground">{description}</DialogDescription>
         ) : null}

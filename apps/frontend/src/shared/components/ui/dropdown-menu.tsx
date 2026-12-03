@@ -16,7 +16,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 min-w-[10rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md',
+        'z-50 min-w-[10rem] overflow-hidden rounded-sm border border-border bg-popover p-1 text-popover-foreground shadow-lift',
         className,
       )}
       {...props}
@@ -25,14 +25,19 @@ const DropdownMenuContent = React.forwardRef<
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 
+const menuItemClassName =
+  'relative flex cursor-pointer select-none items-center rounded-sm text-sm outline-none transition-colors duration-150 focus:bg-muted data-disabled:cursor-not-allowed data-disabled:opacity-60 data-disabled:focus:bg-transparent';
+
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & { variant?: 'default' | 'destructive' }
+>(({ className, variant = 'default', ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground',
+      menuItemClassName,
+      'px-2.5 py-2',
+      variant === 'destructive' && 'text-destructive focus:text-destructive',
       className,
     )}
     {...props}
@@ -47,10 +52,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     checked={checked}
-    className={cn(
-      'relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground',
-      className,
-    )}
+    className={cn(menuItemClassName, 'py-2 pl-8 pr-2.5', className)}
     {...props}
   >
     <span className="absolute left-2 flex size-4 items-center justify-center">
@@ -69,7 +71,7 @@ const DropdownMenuLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
-    className={cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className)}
+    className={cn('overline-label px-2.5 pt-2 pb-1 text-muted-foreground', className)}
     {...props}
   />
 ));
