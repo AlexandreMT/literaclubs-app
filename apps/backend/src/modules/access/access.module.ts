@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { DbModule } from '../../db/db.module';
 import { AuthModule } from '../auth/auth.module';
+import { MeAccessController } from './controller/me-access.controller';
+import { PermissionGuard } from './guard/permission.guard';
 import { AccessChangePrisma } from './provider/access-change.prisma';
 import { AccessPrisma } from './provider/access.prisma';
 import { AccountRolePrisma } from './provider/account-role.prisma';
@@ -10,6 +12,7 @@ import { RolePrisma } from './provider/role.prisma';
 
 @Module({
   imports: [DbModule, AuthModule],
+  controllers: [MeAccessController],
   providers: [
     RolePrisma,
     AccountRolePrisma,
@@ -17,7 +20,8 @@ import { RolePrisma } from './provider/role.prisma';
     ClubModeratorDefaultPrisma,
     AccessPrisma,
     PermissionCatalogSync,
+    PermissionGuard,
   ],
-  exports: [AccessPrisma],
+  exports: [AccessPrisma, PermissionGuard],
 })
 export class AccessModule {}
