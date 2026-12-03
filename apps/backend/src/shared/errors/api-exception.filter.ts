@@ -35,10 +35,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
     }
 
     if (exception instanceof HttpException) {
+      const payload = exception.getResponse();
+      const details = this._detailsOf(payload);
       return {
         statusCode: exception.getStatus(),
         error: exception.name,
-        message: this._messagesOf(exception.getResponse(), exception.message),
+        message: this._messagesOf(payload, exception.message),
+        ...(details && { details }),
         path,
         timestamp,
       };
@@ -64,5 +67,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
           : undefined;
     if (Array.isArray(raw)) return raw.map(String);
     return [typeof raw === 'string' ? raw : fallback];
+  }
+
+  // The parameters of the error code travel in the response object's `details` list; absent or
+  // not a list, the key stays out of the body.
+  private _detailsOf(payload: string | object): unknown[] | undefined {
+    if (typeof payload === 'string' || !('details' in payload))
+      return undefined;
+    return Array.isArray(payload.details) ? payload.details : undefined;
   }
 }
