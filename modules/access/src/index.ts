@@ -1,3 +1,2 @@
-export function getModuleName(): string {
-  return 'access';
-}
+export * from './access.errors';
+export * from './role';
