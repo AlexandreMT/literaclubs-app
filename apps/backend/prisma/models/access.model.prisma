@@ -1,0 +1,74 @@
+model Permission {
+  key                  String                @id
+  scope                String
+  area                 String
+  flag                 String?
+  category             String?
+  roles                RolePermission[]
+  clubModeratorDefault ClubModeratorDefault?
+
+  @@map("permission")
+}
+
+model Role {
+  id          String           @id
+  key         String?          @unique
+  name        String
+  description String
+  isSystem    Boolean          @map("is_system")
+  version     Int              @default(1)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedBy   String?          @map("updated_by")
+  deletedAt   DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  permissions RolePermission[]
+  accounts    AccountRole[]
+
+  @@map("role")
+}
+
+model RolePermission {
+  roleId        String     @map("role_id")
+  permissionKey String     @map("permission_key")
+  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@map("role_permission")
+}
+
+model AccountRole {
+  id         String   @id
+  accountId  String   @map("account_id")
+  roleId     String   @map("role_id")
+  assignedAt DateTime @map("assigned_at") @db.Timestamptz(3)
+  assignedBy String?  @map("assigned_by")
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, roleId])
+  @@index([accountId])
+  @@map("account_role")
+}
+
+model ClubModeratorDefault {
+  permissionKey String     @id @map("permission_key")
+  enabled       Boolean
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedBy     String?    @map("updated_by")
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@map("club_moderator_default")
+}
+
+model AccessChange {
+  id        String   @id
+  actorId   String?  @map("actor_id")
+  action    String
+  targetId  String   @map("target_id")
+  changes   Json
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([targetId, createdAt])
+  @@map("access_change")
+}
