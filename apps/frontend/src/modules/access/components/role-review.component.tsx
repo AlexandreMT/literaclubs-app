@@ -17,16 +17,11 @@ import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { reviseRoleAction } from '../data/access.actions';
 import { countChanges, rebaseDraft } from '../data/role-draft.util';
-import {
-  confirmationPartiesOf,
-  initialsOf,
-  lowerFirst,
-  remainingHoldersOf,
-  summarizePreview,
-} from '../data/role-review.util';
+import { confirmationPartiesOf, lowerFirst, remainingHoldersOf, summarizePreview } from '../data/role-review.util';
 import { conflictOf, useRolePreview } from '../data/use-role-preview';
 import { ConfirmationCheck } from './confirmation-check.component';
 import { PermissionFlagTag } from './permission-flag-tag.component';
+import { PersonAvatar } from './person-avatar.component';
 import { RoleConflictNotice } from './role-conflict-notice.component';
 import { useRoleDraft } from './role-draft-provider.component';
 
@@ -414,7 +409,6 @@ function ChangesTable({ preview }: { preview: RoleChangePreviewDTO }) {
 /** "Para cada pessoa": what each holder of the role gains and loses, or why nothing changes for them. */
 function PeopleList({ preview }: { preview: RoleChangePreviewDTO }) {
   const t = useTranslations('access.review.people');
-  const locale = useLocale();
   const { original } = useRoleDraft();
 
   return (
@@ -429,12 +423,7 @@ function PeopleList({ preview }: { preview: RoleChangePreviewDTO }) {
                 key={person.account.id}
                 className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t px-5 py-3.5 first:border-t-0 ${same ? 'bg-muted/35' : ''}`}
               >
-                <span
-                  aria-hidden
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-xs font-semibold text-secondary-foreground"
-                >
-                  {initialsOf(person.account.name, locale)}
-                </span>
+                <PersonAvatar name={person.account.name} />
                 <div>
                   <p className="text-sm font-semibold">{person.account.name}</p>
                   <p className="mt-0.5 text-sm text-muted-foreground">

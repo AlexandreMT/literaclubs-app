@@ -17,7 +17,7 @@ export default function RolesError({ error, retry }: { error: unknown; retry: ()
 
   return (
     <>
-      <RolesPageHead current="roles" />
+      <RolesPageHead />
       <Notice tone="error" className="mt-6">
         <p>{t('title')}</p>
         <p>{t('description')}</p>

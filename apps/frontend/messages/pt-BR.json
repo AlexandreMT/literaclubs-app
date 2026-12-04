@@ -523,7 +523,58 @@
       "rebase": "Carregar versão nova com o meu rascunho",
       "discard": "Descartar o meu rascunho"
     },
-    "applied": "Mudanças aplicadas em {role}. {count, plural, =0 {Ninguém mudou de acesso.} =1 {1 pessoa já está com o acesso novo.} other {# pessoas já estão com o acesso novo.}}"
+    "applied": "Mudanças aplicadas em {role}. {count, plural, =0 {Ninguém mudou de acesso.} =1 {1 pessoa já está com o acesso novo.} other {# pessoas já estão com o acesso novo.}}",
+    "team": {
+      "searchLabel": "Buscar por nome ou e-mail",
+      "count": "{count, plural, =1 {1 pessoa} other {# pessoas}}",
+      "you": "Você",
+      "rolesOf": "Papéis de {name}",
+      "assigned": "{date} · por {name}",
+      "system": "Sistema",
+      "removedAccount": "conta removida",
+      "remove": "Remover {role} de {name}",
+      "locks": {
+        "CANNOT_REMOVE_OWN_SUPER_ADMIN": "Você não pode remover o próprio {role}. Outra pessoa com {role} pode.",
+        "LAST_SUPER_ADMIN": "Única pessoa com {role}. Sem ela, ninguém abre esta área. Atribua {role} a outra pessoa antes."
+      },
+      "emptySearch": {
+        "title": "Ninguém da equipe com “{search}”",
+        "description": "A busca olha só quem já tem papel. Para dar um papel a outra conta, use Atribuir papel.",
+        "clear": "Limpar busca"
+      }
+    },
+    "assign": {
+      "open": "Atribuir papel",
+      "title": "Atribuir papel",
+      "description": "Busque a conta pelo e-mail e escolha um ou mais papéis. O efeito aparece antes de confirmar.",
+      "email": "E-mail da conta",
+      "emailPlaceholder": "nome@exemplo.com",
+      "emailHint": "Aperte Enter para buscar a conta.",
+      "looking": "Buscando a conta…",
+      "since": "Conta desde {date}",
+      "onlyBase": "hoje só {role}",
+      "holds": "hoje com {roles}",
+      "roles": "Papéis",
+      "allPermissions": "Todas as permissões, inclusive esta área",
+      "permissions": "{count, plural, =0 {Nenhuma permissão} =1 {1 permissão} other {# permissões}}",
+      "sensitive": "{count, plural, =1 {, 1 com dados pessoais} other {, # com dados pessoais}}",
+      "nothingLeft": "{name} já tem todos os papéis que dá para atribuir.",
+      "effect": "{panel, select, starts {{name} passa a abrir o painel, com {count, plural, =1 {1 permissão} other {# permissões}}.} keeps {{name} fica com {count, plural, =1 {1 permissão} other {# permissões}} no painel.} other {{name} continua sem abrir o painel: os papéis escolhidos não dão permissão.}}",
+      "personal": "{count, plural, =0 {Nenhuma dá acesso a dados pessoais.} =1 {1 dá acesso a dados pessoais.} other {# dão acesso a dados pessoais.}}",
+      "confirm": "Confirmo que {name} passa a ter {permissions}.",
+      "cancel": "Cancelar",
+      "submit": "{count, plural, =0 {Atribuir papel} =1 {Atribuir 1 papel} other {Atribuir # papéis}}",
+      "submitting": "Atribuindo…",
+      "assigned": "{name} agora tem {roles}."
+    },
+    "remove": {
+      "title": "Remover {role} de {name}?",
+      "lead": "{shape, select, all {{name} perde {count, plural, =1 {a única permissão} other {as # permissões}} de {role}{panel, select, stops { e deixa de abrir o painel, porque não tem outro papel.} other {.}}} some {{name} perde {count, plural, =1 {1 permissão} other {# permissões}} de {role}; as outras continuam por outro papel.} kept {{name} não perde nenhuma permissão: outro papel já dá tudo o que {role} dá.} empty {{role} não dá nenhuma permissão; nada muda para {name}.} other {{name} perde o papel {role}.}}",
+      "cancel": "Cancelar",
+      "submit": "Remover papel",
+      "submitting": "Removendo…",
+      "removed": "Papel {role} removido de {name}."
+    }
   },
   "admin": {
     "badge": "Painel",

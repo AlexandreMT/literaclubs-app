@@ -14,3 +14,8 @@ export * from './components/delete-role-dialog.component';
 export * from './components/confirmation-check.component';
 export * from './components/role-conflict-notice.component';
 export * from './components/role-review.component';
+export * from './components/person-avatar.component';
+export * from './components/team-list.component';
+export * from './components/assign-role-dialog.component';
+export * from './components/remove-role-dialog.component';
+export * from './components/role-picker.component';

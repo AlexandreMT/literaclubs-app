@@ -13,7 +13,7 @@ export default function RolesLoading() {
 
   return (
     <>
-      <RolesPageHead current="roles" />
+      <RolesPageHead />
       <div className="surface-paper mt-6 rounded-sm">
         {SKELETON_ROWS.map((row, index) => (
           <div key={index} className="grid gap-2 border-t px-5 py-4 first:border-t-0" aria-hidden>
