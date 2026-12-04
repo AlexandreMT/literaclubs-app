@@ -1,8 +1,20 @@
-import { Result, type PlatformPermission, type TransactionManager, type UseCase } from '@literaclubs/shared';
+import {
+  Result,
+  type PlatformPermission,
+  type TransactionContext,
+  type TransactionManager,
+  type UseCase,
+} from '@literaclubs/shared';
 import { AccessChange, type AccessChangeRepository } from '../../access-change';
 import type { AccountRoleRepository } from '../../account-role';
 import type { Role, RoleRepository } from '../../role';
 import { RoleChangeEffect, RoleChangeLog, RoleChangePolicy, type RoleChangeOutcome, type RoleWorld } from '../service';
+
+/** The value inside a Result, or a throw that rolls the transaction back (and that Result.tryAsync turns back). */
+const unwrap = <T>(result: Result<T>): T => {
+  result.validator.throwsIfFailed();
+  return result.instance;
+};
 
 export interface DeleteRoleInput {
   roleRef: string;
@@ -29,37 +41,44 @@ export class DeleteRole implements UseCase<DeleteRoleInput, DeleteRoleOutput> {
     const deleted = role.instance.softDelete(input.actorId, input.now);
     if (deleted.isFailure) return Result.fail(deleted.errors!);
 
-    const world = await this.loadWorld();
-    if (world.isFailure) return Result.fail(world.errors!);
-    const outcome = RoleChangeEffect.measure(world.instance, role.instance, null);
-    const confirmed = RoleChangePolicy.ensureConfirmed(outcome.confirmation, input.confirmed);
-    if (confirmed.isFailure) return Result.fail(confirmed.errors!);
-    const holders = outcome.effects.map((effect) => effect.accountId);
-    const change = AccessChange.record(RoleChangeLog.deleted(role.instance, holders, input));
-    if (change.isFailure) return Result.fail(change.errors!);
-
-    const persisted = await this.persist(deleted.instance, role.instance.version, change.instance);
-    if (persisted.isFailure) return Result.fail(persisted.errors!);
-    return this.toOutput(outcome);
+    return Result.tryAsync(() =>
+      this.transactions.runInTransaction((tx) => this.deleteUnderLock(role.instance, deleted.instance, input, tx)),
+    );
   }
 
   private async loadRole(ref: string): Promise<Result<Role>> {
     return RoleChangePolicy.found(await this.roles.findByRef(ref));
   }
 
-  private async loadWorld(): Promise<Result<RoleWorld>> {
-    return RoleChangeEffect.worldOf(await this.roles.findActive(), await this.assignments.findAll());
+  /**
+   * Runs under the role's row lock, which also holds back an assignment of the role until the commit, so the holders
+   * read here are the ones the delete removes: each is in the confirmation, the log and the answer. Every check runs
+   * before the first write, and any failure throws, so nothing written here outlives it.
+   */
+  private async deleteUnderLock(
+    role: Role,
+    deleted: Role,
+    input: DeleteRoleInput,
+    tx: TransactionContext,
+  ): Promise<Result<DeleteRoleOutput>> {
+    unwrap(await this.assignments.lockRole(role.id, tx));
+    const world = unwrap(await this.loadWorld(tx));
+    const outcome = RoleChangeEffect.measure(world, role, null);
+    unwrap(RoleChangePolicy.ensureConfirmed(outcome.confirmation, input.confirmed));
+    const holders = outcome.effects.map((effect) => effect.accountId);
+    const change = unwrap(AccessChange.record(RoleChangeLog.deleted(role, holders, input)));
+
+    // A version moved meanwhile fails the first write, before anything else is written.
+    unwrap(await this.roles.update(deleted, role.version, tx));
+    unwrap(await this.assignments.deleteByRole(deleted.id, tx));
+    unwrap(await this.changes.append(change, tx));
+    return this.toOutput(outcome);
   }
 
-  // Every check ran above; a failure in here (a version moved meanwhile) throws so the transaction rolls back.
-  private persist(deleted: Role, expectedVersion: number, change: AccessChange): Promise<Result<void>> {
-    return Result.tryAsync(() =>
-      this.transactions.runInTransaction(async (tx) => {
-        (await this.roles.update(deleted, expectedVersion, tx)).validator.throwsIfFailed();
-        (await this.assignments.deleteByRole(deleted.id, tx)).validator.throwsIfFailed();
-        (await this.changes.append(change, tx)).validator.throwsIfFailed();
-      }),
-    );
+  /** Holders first, read inside the lock; then the roles, to know what each one gives. */
+  private async loadWorld(tx: TransactionContext): Promise<Result<RoleWorld>> {
+    const assignments = await this.assignments.findAll(tx);
+    return RoleChangeEffect.worldOf(await this.roles.findActive(tx), assignments);
   }
 
   private toOutput(outcome: RoleChangeOutcome): Result<DeleteRoleOutput> {

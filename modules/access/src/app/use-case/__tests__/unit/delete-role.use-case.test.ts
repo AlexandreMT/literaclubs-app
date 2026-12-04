@@ -1,3 +1,4 @@
+import { AssignRoles } from '../../assign-roles.use-case';
 import { DeleteRole } from '../../delete-role.use-case';
 import { ReviseRole } from '../../revise-role.use-case';
 import {
@@ -7,6 +8,7 @@ import {
   LUIZA,
   MODERATOR_ROLE,
   NOW,
+  PAULO,
   type AccessScenario,
 } from '../mock/access-scenario.mock';
 
@@ -134,8 +136,46 @@ describe('DeleteRole', () => {
       expect(world.changes.items.map((c) => c.action)).toEqual(['role.deleted']);
     });
 
+    const assignCurationToPaulo = () =>
+      new AssignRoles(world.roles, world.accountRoles, world.changes, world.directory, world.transactions).execute({
+        accountId: PAULO,
+        roleRefs: [CURADORIA],
+        actorId: HELENA,
+        confirmed: true,
+        now: NOW,
+      });
+
+    test('someone given the role while the delete waited for its lock is in the answer and the log', async () => {
+      world.accountRoles.interleaveAtNextLockRole(assignCurationToPaulo);
+      const out = await deleteCuration();
+      expect(out.errors).toBeUndefined();
+      expect(out.instance.affected).toEqual([
+        { accountId: LUIZA, losses: CURATION_PERMISSIONS },
+        { accountId: PAULO, losses: CURATION_PERMISSIONS },
+      ]);
+      expect(world.changes.items.map((c) => [c.action, c.changes.before])).toEqual([
+        ['role.assigned', null],
+        ['role.deleted', expect.objectContaining({ holders: [LUIZA, PAULO] })],
+      ]);
+      expect(world.accountRoles.of(PAULO)).toEqual([]);
+      expect(world.accountRoles.lockedRoleIds).toEqual([CURADORIA]);
+    });
+
+    // The fake rolls the delete back to its own start, the interleaved assign included, so this asserts on the results.
+    test('someone given a guarded role meanwhile makes the delete ask for confirmation', async () => {
+      await givePersonalDataTo(CURADORIA);
+      await world.accountRoles.delete(LUIZA, CURADORIA);
+      let assigned: Awaited<ReturnType<typeof assignCurationToPaulo>> | undefined;
+      world.accountRoles.interleaveAtNextLockRole(async () => {
+        assigned = await assignCurationToPaulo();
+      });
+      expect((await deleteCuration()).errors).toEqual(['CONFIRMATION_REQUIRED']);
+      expect(assigned?.errors).toBeUndefined();
+      expect((await world.roles.findByRef(CURADORIA)).instance).not.toBeNull();
+    });
+
     test('of two deletes at the same version, only one goes through and logs', async () => {
-      world.roles.interleaveAtNextFindActive(deleteCuration);
+      world.roles.interleaveAfterNextFindByRef(deleteCuration);
       expect((await deleteCuration()).errors).toEqual(['ROLE_NOT_FOUND']);
       expect(world.changes.items.map((c) => c.action)).toEqual(['role.deleted']);
       expect(rolesOfLuiza()).toEqual([MODERATOR_ROLE]);

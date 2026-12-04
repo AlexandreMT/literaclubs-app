@@ -9,6 +9,7 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
   readonly items = new Map<string, Role>();
   private readonly bumpRefs = new Set<string>();
   private pendingInterleave: (() => Promise<unknown>) | null = null;
+  private pendingAfterFindByRef: (() => Promise<unknown>) | null = null;
   private assignedCountOf: (roleId: string) => number = () => 0;
 
   async create(role: Role, _tx?: TransactionContext): Promise<Result<void>> {
@@ -18,6 +19,9 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
 
   async findByRef(ref: string, _tx?: TransactionContext): Promise<Result<Role | null>> {
     const found = this.active().find((role) => (isUuid(ref) ? role.id === ref.toLowerCase() : role.key === ref));
+    const operation = this.pendingAfterFindByRef;
+    this.pendingAfterFindByRef = null;
+    if (operation) await operation();
     return Result.ok(found ?? null);
   }
 
@@ -56,6 +60,14 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
    */
   interleaveAtNextFindActive(operation: () => Promise<unknown>): void {
     this.pendingInterleave = operation;
+  }
+
+  /**
+   * Test helper: runs another operation to completion right after the next findByRef has read, so the caller holds
+   * the role as it was before that operation committed (a stale version), and its transaction starts after it.
+   */
+  interleaveAfterNextFindByRef(operation: () => Promise<unknown>): void {
+    this.pendingAfterFindByRef = operation;
   }
 
   /** Wired by the fake that holds the assignments, so a record carries how many people have the role. */
