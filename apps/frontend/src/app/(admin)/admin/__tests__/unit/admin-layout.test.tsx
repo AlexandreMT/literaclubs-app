@@ -68,9 +68,14 @@ test('/admin goes to the first item the person can use', async () => {
   await expect(AdminPage()).rejects.toThrow('NEXT_REDIRECT /admin/roles');
 });
 
-test('/admin stays put when no item is usable yet, so the shell shows the empty state', async () => {
+test('/admin stays put and shows the empty state when no item is usable yet', async () => {
   myAccess.mockResolvedValue(['metrics.view']);
-  await expect(AdminPage()).resolves.toBeNull();
+  render(
+    <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+      {await AdminPage()}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { name: 'Nada para você aqui ainda' })).toBeTruthy();
   expect(redirect).not.toHaveBeenCalled();
 });
 

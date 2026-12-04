@@ -40,9 +40,28 @@ test('the sidebar shows the panel badge and only the sections the person can use
   expect(screen.getByText('conteúdo')).toBeTruthy();
 });
 
-test('without any usable item the panel shows the empty state instead of the content', () => {
+test('without any usable item the panel still renders the page, with no section in the menu', () => {
   renderPanel(['metrics.view']);
-  expect(screen.getByRole('heading', { name: 'Nada para você aqui ainda' })).toBeTruthy();
   expect(screen.queryByText('Plataforma')).toBeNull();
-  expect(screen.queryByText('conteúdo')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Nada para você aqui ainda' })).toBeNull();
+  expect(screen.getByText('conteúdo')).toBeTruthy();
+});
+
+test('the 404 a page answers (/admin/roles without roles.manage) reaches the person instead of the empty state', () => {
+  const silenceReact = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  function RolesWithoutPermission(): never {
+    throw new Error('NEXT_NOT_FOUND');
+  }
+  expect(() =>
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <AccessProvider permissions={['metrics.view']}>
+          <AdminPanelShell>
+            <RolesWithoutPermission />
+          </AdminPanelShell>
+        </AccessProvider>
+      </NextIntlClientProvider>,
+    ),
+  ).toThrow('NEXT_NOT_FOUND');
+  silenceReact.mockRestore();
 });

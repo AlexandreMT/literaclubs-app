@@ -22,21 +22,10 @@ function AdminPanelBadge() {
   );
 }
 
-/** Shown in place of the content while none of the person's permissions has an area in the panel yet. */
-function AdminPanelEmptyState() {
-  const t = useTranslations('admin.empty');
-
-  return (
-    <div className="surface-paper mx-auto max-w-2xl rounded-sm px-6 py-8 text-center">
-      <h2 className="text-lg">{t('title')}</h2>
-      <p className="mx-auto mt-1.5 max-w-120 text-sm text-muted-foreground">{t('description')}</p>
-    </div>
-  );
-}
-
 /**
  * The admin panel shell: the app's AdminShell with the panel menu, filtered by the permissions of the
- * person (from the `AccessProvider` the admin layout fills on the server).
+ * person (from the `AccessProvider` the admin layout fills on the server). The content is always the page's own,
+ * so a route the person cannot use answers its 404; only `/admin` itself shows the empty state.
  */
 export function AdminPanelShell({ children }: { children: ReactNode }) {
   const user = useSessionUser();
@@ -52,7 +41,7 @@ export function AdminPanelShell({ children }: { children: ReactNode }) {
         userEmail={user?.email}
         onLogout={() => startTransition(() => signOutAction())}
       >
-        {sections.length > 0 ? children : <AdminPanelEmptyState />}
+        {children}
       </AdminShell>
     </ShellProvider>
   );
