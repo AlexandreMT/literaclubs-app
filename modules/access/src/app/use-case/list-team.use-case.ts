@@ -1,6 +1,5 @@
 import type { AccountDirectoryQuery, AccountSummaryDTO } from '@literaclubs/auth';
 import { Result, type UseCase } from '@literaclubs/shared';
-import { AccessErrors } from '../../access.errors';
 import { RolePolicy } from '../../role';
 import type { TeamAssignmentDTO, TeamMemberDTO, TeamRoleLock } from '../dto';
 import type { TeamQuery } from '../provider';
@@ -55,10 +54,13 @@ export class ListTeam implements UseCase<ListTeamInput, TeamMemberDTO[]> {
     for (const { role } of assignments) holders.set(role.id, (holders.get(role.id) ?? 0) + 1);
     const locks = new Map<string, TeamRoleLock>();
     for (const { accountId, role } of assignments) {
-      if (!RolePolicy.isLocked(role.key)) continue;
-      if (accountId === actorId.toLowerCase())
-        locks.set(`${accountId}:${role.id}`, AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN);
-      else if (holders.get(role.id) === 1) locks.set(`${accountId}:${role.id}`, AccessErrors.LAST_SUPER_ADMIN);
+      const lock = RolePolicy.removalLockOf({
+        key: role.key,
+        holderId: accountId,
+        actorId,
+        holderCount: holders.get(role.id),
+      });
+      if (lock) locks.set(`${accountId}:${role.id}`, lock);
     }
     return locks;
   }

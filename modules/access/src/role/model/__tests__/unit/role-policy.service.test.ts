@@ -18,4 +18,30 @@ describe('RolePolicy', () => {
       'links.manage',
     ]);
   });
+
+  describe('removalLockOf: why a holder cannot lose a role', () => {
+    const ME = '0000000A-0000-4000-8000-000000000001';
+    const OTHER = '00000000-0000-4000-8000-000000000002';
+    const lock = (key: Parameters<typeof RolePolicy.removalLockOf>[0]['key'], holderId: string, holderCount?: number) =>
+      RolePolicy.removalLockOf({ key, holderId, actorId: ME, holderCount });
+
+    test('nobody removes their own locked role, whatever the count (the actor id in any case)', () => {
+      expect(lock('super_admin', ME.toLowerCase(), 3)).toBe('CANNOT_REMOVE_OWN_SUPER_ADMIN');
+      expect(lock('super_admin', ME.toLowerCase())).toBe('CANNOT_REMOVE_OWN_SUPER_ADMIN');
+    });
+
+    test('a locked role keeps its last holder', () => {
+      expect(lock('super_admin', OTHER, 1)).toBe('LAST_SUPER_ADMIN');
+      expect(lock('super_admin', OTHER, 2)).toBeNull();
+    });
+
+    test('without a count only the own-role rule is checked', () => {
+      expect(lock('super_admin', OTHER)).toBeNull();
+    });
+
+    test('a role without a lock never blocks a removal', () => {
+      expect(lock('moderator', ME.toLowerCase(), 1)).toBeNull();
+      expect(lock(null, OTHER, 1)).toBeNull();
+    });
+  });
 });

@@ -31,8 +31,6 @@ export interface UnassignRoleInput {
 
 export type UnassignRoleOutput = { accountId: string; lostPermissions: PlatformPermission[]; opensPanel: boolean };
 
-const isLockedRole = (role: Role): boolean => RolePolicy.isLocked(role.key);
-
 /** The value inside a Result, or a throw that rolls the transaction back (and that Result.tryAsync turns back). */
 const unwrap = <T>(result: Result<T>): T => {
   result.validator.throwsIfFailed();
@@ -79,9 +77,10 @@ export class UnassignRole implements UseCase<UnassignRoleInput, UnassignRoleOutp
     return id?.isOk ? Result.ok(id.instance.value) : Result.fail(AccessErrors.ASSIGNMENT_NOT_FOUND);
   }
 
+  /** Checked before the transaction: it needs no holder count. */
   private ensureNotOwnLockedRole(role: Role, accountId: string, actorId: string): Result<void> {
-    const own = actorId.toLowerCase() === accountId;
-    return isLockedRole(role) && own ? Result.fail(AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN) : Result.ok();
+    const lock = RolePolicy.removalLockOf({ key: role.key, holderId: accountId, actorId });
+    return lock ? Result.fail(lock) : Result.ok();
   }
 
   /**
@@ -98,7 +97,7 @@ export class UnassignRole implements UseCase<UnassignRoleInput, UnassignRoleOutp
     unwrap(await this.assignments.lockRole(role.id, tx));
     const world = unwrap(await this.loadWorld(tx));
     unwrap(this.ensureHeld(world, role, accountId));
-    unwrap(this.ensureNotLastHolder(world, role));
+    unwrap(this.ensureNotLastHolder(world, role, accountId, input.actorId));
     const outcome = AssignmentChangeEffect.unassigning(world, accountId, role);
     unwrap(RoleChangePolicy.ensureConfirmed(outcome.confirmation, input.confirmed));
     const change = unwrap(AccessChange.record(RoleChangeLog.unassigned(role, accountId, input)));
@@ -121,12 +120,12 @@ export class UnassignRole implements UseCase<UnassignRoleInput, UnassignRoleOutp
     return held ? Result.ok() : Result.fail(AccessErrors.ASSIGNMENT_NOT_FOUND);
   }
 
-  private ensureNotLastHolder(world: RoleWorld, role: Role): Result<void> {
-    if (!isLockedRole(role)) return Result.ok();
+  private ensureNotLastHolder(world: RoleWorld, role: Role, accountId: string, actorId: string): Result<void> {
     const holders = new Set(
       world.assignments.filter((assignment) => assignment.roleId === role.id).map((entry) => entry.accountId),
     );
-    return holders.size > 1 ? Result.ok() : Result.fail(AccessErrors.LAST_SUPER_ADMIN);
+    const lock = RolePolicy.removalLockOf({ key: role.key, holderId: accountId, actorId, holderCount: holders.size });
+    return lock ? Result.fail(lock) : Result.ok();
   }
 
   private toOutput(accountId: string, outcome: AssignmentChangeOutcome): UnassignRoleOutput {

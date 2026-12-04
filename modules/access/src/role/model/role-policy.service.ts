@@ -10,6 +10,18 @@ import type { SystemRoleKey } from './system-role.constant';
 
 const ROLES_MANAGE: PlatformPermission = 'roles.manage';
 
+/** Why a holder cannot lose a role: an `AccessErrors` code. */
+export type RoleRemovalLock = typeof AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN | typeof AccessErrors.LAST_SUPER_ADMIN;
+
+export interface RoleRemoval {
+  key: SystemRoleKey | null;
+  /** The holder's id as stored (lowercase). */
+  holderId: string;
+  actorId: string;
+  /** How many people hold the role; left out, only the own-role rule is checked. */
+  holderCount?: number;
+}
+
 export class RolePolicy {
   /** Permissions that cannot be taken out of the role. */
   static lockedPermissions(key: SystemRoleKey | null): PlatformPermission[] {
@@ -19,6 +31,17 @@ export class RolePolicy {
   /** A role with a locked permission: its last holder is never removed, and nobody removes their own. */
   static isLocked(key: SystemRoleKey | null): boolean {
     return RolePolicy.lockedPermissions(key).length > 0;
+  }
+
+  /**
+   * Why the holder cannot lose the role, or null when they can: nobody removes their own locked role, and a locked
+   * role keeps its last holder. The one rule the team list (its locks) and the removal itself both follow.
+   */
+  static removalLockOf(removal: RoleRemoval): RoleRemovalLock | null {
+    if (!RolePolicy.isLocked(removal.key)) return null;
+    if (removal.holderId === removal.actorId.toLowerCase()) return AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN;
+    if (removal.holderCount !== undefined && removal.holderCount <= 1) return AccessErrors.LAST_SUPER_ADMIN;
+    return null;
   }
 
   /** Permissions that cannot be put into the role. */
