@@ -30,8 +30,9 @@ const IDLE: Omit<RolePreview, 'refresh'> = { status: 'idle', preview: null, conf
 
 /**
  * The effect of the draft, measured by the API (`POST …/preview`, nothing stored) 400 ms after the last
- * change. A clean draft has no preview. While a newer request is on its way the last answer stays, with
- * the status `loading`; an answer that arrives after a newer request started is dropped.
+ * change. A clean draft has no preview. While a newer request is on its way the last effect stays, with
+ * the status `loading` (its conflict and error codes do not); an answer that arrives after a newer request
+ * started is dropped.
  */
 export function useRolePreview(): RolePreview {
   const { original, draft, isDirty } = useRoleDraft();
@@ -56,7 +57,9 @@ export function useRolePreview(): RolePreview {
   const refresh = useCallback(() => setAttempt((count) => count + 1), []);
 
   if (!isDirty) return { ...IDLE, refresh };
-  if (answer?.key !== key) return { ...IDLE, ...answer?.value, status: 'loading', refresh };
+  // Only the last effect stays while loading: a conflict or error code belonged to the draft it answered,
+  // and keeping it would show a resolved conflict again (after a rebase) until the next answer.
+  if (answer?.key !== key) return { ...IDLE, preview: answer?.value.preview ?? null, status: 'loading', refresh };
   return { ...answer.value, refresh };
 }
 
