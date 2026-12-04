@@ -5,6 +5,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { RoleRefDTO } from '@literaclubs/access';
 import type { RoleTextRequest } from '../../data/access-api.client';
 import type { ActionResult } from '../../data/access.actions';
+import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { NewRoleDialog } from '../../components/new-role-dialog.component';
 
@@ -28,7 +29,7 @@ beforeEach(() => {
 
 function renderDialog() {
   render(
-    <NextIntlClientProvider locale="pt-BR" timeZone="UTC" messages={ptBR}>
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
       <NewRoleDialog />
     </NextIntlClientProvider>,
   );

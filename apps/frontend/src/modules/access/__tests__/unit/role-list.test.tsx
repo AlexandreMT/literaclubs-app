@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import type { RoleDetailDTO } from '@literaclubs/access';
 import { PLATFORM_PERMISSIONS, type PlatformPermission } from '@literaclubs/shared';
+import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { RoleList } from '../../components/role-list.component';
 
@@ -94,7 +95,7 @@ const curadoria: RoleDetailDTO = {
 
 function renderList(roles: readonly RoleDetailDTO[]) {
   return render(
-    <NextIntlClientProvider locale="pt-BR" timeZone="UTC" messages={ptBR}>
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
       <RoleList roles={roles} />
     </NextIntlClientProvider>,
   );
@@ -155,6 +156,14 @@ test('the last change shows the localized date and who made it, or "Sistema"', (
   expect(within(row('Super admin')).getByText('Tomás Ribeiro')).toBeTruthy();
   expect(within(row('Moderação')).getByText('Sistema', { selector: 'b' })).toBeTruthy();
   expect(within(row('Curadoria de catálogo')).getByText('conta removida')).toBeTruthy();
+});
+
+test('an instant is shown in the display zone: 01:30 UTC on Dec 3 is still Dec 2 in São Paulo', () => {
+  renderList([{ ...curadoria, updatedAt: '2026-12-03T01:30:00.000Z' }]);
+  expect(within(row('Curadoria de catálogo')).getByText('2 de dez. de 2026')).toBeTruthy();
+  expect(within(row('Curadoria de catálogo')).getByRole('time').getAttribute('datetime')).toBe(
+    '2026-12-03T01:30:00.000Z',
+  );
 });
 
 test('a permission key this build does not know is not counted and does not break the row', () => {

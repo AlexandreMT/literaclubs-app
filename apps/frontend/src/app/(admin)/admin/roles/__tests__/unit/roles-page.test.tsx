@@ -5,6 +5,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { RoleDetailDTO, TeamMemberDTO } from '@literaclubs/access';
 import type { PlatformPermission } from '@literaclubs/shared';
 import type { ApiResult } from '@/modules/auth/data/auth-api.client';
+import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../../../messages/pt-BR.json';
 import RolesError from '../../error';
 import RolesPage from '../../page';
@@ -68,7 +69,7 @@ beforeEach(() => {
 
 function renderWithIntl(ui: React.ReactNode) {
   return render(
-    <NextIntlClientProvider locale="pt-BR" timeZone="UTC" messages={ptBR}>
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
       {ui}
     </NextIntlClientProvider>,
   );

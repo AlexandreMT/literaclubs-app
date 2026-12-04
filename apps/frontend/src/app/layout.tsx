@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
+import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { pickClientMessages } from '@/i18n/messages';
 import { SessionUserProvider } from '@/modules/auth';
 import { getSessionUser } from '@/modules/auth/data/session';
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={await getLocale()} className={themeClassName}>
       <body className="antialiased">
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={messages} timeZone={DISPLAY_TIME_ZONE}>
           <SessionUserProvider user={user}>{children}</SessionUserProvider>
           <Toaster />
         </NextIntlClientProvider>
