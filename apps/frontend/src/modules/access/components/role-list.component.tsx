@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { ActorDTO, RoleDetailDTO } from '@literaclubs/access';
 import { isPlatformPermission, PLATFORM_PERMISSIONS } from '@literaclubs/shared';
 import { NewRoleDialog } from './new-role-dialog.component';
+import { AccessTag } from './permission-flag-tag.component';
 
 // Same columns as the mockup's `.rl__cols`/`.rl__row`, from 720px up.
 const ROW_COLUMNS = 'min-[720px]:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_11rem]';
@@ -80,11 +81,7 @@ function RoleRow({ role }: { role: RoleDetailDTO }) {
       <div>
         <p className="flex flex-wrap items-center gap-2 font-display text-lg leading-[1.3] font-semibold tracking-[-0.01em]">
           {role.name}
-          {role.isSystem ? (
-            <span className="inline-flex items-center rounded-sm border border-border px-1.5 py-0.5 font-sans text-[0.6875rem] leading-4 font-semibold tracking-[0.02em] whitespace-nowrap text-muted-foreground">
-              {t('systemTag')}
-            </span>
-          ) : null}
+          {role.isSystem ? <AccessTag tone="system">{t('systemTag')}</AccessTag> : null}
           {role.key ? (
             <span className="font-mono text-[0.6875rem] font-normal tracking-normal text-muted-foreground">
               {role.key}
@@ -122,7 +119,7 @@ function RoleNumber({ value, detail }: { value: string; detail: string }) {
 }
 
 /** `null` is the system (plan decision 12); a `null` name is an account the directory no longer knows. */
-function actorName(actor: ActorDTO, system: string, removedAccount: string): string {
+export function actorName(actor: ActorDTO, system: string, removedAccount: string): string {
   if (actor === null) return system;
   return actor.name ?? removedAccount;
 }

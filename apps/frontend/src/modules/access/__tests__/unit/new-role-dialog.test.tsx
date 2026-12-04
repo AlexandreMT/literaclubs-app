@@ -62,6 +62,7 @@ test('creating a role leads to its draft', async () => {
     description: 'Mantém obras, edições e gêneros em ordem.',
   });
   expect(push).toHaveBeenCalledWith(`/admin/roles/${NEW_ROLE_ID}`);
+  expect(screen.queryByRole('dialog', { name: 'Novo papel' })).toBeNull();
 });
 
 test('the form checks the name with the role name rules before calling the API', async () => {

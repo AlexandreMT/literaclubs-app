@@ -64,6 +64,9 @@ export function NewRoleDialog({ variant = 'default' }: NewRoleDialogProps) {
       const result = await createRoleAction({ name: data.name, description: data.description });
 
       if (result.ok) {
+        // Next keeps the list mounted (hidden) after leaving it: close the dialog so coming back finds it closed.
+        setOpen(false);
+        reset(EMPTY_ROLE);
         router.push(`/admin/roles/${encodeURIComponent(result.data.ref)}`);
         return;
       }

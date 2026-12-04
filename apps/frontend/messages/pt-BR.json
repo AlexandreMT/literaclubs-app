@@ -394,6 +394,74 @@
         "submit": "Criar papel",
         "submitting": "Criando…"
       }
+    },
+    "draft": {
+      "crumbsLabel": "Trilha",
+      "crumbsRoot": "Papéis e permissões",
+      "systemTag": "Sistema",
+      "meta": "{count, plural, =1 {1 pessoa} other {# pessoas}} · alterado em {date} por {name}",
+      "system": "Sistema",
+      "removedAccount": "conta removida",
+      "name": "Nome",
+      "description": "Descrição",
+      "systemKeyHint": "Chave do sistema: <code>{key}</code>. Papéis do sistema não podem ser apagados.",
+      "permissionsTitle": "Permissões",
+      "marksLabel": "Marcas",
+      "marks": {
+        "sensitive": "dá acesso a dados de contas",
+        "critical": "controla esta área"
+      },
+      "noPermissionsNotice": "Este papel não recebe permissões administrativas. Só o nome e a descrição podem mudar.",
+      "groupCount": "{checked} de {total}",
+      "effectHeading": "Efeito da mudança",
+      "locked": "Travada",
+      "lockedNote": "Sempre ativa neste papel, para ninguém perder o acesso a esta área.",
+      "unavailableNote": "Esta permissão não pode entrar neste papel.",
+      "added": "+ Adicionada",
+      "removed": "− Removida",
+      "bar": {
+        "title": "Rascunho: {changes}",
+        "added": "{count, plural, =1 {1 entra} other {# entram}}",
+        "removed": "{count, plural, =1 {1 sai} other {# saem}}",
+        "textOnly": "nome ou descrição alterados",
+        "people": "{changing, plural, =0 {nenhuma das {total} pessoas muda de acesso} =1 {1 das {total} pessoas muda de acesso} other {# das {total} pessoas mudam de acesso}}",
+        "onePerson": "{changing, plural, =0 {a única pessoa com o papel não muda de acesso} other {a única pessoa com o papel muda de acesso}}",
+        "noPeople": "ninguém tem este papel",
+        "calculating": "calculando o efeito…",
+        "nothingSaved": "nada foi gravado",
+        "clean": "Nenhuma mudança no rascunho",
+        "discard": "Descartar",
+        "review": "Revisar mudanças"
+      }
+    },
+    "effect": {
+      "added": "{count, plural, =0 {Ninguém passa a ter “{permission}” agora.} =1 {<b>+1 pessoa</b> passa a ter “{permission}”.} other {<b>+# pessoas</b> passam a ter “{permission}”.}}",
+      "removed": "{count, plural, =0 {Ninguém deixa de ter “{permission}”.} =1 {<b>−1 pessoa</b> deixa de ter “{permission}”.} other {<b>−# pessoas</b> deixam de ter “{permission}”.}}",
+      "alreadyHad": "{count, plural, =1 {{names} já tinha, por {roles}.} other {{names} já tinham, por {roles}.}}",
+      "keeps": "{count, plural, =1 {{names} continua, por {roles}.} other {{names} continuam, por {roles}.}}",
+      "confirmation": "Pede confirmação na revisão.",
+      "calculating": "Calculando o efeito…"
+    },
+    "leave": {
+      "title": "Sair e descartar o rascunho?",
+      "description": "{count, plural, =1 {A mudança em {role} ainda não foi aplicada e vai se perder.} other {As # mudanças em {role} ainda não foram aplicadas e vão se perder.}}",
+      "leave": "Sair e descartar",
+      "stay": "Continuar editando"
+    },
+    "deleteRole": {
+      "sectionTitle": "Apagar este papel",
+      "sectionDescription": "{count, plural, =0 {Ninguém tem este papel.} =1 {1 pessoa perde o papel. O que ela tem por outros papéis continua.} other {# pessoas perdem o papel. O que elas têm por outros papéis continua.}}",
+      "open": "Apagar papel",
+      "title": "Apagar {role}?",
+      "loading": "Calculando quem perde o papel…",
+      "people": "{count, plural, =0 {Ninguém tem este papel.} =1 {1 pessoa perde o papel: {names}.} other {# pessoas perdem o papel: {names}.}}",
+      "stopsPanel": "{count, plural, =1 {{names} deixa de abrir o painel.} other {{names} deixam de abrir o painel.}}",
+      "sensitive": "Com isso, deixam de ter {permissions}.",
+      "irreversible": "Não dá para desfazer; o histórico fica no registro de auditoria.",
+      "cancel": "Cancelar",
+      "submit": "Apagar papel",
+      "submitting": "Apagando…",
+      "deleted": "Papel {role} apagado."
     }
   },
   "admin": {
