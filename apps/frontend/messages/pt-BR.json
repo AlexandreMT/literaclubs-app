@@ -574,6 +574,36 @@
       "submit": "Remover papel",
       "submitting": "Removendo…",
       "removed": "Papel {role} removido de {name}."
+    },
+    "clubModerators": {
+      "intro": "O que uma pessoa recebe quando é nomeada para a moderação de um clube. Cada pessoa dona de clube pode ajustar para a própria moderação; aqui fica só o ponto de partida.",
+      "delegable": {
+        "title": "Podem ir para a moderação",
+        "label": "Ativa por padrão"
+      },
+      "ownerOnly": {
+        "title": "Só da pessoa dona do clube",
+        "label": "Nunca para a moderação"
+      },
+      "ownerCanGrant": "A pessoa dona pode conceder",
+      "turnedOn": "Desligada → ativa",
+      "turnedOff": "Ativa → desligada",
+      "reach": "Vale para quem for nomeado para a moderação daqui em diante. A moderação atual de cada clube não muda.",
+      "switchLabel": "{permission}: ativa por padrão",
+      "lockedLabel": "{permission}: indisponível",
+      "future": "Planos e finanças do clube entram nesta lista numa fase futura.",
+      "bar": {
+        "changed": "{count, plural, =1 {1 padrão alterado} other {# padrões alterados}}",
+        "reach": "vale para novas nomeações",
+        "clean": "Nenhum padrão alterado",
+        "discard": "Descartar",
+        "save": "Salvar padrão"
+      },
+      "saved": "Padrão da moderação salvo. Vale para novas nomeações.",
+      "leave": {
+        "title": "Sair sem salvar o padrão?",
+        "description": "{count, plural, =1 {O padrão alterado ainda não foi salvo e vai se perder.} other {Os # padrões alterados ainda não foram salvos e vão se perder.}}"
+      }
     }
   },
   "admin": {

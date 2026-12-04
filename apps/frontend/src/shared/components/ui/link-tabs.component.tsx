@@ -35,12 +35,14 @@ type LinkTabsProps = {
   variant?: 'stretched' | 'inline';
   /** The tab to mark as current; by default the one whose href is the current path. */
   currentHref?: string;
+  /** Marked when no `currentHref` is given and the current path is none of the tabs (a page below one of them). */
+  fallbackHref?: string;
   className?: string;
 };
 
-export function LinkTabs({ items, ariaLabel, variant, currentHref, className }: LinkTabsProps) {
+export function LinkTabs({ items, ariaLabel, variant, currentHref, fallbackHref, className }: LinkTabsProps) {
   const pathname = usePathname();
-  const current = currentHref ?? pathname;
+  const current = currentHref ?? (items.some((item) => item.href === pathname) ? pathname : fallbackHref);
 
   return (
     <nav aria-label={ariaLabel} className={cn(navVariants({ variant }), className)}>

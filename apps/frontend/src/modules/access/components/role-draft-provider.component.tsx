@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, use, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import type { RoleDetailDTO } from '@literaclubs/access';
 import type { PlatformPermission } from '@literaclubs/shared';
 import {
@@ -47,6 +48,7 @@ type DraftState = { original: RoleDetailDTO; draft: RoleDraft; applied: boolean 
  * back, but not a reload (plan: "Rascunho e prova"). Leaving the role's pages with unapplied changes asks first.
  */
 export function RoleDraftProvider({ role, children }: { role: RoleDetailDTO; children: ReactNode }) {
+  const t = useTranslations('access.leave');
   const [state, setState] = useState<DraftState>(() => fresh(role));
   const [loaded, setLoaded] = useState(role);
 
@@ -90,8 +92,8 @@ export function RoleDraftProvider({ role, children }: { role: RoleDetailDTO; chi
       {children}
       <LeaveDraftDialog
         open={guard.pendingHref !== null}
-        roleName={original.name}
-        changeCount={countChanges(original, draft)}
+        title={t('title')}
+        description={t('description', { count: countChanges(original, draft), role: original.name })}
         onLeave={() => {
           // Next keeps the page it leaves mounted (hidden): without this, coming back would bring the draft back.
           value.discard();

@@ -5,7 +5,10 @@ import { LinkTabs } from '@/shared/components/ui/link-tabs.component';
 export type RolesPageTab = 'roles' | 'people' | 'club-moderators';
 
 type RolesPageHeadProps = {
-  /** Left out by the area's loading and error states, shared by the tabs: the current path marks the tab then. */
+  /**
+   * Left out by the area's loading and error states, shared by the tabs: the current path marks the tab then,
+   * and "Papéis" under a role's own pages (`/admin/roles/[roleRef]`, its review).
+   */
   current?: RolesPageTab;
   /** Left out while the counts are not known yet (loading and error states), which hides them. */
   roleCount?: number;
@@ -41,6 +44,7 @@ export function RolesPageHead({ current, roleCount, teamCount, action }: RolesPa
         className="mt-6"
         ariaLabel={t('tabsLabel')}
         currentHref={current ? TAB_HREFS[current] : undefined}
+        fallbackHref={TAB_HREFS.roles}
         items={[
           { href: TAB_HREFS.roles, label: <TabLabel label={t('tabs.roles')} count={roleCount} /> },
           { href: TAB_HREFS.people, label: <TabLabel label={t('tabs.people')} count={teamCount} /> },

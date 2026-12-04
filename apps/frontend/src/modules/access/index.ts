@@ -19,3 +19,4 @@ export * from './components/team-list.component';
 export * from './components/assign-role-dialog.component';
 export * from './components/remove-role-dialog.component';
 export * from './components/role-picker.component';
+export * from './components/club-moderator-defaults-form.component';

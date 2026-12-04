@@ -141,6 +141,7 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-02 — Formato de números ("4,8"): sempre pelo formatador do idioma ativo, nunca locale fixo nem `toFixed` para exibir.
 - 2026-12-02 — Foto do hero: escolhida quando a home ganhar mockup; até lá não há hero.
 - 2026-12-02 — A receita é verificada por `scripts/check-design-recipe.mjs`, ligado ao `npm run lint`; a única isenção é o comentário `design-recipe-allow: <motivo>`.
+- 2026-12-04 — Switch (`ui/switch.tsx`, Radix): o desenho do `.sw` do mockup de papéis — trilho `rounded-full` 36×20px em `input` (desligado) ou `primary` (ligado), bolinha creme (`card`) de 16px que desliza 16px com a sombra pequena de tinta do mockup (`shadow-xs shadow-ink/30`, isenta na checagem da receita), foco, desabilitado e cursor da receita. O contraste do desligado (1,3:1, ver Lacunas no guia) segue como no mockup.
 
 ## Perguntas em aberto
 
