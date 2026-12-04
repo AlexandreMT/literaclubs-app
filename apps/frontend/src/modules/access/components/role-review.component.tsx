@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
@@ -16,7 +16,7 @@ import { Textarea } from '@/shared/components/ui/textarea';
 import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { reviseRoleAction } from '../data/access.actions';
-import { countChanges } from '../data/role-draft.util';
+import { countChanges, rebaseDraft } from '../data/role-draft.util';
 import {
   confirmationPartiesOf,
   initialsOf,
@@ -55,15 +55,15 @@ export function RoleReview() {
   const [reason, setReason] = useState('');
   const [applyErrors, setApplyErrors] = useState<string[]>([]);
   const [applyConflict, setApplyConflict] = useState<RoleDetailDTO | null>(null);
+  // The review that was applied, kept on screen while the list loads (the clean draft has no preview).
+  const [appliedPreview, setAppliedPreview] = useState<RoleChangePreviewDTO | null>(null);
   const [isApplying, startApplying] = useTransition();
-  // Set when the review itself navigates away (applied or discarded), so the clean draft does not redirect.
-  const leaving = useRef(false);
   const draftPath = `/admin/roles/${encodeURIComponent(original.ref)}`;
 
   // Next keeps this page mounted (hidden) after leaving it: the next visit starts without the old answers.
   useLayoutEffect(
     () => () => {
-      leaving.current = false;
+      setAppliedPreview(null);
       setConfirmedFor(null);
       setReason('');
       setApplyErrors([]);
@@ -77,25 +77,33 @@ export function RoleReview() {
     refresh();
   }, [refresh]);
 
-  // A reload lost the draft, or it was discarded elsewhere: there is nothing to review.
+  // Checked when the review shows, not whenever the draft turns clean: a reload lost the draft, or it was
+  // discarded on the draft page. Leaving through the guard also discards it, and a redirect then would
+  // cancel the navigation the person chose.
+  const sendBackWhenNothingToReview = useEffectEvent(() => {
+    if (!isDirty) router.replace(draftPath);
+  });
   useEffect(() => {
-    if (!isDirty && !leaving.current) router.replace(draftPath);
-  }, [isDirty, draftPath, router]);
+    sendBackWhenNothingToReview();
+  }, []);
 
   const conflict = applyConflict ?? preview.conflict;
   const current = preview.status === 'ready' ? preview.preview : null;
-  const summary = preview.preview ? summarizePreview(preview.preview) : null;
-  const confirmed = current !== null && confirmedFor === current;
+  const shown = preview.preview ?? appliedPreview;
+  const summary = shown ? summarizePreview(shown) : null;
+  // After applying, the box stays ticked while the list loads.
+  const confirmed = confirmedFor !== null && confirmedFor === (current ?? appliedPreview);
   const errors = [...preview.errors, ...applyErrors];
 
   const loadNewVersion = (stored: RoleDetailDTO) => {
     setApplyConflict(null);
     setApplyErrors([]);
     rebase(stored);
+    // The new version already holds my changes: nothing is left to review.
+    if (countChanges(stored, rebaseDraft(original, draft, stored)) === 0) router.replace(draftPath);
   };
 
   const discardDraft = (stored: RoleDetailDTO) => {
-    leaving.current = true;
     setApplyConflict(null);
     // The draft starts again from the version stored now, not from the one that conflicted.
     rebase(stored);
@@ -126,7 +134,7 @@ export function RoleReview() {
         // Someone's access changed after the preview: measure again so the confirmation names them.
         if (result.errors.includes(CONFIRMATION_REQUIRED)) refresh();
       } else {
-        leaving.current = true;
+        setAppliedPreview(current);
         toast(t('applied', { role: result.data.role.name, count: result.data.peopleChanging }));
         markApplied();
         router.push('/admin/roles');
@@ -147,14 +155,14 @@ export function RoleReview() {
         />
       ) : (
         <>
-          {preview.preview ? (
+          {shown ? (
             <ReviewBody
-              preview={preview.preview}
+              preview={shown}
               confirmed={confirmed}
               onConfirmedChange={(checked) => setConfirmedFor(checked ? current : null)}
               reason={reason}
               onReasonChange={setReason}
-              disabled={isApplying}
+              disabled={isApplying || appliedPreview !== null}
             />
           ) : preview.status === 'loading' ? (
             <p role="status" className="mt-4 text-sm text-muted-foreground">
@@ -169,7 +177,7 @@ export function RoleReview() {
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
             <p className="text-sm text-muted-foreground">{t('review.auditNote')}</p>
             <div className="ml-auto flex gap-2">
-              <Button variant="outline" onClick={() => router.back()} disabled={isApplying}>
+              <Button variant="outline" onClick={() => router.back()} disabled={isApplying || appliedPreview !== null}>
                 {t('review.back')}
               </Button>
               {summary ? (
@@ -218,6 +226,8 @@ function ReviewHead({ draftPath }: { draftPath: string }) {
               href={draftPath}
               className={crumbLink}
               onClick={(event) => {
+                // A new tab or window opens the draft's address as usual.
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 router.back();
               }}

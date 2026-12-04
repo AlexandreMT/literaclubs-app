@@ -30,7 +30,8 @@ export function ConfirmationCheck({
     <label
       htmlFor={id}
       className={cn(
-        'flex cursor-pointer items-start gap-2.5 rounded-sm border px-4 py-3.5 text-sm leading-[1.45]',
+        'flex items-start gap-2.5 rounded-sm border px-4 py-3.5 text-sm leading-[1.45]',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         tone === 'wine' ? 'border-wine/35 bg-wine/5' : 'border-destructive/40 bg-destructive/5',
         className,
       )}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -200,10 +200,15 @@ const c4Preview: RoleChangePreviewDTO = {
   confirmation: { required: true, gained: [], lost: ['data_requests.handle'] },
 };
 
-/** Makes the draft the way the person left it on the draft page, then opens the review. */
+/**
+ * Makes the draft the way the person left it on the draft page, then opens the review. Once open, the review
+ * stays mounted (as the page does) even if the draft turns clean.
+ */
 function DraftSetup({ toggles, children }: { toggles: PlatformPermission[]; children: ReactNode }) {
   const { isDirty, togglePermission } = useRoleDraft();
-  return isDirty ? (
+  const [opened, setOpened] = useState(false);
+  if (isDirty && !opened) setOpened(true);
+  return opened ? (
     children
   ) : (
     <button type="button" onClick={() => toggles.forEach(togglePermission)}>
@@ -308,6 +313,9 @@ test('applying sends the version read, the confirmation and the reason, then goe
   expect(router.refresh).toHaveBeenCalled();
   // Applied, the draft is clean: the review does not send the person back to it.
   expect(router.replace).not.toHaveBeenCalled();
+  // While the list loads, the review stays as it was, and going back to the draft is off.
+  expect(screen.getByText('Joana Bastos')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Voltar e editar' }).hasAttribute('disabled')).toBe(true);
 });
 
 test('C4: a sensitive removal asks for the confirmation and applies with "Aplicar e remover"', async () => {
@@ -395,6 +403,30 @@ test('"Voltar e editar" goes back to the draft without asking', async () => {
   await user.click(await screen.findByRole('button', { name: 'Voltar e editar' }));
   expect(router.back).toHaveBeenCalled();
   expect(screen.queryByRole('alertdialog')).toBeNull();
+});
+
+test('leaving the review through "Sair e descartar" goes where the person chose, not back to the draft', async () => {
+  const user = await renderReview({ preview: c3Preview });
+  await screen.findByRole('button', { name: 'Aplicar 4 mudanças' });
+
+  await user.click(screen.getByRole('link', { name: 'Papéis e permissões' }));
+  const dialog = screen.getByRole('alertdialog', { name: 'Sair e descartar o rascunho?' });
+  await user.click(within(dialog).getByRole('button', { name: 'Sair e descartar' }));
+
+  expect(router.push).toHaveBeenCalledWith('/admin/roles');
+  expect(router.replace).not.toHaveBeenCalled();
+});
+
+test('loading the new version when it already holds my changes leaves nothing to review: back to the draft', async () => {
+  const sameAsMine: RoleDetailDTO = { ...moderatorV2, permissions: ['account.ban'] };
+  const user = await renderReview({
+    role: { ...moderator, permissions: [] },
+    toggles: ['account.ban'],
+    previewResult: { ok: false, errors: ['ROLE_VERSION_CONFLICT'], details: [sameAsMine] },
+  });
+  await user.click(await screen.findByRole('button', { name: 'Carregar versão nova com o meu rascunho' }));
+  expect(rebaseSpy).toHaveBeenCalledWith(sameAsMine);
+  expect(router.replace).toHaveBeenCalledWith('/admin/roles/moderator');
 });
 
 test('without a draft to review, the review sends the person back to the draft', () => {
