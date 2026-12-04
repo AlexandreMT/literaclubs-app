@@ -4,5 +4,6 @@ export * from './access.actions';
 export * from './use-can';
 export * from './admin-navigation.constant';
 export * from './role-draft.util';
+export * from './role-review.util';
 export * from './use-role-preview';
 export * from './use-leave-guard';

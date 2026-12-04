@@ -462,7 +462,68 @@
       "submit": "Apagar papel",
       "submitting": "Apagando…",
       "deleted": "Papel {role} apagado."
-    }
+    },
+    "review": {
+      "crumb": "Revisar",
+      "title": "Revisar mudanças em <em>{role}</em>",
+      "sentence": {
+        "layout": "{shape, select, both {<add>{added}</add>, <rem>{removed}</rem>. {people}} added {<add>{added}</add>. {people}} removed {<rem>{removed}</rem>. {people}} other {Nenhuma permissão muda, só o nome ou a descrição. {people}}}",
+        "added": "{count, plural, =1 {1 permissão entra} other {# permissões entram}}",
+        "removedAfterAdded": "{count, plural, =1 {1 sai} other {# saem}}",
+        "removed": "{count, plural, =1 {1 permissão sai} other {# permissões saem}}",
+        "people": "{count, plural, =0 {Ninguém muda de acesso.} =1 {1 pessoa muda de acesso.} other {# pessoas mudam de acesso.}}",
+        "peopleLose": "{count, plural, =0 {Ninguém perde o acesso.} =1 {1 pessoa perde o acesso.} other {# pessoas perdem o acesso.}}"
+      },
+      "remaining": "{count, plural, =1 {Depois disso, só {roles} (1 pessoa) tem “{permission}”.} other {Depois disso, só {roles} (# pessoas) têm “{permission}”.}}",
+      "nothingSaved": "Nada foi gravado ainda. Ao aplicar, vale na hora.",
+      "loading": "Calculando o efeito das mudanças…",
+      "changes": {
+        "title": "O que muda",
+        "meta": "Têm acesso: contando todos os papéis",
+        "permission": "Permissão",
+        "grantedBy": "Hoje em",
+        "holders": "Têm acesso",
+        "noRole": "Nenhum papel",
+        "added": "Entra:",
+        "removed": "Sai:",
+        "holdersChange": "{before} → <b>{after}</b>"
+      },
+      "people": {
+        "title": "Para cada pessoa",
+        "meta": "{count, plural, =0 {Ninguém tem o papel {role}} =1 {1 pessoa tem o papel {role}} other {# pessoas têm o papel {role}}}",
+        "effect": "{shape, select, both {<g>Ganha</g> {gains}. <l>Perde</l> {losses}.} gains {<g>Ganha</g> {gains}.} other {<l>Perde</l> {losses}.}}",
+        "alreadyHas": "{count, plural, =1 {Nada muda: já tem tudo isso pelo papel {roles}.} other {Nada muda: já tem tudo isso pelos papéis {roles}.}}",
+        "keeps": "{count, plural, =1 {Nada muda: continua pelo papel {roles}.} other {Nada muda: continua pelos papéis {roles}.}}",
+        "unchanged": "Nada muda."
+      },
+      "confirm": {
+        "title": "Confirmações",
+        "lead": "Confirmo que {clauses}.",
+        "gain": "{count, plural, =1 {{names} passa a ter {permissions}} other {{names} passam a ter {permissions}}}",
+        "lose": "{count, plural, =1 {{names} deixa de ter {permissions}} other {{names} deixam de ter {permissions}}}",
+        "roleGains": "o papel {role} passa a dar {permissions}",
+        "roleLoses": "o papel {role} deixa de dar {permissions}"
+      },
+      "reason": {
+        "label": "Motivo (opcional)",
+        "hint": "Vai para o registro de auditoria junto com as mudanças."
+      },
+      "auditNote": "Fica no registro de auditoria com o seu nome e o motivo.",
+      "back": "Voltar e editar",
+      "apply": "{count, plural, =1 {Aplicar 1 mudança} other {Aplicar # mudanças}}",
+      "applyAndRemove": "Aplicar e remover",
+      "applying": "Aplicando…"
+    },
+    "conflict": {
+      "title": "<b>{name} alterou {role} às {time}</b>, enquanto você editava.",
+      "added": "{count, plural, =1 {Entrou {permissions}.} other {Entraram {permissions}.}}",
+      "removed": "{count, plural, =1 {Saiu {permissions}.} other {Saíram {permissions}.}}",
+      "textChanged": "O nome ou a descrição mudou.",
+      "draftKept": "{count, plural, =1 {Seu rascunho, com 1 mudança, continua aqui.} other {Seu rascunho, com # mudanças, continua aqui.}} Carregue a versão nova com o seu rascunho por cima e revise a prova outra vez antes de aplicar.",
+      "rebase": "Carregar versão nova com o meu rascunho",
+      "discard": "Descartar o meu rascunho"
+    },
+    "applied": "Mudanças aplicadas em {role}. {count, plural, =0 {Ninguém mudou de acesso.} =1 {1 pessoa já está com o acesso novo.} other {# pessoas já estão com o acesso novo.}}"
   },
   "admin": {
     "badge": "Painel",

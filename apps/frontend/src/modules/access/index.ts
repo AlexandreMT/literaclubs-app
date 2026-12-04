@@ -11,3 +11,6 @@ export * from './components/role-draft-provider.component';
 export * from './components/role-draft.component';
 export * from './components/leave-draft-dialog.component';
 export * from './components/delete-role-dialog.component';
+export * from './components/confirmation-check.component';
+export * from './components/role-conflict-notice.component';
+export * from './components/role-review.component';

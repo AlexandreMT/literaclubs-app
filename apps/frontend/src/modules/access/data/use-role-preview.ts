@@ -10,7 +10,7 @@ import { previewRoleChangeAction } from './access.actions';
 /** Wait after the last change before asking the API for the effect of the draft. */
 export const PREVIEW_DEBOUNCE_MS = 400;
 
-const ROLE_VERSION_CONFLICT = 'ROLE_VERSION_CONFLICT';
+export const ROLE_VERSION_CONFLICT = 'ROLE_VERSION_CONFLICT';
 
 export type RolePreviewStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -80,7 +80,7 @@ async function requestPreview(roleRef: string, request: RoleDraftRequest): Promi
 }
 
 /** On `ROLE_VERSION_CONFLICT` the API sends the stored role as `details[0]`. */
-function conflictOf(errors: readonly string[], details: readonly unknown[]): RoleDetailDTO | null {
+export function conflictOf(errors: readonly string[], details: readonly unknown[]): RoleDetailDTO | null {
   if (!errors.includes(ROLE_VERSION_CONFLICT)) return null;
   const [current] = details;
   return isRoleDetail(current) ? current : null;
