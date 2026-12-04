@@ -56,7 +56,9 @@ describe('access Prisma adapters (e2e)', () => {
       assignedAt: now,
       assignedBy: null,
     });
-    expect((await accountRoles.create(assignment)).isOk).toBe(true);
+    expect((await accountRoles.createUnlessHeld(assignment)).instance).toBe(
+      true,
+    );
   });
 
   afterAll(async () => {
@@ -86,15 +88,52 @@ describe('access Prisma adapters (e2e)', () => {
     ]);
   });
 
-  test('a second assignment of the same role fails', async () => {
-    const duplicate = AccountRole.create({
+  const assignmentOf = (holderId: string): AccountRole =>
+    AccountRole.create({
       id: randomUUID(),
-      accountId,
+      accountId: holderId,
       roleId: role.id,
       assignedAt: now,
       assignedBy: null,
     });
-    expect((await accountRoles.create(duplicate)).isFailure).toBe(true);
+
+  const holdersOf = (holderId: string): Promise<number> =>
+    prisma.client.accountRole.count({
+      where: { accountId: holderId, roleId: role.id },
+    });
+
+  test('a second assignment of the same role is skipped, not a failure, and the transaction goes on', async () => {
+    await prisma.runInTransaction(async (tx) => {
+      const stored = await accountRoles.createUnlessHeld(
+        assignmentOf(accountId),
+        tx,
+      );
+      expect(stored.isOk).toBe(true);
+      expect(stored.instance).toBe(false);
+      // A unique violation would have aborted the transaction; the skip leaves it usable.
+      expect((await accountRoles.findAll(tx)).isOk).toBe(true);
+    });
+    expect(await holdersOf(accountId)).toBe(1);
+  });
+
+  test('two assigns of the same role at once store one row and neither fails', async () => {
+    const racer = randomUUID();
+    const results = await Promise.all(
+      [1, 2].map(() =>
+        prisma.runInTransaction((tx) =>
+          accountRoles.createUnlessHeld(assignmentOf(racer), tx),
+        ),
+      ),
+    );
+    expect(results.map((result) => result.errors)).toEqual([
+      undefined,
+      undefined,
+    ]);
+    // Exactly one of them stored the row.
+    expect(results.filter((result) => result.instance === true)).toHaveLength(
+      1,
+    );
+    expect(await holdersOf(racer)).toBe(1);
   });
 
   test('update writes only at the expected version and replaces the permissions', async () => {

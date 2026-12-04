@@ -136,14 +136,15 @@ export class AssignRoles implements UseCase<AssignRolesInput, AssignRolesOutput>
     );
   }
 
-  // Every check ran above; a failure in here (a duplicate assignment that landed meanwhile) throws so the
-  // transaction rolls back.
+  // Every check ran above; a failure in here throws so the transaction rolls back. A role someone else gave the person
+  // meanwhile is already held: it is skipped, and its log entry is the one that assign wrote.
   private persist(writes: readonly { assignment: AccountRole; change: AccessChange }[]): Promise<Result<void>> {
     return Result.tryAsync(() =>
       this.transactions.runInTransaction(async (tx) => {
         for (const { assignment, change } of writes) {
-          (await this.assignments.create(assignment, tx)).validator.throwsIfFailed();
-          (await this.changes.append(change, tx)).validator.throwsIfFailed();
+          const stored = await this.assignments.createUnlessHeld(assignment, tx);
+          stored.validator.throwsIfFailed();
+          if (stored.instance) (await this.changes.append(change, tx)).validator.throwsIfFailed();
         }
       }),
     );

@@ -8,6 +8,7 @@ import {
   NOW,
   OPS_ADMIN_ROLE,
   PAULO,
+  TOMAS,
   type AccessScenario,
 } from '../mock/access-scenario.mock';
 
@@ -169,6 +170,28 @@ describe('AssignRoles', () => {
         .errors,
     ).toContain('ACCESS_CHANGE_REASON_TOO_LONG');
     nothingWritten();
+  });
+
+  test('a concurrent assign of the same role that lands first counts as already held, logged once', async () => {
+    world.accountRoles.interleaveAfterNextFindAll(() =>
+      assign.execute({ ...base, actorId: TOMAS, accountId: PAULO, roleRefs: ['moderator'] }),
+    );
+    const out = await assign.execute({ ...base, accountId: PAULO, roleRefs: ['moderator', CURADORIA] });
+    expect(out.errors).toBeUndefined();
+    expect(out.instance).toEqual({
+      accountId: PAULO,
+      permissionCount: 9,
+      sensitivePermissionCount: 0,
+      opensPanel: true,
+    });
+    expect(world.accountRoles.of(PAULO).map((a) => [a.roleId, a.assignedBy])).toEqual([
+      [MODERATOR_ROLE, TOMAS],
+      [CURADORIA, HELENA],
+    ]);
+    expect(world.changes.items.map((c) => [c.action, c.actorId, c.targetId])).toEqual([
+      ['role.assigned', TOMAS, PAULO],
+      ['role.assigned', HELENA, PAULO],
+    ]);
   });
 
   test('a failure after the first write rolls every assignment back', async () => {

@@ -9,6 +9,7 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Logger,
   NotFoundException,
   Param,
   Post,
@@ -48,7 +49,7 @@ import {
 import { PERMISSION_CATALOG, type Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
-import { ApiErrorResponse } from '../../../shared/errors';
+import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { AccountDirectoryPrisma } from '../../auth/provider/account-directory.prisma';
 import { RequirePermission } from '../guard/require-permission.decorator';
 import { AccessChangePrisma } from '../provider/access-change.prisma';
@@ -79,7 +80,10 @@ import {
 
 type AccessErrorCode = (typeof AccessErrors)[keyof typeof AccessErrors];
 
-/** The one place where an error code becomes a status (plan decision 6); any other code answers 400. */
+/**
+ * The one place where an error code becomes a status (plan decision 6). Another access code answers 400; a failure
+ * that is no access code (a database error's text, say) is unexpected: it is logged and answers 500 `UNEXPECTED_ERROR`.
+ */
 const STATUS_OF: Partial<Record<AccessErrorCode, HttpStatus>> = {
   [AccessErrors.ROLE_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [AccessErrors.ACCOUNT_NOT_FOUND]: HttpStatus.NOT_FOUND,
@@ -93,17 +97,7 @@ const STATUS_OF: Partial<Record<AccessErrorCode, HttpStatus>> = {
 const isAccessErrorCode = (code: string): code is AccessErrorCode =>
   Object.values<string>(AccessErrors).includes(code);
 
-const statusOf = (code: string): HttpStatus | undefined =>
-  isAccessErrorCode(code) ? STATUS_OF[code] : undefined;
-
-function exceptionOf(errors: string[]): HttpException {
-  const status = errors.map(statusOf).find((found) => found !== undefined);
-  if (status === HttpStatus.NOT_FOUND)
-    return new NotFoundException({ message: errors });
-  if (status === HttpStatus.CONFLICT)
-    return new ConflictException({ message: errors });
-  return new BadRequestException({ message: errors });
-}
+const ANY_OTHER_ACCESS_CODE = 'Any other access error code';
 
 const ROLE_REF_PARAM = {
   name: 'roleRef',
@@ -125,11 +119,14 @@ const ACCOUNT_ID_PARAM = {
 })
 @ApiInternalServerErrorResponse({
   type: ApiErrorResponse,
-  description: 'Unexpected error',
+  description:
+    'UNEXPECTED_ERROR: any failure that is no access error code (a database error, say), logged on the server',
 })
 @RequirePermission('roles.manage')
 @Controller('access')
 export class AccessController {
+  private readonly logger = new Logger(AccessController.name);
+
   constructor(
     private readonly rolePrisma: RolePrisma,
     private readonly accountRolePrisma: AccountRolePrisma,
@@ -157,7 +154,7 @@ export class AccessController {
   @ApiOkResponse({ type: [RoleDetailResponse] })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Unmapped error codes',
+    description: ANY_OTHER_ACCESS_CODE,
   })
   async listRoles(): Promise<RoleDetailResponse[]> {
     return this.unwrap(
@@ -173,7 +170,7 @@ export class AccessController {
   @ApiOkResponse({ type: RoleDetailResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Unmapped error codes',
+    description: ANY_OTHER_ACCESS_CODE,
   })
   @ApiNotFoundResponse({
     type: ApiErrorResponse,
@@ -357,7 +354,7 @@ export class AccessController {
   @ApiOkResponse({ type: [TeamMemberResponse] })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Unmapped error codes',
+    description: ANY_OTHER_ACCESS_CODE,
   })
   async listTeam(
     @Query('search') search: string | undefined,
@@ -384,7 +381,7 @@ export class AccessController {
   @ApiOkResponse({ type: AccountLookupResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Unmapped error codes',
+    description: ANY_OTHER_ACCESS_CODE,
   })
   @ApiNotFoundResponse({
     type: ApiErrorResponse,
@@ -491,7 +488,7 @@ export class AccessController {
   @ApiOkResponse({ type: ClubModeratorDefaultsResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description: 'Unmapped error codes',
+    description: ANY_OTHER_ACCESS_CODE,
   })
   async getClubModeratorDefaults(): Promise<ClubModeratorDefaultsResponse> {
     return this.unwrap(
@@ -547,12 +544,26 @@ export class AccessController {
       errors.includes(AccessErrors.ROLE_VERSION_CONFLICT)
     ) {
       const current = await this.readRole(roleRef);
-      if (current.isFailure) throw exceptionOf(current.errors ?? []);
+      if (current.isFailure) throw this.exceptionOf(current.errors ?? []);
       throw new ConflictException({
         message: [AccessErrors.ROLE_VERSION_CONFLICT],
         details: [current.instance],
       });
     }
-    throw exceptionOf(errors);
+    throw this.exceptionOf(errors);
+  }
+
+  private exceptionOf(errors: string[]): HttpException {
+    if (errors.length === 0 || !errors.every(isAccessErrorCode)) {
+      return unexpectedError(this.logger, 'Unexpected access failure', errors);
+    }
+    const status = errors
+      .map((code) => STATUS_OF[code])
+      .find((found) => found !== undefined);
+    if (status === HttpStatus.NOT_FOUND)
+      return new NotFoundException({ message: errors });
+    if (status === HttpStatus.CONFLICT)
+      return new ConflictException({ message: errors });
+    return new BadRequestException({ message: errors });
   }
 }

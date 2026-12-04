@@ -59,20 +59,28 @@ export class AccountRolePrisma implements AccountRoleRepository, TeamQuery {
     );
   }
 
-  async create(
+  /**
+   * `INSERT … ON CONFLICT DO NOTHING`: an assignment that already exists (a concurrent assign committed first) is
+   * skipped instead of raising a unique violation, which would also abort the surrounding transaction.
+   */
+  async createUnlessHeld(
     assignment: AccountRole,
     tx?: TransactionContext,
-  ): Promise<Result<void>> {
+  ): Promise<Result<boolean>> {
     return Result.tryAsync(async () => {
-      await this.clientOf(tx).accountRole.create({
-        data: {
-          id: assignment.id,
-          accountId: assignment.accountId,
-          roleId: assignment.roleId,
-          assignedAt: assignment.assignedAt,
-          assignedBy: assignment.assignedBy,
-        },
+      const { count } = await this.clientOf(tx).accountRole.createMany({
+        data: [
+          {
+            id: assignment.id,
+            accountId: assignment.accountId,
+            roleId: assignment.roleId,
+            assignedAt: assignment.assignedAt,
+            assignedBy: assignment.assignedBy,
+          },
+        ],
+        skipDuplicates: true,
       });
+      return count === 1;
     });
   }
 

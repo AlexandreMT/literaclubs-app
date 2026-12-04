@@ -1,9 +1,4 @@
-import {
-  Controller,
-  Get,
-  InternalServerErrorException,
-  Logger,
-} from '@nestjs/common';
+import { Controller, Get, Logger } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiInternalServerErrorResponse,
@@ -14,7 +9,7 @@ import {
 } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import { CurrentUser } from '../../../shared/decorators';
-import { ApiErrorResponse } from '../../../shared/errors';
+import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { AccessPrisma } from '../provider/access.prisma';
 import { MyAccessResponse } from './access.response';
 
@@ -38,17 +33,19 @@ export class MeAccessController {
   })
   @ApiInternalServerErrorResponse({
     type: ApiErrorResponse,
-    description: 'Unexpected error, including a failed read of the permissions',
+    description:
+      'UNEXPECTED_ERROR: any unexpected failure, a failed read of the permissions included (logged on the server)',
   })
   async myAccess(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<MyAccessResponse> {
     const result = await this.access.platformPermissionsOf(user.id);
     if (result.isFailure) {
-      this.logger.error(
-        `Could not read the permissions of ${user.id}: ${result.errors.join(', ')}`,
+      throw unexpectedError(
+        this.logger,
+        `Could not read the permissions of ${user.id}`,
+        result.errors,
       );
-      throw new InternalServerErrorException();
     }
     return { platform: result.instance };
   }

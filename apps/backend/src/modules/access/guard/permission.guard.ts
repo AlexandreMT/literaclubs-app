@@ -3,7 +3,6 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
-  InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -12,6 +11,7 @@ import type {
   AuthenticatedUser,
   PlatformPermission,
 } from '@literaclubs/shared';
+import { unexpectedError } from '../../../shared/errors';
 import { AccessPrisma } from '../provider/access.prisma';
 import { REQUIRED_PERMISSIONS } from './required-permissions.constant';
 
@@ -43,10 +43,11 @@ export class PermissionGuard implements CanActivate {
 
     const held = await this.access.platformPermissionsOf(user.id);
     if (held.isFailure) {
-      this.logger.error(
-        `Could not read the permissions of ${user.id}: ${held.errors.join(', ')}`,
+      throw unexpectedError(
+        this.logger,
+        `Could not read the permissions of ${user.id}`,
+        held.errors,
       );
-      throw new InternalServerErrorException();
     }
 
     const missing = required.find(

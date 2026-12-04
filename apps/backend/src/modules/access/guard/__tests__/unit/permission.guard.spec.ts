@@ -2,6 +2,7 @@ import {
   ExecutionContext,
   ForbiddenException,
   InternalServerErrorException,
+  Logger,
   SetMetadata,
 } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
@@ -112,10 +113,19 @@ describe('PermissionGuard', () => {
     });
   });
 
-  test('a failing query does not let the request through', async () => {
-    await expect(
-      guard.canActivate(ctxWithFailingQuery(['roles.manage'])),
-    ).rejects.toBeInstanceOf(InternalServerErrorException);
+  test('a failing query does not let the request through: a logged 500 with UNEXPECTED_ERROR', async () => {
+    const logError = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    const attempt = guard.canActivate(ctxWithFailingQuery(['roles.manage']));
+    await expect(attempt).rejects.toBeInstanceOf(InternalServerErrorException);
+    await expect(attempt).rejects.toMatchObject({
+      response: { message: ['UNEXPECTED_ERROR'] },
+    });
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
+    logError.mockRestore();
   });
 
   test('a request without a user is refused', async () => {

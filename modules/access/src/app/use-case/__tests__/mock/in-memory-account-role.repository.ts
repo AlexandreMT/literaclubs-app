@@ -10,6 +10,7 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Tea
   readonly items = new Map<string, AccountRole>();
   readonly lockedRoleIds: string[] = [];
   private pendingInterleave: (() => Promise<unknown>) | null = null;
+  private pendingAfterFindAll: (() => Promise<unknown>) | null = null;
 
   constructor(private readonly roles: InMemoryRoleRepository) {
     roles.countAssignmentsWith((roleId) => [...this.items.values()].filter((entry) => entry.roleId === roleId).length);
@@ -37,14 +38,14 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Tea
     return Result.ok(team.instance.filter((assignment) => assignment.accountId === accountId));
   }
 
-  async create(assignment: AccountRole, _tx?: TransactionContext): Promise<Result<void>> {
-    const duplicate = [...this.items.values()].some(
+  async createUnlessHeld(assignment: AccountRole, _tx?: TransactionContext): Promise<Result<boolean>> {
+    const held = [...this.items.values()].some(
       (stored) => stored.accountId === assignment.accountId && stored.roleId === assignment.roleId,
     );
-    // Mirrors the unique constraint the database will enforce.
-    if (duplicate) return Result.fail('UNIQUE_VIOLATION: account_role(account_id, role_id)');
+    // Mirrors the unique constraint on account_role(account_id, role_id), which the adapter skips on conflict.
+    if (held) return Result.ok(false);
     this.items.set(assignment.id, assignment);
-    return Result.ok();
+    return Result.ok(true);
   }
 
   async delete(accountId: string, roleId: string, _tx?: TransactionContext): Promise<Result<void>> {
@@ -63,7 +64,11 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Tea
 
   async findAll(_tx?: TransactionContext): Promise<Result<AccountRole[]>> {
     const activeRoleIds = new Set(this.roles.active().map((role) => role.id));
-    return Result.ok([...this.items.values()].filter((assignment) => activeRoleIds.has(assignment.roleId)));
+    const found = [...this.items.values()].filter((assignment) => activeRoleIds.has(assignment.roleId));
+    const operation = this.pendingAfterFindAll;
+    this.pendingAfterFindAll = null;
+    if (operation) await operation();
+    return Result.ok(found);
   }
 
   async lockRole(roleId: string, _tx: TransactionContext): Promise<Result<void>> {
@@ -81,6 +86,14 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Tea
    */
   interleaveAtNextLockRole(operation: () => Promise<unknown>): void {
     this.pendingInterleave = operation;
+  }
+
+  /**
+   * Test helper: runs another operation to completion right after the next findAll has read, so that read is stale:
+   * the operation committed between the caller's read and its writes.
+   */
+  interleaveAfterNextFindAll(operation: () => Promise<unknown>): void {
+    this.pendingAfterFindAll = operation;
   }
 
   /** Test helper: the assignments of one account. */

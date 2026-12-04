@@ -103,7 +103,7 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 // The backend error body is `ApiErrorResponse`: `message` is a list of error codes. A 5xx carries
-// a sentence, not a code, so it becomes the generic API error.
+// nothing the screen can act on (`UNEXPECTED_ERROR` at most), so it becomes the generic API error.
 function errorCodesOf(status: number, payload: unknown): string[] {
   if (status >= SERVER_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.message)) {
     return [DEFAULT_API_ERROR];

@@ -74,7 +74,7 @@ describe('UnassignRole', () => {
   test('nobody removes their own super admin by writing their id in capitals', async () => {
     const ana = 'abcdef00-0000-4000-8000-00000000000a';
     const held = { id: 'abcdef00-0000-4000-8000-0000000002aa', accountId: ana, roleId: SUPER_ADMIN_ROLE };
-    await world.accountRoles.create(AccountRole.create({ ...held, assignedAt: NOW, assignedBy: null }));
+    await world.accountRoles.createUnlessHeld(AccountRole.create({ ...held, assignedAt: NOW, assignedBy: null }));
     const input = { ...base, actorId: ana, accountId: ana.toUpperCase(), roleRef: SUPER_ADMIN_ROLE };
     expect((await unassign.execute({ ...input, confirmed: true })).errors).toEqual(['CANNOT_REMOVE_OWN_SUPER_ADMIN']);
     expect(rolesOf(ana)).toEqual([SUPER_ADMIN_ROLE]);
