@@ -41,7 +41,7 @@ export function useSignIn(defaultEmail?: string): {
 
       if (result.ok) {
         toast.success(t('auth.signIn.welcome'));
-        router.replace('/dashboard');
+        router.replace(result.redirectTo);
         return;
       }
 

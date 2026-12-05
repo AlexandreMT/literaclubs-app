@@ -1,8 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { HOME_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
+import { SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
 import { decodeSessionToken, SESSION_COOKIE } from '@/modules/auth/data/session-token';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
-import { ADMIN_HIDDEN_ROUTE, adminRouteAccess, isAdminPath } from '@/modules/access/data/admin-route-access.util';
+import {
+  ADMIN_HIDDEN_ROUTE,
+  adminRouteAccess,
+  isAdminPath,
+  postAuthRoute,
+} from '@/modules/access/data/admin-route-access.util';
 
 const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE];
 const AUTH_ROUTES = [SIGN_IN_ROUTE, SIGN_UP_ROUTE];
@@ -26,7 +31,8 @@ async function routeFor(request: NextRequest, pathname: string, sessionToken: st
   }
 
   if (sessionToken !== null && AUTH_ROUTES.includes(pathname)) {
-    return NextResponse.redirect(new URL(HOME_ROUTE, request.url));
+    const permissions = await fetchPlatformPermissions(sessionToken);
+    return NextResponse.redirect(new URL(postAuthRoute(permissions), request.url));
   }
 
   if (sessionToken !== null && isAdminPath(pathname)) return adminRouteFor(request, pathname, sessionToken);

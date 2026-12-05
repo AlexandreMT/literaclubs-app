@@ -81,22 +81,13 @@
       "limit": "{count, plural, one {# item} other {# itens}}"
     }
   },
-  "navigation": {
-    "sections": {
-      "main": "Navegação"
-    },
-    "items": {
-      "dashboard": "Dashboard"
-    }
-  },
   "shell": {
     "toggleSidebar": "Alternar menu lateral",
     "defaultUserName": "Usuário",
     "avatarAlt": "Avatar de {name}",
     "profile": "Perfil",
     "logout": "Sair",
-    "userMenu": "Menu do usuário",
-    "adminPanel": "Painel administrativo"
+    "userMenu": "Menu do usuário"
   },
   "components": {
     "appLogo": {
@@ -631,7 +622,7 @@
   },
   "admin": {
     "badge": "Painel",
-    "backToApp": "Voltar ao app",
+    "backToSite": "Voltar ao site",
     "navigation": {
       "sections": {
         "moderation": "Moderação",
@@ -639,6 +630,7 @@
         "platform": "Plataforma"
       },
       "items": {
+        "dashboard": "Visão geral",
         "roles": "Papéis e permissões"
       }
     },
@@ -750,6 +742,8 @@
     "signUp": "Criar conta",
     "profile": "Perfil",
     "library": "Minha biblioteca",
+    "adminPanel": "Painel",
+    "adminPanelFull": "Painel administrativo",
     "signOut": "Sair",
     "openMenu": "Abrir menu",
     "menuTitle": "Menu"

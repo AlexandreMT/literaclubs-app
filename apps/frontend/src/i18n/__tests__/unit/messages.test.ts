@@ -6,6 +6,9 @@ test('the site header messages reach client components, the landing and footer s
   const picked = pickClientMessages(ptBR);
 
   expect('siteHeader' in picked).toBe(true);
+  expect('dashboard' in picked).toBe(true);
+  expect('admin' in picked).toBe(true);
+  expect('navigation' in picked).toBe(false);
   expect('landing' in picked).toBe(false);
   expect('siteFooter' in picked).toBe(false);
 });

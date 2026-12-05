@@ -14,9 +14,10 @@ import { FOCUS_CLASS, QUIET_LINK_CLASS, SITE_NAV_LINKS, SITE_ROUTES } from './si
 type SiteHeaderProps = {
   isSignedIn: boolean;
   signOutAction: () => Promise<void>;
+  adminPanelHref?: string;
 };
 
-export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
+export function SiteHeader({ isSignedIn, signOutAction, adminPanelHref }: SiteHeaderProps) {
   const t = useTranslations('siteHeader');
   const pathname = usePathname();
 
@@ -27,12 +28,12 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
-        <Link href="/" className={cn('cursor-pointer', FOCUS_CLASS)}>
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 lg:gap-8">
+        <Link href="/" className={cn('shrink-0 cursor-pointer', FOCUS_CLASS)}>
           <AppLogo size="md" />
         </Link>
 
-        <nav aria-label={t('navLabel')} className="hidden gap-6 text-sm md:flex">
+        <nav aria-label={t('navLabel')} className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
           {SITE_NAV_LINKS.map((link) => {
             const current = isCurrent(link.href);
             return (
@@ -40,7 +41,7 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
                 key={link.href}
                 href={link.href}
                 aria-current={current ? 'page' : undefined}
-                className={cn(QUIET_LINK_CLASS, current && 'text-foreground')}
+                className={cn(QUIET_LINK_CLASS, 'whitespace-nowrap', current && 'text-foreground')}
               >
                 {t(`nav.${link.labelKey}`)}
               </Link>
@@ -48,7 +49,12 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
+          {isSignedIn && adminPanelHref && (
+            <Link href={adminPanelHref} className={cn(QUIET_LINK_CLASS, 'hidden sm:inline')}>
+              {t('adminPanel')}
+            </Link>
+          )}
           <Link href={secondary.href} className={cn(QUIET_LINK_CLASS, 'hidden sm:inline')}>
             {secondary.label}
           </Link>
@@ -89,6 +95,13 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
                     </Link>
                   </SheetClose>
                 ))}
+                {isSignedIn && adminPanelHref && (
+                  <SheetClose asChild>
+                    <Link href={adminPanelHref} className={QUIET_LINK_CLASS}>
+                      {t('adminPanelFull')}
+                    </Link>
+                  </SheetClose>
+                )}
                 <SheetClose asChild>
                   <Link href={secondary.href} className={QUIET_LINK_CLASS}>
                     {secondary.label}

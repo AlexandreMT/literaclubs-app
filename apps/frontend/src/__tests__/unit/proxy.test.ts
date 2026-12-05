@@ -34,37 +34,95 @@ afterEach(() => {
 
 test('an /admin route the person cannot use is rewritten to a real 404, before anything renders', async () => {
   answers([]);
-  const response = await proxy(requestFor('/admin/roles'));
-  expect(response.headers.get('x-middleware-rewrite')).toMatch(/\/_admin-not-found$/);
+  const rolesResponse = await proxy(requestFor('/admin/roles'));
+  expect(rolesResponse.headers.get('x-middleware-rewrite')).toMatch(/\/_admin-not-found$/);
   expect(fetchMock).toHaveBeenCalledWith(
     `${API}/me/access`,
     expect.objectContaining({ cache: 'no-store', headers: { Authorization: `Bearer ${tokenFor('ana')}` } }),
   );
+
+  answers([]);
+  expect((await proxy(requestFor('/admin'))).headers.get('x-middleware-rewrite')).toMatch(/\/_admin-not-found$/);
+
+  answers(['metrics.view']);
+  expect((await proxy(requestFor('/admin/roles'))).headers.get('x-middleware-rewrite')).toMatch(/\/_admin-not-found$/);
 });
 
 test('an /admin route the person can use goes on to the page', async () => {
+  answers(['metrics.view', 'roles.manage']);
+  const adminHome = await proxy(requestFor('/admin'));
+  expect(adminHome.headers.get('x-middleware-rewrite')).toBeNull();
+  expect(adminHome.headers.get('x-middleware-next')).toBe('1');
+
+  answers(['metrics.view']);
+  expect((await proxy(requestFor('/admin'))).headers.get('x-middleware-next')).toBe('1');
+
+  answers(['reports.review']);
+  expect((await proxy(requestFor('/admin'))).headers.get('x-middleware-next')).toBe('1');
+
   answers(['roles.manage']);
   const response = await proxy(requestFor('/admin/roles/people'));
   expect(response.headers.get('x-middleware-rewrite')).toBeNull();
   expect(response.headers.get('x-middleware-next')).toBe('1');
 });
 
-test('/admin answers a real redirect to the first area the person can use', async () => {
+test('/admin answers a real redirect to /admin/roles when lacking metrics.view', async () => {
   answers(['roles.manage']);
   const response = await proxy(requestFor('/admin'));
   expect(response.status).toBe(307);
   expect(response.headers.get('location')).toBe('http://app.test/admin/roles');
 });
 
-test('when the permissions cannot be read, the page decides (its layout shows the error)', async () => {
+test('when the permissions cannot be read on /admin*, the page decides (its layout shows the error)', async () => {
   fetchMock.mockResolvedValue(new Response('{}', { status: 500 }));
   expect((await proxy(requestFor('/admin/roles'))).headers.get('x-middleware-next')).toBe('1');
   fetchMock.mockRejectedValue(new TypeError('fetch failed'));
   expect((await proxy(requestFor('/admin/roles'))).headers.get('x-middleware-next')).toBe('1');
 });
 
-test('other routes and visitors without a session never ask for the permissions', async () => {
-  await proxy(requestFor('/dashboard'));
+test('authenticated /sign-in and /sign-up redirect admins straight to their panel and readers to /', async () => {
+  answers(['metrics.view', 'roles.manage']);
+  const superAdmin = await proxy(requestFor('/sign-in'));
+  expect(superAdmin.status).toBe(307);
+  expect(superAdmin.headers.get('location')).toBe('http://app.test/admin');
+
+  answers(['roles.manage']);
+  const rolesOnly = await proxy(requestFor('/sign-in'));
+  expect(rolesOnly.status).toBe(307);
+  expect(rolesOnly.headers.get('location')).toBe('http://app.test/admin/roles');
+
+  answers(['reports.review']);
+  const moderator = await proxy(requestFor('/sign-up'));
+  expect(moderator.status).toBe(307);
+  expect(moderator.headers.get('location')).toBe('http://app.test/admin');
+
+  answers([]);
+  const readerSignIn = await proxy(requestFor('/sign-in'));
+  expect(readerSignIn.status).toBe(307);
+  expect(readerSignIn.headers.get('location')).toBe('http://app.test/');
+
+  answers([]);
+  const readerSignUp = await proxy(requestFor('/sign-up'));
+  expect(readerSignUp.status).toBe(307);
+  expect(readerSignUp.headers.get('location')).toBe('http://app.test/');
+});
+
+test('authenticated /sign-in falls back to / when /me/access fails', async () => {
+  fetchMock.mockResolvedValue(new Response('{}', { status: 500 }));
+  const serverError = await proxy(requestFor('/sign-in'));
+  expect(serverError.status).toBe(307);
+  expect(serverError.headers.get('location')).toBe('http://app.test/');
+
+  fetchMock.mockRejectedValue(new TypeError('fetch failed'));
+  const networkError = await proxy(requestFor('/sign-up'));
+  expect(networkError.status).toBe(307);
+  expect(networkError.headers.get('location')).toBe('http://app.test/');
+});
+
+test('non-admin non-auth routes (including /) and visitors without a session never ask for the permissions', async () => {
+  expect((await proxy(requestFor('/'))).headers.get('x-middleware-next')).toBe('1');
+  expect((await proxy(requestFor('/clubs'))).headers.get('x-middleware-next')).toBe('1');
+  expect((await proxy(requestFor('/sign-in', null))).headers.get('x-middleware-next')).toBe('1');
   expect((await proxy(requestFor('/admin', null))).status).toBe(307);
   expect(fetchMock).not.toHaveBeenCalled();
 });
