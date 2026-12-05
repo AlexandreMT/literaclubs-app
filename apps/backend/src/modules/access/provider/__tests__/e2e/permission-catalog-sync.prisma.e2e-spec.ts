@@ -12,6 +12,7 @@ import { syncPermissionCatalog } from '../../permission-catalog-sync.prisma';
 
 const REMOVED_KEY = 'genres.manage';
 const OBSOLETE_KEY = 'e2e.obsolete';
+const OBSOLETE_CLUB_KEY = 'e2e.club_obsolete';
 const DELEGABLE_KEY = PERMISSION_CATALOG.find(
   (definition) => definition.category === 'delegable',
 )!.key;
@@ -178,6 +179,48 @@ describe('syncPermissionCatalog (e2e)', () => {
     } finally {
       await prisma.client.permission.deleteMany({
         where: { key: OBSOLETE_KEY },
+      });
+    }
+  });
+
+  test('a delegable club key gone from the code takes its moderator default with it, and the log says so', async () => {
+    try {
+      await prisma.client.permission.create({
+        data: {
+          key: OBSOLETE_CLUB_KEY,
+          scope: 'club',
+          area: 'club',
+          flag: null,
+          category: 'delegable',
+        },
+      });
+      await prisma.client.clubModeratorDefault.create({
+        data: {
+          permissionKey: OBSOLETE_CLUB_KEY,
+          enabled: true,
+          updatedBy: null,
+        },
+      });
+
+      expect((await sync()).remove).toEqual([OBSOLETE_CLUB_KEY]);
+
+      expect(
+        await prisma.client.clubModeratorDefault.findUnique({
+          where: { permissionKey: OBSOLETE_CLUB_KEY },
+        }),
+      ).toBeNull();
+      const change = await lastChangeOf(CLUB_MODERATOR_DEFAULTS_TARGET_ID);
+      expect(change).toMatchObject({
+        action: 'catalog.synced',
+        actorId: null,
+        changes: {
+          before: { defaults: { [OBSOLETE_CLUB_KEY]: true } },
+          after: { defaults: {} },
+        },
+      });
+    } finally {
+      await prisma.client.permission.deleteMany({
+        where: { key: OBSOLETE_CLUB_KEY },
       });
     }
   });

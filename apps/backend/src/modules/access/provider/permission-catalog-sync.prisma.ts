@@ -55,11 +55,12 @@ export async function syncPermissionCatalog(
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(${PERMISSION_CATALOG_SYNC_LOCK})`;
         const plan = await planSync(tx, catalog);
         await logRolesLosingKeys(tx, plan.remove, now);
+        const goneDefaults = await defaultFlagsOf(tx, plan.remove);
         await tx.permission.deleteMany({ where: { key: { in: plan.remove } } });
         await writePermissions(tx, plan);
         await createSystemRoles(tx, plan.createSystemRoles, now);
         await grantToSuperAdmin(tx, plan.grantToSuperAdmin, now);
-        await syncModeratorDefaults(tx, plan, now);
+        await syncModeratorDefaults(tx, plan, goneDefaults, now);
         return plan;
       },
       { timeout: SYNC_TIMEOUT_MS, maxWait: SYNC_TIMEOUT_MS },
@@ -222,26 +223,44 @@ async function grantToSuperAdmin(
   });
 }
 
+/** The stored default of each key, read from the raw rows (a key the code dropped has no `ClubPermission` type). */
+async function defaultFlagsOf(
+  tx: Client,
+  keys: readonly string[],
+): Promise<Record<string, boolean>> {
+  if (keys.length === 0) return {};
+  const rows = await tx.clubModeratorDefault.findMany({
+    where: { permissionKey: { in: [...keys] } },
+  });
+  return Object.fromEntries(
+    rows.map((row) => [row.permissionKey, row.enabled]),
+  );
+}
+
+/**
+ * One `catalog.synced` entry for everything the defaults lose or gain: rows the plan adds or removes, and the rows
+ * of keys gone from the code (`goneDefaults`, read before the permission delete took them by cascade).
+ */
 async function syncModeratorDefaults(
   tx: Client,
   plan: CatalogSyncPlan,
+  goneDefaults: Record<string, boolean>,
   now: Date,
 ): Promise<void> {
   const added = plan.addModeratorDefaults;
   const removed = plan.removeModeratorDefaults;
-  if (added.length === 0 && removed.length === 0) return;
+  if (
+    added.length === 0 &&
+    removed.length === 0 &&
+    Object.keys(goneDefaults).length === 0
+  ) {
+    return;
+  }
 
   const affected = [...added.map((entry) => entry.permission), ...removed];
-  const flagsOf = async () =>
-    Object.fromEntries(
-      (
-        await tx.clubModeratorDefault.findMany({
-          where: { permissionKey: { in: affected } },
-        })
-      ).map((row) => [row.permissionKey, row.enabled]),
-    );
+  const flagsOf = () => defaultFlagsOf(tx, affected);
 
-  const before = await flagsOf();
+  const before = { ...goneDefaults, ...(await flagsOf()) };
   await tx.clubModeratorDefault.deleteMany({
     where: { permissionKey: { in: removed } },
   });
