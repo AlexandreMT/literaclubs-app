@@ -1,0 +1,11 @@
+import { expect, test } from 'vitest';
+import ptBR from '../../../../messages/pt-BR.json';
+import { pickClientMessages } from '../../messages';
+
+test('the site header messages reach client components, the landing and footer stay on the server', () => {
+  const picked = pickClientMessages(ptBR);
+
+  expect('siteHeader' in picked).toBe(true);
+  expect('landing' in picked).toBe(false);
+  expect('siteFooter' in picked).toBe(false);
+});
