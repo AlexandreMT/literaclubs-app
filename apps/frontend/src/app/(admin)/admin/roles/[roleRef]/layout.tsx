@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { RoleDraftProvider } from '@/modules/access';
+import { adminArea, RoleDraftProvider } from '@/modules/access';
 import { fetchRole } from '@/modules/access/data/access-api.client';
 import { requirePermission } from '@/modules/access/data/require-permission';
 
@@ -20,7 +20,7 @@ class RoleUnavailableError extends Error {
  */
 export default async function RoleLayout({ children, params }: LayoutProps<'/admin/roles/[roleRef]'>) {
   // Layouts render in parallel: this one does not rely on the roles layout's check.
-  await requirePermission('roles.manage');
+  await requirePermission(adminArea('roles').permission);
   const { roleRef } = await params;
   const role = await fetchRole(roleRef);
   if (!role.ok && role.errors.includes('ROLE_NOT_FOUND')) notFound();

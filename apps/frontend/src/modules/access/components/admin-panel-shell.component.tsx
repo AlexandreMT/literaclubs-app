@@ -7,9 +7,8 @@ import { SidebarMenu } from '@/shared/components/ui/sidebar-menu.component';
 import { ShellProvider } from '@/shared/context/shell.context';
 import { AdminShell } from '@/shared/template/admin-shell.component';
 import { visibleAdminSections } from '../data/admin-navigation.constant';
+import { ADMIN_HOME_ROUTE } from '../data/admin-route-access.util';
 import { useAccess } from '../data/use-can';
-
-const ADMIN_HOME_ROUTE = '/admin';
 
 /** The "Painel" badge next to the logo, as drawn in the mockup (`.adm-side__badge`). */
 function AdminPanelBadge() {

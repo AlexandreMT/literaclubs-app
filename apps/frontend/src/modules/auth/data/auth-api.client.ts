@@ -3,6 +3,7 @@ import 'server-only';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import type { AccountDTO } from '@literaclubs/auth';
+import { apiUrl } from './api-url';
 import { DEFAULT_API_ERROR, SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from './auth.constant';
 import { getSessionToken } from './session';
 
@@ -89,10 +90,6 @@ async function readResult<T>(response: Response, isData: (value: unknown) => val
   return failure(response.status, errorCodesOf(response.status, payload), errorDetailsOf(response.status, payload));
 }
 
-function apiUrl(path: string): string {
-  const base = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '';
-  return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
-}
 
 async function readJson(response: Response): Promise<unknown> {
   try {

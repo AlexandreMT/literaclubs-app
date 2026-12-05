@@ -1,4 +1,4 @@
-import { AssignRoleDialog, RolesPageHead, TeamList } from '@/modules/access';
+import { adminArea, AssignRoleDialog, RolesPageHead, TeamList } from '@/modules/access';
 import { fetchRoles, fetchTeam } from '@/modules/access/data/access-api.client';
 import { requirePermission } from '@/modules/access/data/require-permission';
 import { getSessionUser } from '@/modules/auth/data/session';
@@ -17,7 +17,7 @@ class TeamUnavailableError extends Error {
 /** P1: the people on the team, narrowed by `?search=`, with "Atribuir papel" (P2). */
 export default async function TeamPage({ searchParams }: PageProps<'/admin/roles/people'>) {
   // Layout and page render in parallel: the page does not rely on the layout's check.
-  await requirePermission('roles.manage');
+  await requirePermission(adminArea('roles').permission);
   const { search } = await searchParams;
   const term = typeof search === 'string' ? search.trim() : '';
   // The tab counts the whole team; the list shows only who matches the search.

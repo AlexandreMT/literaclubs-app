@@ -1,4 +1,4 @@
-import { NewRoleDialog, RoleList, RolesPageHead } from '@/modules/access';
+import { adminArea, NewRoleDialog, RoleList, RolesPageHead } from '@/modules/access';
 import { fetchRoles, fetchTeam } from '@/modules/access/data/access-api.client';
 import { requirePermission } from '@/modules/access/data/require-permission';
 
@@ -16,7 +16,7 @@ class RolesUnavailableError extends Error {
 /** C1: the roles, split into system and team roles, with "Novo papel". */
 export default async function RolesPage() {
   // Layout and page render in parallel: the page does not rely on the layout's check.
-  await requirePermission('roles.manage');
+  await requirePermission(adminArea('roles').permission);
   const [roles, team] = await Promise.all([fetchRoles(), fetchTeam()]);
   if (!roles.ok) throw new RolesUnavailableError(roles.status);
   if (!team.ok) throw new RolesUnavailableError(team.status);

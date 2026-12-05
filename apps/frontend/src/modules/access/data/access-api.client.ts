@@ -14,6 +14,7 @@ import type {
   UnassignRoleOutput,
 } from '@literaclubs/access';
 import { authenticatedJson, type ApiResult } from '@/modules/auth/data/auth-api.client';
+import { isMyAccess } from './access-proxy-api.client';
 
 /** `GET /me/access` did not answer the permissions; each caller decides what that means (plan decision 10). */
 export class AccessUnavailableError extends Error {
@@ -127,10 +128,6 @@ function isListOf<T>(isItem: Guard<T>): Guard<T[]> {
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 const isStringList = isListOf(isString);
-
-function isMyAccess(value: unknown): value is { platform: string[] } {
-  return isRecord(value) && isStringList(value.platform);
-}
 
 function hasRoleRef(value: Record<string, unknown>): boolean {
   return isString(value.ref) && isString(value.id) && isString(value.name);

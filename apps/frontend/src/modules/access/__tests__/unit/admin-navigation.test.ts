@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { ADMIN_NAVIGATION, firstAdminHref, visibleAdminSections } from '../../data/admin-navigation.constant';
+import { ADMIN_NAVIGATION, visibleAdminSections } from '../../data/admin-navigation.constant';
+import { firstAdminHref } from '../../data/admin-route-access.util';
 
 test('only items the person can use are shown', () => {
   expect(visibleAdminSections([])).toEqual([]);
