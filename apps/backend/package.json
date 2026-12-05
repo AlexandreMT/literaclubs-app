@@ -20,7 +20,7 @@
     "test:debug": "NODE_OPTIONS='--inspect-brk --experimental-vm-modules' jest --runInBand",
     "test:e2e": "NODE_OPTIONS='--experimental-vm-modules' jest --config ./test/jest-e2e.json --runInBand",
     "dev": "nest start --watch",
-    "db:start": "docker compose up -d --wait postgres",
+    "db:start": "docker compose up -d --wait postgres mailpit",
     "db:stop": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
     "prisma:generate": "npx prisma generate",
@@ -31,7 +31,9 @@
     "prisma:studio": "npx prisma studio"
   },
   "dependencies": {
+    "@literaclubs/access": "*",
     "@literaclubs/auth": "*",
+    "@literaclubs/notification": "*",
     "@literaclubs/shared": "*",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
@@ -44,12 +46,12 @@
     "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
+    "nodemailer": "^10.6.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1",
-    "@literaclubs/access": "*"
+    "rxjs": "^7.8.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
@@ -60,6 +62,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
     "jest": "^30.0.0",

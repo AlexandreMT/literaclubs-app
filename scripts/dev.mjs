@@ -1,5 +1,5 @@
-// Runs the dev environment: starts the Postgres container, runs `turbo run dev`
-// and stops the container when turbo exits (Ctrl+C, `q` in the turbo UI, a
+// Runs the dev environment: starts the Postgres and Mailpit containers, runs `turbo run dev`
+// and stops them when turbo exits (Ctrl+C, `q` in the turbo UI, a
 // crash or a closed terminal), so port 5432 is free for other projects.
 import { spawn, spawnSync } from 'node:child_process';
 
@@ -20,7 +20,7 @@ let databaseStopped = false;
 function stopDatabase() {
   if (databaseStopped) return;
   databaseStopped = true;
-  if (!terminalClosed) console.log('\nStopping the Postgres container...');
+  if (!terminalClosed) console.log('\nStopping the Postgres and Mailpit containers...');
   runNpm(backendScript('db:stop'), terminalClosed ? 'ignore' : 'inherit');
 }
 
