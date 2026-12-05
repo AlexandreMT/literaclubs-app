@@ -7,7 +7,7 @@ paths:
 
 # Fix the Shared Component, Not the Call Site
 
-When a shared component looks wrong, correct its variant or size in the component (`Button` has the variants `default | cta | destructive | secondary | outline | ghost | link | onDark` and the sizes `sm | default | tall | lg | block | icon`). A call-site `className` is for layout only (width, margin, grid), never for undoing color, radius, hover or focus. Overrides there drift from the recipe and repeat in every screen.
+When a shared component looks wrong, correct its variant or size in the component (`Button` has the variants `default | cta | destructive | secondary | outline | destructiveOutline | ghost | link | onDark` and the sizes `sm | default | tall | lg | block | icon`; `Checkbox` has the `tone` `primary | wine | destructive`, matching the box around it; `DialogContent` has the `placement` `center | top`, `top` for a dialog that grows as the person answers). A missing look becomes a new variant there, not a call-site override. A call-site `className` is for layout only (width, margin, grid), never for undoing color, radius, hover or focus. Overrides there drift from the recipe and repeat in every screen.
 
 ## Incorrect
 

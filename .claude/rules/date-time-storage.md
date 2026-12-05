@@ -7,6 +7,7 @@ paths:
   - 'modules/*/src/**/*.{entity,vo,dto}.ts'
   - 'packages/shared/src/vo/*.vo.ts'
   - 'apps/frontend/src/modules/*/data/*.ts'
+  - 'apps/frontend/src/**/*.tsx'
 ---
 
 # Instants Are `timestamptz` in UTC, Calendar Dates Are `date` Strings
@@ -53,7 +54,20 @@ model ClubMeeting {
 body: JSON.stringify({ startedOn: '2026-12-03' }), // the entity builds DateOnly.create(startedOn)
 ```
 
+## Showing an Instant in the Frontend
+
+Every instant on screen goes through next-intl's formatter (`useFormatter().dateTime`, `format.relativeTime`), which carries the app's display zone `DISPLAY_TIME_ZONE` (`America/Sao_Paulo`, set once in `src/i18n/request.ts` and on `NextIntlClientProvider`). A bare `toLocaleDateString` or `Intl.DateTimeFormat` without `timeZone` renders in the server's zone (UTC in production) during SSR and in the browser's after hydration.
+
+```tsx
+// Incorrect: UTC on the server, the browser's zone on the client
+<time dateTime={role.updatedAt}>{new Date(role.updatedAt).toLocaleDateString('pt-BR')}</time>
+
+// Correct: one display zone, through the formatter
+<time dateTime={role.updatedAt}>{format.dateTime(new Date(role.updatedAt), { day: 'numeric', month: 'short' })}</time>
+```
+
 ## Reference (example paths)
 
 - `apps/backend/prisma/models/auth.model.prisma`
 - `packages/shared/src/vo/date-only.vo.ts`
+- `apps/frontend/src/i18n/locales.ts` (`DISPLAY_TIME_ZONE`)
