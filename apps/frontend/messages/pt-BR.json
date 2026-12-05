@@ -750,6 +750,8 @@
     "signUp": "Criar conta",
     "profile": "Perfil",
     "library": "Minha biblioteca",
+    "adminPanel": "Painel",
+    "adminPanelFull": "Painel administrativo",
     "signOut": "Sair",
     "openMenu": "Abrir menu",
     "menuTitle": "Menu"

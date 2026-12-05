@@ -14,10 +14,14 @@ beforeEach(() => {
   pathname = '/';
 });
 
-function renderHeader(isSignedIn: boolean) {
+function renderHeader(isSignedIn: boolean, adminPanelHref?: string) {
   return render(
     <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
-      <SiteHeader isSignedIn={isSignedIn} signOutAction={vi.fn<() => Promise<void>>()} />
+      <SiteHeader
+        isSignedIn={isSignedIn}
+        adminPanelHref={adminPanelHref}
+        signOutAction={vi.fn<() => Promise<void>>()}
+      />
     </NextIntlClientProvider>,
   );
 }
@@ -113,5 +117,35 @@ test('choosing a link closes the phone menu', () => {
 
   fireEvent.click(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Clubes' }));
 
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('a signed-in reader without adminPanelHref sees no Painel link in the bar or phone menu', () => {
+  renderHeader(true);
+
+  expect(screen.queryByRole('link', { name: 'Painel' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+  const dialog = screen.getByRole('dialog', { name: 'Menu' });
+  expect(within(dialog).queryByRole('link', { name: 'Painel administrativo' })).toBeNull();
+});
+
+test('a visitor never sees Painel even if adminPanelHref is provided', () => {
+  renderHeader(false, '/admin');
+
+  expect(screen.queryByRole('link', { name: 'Painel' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+  const dialog = screen.getByRole('dialog', { name: 'Menu' });
+  expect(within(dialog).queryByRole('link', { name: 'Painel administrativo' })).toBeNull();
+});
+
+test('a signed-in person with adminPanelHref gets Painel in the bar and Painel administrativo in the phone menu', () => {
+  renderHeader(true, '/admin');
+
+  expect(hrefOf(document.body, 'Painel')).toBe('/admin');
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+  const dialog = screen.getByRole('dialog', { name: 'Menu' });
+  expect(hrefOf(dialog, 'Painel administrativo')).toBe('/admin');
+
+  fireEvent.click(within(dialog).getByRole('link', { name: 'Painel administrativo' }));
   expect(screen.queryByRole('dialog')).toBeNull();
 });

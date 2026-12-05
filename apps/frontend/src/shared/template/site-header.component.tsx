@@ -14,9 +14,10 @@ import { FOCUS_CLASS, QUIET_LINK_CLASS, SITE_NAV_LINKS, SITE_ROUTES } from './si
 type SiteHeaderProps = {
   isSignedIn: boolean;
   signOutAction: () => Promise<void>;
+  adminPanelHref?: string;
 };
 
-export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
+export function SiteHeader({ isSignedIn, signOutAction, adminPanelHref }: SiteHeaderProps) {
   const t = useTranslations('siteHeader');
   const pathname = usePathname();
 
@@ -49,6 +50,11 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 text-sm">
+          {isSignedIn && adminPanelHref && (
+            <Link href={adminPanelHref} className={cn(QUIET_LINK_CLASS, 'hidden sm:inline')}>
+              {t('adminPanel')}
+            </Link>
+          )}
           <Link href={secondary.href} className={cn(QUIET_LINK_CLASS, 'hidden sm:inline')}>
             {secondary.label}
           </Link>
@@ -89,6 +95,13 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
                     </Link>
                   </SheetClose>
                 ))}
+                {isSignedIn && adminPanelHref && (
+                  <SheetClose asChild>
+                    <Link href={adminPanelHref} className={QUIET_LINK_CLASS}>
+                      {t('adminPanelFull')}
+                    </Link>
+                  </SheetClose>
+                )}
                 <SheetClose asChild>
                   <Link href={secondary.href} className={QUIET_LINK_CLASS}>
                     {secondary.label}
