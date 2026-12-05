@@ -25,7 +25,11 @@ function AdminPanelBadge() {
   );
 }
 
-const BACK_TO_APP_MENU_ITEM: AdminShellMenuItem = { labelKey: 'admin.backToApp', href: HOME_ROUTE, icon: ArrowLeft };
+const BACK_TO_SITE_MENU_ITEM: AdminShellMenuItem = {
+  labelKey: 'admin.backToSite',
+  href: HOME_ROUTE,
+  icon: ArrowLeft,
+};
 
 /** The logo and badge in the top bar, for a panel with no menu item yet (no empty sidebar). */
 function AdminPanelBrand() {
@@ -46,7 +50,7 @@ function AdminPanelBrand() {
  * The admin panel shell: the app's AdminShell with the panel menu, filtered by the permissions of the
  * person (from the `AccessProvider` the admin layout fills on the server). The content is always the page's own,
  * so a route the person cannot use answers its 404; only `/admin` itself shows the empty state. With no item to
- * show, there is no sidebar: the logo moves to the top bar. The user menu leads back to the app.
+ * show, there is no sidebar: the logo moves to the top bar. The user menu leads back to the site.
  */
 export function AdminPanelShell({ children }: { children: ReactNode }) {
   const user = useSessionUser();
@@ -62,7 +66,7 @@ export function AdminPanelShell({ children }: { children: ReactNode }) {
           ) : undefined
         }
         brand={<AdminPanelBrand />}
-        extraMenuItems={[BACK_TO_APP_MENU_ITEM]}
+        extraMenuItems={[BACK_TO_SITE_MENU_ITEM]}
         logoHref={ADMIN_HOME_ROUTE}
         userName={user?.name}
         userEmail={user?.email}

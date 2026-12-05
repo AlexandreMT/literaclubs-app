@@ -19,7 +19,7 @@ import { cn } from '@/shared/lib/class-name.util';
 import Image from 'next/image';
 
 export type AdminShellMenuItem = {
-  /** Message key of the item label, e.g. `shell.adminPanel`. */
+  /** Message key of the item label, e.g. `admin.backToSite`. */
   labelKey: string;
   href: string;
   icon: ComponentType<{ className?: string }>;
@@ -47,7 +47,7 @@ export function AdminShell({
   sidebar,
   brand,
   children,
-  logoHref = '/dashboard',
+  logoHref = '/',
   userName: userNameProp,
   userEmail = 'user@example.com',
   userAvatarUrl,

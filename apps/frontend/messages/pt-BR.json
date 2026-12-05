@@ -631,7 +631,7 @@
   },
   "admin": {
     "badge": "Painel",
-    "backToApp": "Voltar ao app",
+    "backToSite": "Voltar ao site",
     "navigation": {
       "sections": {
         "moderation": "Moderação",
@@ -639,6 +639,7 @@
         "platform": "Plataforma"
       },
       "items": {
+        "dashboard": "Visão geral",
         "roles": "Papéis e permissões"
       }
     },
