@@ -37,6 +37,12 @@ export function Combobox({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
 
+  // Each opening starts unfiltered: a pick or a close clears what was typed.
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) setSearch('');
+  };
+
   const selected = options.find((option) => option.value === value);
   const filtered = useMemo(() => {
     const normalized = search.trim().toLowerCase();
@@ -45,7 +51,7 @@ export function Combobox({
   }, [options, search]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
@@ -75,7 +81,7 @@ export function Combobox({
                 key={option.value}
                 onClick={() => {
                   onChange?.(option.value);
-                  setOpen(false);
+                  changeOpen(false);
                 }}
                 className={cn(
                   'flex w-full items-center justify-between rounded-sm cursor-pointer px-2 py-1.5 text-left text-sm hover:bg-muted',

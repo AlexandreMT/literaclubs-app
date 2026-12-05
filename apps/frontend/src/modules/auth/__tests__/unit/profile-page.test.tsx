@@ -1,3 +1,4 @@
+import { Activity, type ReactNode } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -192,4 +193,31 @@ test('the bio counter shows n / 300', async () => {
   expect(within(about()).getByText('0 / 300')).toBeTruthy();
   await user.type(within(about()).getByRole('textbox', { name: 'Apresentação' }), 'Leio');
   expect(within(about()).getByText('4 / 300')).toBeTruthy();
+});
+
+test('leaving the page discards the open section and its draft, so coming back finds the summaries', async () => {
+  // Next keeps a page left behind mounted inside a hidden <Activity>.
+  const page = (mode: 'visible' | 'hidden'): ReactNode => (
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <Activity mode={mode}>
+        <ProfilePage profile={helena} />
+      </Activity>
+    </NextIntlClientProvider>
+  );
+  const { rerender } = render(page('visible'));
+  const user = userEvent.setup();
+  await user.click(editIn(about()));
+  await user.type(within(about()).getByRole('textbox', { name: 'Apresentação' }), HELENA_BIO);
+  await user.click(editIn(location()));
+  expect(within(about()).getByText(pendingQuestion)).toBeTruthy();
+
+  rerender(page('hidden'));
+  rerender(page('visible'));
+
+  expect(within(about()).getByText('Conte em poucas linhas como você lê.')).toBeTruthy();
+  expect(screen.queryByText(pendingQuestion)).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  await user.click(editIn(about()));
+  expect((within(about()).getByRole('textbox', { name: 'Apresentação' }) as HTMLTextAreaElement).value).toBe('');
+  expect(updateAboutAction).not.toHaveBeenCalled();
 });

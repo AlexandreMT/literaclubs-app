@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type { MyProfileDTO } from '@literaclubs/auth';
@@ -51,6 +51,17 @@ export function ProfilePage({ profile }: { profile: MyProfileDTO }) {
     // A newer server read (the page came back into view): adopt it during render.
     setState({ ...state, source: profile, profile });
   }
+
+  // Next keeps a page left behind mounted inside a hidden <Activity>, which runs effect cleanups: the open
+  // section, its draft and the one-shot e-mail notice are dropped on the way out, so coming back finds the summaries.
+  useEffect(
+    () => () => {
+      setState((current) =>
+        current.openSection === null && !current.emailChangeSent ? current : opened(current, null),
+      );
+    },
+    [],
+  );
 
   const onOpen = useCallback((id: ProfileSectionId) => {
     setState((current) => {

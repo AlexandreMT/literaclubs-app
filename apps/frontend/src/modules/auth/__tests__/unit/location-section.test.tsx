@@ -113,3 +113,15 @@ test('server codes land on their fields', async () => {
   expect(within(languages()).getByText('Escolha até 10 línguas.')).toBeTruthy();
   expect(onSaved).not.toHaveBeenCalled();
 });
+
+test('after a pick, "Adicionar língua" opens again unfiltered', async () => {
+  const user = renderOpen();
+  await user.click(within(languages()).getByRole('combobox', { name: 'Adicionar língua' }));
+  await user.type(screen.getByPlaceholderText('Filtrar...'), 'franc');
+  await user.click(screen.getByRole('button', { name: 'Francês' }));
+
+  await user.click(within(languages()).getByRole('combobox', { name: 'Adicionar língua' }));
+  expect((screen.getByPlaceholderText('Filtrar...') as HTMLInputElement).value).toBe('');
+  expect(screen.getByRole('button', { name: 'Alemão' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Francês' })).toBeNull();
+});
