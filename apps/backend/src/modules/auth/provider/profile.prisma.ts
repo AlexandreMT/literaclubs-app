@@ -10,6 +10,10 @@ interface ProfileRow {
   id: string;
   name: string;
   avatarUrl: string | null;
+  bio: string | null;
+  countryCode: string | null;
+  city: string | null;
+  languages: string[];
 }
 
 function toDomain(row: ProfileRow): Result<Profile> {
@@ -17,6 +21,10 @@ function toDomain(row: ProfileRow): Result<Profile> {
     id: row.id,
     name: row.name,
     avatarUrl: row.avatarUrl ?? undefined,
+    bio: row.bio ?? undefined,
+    countryCode: row.countryCode ?? undefined,
+    city: row.city ?? undefined,
+    languages: row.languages,
   });
 }
 
@@ -37,6 +45,10 @@ export class ProfilePrisma implements ProfileRepository {
           id: profile.id,
           name: profile.name,
           avatarUrl: profile.avatarUrl ?? null,
+          bio: profile.bio ?? null,
+          countryCode: profile.countryCode ?? null,
+          city: profile.city ?? null,
+          languages: profile.languages,
         },
       });
     });
@@ -48,6 +60,28 @@ export class ProfilePrisma implements ProfileRepository {
         where: { id },
       });
       return row ? toDomain(row) : Result.ok(null);
+    });
+  }
+
+  async update(
+    profile: Profile,
+    tx?: TransactionContext,
+  ): Promise<Result<void>> {
+    const client =
+      (tx as PrismaTransactionContext | undefined)?.client ??
+      this.prisma.client;
+    return Result.tryAsync(async () => {
+      await client.profile.update({
+        where: { id: profile.id },
+        data: {
+          name: profile.name,
+          avatarUrl: profile.avatarUrl ?? null,
+          bio: profile.bio ?? null,
+          countryCode: profile.countryCode ?? null,
+          city: profile.city ?? null,
+          languages: profile.languages,
+        },
+      });
     });
   }
 }

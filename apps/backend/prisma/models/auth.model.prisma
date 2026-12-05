@@ -1,11 +1,12 @@
 model User {
-  id        String     @id
-  email     String     @unique
-  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
-  passwords Password[]
-  profile   Profile?
+  id           String        @id
+  email        String        @unique
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  passwords    Password[]
+  profile      Profile?
+  emailChanges EmailChange[]
 
   @@map("user")
 }
@@ -22,12 +23,30 @@ model Password {
 }
 
 model Profile {
-  id        String   @id
-  name      String
-  avatarUrl String?  @map("avatar_url")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  user      User     @relation(fields: [id], references: [id], onDelete: Cascade)
+  id          String   @id
+  name        String
+  avatarUrl   String?  @map("avatar_url")
+  bio         String?
+  countryCode String?  @map("country_code") @db.Char(2)
+  city        String?
+  languages   String[] @default([])
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user        User     @relation(fields: [id], references: [id], onDelete: Cascade)
 
   @@map("profile")
+}
+
+model EmailChange {
+  id          String    @id
+  userId      String    @map("user_id")
+  newEmail    String    @map("new_email")
+  tokenHash   String    @unique @map("token_hash")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("email_change")
 }
