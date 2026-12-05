@@ -12,7 +12,7 @@ export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
 export type SignInData = { accessToken: string; user: AuthenticatedUser };
 
 const NETWORK_ERROR_STATUS = 0;
-const SERVER_ERROR_STATUS = 500;
+const INTERNAL_ERROR_STATUS = 500;
 const UNAUTHORIZED_STATUS = 401;
 
 export async function signUpRequest(body: {
@@ -103,10 +103,11 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-// The backend error body is `ApiErrorResponse`: `message` is a list of error codes. A 5xx carries
-// nothing the screen can act on (`UNEXPECTED_ERROR` at most), so it becomes the generic API error.
+// The backend error body is `ApiErrorResponse`: `message` is a list of error codes. A plain 500
+// carries nothing the screen can act on, so it becomes the generic API error; any other status
+// (a 503 MAIL_DELIVERY_FAILED) keeps the codes of its body.
 function errorCodesOf(status: number, payload: unknown): string[] {
-  if (status >= SERVER_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.message)) {
+  if (status === INTERNAL_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.message)) {
     return [DEFAULT_API_ERROR];
   }
 
@@ -116,7 +117,7 @@ function errorCodesOf(status: number, payload: unknown): string[] {
 
 // `details` carries the parameters of the codes (e.g. the current role on ROLE_VERSION_CONFLICT).
 function errorDetailsOf(status: number, payload: unknown): unknown[] {
-  if (status >= SERVER_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.details)) return [];
+  if (status === INTERNAL_ERROR_STATUS || !isRecord(payload) || !Array.isArray(payload.details)) return [];
   return payload.details;
 }
 

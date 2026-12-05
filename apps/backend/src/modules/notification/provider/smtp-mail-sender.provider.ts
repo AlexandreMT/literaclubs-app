@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailMessage, MailSenderProvider } from '@literaclubs/notification';
 import { Result } from '@literaclubs/shared';
 import { createTransport, Transporter } from 'nodemailer';
 import copy from '../messages/pt-BR.json';
+
+const SMTP_TIMEOUT_MS = 10_000;
 
 export const MAIL_TEMPLATE_PARAM_MISSING = 'MAIL_TEMPLATE_PARAM_MISSING';
 
@@ -40,9 +42,16 @@ function requireSetting(configService: ConfigService, name: string): string {
   return value;
 }
 
+function describeFailure(error: unknown): string {
+  if (!(error instanceof Error)) return 'unknown error';
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' ? `${error.name} ${code}` : error.name;
+}
+
 /** Sends e-mail through SMTP (Mailpit in development); the copy lives in messages/pt-BR.json. */
 @Injectable()
 export class SmtpMailSender implements MailSenderProvider {
+  private readonly logger = new Logger(SmtpMailSender.name);
   private readonly transport: Transporter;
   private readonly from: string;
 
@@ -56,6 +65,9 @@ export class SmtpMailSender implements MailSenderProvider {
       port: Number(configService.get<string>('SMTP_PORT') || 587),
       secure: configService.get<string>('SMTP_SECURE') === 'true',
       ...(user && pass ? { auth: { user, pass } } : {}),
+      connectionTimeout: SMTP_TIMEOUT_MS,
+      greetingTimeout: SMTP_TIMEOUT_MS,
+      socketTimeout: SMTP_TIMEOUT_MS,
     });
   }
 
@@ -96,7 +108,7 @@ export class SmtpMailSender implements MailSenderProvider {
     const rendered = this.render(message);
     if (rendered.isFailure) return Result.fail(rendered.errors);
     const { subject, text, html } = rendered.instance;
-    return Result.tryAsync(async () => {
+    try {
       await this.transport.sendMail({
         from: this.from,
         to: message.to,
@@ -104,6 +116,15 @@ export class SmtpMailSender implements MailSenderProvider {
         text,
         html,
       });
-    });
+      return Result.ok();
+    } catch (error: unknown) {
+      // The error message can quote the recipient, so only its kind and code are logged.
+      this.logger.error(
+        `Could not send "${message.template}": ${describeFailure(error)}`,
+      );
+      return Result.fail(
+        error instanceof Error ? error.message : 'MAIL_SEND_FAILED',
+      );
+    }
   }
 }

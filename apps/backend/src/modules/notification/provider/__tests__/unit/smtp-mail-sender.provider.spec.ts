@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MAIL_TEMPLATES } from '@literaclubs/notification';
 import { createTransport } from 'nodemailer';
@@ -111,6 +112,24 @@ describe('SmtpMailSender', () => {
     expect(result.isFailure).toBe(true);
   });
 
+  test('a failed send logs the template and the error, never the recipient address', async () => {
+    const logged = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    sendMail.mockRejectedValue(
+      Object.assign(new Error('rejected a@b.co'), { code: 'ECONNECTION' }),
+    );
+    await build().send({
+      to: 'a@b.co',
+      template: 'passwordChangedNotice',
+      params: { name: 'Ana' },
+    });
+    expect(logged).toHaveBeenCalledTimes(1);
+    const output = JSON.stringify(logged.mock.calls);
+    expect(output).toContain('passwordChangedNotice');
+    expect(output).toContain('ECONNECTION');
+    expect(output).not.toContain('a@b.co');
+    logged.mockRestore();
+  });
+
   test('send answers a failure without calling nodemailer when a param is missing', async () => {
     const result = await build().send({
       to: 'a@b.co',
@@ -127,6 +146,9 @@ describe('SmtpMailSender', () => {
       host: 'localhost',
       port: 1025,
       secure: false,
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 10000,
     });
   });
 
@@ -137,6 +159,9 @@ describe('SmtpMailSender', () => {
       port: 1025,
       secure: true,
       auth: { user: 'u', pass: 'p' },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 10000,
     });
   });
 
