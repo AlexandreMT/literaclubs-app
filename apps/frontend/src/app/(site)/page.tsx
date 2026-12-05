@@ -5,10 +5,9 @@ import { Globe } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/shared/components/ui/button';
-import { clubRoute, SITE_ROUTES } from '@/shared/template';
+import { clubRoute, FOCUS_CLASS, SITE_ROUTES } from '@/shared/template';
 import { FEATURED_CLUBS } from './featured-clubs.constant';
 
-const FOCUS_CLASS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 const PILLARS = ['courses', 'library', 'trades'] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +28,7 @@ export default function LandingPage() {
           src="/images/hero-reading-community.jpg"
           alt={t('hero.imageAlt')}
           fill
-          priority
+          preload
           sizes="100vw"
           className="-z-10 object-cover"
         />

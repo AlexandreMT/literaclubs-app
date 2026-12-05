@@ -9,9 +9,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/components/ui/sheet';
 import { cn } from '@/shared/lib/class-name.util';
 import { SIGN_IN_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
-import { QUIET_LINK_CLASS, SITE_NAV_LINKS, SITE_ROUTES } from './site-navigation.constant';
-
-const FOCUS_CLASS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+import { FOCUS_CLASS, QUIET_LINK_CLASS, SITE_NAV_LINKS, SITE_ROUTES } from './site-navigation.constant';
 
 type SiteHeaderProps = {
   isSignedIn: boolean;

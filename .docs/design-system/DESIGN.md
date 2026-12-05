@@ -150,7 +150,7 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-05 — Dialog (`ui/dialog.tsx`) ganha `placement`: `center` (padrão) ou `top`, a 3rem do topo como o `.dlg-stage__veil` do mockup, com rolagem interna; `top` para diálogos que crescem conforme a pessoa responde (atribuir papel), para crescerem para baixo em vez de pular.
 - 2026-12-05 — AdminShell sem `sidebar`: não desenha barra lateral nem o botão de alternar; a marca (`brand`: logo com o selo "Painel") vai para o topo. Usado pelo painel quando a pessoa ainda não tem nenhum item no menu.
 - 2026-12-05 — Foto do hero: a da home do Lovable, `apps/frontend/public/images/hero-reading-community.jpg`, com o véu `hero-veil`.
-- 2026-12-05 — SiteHeader (cabeçalho público): fixo no topo (sticky); navegação a partir de 768px; no celular, a barra mostra só a logo e o botão do menu (o visitante ainda vê Criar conta) e o menu em `Sheet` leva a navegação e as ações da conta: Entrar para o visitante; Perfil, Minha biblioteca e Sair para quem está logado; Sair é um botão de formulário (`<form action>`), não um link, para nada pré-carregar uma saída de sessão.
+- 2026-12-05 — SiteHeader (cabeçalho público): fixo no topo (sticky); navegação a partir de 768px; abaixo de 768px a navegação vai para o menu (`Sheet`), que leva também Entrar (visitante) ou Perfil, Minha biblioteca e Sair (logado); abaixo de 640px a barra de quem está logado mostra só a logo e o botão do menu, e a do visitante mostra Criar conta e o botão do menu; Sair é um botão de formulário (`<form action>`), não um link, para nada pré-carregar uma saída de sessão.
 - 2026-12-05 — SiteFooter (rodapé público): marca, aviso, navegação legal e seletor de idioma.
 
 ## Perguntas em aberto
