@@ -70,6 +70,7 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 ### Tokens extras e utilitários
 
 - `--gradient-hero`: véu escuro sobre a foto da capa (78% → 45% → 88% de tinta).
+- `hero-veil`: `--gradient-hero` como utilitário (`background-image`), para o véu sobre a foto do hero.
 - `--shadow-paper`: linha de 1px + sombra suave (usado por `surface-paper`).
 - `--shadow-lift`: sombra mais profunda para elevação (menu, popover, toast, diálogo, sheet); o hover do cartão-link só o desloca, sem trocar a sombra.
 - `surface-paper`: fundo `card`, borda de 1px, `--shadow-paper`.
@@ -137,9 +138,8 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-02 — Contraste do âmbar: âmbar nunca é texto sobre fundo claro (2,7:1, abaixo do AA); só fundo, borda ou texto sobre o hero escuro. Números de trilha, seções legais e selos usam `muted-foreground`. Não há âmbar escuro para texto.
 - 2026-12-02 — Tokens de gráfico (`--chart-*`) e de sidebar (`--sidebar-*`): já derivados da paleta; a pergunta saiu.
 - 2026-12-02 — Telas 404 e de erro: existem em pt-BR e seguem a receita (`not-found.tsx` e `error.tsx` do frontend); a pergunta sobre `__root.tsx` saiu, pois o arquivo era do Lovable e não existe aqui.
-- 2026-12-02 — Menu no celular: o painel já tem gaveta; o cabeçalho público, quando existir, terá menu no celular.
+- 2026-12-02 — Menu no celular: o painel já tem gaveta; o cabeçalho público terá menu no celular (feito: `SiteHeader`, 2026-12-05).
 - 2026-12-02 — Formato de números ("4,8"): sempre pelo formatador do idioma ativo, nunca locale fixo nem `toFixed` para exibir.
-- 2026-12-02 — Foto do hero: escolhida quando a home ganhar mockup; até lá não há hero.
 - 2026-12-02 — A receita é verificada por `scripts/check-design-recipe.mjs`, ligado ao `npm run lint`; a única isenção é o comentário `design-recipe-allow: <motivo>`.
 - 2026-12-04 — Switch (`ui/switch.tsx`, Radix): o desenho do `.sw` do mockup de papéis — trilho `rounded-full` 36×20px em `input` (desligado) ou `primary` (ligado), bolinha creme (`card`) de 16px que desliza 16px com a sombra pequena de tinta do mockup (`shadow-xs shadow-ink/30`, isenta na checagem da receita), foco, desabilitado e cursor da receita. O contraste do desligado (1,3:1, ver Lacunas no guia) segue como no mockup.
 - 2026-12-05 — PersonAvatar (`modules/access/components/person-avatar.component.tsx`, o `.av` do mockup de papéis): iniciais (primeiro e último nome) num círculo `rounded-full` em Fraunces semibold; tom `default` (`secondary`) ou `wine` (a pessoa logada); tamanhos 32px (`text-xs`) e 40px (`lg`, a conta encontrada no diálogo de atribuir). Decorativo (`aria-hidden`): o nome sempre fica ao lado.
@@ -149,6 +149,9 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-05 — ConfirmationCheck (`confirmation-check.component.tsx`, o `ack` do mockup): caixa `rounded-sm` com borda `wine/35` e fundo `wine/5` para confirmar um ganho sensível, ou `destructive/40` e `destructive/5` para uma remoção; o checkbox usa o mesmo `tone`.
 - 2026-12-05 — Dialog (`ui/dialog.tsx`) ganha `placement`: `center` (padrão) ou `top`, a 3rem do topo como o `.dlg-stage__veil` do mockup, com rolagem interna; `top` para diálogos que crescem conforme a pessoa responde (atribuir papel), para crescerem para baixo em vez de pular.
 - 2026-12-05 — AdminShell sem `sidebar`: não desenha barra lateral nem o botão de alternar; a marca (`brand`: logo com o selo "Painel") vai para o topo. Usado pelo painel quando a pessoa ainda não tem nenhum item no menu.
+- 2026-12-05 — Foto do hero: a da home do Lovable, `apps/frontend/public/images/hero-reading-community.jpg`, com o véu `hero-veil`.
+- 2026-12-05 — SiteHeader (cabeçalho público): fixo no topo (sticky); navegação a partir de 768px; no celular, menu em `Sheet` que leva a navegação e Entrar/Perfil; Sair é um botão de formulário (`<form action>`), não um link, para nada pré-carregar uma saída de sessão.
+- 2026-12-05 — SiteFooter (rodapé público): marca, aviso, navegação legal e seletor de idioma.
 
 ## Perguntas em aberto
 
