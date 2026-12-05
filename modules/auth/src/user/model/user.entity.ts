@@ -31,6 +31,10 @@ export class User extends Entity<User, UserProps> {
     );
   }
 
+  changeEmail(email: string): Result<User> {
+    return this.cloneWith({ email });
+  }
+
   get email(): string {
     return this.props.email;
   }

@@ -10,9 +10,16 @@ export interface Snapshottable {
 export class InMemoryUserRepository implements UserRepository, Snapshottable {
   readonly items = new Map<string, User>();
   failOnCreate?: string;
+  failOnUpdate?: string;
 
   async create(user: User, _tx?: TransactionContext): Promise<Result<void>> {
     if (this.failOnCreate) return Result.fail(this.failOnCreate);
+    this.items.set(user.id, user);
+    return Result.ok();
+  }
+
+  async update(user: User, _tx?: TransactionContext): Promise<Result<void>> {
+    if (this.failOnUpdate) return Result.fail(this.failOnUpdate);
     this.items.set(user.id, user);
     return Result.ok();
   }
