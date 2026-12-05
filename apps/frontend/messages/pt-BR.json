@@ -10,12 +10,34 @@
     "back": "Voltar"
   },
   "landing": {
-    "signIn": "Entrar",
-    "badge": "Bem-vindo",
-    "title": "Construa mais rápido com uma base pronta",
-    "description": "Estrutura compartilhada, navegação e telas de exemplo já configuradas. Comece pelo dashboard ou siga para a tela de autenticação.",
-    "openDashboard": "Acessar o dashboard",
-    "goToSignIn": "Ir para autenticação"
+    "metadata": {
+      "title": "LiteraClubs — a rede social dos clubes de leitura",
+      "description": "Participe ou crie clubes de leitura, organize sua biblioteca por lidos, desejados e lista do ano, e troque livros com outros leitores."
+    },
+    "hero": {
+      "overline": "Leitura em companhia",
+      "title": "Ler é só o começo. Existe um clube esperando por você.",
+      "lead": "O LiteraClubs reúne clubes de leitura, biblioteca pessoal, resenhas em vídeo e trocas de livros na mesma estante.",
+      "imageAlt": "Leitores de diferentes gerações compartilhando livros e uma conversa acolhedora em uma biblioteca",
+      "findClub": "Encontrar um clube",
+      "exploreMap": "Explorar no mapa-múndi"
+    },
+    "pillars": {
+      "courses": { "title": "Clubes que parecem cursos", "body": "Criadores organizam vídeos, textos e encontros ao vivo na ordem que quiserem. Membros comentam, curtem e acompanham o progresso módulo a módulo." },
+      "library": { "title": "Sua biblioteca, em camadas", "body": "Lidos, não lidos, desejados e disponíveis para troca. A lista do ano é reordenável e se divide em metas mensais, semanais e diárias." },
+      "trades": { "title": "Trocas com reputação", "body": "Anúncios de venda e troca com avaliação pública do anunciante, histórico e denúncia em um clique. O acordo é entre leitores." }
+    },
+    "clubs": {
+      "title": "Clubes lendo agora",
+      "seeAll": "Ver todos",
+      "reading": "Lendo <highlight>{book}</highlight>",
+      "members": "{count, plural, =1 {1 membro} other {# membros}}",
+      "items": {
+        "cafe-com-clarice": { "genre": "Literatura brasileira", "name": "Café com Clarice", "description": "Leitura lenta da obra completa de Clarice Lispector, um conto por semana.", "book": "A Hora da Estrela" },
+        "orbita-scifi": { "genre": "Ficção científica", "name": "Órbita Sci-Fi", "description": "Space opera e ficção especulativa com encontros ao vivo quinzenais.", "book": "Duna" },
+        "midnight-classics": { "genre": "Clássicos", "name": "Midnight Classics", "description": "Reading the 19th century canon out loud, in English, after dark.", "book": "Middlemarch" }
+      }
+    }
   },
   "auth": {
     "tagline": "Leitura em companhia",

@@ -175,6 +175,10 @@
   box-shadow: var(--shadow-paper);
 }
 
+@utility hero-veil {
+  background-image: var(--gradient-hero);
+}
+
 @utility notice-error {
   border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
   background-color: color-mix(in oklab, var(--destructive) 6%, var(--card));

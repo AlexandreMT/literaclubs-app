@@ -21,7 +21,7 @@ const css = await (async () => {
       throw new Error(`Unexpected stylesheet import: ${id} from ${base}`);
     },
   });
-  return compiler.build(['surface-paper', 'shadow-lift', 'notice-error', 'border-destructive/45']);
+  return compiler.build(['surface-paper', 'hero-veil', 'shadow-lift', 'notice-error', 'border-destructive/45']);
 })();
 
 /** Every `selector { block }` pair, flattened out of nested at-rules. */
@@ -58,6 +58,10 @@ test('surface-paper sets width and style but no colour, so tone borders win', ()
   const block = rule(css, '.surface-paper');
   assert.match(block, /border-width:\s*1px/);
   assert.doesNotMatch(block, /border-color|border:\s/);
+});
+
+test('hero-veil draws the hero gradient', () => {
+  assert.match(rule(css, '.hero-veil'), /background-image:\s*var\(--gradient-hero\)/);
 });
 
 test('shadow-lift maps to the token', () => {
