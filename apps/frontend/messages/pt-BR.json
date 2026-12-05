@@ -66,6 +66,40 @@
       "success": "Conta criada. Agora é só entrar."
     }
   },
+  "profile": {
+    "overline": "Configurações",
+    "title": "Seu perfil",
+    "cover": "Capa",
+    "edit": "Editar",
+    "editing": "Editando",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saving": "Salvando...",
+    "saved": "“{section}” salvo.",
+    "pending": {
+      "question": "Salvar o que mudou em “{section}”?",
+      "save": "Salvar",
+      "discard": "Descartar"
+    },
+    "about": {
+      "title": "Sobre você",
+      "name": "Nome de exibição",
+      "bio": "Apresentação",
+      "count": "{count} / 300",
+      "empty": "Conte em poucas linhas como você lê."
+    },
+    "location": {
+      "title": "Onde e em que línguas",
+      "country": "País",
+      "noCountry": "Não informar",
+      "city": "Cidade",
+      "languages": "Idiomas",
+      "addLanguage": "Adicionar língua",
+      "removeLanguage": "Remover {language}",
+      "readsIn": "lê em {languages}",
+      "empty": "Diga de onde você é e em que línguas lê."
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "description": "Visão geral da aplicação.",
@@ -656,7 +690,9 @@
     "ACCOUNT_NOT_FOUND": "Não encontramos esta conta.",
     "ALIAS_INVALID": "Alias inválido.",
     "ASSIGNMENT_NOT_FOUND": "Esta pessoa já não tem este papel.",
+    "BIO_TOO_LONG": "A apresentação passa de 300 caracteres.",
     "CANNOT_REMOVE_OWN_SUPER_ADMIN": "Não dá para tirar este papel da sua própria conta. Outra pessoa com o mesmo papel pode.",
+    "CITY_TOO_LONG": "O nome da cidade passa de 100 caracteres.",
     "CLUB_MODERATOR_DEFAULT_INVALID": "Não deu para salvar o padrão da moderação. Recarregue a página e tente de novo.",
     "CONFIRMATION_REQUIRED": "Esta mudança envolve uma permissão sensível ou crítica. Marque a confirmação para continuar.",
     "CRITICAL_PERMISSION_LOCKED": "Esta permissão crítica está sempre ativa neste papel.",
@@ -677,6 +713,7 @@
     "ID_INVALID": "ID inválido. Verifique os dados e tente novamente.",
     "INVALID_ALIAS": "Alias inválido.",
     "INVALID_ARRAY": "O valor deve ser uma lista.",
+    "INVALID_COUNTRY_CODE": "Escolha um país da lista.",
     "INVALID_CREDENTIALS": "E-mail ou senha não conferem.",
     "INVALID_DATE_ONLY": "Data inválida.",
     "INVALID_DAY_OF_MONTH": "Dia do mês inválido.",
@@ -685,8 +722,10 @@
     "INVALID_HEX_COLOR": "Cor hexadecimal inválida.",
     "INVALID_ID": "ID inválido. Verifique os dados e tente novamente.",
     "INVALID_ITEM": "Item inválido.",
+    "INVALID_LANGUAGE_CODE": "Escolha uma língua da lista.",
     "INVALID_OBJECT": "O valor deve ser um objeto.",
     "INVALID_POSITIVE_INTEGER": "O valor deve ser um número inteiro positivo.",
+    "INVALID_PROFILE_SECTION": "Não deu para salvar esta seção.",
     "INVALID_URL": "URL inválida.",
     "INVALID_VALUE": "Valor inválido.",
     "LAST_SUPER_ADMIN": "Só uma pessoa tem este papel. Sem ele, ninguém abre esta área. Atribua o papel a outra pessoa antes.",
@@ -730,6 +769,7 @@
     "TEXT_INVALID": "Texto inválido.",
     "TEXT_TOO_LONG": "O texto está muito longo.",
     "TEXT_TOO_SHORT": "O texto está muito curto.",
+    "TOO_MANY_LANGUAGES": "Escolha até 10 línguas.",
     "UNKNOWN_ERROR_CODE": "Erro desconhecido: {code}",
     "URL_INVALID": "URL inválida.",
     "USER_ROLE_LOCKED": "Este é o papel base de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",

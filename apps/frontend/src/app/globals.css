@@ -184,6 +184,19 @@
   background-color: color-mix(in oklab, var(--destructive) 6%, var(--card));
 }
 
+/* The profile cover with no photo: the mockup's `.ex-cover-img`, thin ink stripes over a primary-to-ink gradient. */
+@utility profile-cover {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, color-mix(in oklab, var(--ink) 10%, transparent) 22px 24px),
+    linear-gradient(160deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--ink)));
+}
+
+/* An open profile section (`.b-sec--open`): lifted, with a border tinted by primary. Comes after `surface-paper`. */
+@utility section-open {
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+
 @utility overline-label {
   font-size: 0.6875rem;
   letter-spacing: 0.18em;

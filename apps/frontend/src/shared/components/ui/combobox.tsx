@@ -19,9 +19,20 @@ type ComboboxProps = {
   onChange?: (value: string) => void;
   placeholder?: string;
   emptyText?: string;
+  disabled?: boolean;
+  /** A `combobox` takes no name from its text: give one when no label points at the trigger. */
+  'aria-label'?: string;
 };
 
-export function Combobox({ options, value, onChange, placeholder, emptyText }: ComboboxProps) {
+export function Combobox({
+  options,
+  value,
+  onChange,
+  placeholder,
+  emptyText,
+  disabled,
+  'aria-label': ariaLabel,
+}: ComboboxProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -36,7 +47,13 @@ export function Combobox({ options, value, onChange, placeholder, emptyText }: C
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" className="w-full justify-between">
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-label={ariaLabel}
+          disabled={disabled}
+          className="w-full justify-between"
+        >
           {selected ? selected.label : (placeholder ?? t('components.combobox.placeholder'))}
           <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-60" />
         </Button>

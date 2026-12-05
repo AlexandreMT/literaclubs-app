@@ -12,3 +12,7 @@ test('the site header messages reach client components, the landing and footer s
   expect('landing' in picked).toBe(false);
   expect('siteFooter' in picked).toBe(false);
 });
+
+test('profile messages reach client components', () => {
+  expect('profile' in pickClientMessages(ptBR)).toBe(true);
+});

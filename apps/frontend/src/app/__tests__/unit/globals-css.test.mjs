@@ -21,7 +21,15 @@ const css = await (async () => {
       throw new Error(`Unexpected stylesheet import: ${id} from ${base}`);
     },
   });
-  return compiler.build(['surface-paper', 'hero-veil', 'shadow-lift', 'notice-error', 'border-destructive/45']);
+  return compiler.build([
+    'surface-paper',
+    'hero-veil',
+    'shadow-lift',
+    'notice-error',
+    'border-destructive/45',
+    'profile-cover',
+    'section-open',
+  ]);
 })();
 
 /** Every `selector { block }` pair, flattened out of nested at-rules. */
@@ -109,4 +117,17 @@ test('sonner toast gets readable description, close hover and visible focus on i
   assert.ok(cssRuleWith(source, '[data-close-button]:hover', 'var(--ink)'));
   assert.ok(cssRuleWith(source, '[data-close-button]:focus-visible', 'outline: 2px solid var(--background)'));
   assert.ok(cssRuleWith(source, '[data-button]:focus-visible', 'outline-offset: 2px'));
+});
+
+test('profile-cover draws the mockup cover: ink stripes over a primary-to-ink gradient', () => {
+  const block = rule(css, '.profile-cover');
+  assert.match(block, /repeating-linear-gradient\(90deg/);
+  assert.match(block, /linear-gradient\(160deg,\s*var\(--primary\)/);
+});
+
+test('section-open lifts the section and tints its border, after surface-paper so its shadow wins', () => {
+  const block = rule(css, '.section-open');
+  assert.match(block, /box-shadow:\s*var\(--shadow-lift\)/);
+  assert.match(block, /color-mix\(in oklab,\s*var\(--primary\) 40%,\s*var\(--border\)\)/);
+  assert.ok(css.indexOf('.surface-paper {') < css.indexOf('.section-open {'));
 });

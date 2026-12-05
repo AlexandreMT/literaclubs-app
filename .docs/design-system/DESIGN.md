@@ -75,6 +75,8 @@ O `.dark` da origem é o padrão do shadcn (azul-ardósia) e não foi adaptado �
 - `--shadow-lift`: sombra mais profunda para elevação (menu, popover, toast, diálogo, sheet); o hover do cartão-link só o desloca, sem trocar a sombra.
 - `surface-paper`: fundo `card`, borda de 1px, `--shadow-paper`.
 - `overline-label`: 11px, maiúsculas, `letter-spacing: 0.18em`, peso 700.
+- `profile-cover`: a capa do perfil sem foto, o `.ex-cover-img` dos mockups de conta (listras de tinta a 10% sobre o gradiente `primary` → `primary` 55% com tinta). É a única exceção a "sem gradientes": vem do mockup, que tem precedência sobre a receita.
+- `section-open`: seção aberta do perfil (`.b-sec--open`), com `--shadow-lift` e borda `primary` 40% misturada à `border`; aplicada junto com `surface-paper`, depois dela na saída do CSS, para a sombra valer.
 - `::selection` em vinho com texto creme; `<em>` dentro de `h1`/`h2` fica vinho (ex.: `<h2>Leia <em>junto</em></h2>`).
 
 ### Padrões de uso (página inicial da origem)
@@ -152,6 +154,8 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-05 — Foto do hero: a da home do Lovable, `apps/frontend/public/images/hero-reading-community.jpg`, com o véu `hero-veil`.
 - 2026-12-05 — SiteHeader (cabeçalho público): fixo no topo (sticky); navegação a partir de 768px; abaixo de 768px a navegação vai para o menu (`Sheet`), que leva também Entrar (visitante) ou Perfil, Minha biblioteca e Sair (logado), além de "Painel administrativo" (`/admin`) quando a conta logada possui alguma permissão de plataforma; na barra desktop (`sm+`), essas contas veem também o link discreto "Painel" (`/admin`) antes de Perfil; abaixo de 640px a barra de quem está logado mostra só a logo e o botão do menu, e a do visitante mostra Criar conta e o botão do menu; Sair é um botão de formulário (`<form action>`), não um link, para nada pré-carregar uma saída de sessão.
 - 2026-12-05 — SiteFooter (rodapé público): marca, aviso, navegação legal e seletor de idioma.
+- 2026-12-05 — Perfil (`/profile`, `b-perfil.html`): cartão de identidade `surface-paper` com a capa `profile-cover` de 7rem (`h-28`) e o avatar de iniciais (primeira letra do primeiro e do último nome) em `bg-wine text-wine-foreground`, Fraunces semibold `text-xl`, 4.5rem `rounded-full` com anel de 4px na cor do fundo (`ring-4 ring-background`, o `box-shadow` do `.ex-avatar--lg`), subindo 2.25rem sobre a capa; nome em Fraunces `text-lg` e "Cidade, País" em `text-xs muted` abaixo. Seções `surface-paper rounded-sm p-5`, título `text-lg`, "Editar" como link `text-sm primary` sublinhado; aberta, `section-open` e "Editando" em `text-xs muted`, com Cancelar (outline) e Salvar (primário) à direita. Alterações pendentes: `Notice` tom `wait` com o ícone de alerta, no lugar do formulário, com Salvar e Descartar pequenos.
+- 2026-12-05 — Fichas de língua (perfil): o `.lc-tag` (`rounded-sm bg-secondary text-xs`) com um "×" (`aria-label` "Remover {língua}", hover só muda a cor do texto), seguidas do `Combobox` "Adicionar língua". O `Combobox` ganha `disabled` (no limite de 10 línguas) e `aria-label` (um `combobox` não tira o nome do texto).
 
 ## Perguntas em aberto
 
