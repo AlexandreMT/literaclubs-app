@@ -1,3 +1,4 @@
 export const UserErrors = {
   EMAIL_ALREADY_IN_USE: 'EMAIL_ALREADY_IN_USE',
+  ACCOUNT_NOT_FOUND: 'ACCOUNT_NOT_FOUND',
 } as const;

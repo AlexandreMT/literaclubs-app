@@ -6,9 +6,16 @@ import type { Snapshottable } from './in-memory-user.repository';
 export class InMemoryProfileRepository implements ProfileRepository, Snapshottable {
   readonly items = new Map<string, Profile>();
   failOnCreate?: string;
+  failOnUpdate?: string;
 
   async create(profile: Profile, _tx?: TransactionContext): Promise<Result<void>> {
     if (this.failOnCreate) return Result.fail(this.failOnCreate);
+    this.items.set(profile.id, profile);
+    return Result.ok();
+  }
+
+  async update(profile: Profile, _tx?: TransactionContext): Promise<Result<void>> {
+    if (this.failOnUpdate) return Result.fail(this.failOnUpdate);
     this.items.set(profile.id, profile);
     return Result.ok();
   }

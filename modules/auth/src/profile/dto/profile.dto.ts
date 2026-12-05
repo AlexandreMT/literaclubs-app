@@ -3,4 +3,8 @@ export type ProfileDTO = {
   id: string;
   name: string;
   avatarUrl?: string;
+  bio?: string;
+  countryCode?: string;
+  city?: string;
+  languages: string[];
 };
