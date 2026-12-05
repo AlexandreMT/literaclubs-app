@@ -52,4 +52,8 @@ describe('Text', () => {
   test('should throw when create receives invalid text', () => {
     expect(() => Text.create('')).toThrow();
   });
+
+  test.each([undefined, null, 5, {}])('answers TEXT_TOO_SHORT for the non-string %p instead of throwing', (value) => {
+    expect(Text.tryCreate(value as unknown as string).errors).toEqual(['TEXT_TOO_SHORT']);
+  });
 });

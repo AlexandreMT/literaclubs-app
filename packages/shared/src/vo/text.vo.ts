@@ -23,7 +23,8 @@ export class Text extends ValueObject<string, TextConfig> {
 
   public static tryCreate(text: string, config?: TextConfig): Result<Text> {
     try {
-      const value = text?.trim() ?? '';
+      // A non-string is treated as missing, so it fails with the TOO_SHORT code instead of throwing.
+      const value = typeof text === 'string' ? text.trim() : '';
       const min = config?.minLength ?? this.DEFAULT_MIN_LENGTH;
       const max = config?.maxLength ?? this.DEFAULT_MAX_LENGTH;
 

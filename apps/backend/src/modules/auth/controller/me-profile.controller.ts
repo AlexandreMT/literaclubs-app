@@ -52,34 +52,22 @@ import {
 } from './me-profile.request';
 import { ProfileResponse } from './me-profile.response';
 
-// Codes the value objects of the profile, e-mail and password answer for invalid input.
-const VALUE_OBJECT_CODES = [
-  'NAME_TOO_SHORT',
-  'NAME_TOO_LONG',
-  'MUST_HAVE_FIRST_AND_LAST_NAME',
-  'BIO_TOO_SHORT',
-  'BIO_TOO_LONG',
-  'CITY_TOO_SHORT',
-  'CITY_TOO_LONG',
-  'INVALID_COUNTRY_CODE',
-  'INVALID_LANGUAGE_CODE',
-  'TOO_MANY_LANGUAGES',
-  'INVALID_EMAIL',
-  'WEAK_PASSWORD',
-];
+// The known codes of each route are the values of its use case's error map.
+const knownCodes = (errors: Record<string, string>): Set<string> =>
+  new Set(Object.values(errors));
+// Every code but the ones that answer another status is a 400 and is documented as such.
+const badRequestCodes = (errors: Record<string, string>): string =>
+  Object.values(errors)
+    .filter(
+      (code) =>
+        code !== UserErrors.ACCOUNT_NOT_FOUND &&
+        code !== RequestEmailChangeErrors.MAIL_DELIVERY_FAILED,
+    )
+    .join(', ');
 
-const UPDATE_PROFILE_CODES = new Set<string>([
-  ...Object.values(UpdateProfileErrors),
-  ...VALUE_OBJECT_CODES,
-]);
-const REQUEST_EMAIL_CHANGE_CODES = new Set<string>([
-  ...Object.values(RequestEmailChangeErrors),
-  ...VALUE_OBJECT_CODES,
-]);
-const CHANGE_PASSWORD_CODES = new Set<string>([
-  ...Object.values(ChangePasswordErrors),
-  ...VALUE_OBJECT_CODES,
-]);
+const UPDATE_PROFILE_CODES = knownCodes(UpdateProfileErrors);
+const REQUEST_EMAIL_CHANGE_CODES = knownCodes(RequestEmailChangeErrors);
+const CHANGE_PASSWORD_CODES = knownCodes(ChangePasswordErrors);
 
 @ApiTags('auth')
 @ApiBearerAuth()
@@ -133,8 +121,7 @@ export class MeProfileController {
   @ApiOkResponse({ type: ProfileResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description:
-      'Invalid input: INVALID_PROFILE_SECTION, NAME_TOO_SHORT, NAME_TOO_LONG, BIO_TOO_LONG, CITY_TOO_LONG, INVALID_COUNTRY_CODE, INVALID_LANGUAGE_CODE, TOO_MANY_LANGUAGES',
+    description: `Invalid input: ${badRequestCodes(UpdateProfileErrors)}`,
   })
   @ApiUnauthorizedResponse({
     type: ApiErrorResponse,
@@ -170,8 +157,7 @@ export class MeProfileController {
   @ApiNoContentResponse({ description: 'Request accepted, empty body' })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description:
-      'INVALID_CURRENT_PASSWORD, INVALID_EMAIL, EMAIL_UNCHANGED (never 401, which would sign the person out)',
+    description: `${badRequestCodes(RequestEmailChangeErrors)} (never 401, which would sign the person out)`,
   })
   @ApiUnauthorizedResponse({
     type: ApiErrorResponse,
@@ -223,8 +209,7 @@ export class MeProfileController {
   @ApiNoContentResponse({ description: 'Password changed, empty body' })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
-    description:
-      'INVALID_CURRENT_PASSWORD (never 401, which would sign the person out), PASSWORD_UNCHANGED, WEAK_PASSWORD',
+    description: `${badRequestCodes(ChangePasswordErrors)} (INVALID_CURRENT_PASSWORD is never 401, which would sign the person out)`,
   })
   @ApiUnauthorizedResponse({
     type: ApiErrorResponse,

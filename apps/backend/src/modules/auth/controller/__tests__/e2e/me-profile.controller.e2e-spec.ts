@@ -219,6 +219,59 @@ describe('MeProfileController (e2e)', () => {
     );
   });
 
+  test('PATCH without a name or with a non-string field answers 400, never 500', async () => {
+    const a = await createAccount();
+    const noName = await patchProfile(a.token, { section: 'about' }).expect(
+      400,
+    );
+    expect(JSON.stringify(noName.body.message)).toContain('NAME_TOO_SHORT');
+    const badBio = await patchProfile(a.token, {
+      section: 'about',
+      name: 'Helena Duarte',
+      bio: 5,
+    }).expect(400);
+    expect(JSON.stringify(badBio.body.message)).toContain('BIO_TOO_SHORT');
+    await patchProfile(a.token, { section: 'location', city: 7 }).expect(400);
+  });
+
+  test('PATCH keeps the fields it omits and clears the ones sent as null', async () => {
+    const a = await createAccount();
+    await patchProfile(a.token, {
+      section: 'about',
+      name: 'Helena Duarte',
+      bio: 'Leio de tudo.',
+    }).expect(200);
+    await patchProfile(a.token, {
+      section: 'location',
+      countryCode: 'BR',
+      city: 'Recife',
+      languages: ['pt', 'en'],
+    }).expect(200);
+    const about = await patchProfile(a.token, {
+      section: 'about',
+      name: 'Helena Souza',
+    }).expect(200);
+    expect(about.body.bio).toBe('Leio de tudo.');
+    const location = await patchProfile(a.token, {
+      section: 'location',
+      city: 'Olinda',
+    }).expect(200);
+    expect(location.body).toMatchObject({
+      countryCode: 'BR',
+      city: 'Olinda',
+      languages: ['pt', 'en'],
+    });
+    const cleared = await patchProfile(a.token, {
+      section: 'location',
+      countryCode: null,
+    }).expect(200);
+    expect(cleared.body).toMatchObject({
+      countryCode: null,
+      city: 'Olinda',
+      languages: ['pt', 'en'],
+    });
+  });
+
   test('POST /me/email-change answers the same 204 and empty body for a free and an in-use address', async () => {
     const a = await createAccount();
     const b = await createAccount();

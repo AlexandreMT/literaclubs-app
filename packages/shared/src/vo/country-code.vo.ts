@@ -252,8 +252,10 @@ export const COUNTRY_CODES: readonly string[] = [
   'ZW',
 ];
 
+export const CountryCodeErrors = { INVALID_COUNTRY_CODE: 'INVALID_COUNTRY_CODE' } as const;
+
 export class CountryCode extends ValueObject<string, ValueObjectConfig> {
-  private static readonly INVALID_COUNTRY_CODE = 'INVALID_COUNTRY_CODE';
+  private static readonly INVALID_COUNTRY_CODE = CountryCodeErrors.INVALID_COUNTRY_CODE;
 
   constructor(value: string, config?: ValueObjectConfig) {
     if (!CountryCode.isValid(value)) {

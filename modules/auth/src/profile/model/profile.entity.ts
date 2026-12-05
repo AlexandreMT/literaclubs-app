@@ -1,11 +1,26 @@
-import { CountryCode, Entity, EntityProps, Id, LanguageCode, PersonName, Result, Text, Url } from '@literaclubs/shared';
+import {
+  CountryCode,
+  Entity,
+  EntityProps,
+  Id,
+  LanguageCode,
+  LanguageCodeErrors,
+  PersonName,
+  Result,
+  Text,
+  Url,
+} from '@literaclubs/shared';
 import { CityName } from './city-name.vo';
 import { ProfileBio } from './profile-bio.vo';
 
 export const PROFILE_MAX_LANGUAGES = 10;
 
-const TOO_MANY_LANGUAGES = 'TOO_MANY_LANGUAGES';
-const INVALID_LANGUAGE_CODE = 'INVALID_LANGUAGE_CODE';
+export const ProfileErrors = {
+  INVALID_LANGUAGE_CODE: LanguageCodeErrors.INVALID_LANGUAGE_CODE,
+  TOO_MANY_LANGUAGES: 'TOO_MANY_LANGUAGES',
+} as const;
+
+const { TOO_MANY_LANGUAGES, INVALID_LANGUAGE_CODE } = ProfileErrors;
 
 export interface ProfileProps extends EntityProps {
   name: string;
@@ -56,16 +71,21 @@ export class Profile extends Entity<Profile, ProfileProps> {
   }
 
   // `describe` is the "about" section: name and bio. An empty or null bio clears it.
-  describe(about: { name: string; bio: string | null }): Result<Profile> {
-    return this.cloneWith({ name: about.name, bio: about.bio ?? undefined });
+  // An omitted bio keeps the current one.
+  describe(about: { name: string; bio?: string | null }): Result<Profile> {
+    return this.cloneWith({
+      name: about.name,
+      ...(about.bio === undefined ? {} : { bio: about.bio ?? undefined }),
+    });
   }
 
   // `relocate` is the "location" section. Empty or null country and city clear them.
-  relocate(location: { countryCode: string | null; city: string | null; languages: string[] }): Result<Profile> {
+  // An omitted field keeps its current value; null or empty clears country and city, and [] clears the languages.
+  relocate(location: { countryCode?: string | null; city?: string | null; languages?: string[] }): Result<Profile> {
     return this.cloneWith({
-      countryCode: location.countryCode ?? undefined,
-      city: location.city ?? undefined,
-      languages: location.languages,
+      ...(location.countryCode === undefined ? {} : { countryCode: location.countryCode ?? undefined }),
+      ...(location.city === undefined ? {} : { city: location.city ?? undefined }),
+      ...(location.languages === undefined ? {} : { languages: location.languages }),
     });
   }
 

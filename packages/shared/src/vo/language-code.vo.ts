@@ -187,8 +187,10 @@ export const LANGUAGE_CODES: readonly string[] = [
   'zu',
 ];
 
+export const LanguageCodeErrors = { INVALID_LANGUAGE_CODE: 'INVALID_LANGUAGE_CODE' } as const;
+
 export class LanguageCode extends ValueObject<string, ValueObjectConfig> {
-  private static readonly INVALID_LANGUAGE_CODE = 'INVALID_LANGUAGE_CODE';
+  private static readonly INVALID_LANGUAGE_CODE = LanguageCodeErrors.INVALID_LANGUAGE_CODE;
 
   constructor(value: string, config?: ValueObjectConfig) {
     if (!LanguageCode.isValid(value)) {

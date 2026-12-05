@@ -45,4 +45,8 @@ describe('PersonName', () => {
   test('should throw when create receives invalid person name', () => {
     expect(() => PersonName.create('Ana')).toThrow();
   });
+
+  test.each([undefined, null, 5, {}])('answers NAME_TOO_SHORT for the non-string %p instead of throwing', (value) => {
+    expect(PersonName.tryCreate(value as unknown as string).errors).toEqual(['NAME_TOO_SHORT']);
+  });
 });

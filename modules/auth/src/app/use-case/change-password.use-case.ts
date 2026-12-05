@@ -1,5 +1,5 @@
 import { MailSenderProvider } from '@literaclubs/notification';
-import { Id, Result, StrongPassword, UseCase } from '@literaclubs/shared';
+import { Id, Result, StrongPassword, StrongPasswordErrors, UseCase } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
 import { VerifyCurrentPassword } from './verify-current-password.use-case';
 import { ProfileRepository } from '../../profile';
@@ -9,6 +9,7 @@ export const ChangePasswordErrors = {
   ACCOUNT_NOT_FOUND: UserErrors.ACCOUNT_NOT_FOUND,
   INVALID_CURRENT_PASSWORD: 'INVALID_CURRENT_PASSWORD',
   PASSWORD_UNCHANGED: 'PASSWORD_UNCHANGED',
+  ...StrongPasswordErrors,
 } as const;
 
 export interface ChangePasswordInput {

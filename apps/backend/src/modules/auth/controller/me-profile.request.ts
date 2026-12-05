@@ -21,7 +21,7 @@ export class UpdateProfileBody {
     required: false,
     nullable: true,
     description:
-      'Short presentation; sent with the about section. Empty or null clears it',
+      'Short presentation; sent with the about section. Omitted keeps the current one; null or empty clears it',
   })
   bio?: string | null;
 
@@ -30,7 +30,7 @@ export class UpdateProfileBody {
     required: false,
     nullable: true,
     description:
-      'ISO 3166-1 alpha-2 country code; sent with the location section. Empty or null clears it',
+      'ISO 3166-1 alpha-2 country code; sent with the location section. Omitted keeps the current one; null or empty clears it',
   })
   countryCode?: string | null;
 
@@ -39,7 +39,7 @@ export class UpdateProfileBody {
     required: false,
     nullable: true,
     description:
-      'City name; sent with the location section. Empty or null clears it',
+      'City name; sent with the location section. Omitted keeps the current one; null or empty clears it',
   })
   city?: string | null;
 
@@ -48,7 +48,7 @@ export class UpdateProfileBody {
     example: ['pt', 'en'],
     required: false,
     description:
-      'ISO 639-1 language codes in the order the person chose; sent with the location section',
+      'ISO 639-1 language codes in the order the person chose; sent with the location section. Omitted keeps the current ones; an empty list clears them',
   })
   languages?: string[];
 }

@@ -1,11 +1,17 @@
 import { Result, ValueObject, ValueObjectConfig } from '../base';
 
+export const PersonNameErrors = {
+  NAME_TOO_SHORT: 'NAME_TOO_SHORT',
+  NAME_TOO_LONG: 'NAME_TOO_LONG',
+  MUST_HAVE_FIRST_AND_LAST_NAME: 'MUST_HAVE_FIRST_AND_LAST_NAME',
+} as const;
+
 interface PersonNameConfig extends ValueObjectConfig {}
 
 export class PersonName extends ValueObject<string, PersonNameConfig> {
-  private static readonly TOO_SHORT = 'NAME_TOO_SHORT';
-  private static readonly TOO_LONG = 'NAME_TOO_LONG';
-  private static readonly MUST_HAVE_FIRST_AND_LAST_NAME = 'MUST_HAVE_FIRST_AND_LAST_NAME';
+  private static readonly TOO_SHORT = PersonNameErrors.NAME_TOO_SHORT;
+  private static readonly TOO_LONG = PersonNameErrors.NAME_TOO_LONG;
+  private static readonly MUST_HAVE_FIRST_AND_LAST_NAME = PersonNameErrors.MUST_HAVE_FIRST_AND_LAST_NAME;
 
   constructor(value?: string, config?: PersonNameConfig) {
     super(PersonName.ensureValid(value ?? ''), config);
@@ -43,7 +49,8 @@ export class PersonName extends ValueObject<string, PersonNameConfig> {
   }
 
   private static ensureValid(value: string): string {
-    const trimmedValue = value.trim();
+    // A non-string is treated as missing, so it fails with NAME_TOO_SHORT instead of throwing.
+    const trimmedValue = typeof value === 'string' ? value.trim() : '';
     const min = 3;
     const max = 50;
 

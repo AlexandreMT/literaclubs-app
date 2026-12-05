@@ -88,4 +88,35 @@ describe('UpdateProfile', () => {
     const result = await useCase.execute({ userId: USER_ID, section: 'about', name: 'Ana Souza', bio: null });
     expect(result.errors).toEqual(['DB_DOWN']);
   });
+
+  test('the about section without a bio keeps the current bio', async () => {
+    const { profiles, useCase } = setup();
+    const result = await useCase.execute({ userId: USER_ID, section: 'about', name: 'Helena Duarte' });
+    expect(result.isOk).toBe(true);
+    expect(profiles.items.get(USER_ID)!.bio).toBe('Leitora.');
+  });
+
+  test('the location section keeps every omitted field and clears null and an empty list', async () => {
+    const { profiles, useCase } = setup();
+    await useCase.execute({ userId: USER_ID, section: 'location', city: 'Lisboa' });
+    const kept = profiles.items.get(USER_ID)!;
+    expect([kept.countryCode, kept.city, kept.languages]).toEqual(['PT', 'Lisboa', ['pt']]);
+    await useCase.execute({ userId: USER_ID, section: 'location', countryCode: null, languages: [] });
+    const cleared = profiles.items.get(USER_ID)!;
+    expect([cleared.countryCode, cleared.city, cleared.languages]).toEqual([undefined, 'Lisboa', []]);
+  });
+
+  test('the error map lists the value object codes the section can answer', () => {
+    expect(Object.values(UpdateProfileErrors)).toEqual(
+      expect.arrayContaining([
+        'NAME_TOO_SHORT',
+        'MUST_HAVE_FIRST_AND_LAST_NAME',
+        'BIO_TOO_SHORT',
+        'CITY_TOO_SHORT',
+        'INVALID_COUNTRY_CODE',
+        'INVALID_LANGUAGE_CODE',
+        'TOO_MANY_LANGUAGES',
+      ]),
+    );
+  });
 });

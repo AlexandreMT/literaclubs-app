@@ -18,8 +18,10 @@ const REQUIREMENT_RULES: ReadonlyArray<{ requirement: StrongPasswordRequirement;
   { requirement: 'symbol', test: (value) => /[^A-Za-z0-9]/.test(value) },
 ];
 
+export const StrongPasswordErrors = { WEAK_PASSWORD: 'WEAK_PASSWORD' } as const;
+
 export class StrongPassword extends ValueObject<string, ValueObjectConfig> {
-  private static readonly WEAK_PASSWORD = 'WEAK_PASSWORD';
+  private static readonly WEAK_PASSWORD = StrongPasswordErrors.WEAK_PASSWORD;
   public static readonly MIN_LENGTH = MIN_LENGTH;
 
   constructor(value?: string, config?: ValueObjectConfig) {

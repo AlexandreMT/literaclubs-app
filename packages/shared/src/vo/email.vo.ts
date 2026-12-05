@@ -1,7 +1,9 @@
 import { Result, ValueObject, ValueObjectConfig } from '../base';
 
+export const EmailErrors = { INVALID_EMAIL: 'INVALID_EMAIL' } as const;
+
 export class Email extends ValueObject<string, ValueObjectConfig> {
-  private static readonly INVALID_EMAIL = 'INVALID_EMAIL';
+  private static readonly INVALID_EMAIL = EmailErrors.INVALID_EMAIL;
   constructor(value: string, config?: ValueObjectConfig) {
     const email = value?.trim().toLowerCase();
     if (!Email.isValid(email)) {

@@ -1,5 +1,5 @@
 import { MailSenderProvider } from '@literaclubs/notification';
-import { Email, Id, Result, UseCase } from '@literaclubs/shared';
+import { Email, EmailErrors, Id, Result, UseCase } from '@literaclubs/shared';
 import { EmailChange, EmailChangeRepository, SecureTokenProvider } from '../../email-change';
 import { PasswordCryptoProvider, PasswordRepository } from '../../password';
 import { VerifyCurrentPassword } from './verify-current-password.use-case';
@@ -9,7 +9,7 @@ import { User, UserErrors, UserRepository } from '../../user';
 export const RequestEmailChangeErrors = {
   ACCOUNT_NOT_FOUND: UserErrors.ACCOUNT_NOT_FOUND,
   INVALID_CURRENT_PASSWORD: 'INVALID_CURRENT_PASSWORD',
-  INVALID_EMAIL: 'INVALID_EMAIL',
+  ...EmailErrors,
   EMAIL_UNCHANGED: 'EMAIL_UNCHANGED',
   MAIL_DELIVERY_FAILED: 'MAIL_DELIVERY_FAILED',
 } as const;

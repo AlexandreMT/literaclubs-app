@@ -1,15 +1,20 @@
-import { Result, UseCase } from '@literaclubs/shared';
-import { Profile, ProfileRepository } from '../../profile';
+import { CountryCodeErrors, PersonNameErrors, Result, UseCase } from '@literaclubs/shared';
+import { CityNameErrors, Profile, ProfileBioErrors, ProfileErrors, ProfileRepository } from '../../profile';
 import { UserErrors } from '../../user';
 
 export const UpdateProfileErrors = {
   ACCOUNT_NOT_FOUND: UserErrors.ACCOUNT_NOT_FOUND,
   INVALID_PROFILE_SECTION: 'INVALID_PROFILE_SECTION',
+  ...PersonNameErrors,
+  ...ProfileBioErrors,
+  ...CityNameErrors,
+  ...CountryCodeErrors,
+  ...ProfileErrors,
 } as const;
 
 export type UpdateProfileInput =
-  | { userId: string; section: 'about'; name: string; bio: string | null }
-  | { userId: string; section: 'location'; countryCode: string | null; city: string | null; languages: string[] };
+  | { userId: string; section: 'about'; name: string; bio?: string | null }
+  | { userId: string; section: 'location'; countryCode?: string | null; city?: string | null; languages?: string[] };
 
 export class UpdateProfile implements UseCase<UpdateProfileInput, void> {
   constructor(private readonly profileRepository: ProfileRepository) {}

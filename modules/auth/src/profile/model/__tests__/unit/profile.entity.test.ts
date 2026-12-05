@@ -89,4 +89,36 @@ describe('Profile', () => {
       expect(profile.relocate(location).errors).toContain(code);
     });
   });
+
+  describe('omitted optional fields', () => {
+    const full = () =>
+      Profile.create({
+        id: USER_ID,
+        name: 'Ana Souza',
+        bio: 'Leitora.',
+        countryCode: 'PT',
+        city: 'Porto',
+        languages: ['pt'],
+      });
+
+    test('describe without a bio keeps the current one; null clears it', () => {
+      expect(full().describe({ name: 'Helena Duarte' }).instance.bio).toBe('Leitora.');
+      expect(full().describe({ name: 'Helena Duarte', bio: null }).instance.bio).toBeUndefined();
+    });
+
+    test('relocate keeps every omitted field; null and [] clear', () => {
+      const kept = full().relocate({}).instance;
+      expect([kept.countryCode, kept.city, kept.languages]).toEqual(['PT', 'Porto', ['pt']]);
+      const onlyCity = full().relocate({ city: 'Lisboa' }).instance;
+      expect([onlyCity.countryCode, onlyCity.city, onlyCity.languages]).toEqual(['PT', 'Lisboa', ['pt']]);
+      const cleared = full().relocate({ countryCode: null, city: null, languages: [] }).instance;
+      expect([cleared.countryCode, cleared.city, cleared.languages]).toEqual([undefined, undefined, []]);
+    });
+
+    test('a non-string bio, city or name fails with a named code', () => {
+      expect(full().describe({ name: 'Helena Duarte', bio: 5 as unknown as string }).errors).toEqual(['BIO_TOO_SHORT']);
+      expect(full().relocate({ city: 5 as unknown as string }).errors).toEqual(['CITY_TOO_SHORT']);
+      expect(full().describe({ name: undefined as unknown as string }).errors).toEqual(['NAME_TOO_SHORT']);
+    });
+  });
 });
