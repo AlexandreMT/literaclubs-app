@@ -104,6 +104,16 @@ describe('Profile, e-mail change and my-profile adapters (e2e)', () => {
     expect(after.languages).toEqual([]);
   });
 
+  test('profile findById answers null for a soft-deleted user', async () => {
+    const id = await seed('deleted-profile');
+    expect((await profiles.findById(id)).instance).not.toBeNull();
+    await prisma.client.user.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+    expect((await profiles.findById(id)).instance).toBeNull();
+  });
+
   test('my-profile answers the fields and the latest password date in ISO UTC; null for a soft-deleted user', async () => {
     const id = await seed('mine');
     await prisma.client.profile.update({

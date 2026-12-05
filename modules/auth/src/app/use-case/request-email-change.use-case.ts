@@ -50,10 +50,15 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     const name = await this.loadName(user.instance.id);
     if (name.isFailure) return Result.fail(name.errors!);
 
+    // Both paths retire the earlier link first, so the answer and its side effects never differ.
+    const now = new Date();
+    const expired = await this.emailChangeRepository.expirePendingByUserId(user.instance.id, now);
+    if (expired.isFailure) return Result.fail(expired.errors!);
+
     const holder = await this.userRepository.findByEmail(email.instance.value);
     if (holder.isFailure) return Result.fail(holder.errors!);
-    if (holder.instance) return this.notifyInUse(email.instance);
-    return this.requestChange(user.instance, email.instance, name.instance, input.confirmationUrl);
+    if (holder.instance) return this.notifyInUse(user.instance, email.instance, name.instance);
+    return this.requestChange(user.instance, email.instance, name.instance, input.confirmationUrl, now);
   }
 
   private async loadUser(userId: string): Promise<Result<User>> {
@@ -80,9 +85,11 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
   }
 
   // No row and no link: the owner of that address only hears that someone tried it.
-  private async notifyInUse(email: Email): Promise<Result<RequestEmailChangeOutput>> {
+  // The requester still gets the same notice as on the free path.
+  private async notifyInUse(user: User, email: Email, name: string): Promise<Result<RequestEmailChangeOutput>> {
     const sent = await this.mailSender.send({ to: email.value, template: 'emailInUseNotice', params: {} });
-    return Result.ok({ noticeDelivered: sent.isOk });
+    const notice = await this.sendNotice(user, email, name);
+    return Result.ok({ noticeDelivered: sent.isOk && notice });
   }
 
   private async requestChange(
@@ -90,10 +97,8 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     email: Email,
     name: string,
     confirmationUrl: string,
+    now: Date,
   ): Promise<Result<RequestEmailChangeOutput>> {
-    const now = new Date();
-    const expired = await this.emailChangeRepository.expirePendingByUserId(user.id, now);
-    if (expired.isFailure) return Result.fail(expired.errors!);
     const token = await this.secureToken.generate();
     if (token.isFailure) return Result.fail(token.errors!);
     const change = EmailChange.start({

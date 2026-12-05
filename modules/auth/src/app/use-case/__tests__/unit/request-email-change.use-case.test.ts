@@ -58,13 +58,35 @@ describe('RequestEmailChange', () => {
     ]);
   });
 
-  test('an address in use stores nothing, sends only emailInUseNotice and answers like a free one', async () => {
+  test('an address in use stores nothing, sends emailInUseNotice and the requester notice, and answers like a free one', async () => {
     const result = await run({ newEmail: OTHER_ACCOUNT_EMAIL });
     expect(result.isOk).toBe(true);
     expect(Object.keys(result.instance)).toEqual(['noticeDelivered']);
     expect(result.instance).toEqual({ noticeDelivered: true });
     expect(changes.items.size).toBe(0);
-    expect(mail.sent).toEqual([{ to: OTHER_ACCOUNT_EMAIL, template: 'emailInUseNotice', params: {} }]);
+    expect(mail.sent).toEqual([
+      { to: OTHER_ACCOUNT_EMAIL, template: 'emailInUseNotice', params: {} },
+      {
+        to: 'ana.souza@exemplo.com',
+        template: 'emailChangeNotice',
+        params: { name: 'Ana Souza', maskedEmail: 'b•••@exemplo.com' },
+      },
+    ]);
+  });
+
+  test('an in-use request expires the earlier pending link', async () => {
+    await run();
+    await run({ newEmail: OTHER_ACCOUNT_EMAIL });
+    const [first] = [...changes.items.values()];
+    expect(changes.items.size).toBe(1);
+    expect(first.isUsable(new Date())).toBe(false);
+  });
+
+  test('an in-use request whose requester notice fails answers noticeDelivered: false', async () => {
+    mail.failFor = 'emailChangeNotice';
+    const result = await run({ newEmail: OTHER_ACCOUNT_EMAIL });
+    expect(result.isOk).toBe(true);
+    expect(result.instance).toEqual({ noticeDelivered: false });
   });
 
   test('an address in use whose notice fails answers noticeDelivered: false, never an error', async () => {

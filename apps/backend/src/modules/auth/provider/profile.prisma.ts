@@ -56,8 +56,8 @@ export class ProfilePrisma implements ProfileRepository {
 
   async findById(id: string): Promise<Result<Profile | null>> {
     return Result.tryAsync(async () => {
-      const row = await this.prisma.client.profile.findUnique({
-        where: { id },
+      const row = await this.prisma.client.profile.findFirst({
+        where: { id, user: { deletedAt: null } },
       });
       return row ? toDomain(row) : Result.ok(null);
     });

@@ -284,6 +284,39 @@ describe('MeProfileController (e2e)', () => {
     expect(mail.last('emailInUseNotice')?.to).toBe(b.email);
   });
 
+  test('an in-use request expires the earlier link and sends the requester notice like a free one', async () => {
+    const a = await createAccount();
+    const b = await createAccount();
+    await requestChange(a.token, freshEmail()).expect(204);
+    const earlier = linkTokenOf(mail.last('emailChangeConfirmation'));
+    mail.sent.length = 0;
+    await requestChange(a.token, b.email).expect(204);
+    expect(mail.sent.map((m) => [m.to, m.template])).toEqual([
+      [b.email, 'emailInUseNotice'],
+      [a.email, 'emailChangeNotice'],
+    ]);
+    const res = await confirm(earlier).expect(400);
+    expect(JSON.stringify(res.body.message)).toContain(
+      'EMAIL_CHANGE_LINK_INVALID',
+    );
+  });
+
+  test('PATCH /me/profile for a soft-deleted account answers 401 and writes nothing', async () => {
+    const a = await createAccount();
+    await prisma.client.user.update({
+      where: { id: a.id },
+      data: { deletedAt: new Date() },
+    });
+    await patchProfile(a.token, {
+      section: 'about',
+      name: 'Nome Novo',
+    }).expect(401);
+    const row = await prisma.client.profile.findUnique({
+      where: { id: a.id },
+    });
+    expect(row?.name).toBe('Helena Duarte');
+  });
+
   test('a wrong current password answers 400 INVALID_CURRENT_PASSWORD', async () => {
     const a = await createAccount();
     const res = await requestChange(a.token, freshEmail(), '#Errada123').expect(
