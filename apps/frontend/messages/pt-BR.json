@@ -81,22 +81,13 @@
       "limit": "{count, plural, one {# item} other {# itens}}"
     }
   },
-  "navigation": {
-    "sections": {
-      "main": "Navegação"
-    },
-    "items": {
-      "dashboard": "Dashboard"
-    }
-  },
   "shell": {
     "toggleSidebar": "Alternar menu lateral",
     "defaultUserName": "Usuário",
     "avatarAlt": "Avatar de {name}",
     "profile": "Perfil",
     "logout": "Sair",
-    "userMenu": "Menu do usuário",
-    "adminPanel": "Painel administrativo"
+    "userMenu": "Menu do usuário"
   },
   "components": {
     "appLogo": {

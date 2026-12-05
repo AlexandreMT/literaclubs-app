@@ -38,4 +38,4 @@ useEffect(() => {
 ## Reference (example paths)
 
 - `apps/frontend/src/modules/access/components/team-list.component.tsx`
-- `apps/frontend/src/app/(admin)/admin/roles/people/page.tsx`
+- `apps/frontend/src/app/(private)/admin/roles/people/page.tsx`

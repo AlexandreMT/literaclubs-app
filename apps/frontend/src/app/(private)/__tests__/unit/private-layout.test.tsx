@@ -1,7 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ReactElement } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { PlatformPermission } from '@literaclubs/shared';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -16,15 +14,18 @@ vi.mock('@/modules/access/data/access-api.client', async (importOriginal) => ({
 }));
 
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/dashboard',
+  notFound: (): never => {
+    throw new Error('NEXT_NOT_FOUND');
+  },
+  usePathname: () => '/admin',
   useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock('@/modules/auth', () => ({
   useSessionUser: () => ({
     id: '00000000-0000-4000-8000-000000000001',
-    name: 'Joana Bastos',
-    email: 'joana@exemplo.com',
+    name: 'Helena Duarte',
+    email: 'helena@exemplo.com',
   }),
   signOutAction: vi.fn(),
 }));
@@ -33,31 +34,25 @@ beforeEach(() => {
   myAccess.mockReset();
 });
 
-async function renderLayout() {
-  const layout: ReactElement = await PrivateGroupLayout({ children: <p>conteúdo</p> });
+test('/admin is 404 for someone who does not open the panel', async () => {
+  myAccess.mockResolvedValue([]);
+  await expect(PrivateGroupLayout({ children: null })).rejects.toThrow('NEXT_NOT_FOUND');
+});
+
+test('a failed read of the permissions reaches the error page instead of becoming a 404', async () => {
+  myAccess.mockRejectedValue(new AccessUnavailableError(500));
+  await expect(PrivateGroupLayout({ children: null })).rejects.toBeInstanceOf(AccessUnavailableError);
+});
+
+test('the layout opens the admin panel shell with the menu of the person', async () => {
+  myAccess.mockResolvedValue(['metrics.view', 'roles.manage']);
   render(
     <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
-      {layout}
+      {await PrivateGroupLayout({ children: <p>conteúdo</p> })}
     </NextIntlClientProvider>,
   );
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Menu do usuário' }));
-}
 
-test('the layout hands the platform permissions to the shell', async () => {
-  myAccess.mockResolvedValue(['roles.manage']);
-  await renderLayout();
-  expect(screen.getByText('Painel administrativo')).toBeTruthy();
-});
-
-test('a failed read of the permissions counts as none: the app opens without the panel link', async () => {
-  myAccess.mockRejectedValue(new AccessUnavailableError(500));
-  await renderLayout();
+  expect(screen.getByRole('link', { name: 'Visão geral' }).getAttribute('href')).toBe('/admin');
+  expect(screen.getByRole('link', { name: 'Papéis e permissões' }).getAttribute('href')).toBe('/admin/roles');
   expect(screen.getByText('conteúdo')).toBeTruthy();
-  expect(screen.getByText('Perfil')).toBeTruthy();
-  expect(screen.queryByText('Painel administrativo')).toBeNull();
-});
-
-test('any other failure still bubbles up', async () => {
-  myAccess.mockRejectedValue(new Error('NEXT_REDIRECT'));
-  await expect(PrivateGroupLayout({ children: null })).rejects.toThrow('NEXT_REDIRECT');
 });

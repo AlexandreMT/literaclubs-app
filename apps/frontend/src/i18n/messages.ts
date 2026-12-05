@@ -15,7 +15,6 @@ export const CLIENT_MESSAGE_GROUPS = [
   'common',
   'auth',
   'dashboard',
-  'navigation',
   'shell',
   'components',
   'errorPage',
