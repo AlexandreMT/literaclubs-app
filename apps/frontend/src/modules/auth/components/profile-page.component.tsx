@@ -84,13 +84,15 @@ export function ProfilePage({ profile }: { profile: MyProfileDTO }) {
     setState((current) => (current.pendingTarget === null ? current : { ...current, pendingTarget: null }));
   }, []);
 
-  const onEmailChangeSent = useCallback(() => {
-    // The notice belongs to the summary; if another section was asked for meanwhile, it opens instead.
+  const onEmailChangeSent = () => {
+    // The notice belongs to the summary; if another section was asked for meanwhile, it opens instead and the
+    // same client-only text goes to a toast, so the answer is never left without feedback.
+    if (state.pendingTarget !== null) toast.success(t('account.emailChangeSent'));
     setState((current) => ({
       ...opened(current, current.pendingTarget),
       emailChangeSent: current.pendingTarget === null,
     }));
-  }, []);
+  };
 
   const onSaved = useCallback(
     (saved: MyProfileDTO, section: string) => {

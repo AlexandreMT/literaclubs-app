@@ -33,9 +33,15 @@ export function AccountSecuritySection(props: AccountSecuritySectionProps) {
       summary={
         <div className="mt-2">
           {emailChangeSent ? <ProfileSectionSummary>{t('account.emailChangeSent')}</ProfileSectionSummary> : null}
-          <AccountRow label={t('account.email')} value={profile.email} onChange={() => onOpen('email')} />
+          <AccountRow
+            label={t('account.email')}
+            changeLabel={t('account.changeEmail')}
+            value={profile.email}
+            onChange={() => onOpen('email')}
+          />
           <AccountRow
             label={t('account.password')}
+            changeLabel={t('account.changePassword')}
             value={t('account.passwordChangedOn', {
               date: format.dateTime(new Date(profile.passwordChangedAt), { dateStyle: 'medium' }),
             })}
@@ -51,11 +57,13 @@ export function AccountSecuritySection(props: AccountSecuritySectionProps) {
 /** One `.ex-kv` row of `b-perfil.html`: a label, its value and "Alterar". */
 function AccountRow({
   label,
+  changeLabel,
   value,
   muted = false,
   onChange,
 }: {
   label: string;
+  changeLabel: string;
   value: string;
   muted?: boolean;
   onChange: () => void;
@@ -70,6 +78,7 @@ function AccountRow({
       </div>
       <button
         type="button"
+        aria-label={changeLabel}
         onClick={onChange}
         className={cn(
           'inline-flex cursor-pointer items-center gap-1.5 text-sm text-primary underline underline-offset-4 transition-[opacity,background-color,color] duration-150 hover:opacity-90',

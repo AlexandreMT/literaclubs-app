@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Activity, type ReactNode } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -7,8 +7,7 @@ import type { MyProfileDTO } from '@literaclubs/auth';
 import type { ActionResult } from '../../data/profile.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
-import { AccountSecuritySection } from '../../components/account-security-section.component';
-import type { ProfileSectionId } from '../../components/profile-page.component';
+import { ProfilePage } from '../../components/profile-page.component';
 import { helena } from '../mock/profile.mock';
 
 const { requestEmailChangeAction, changePasswordAction, toast } = vi.hoisted(() => ({
@@ -29,48 +28,25 @@ beforeEach(() => {
   toast.error.mockReset();
 });
 
+const editIn = (name: string) => within(screen.getByRole('region', { name })).getByRole('button', { name: 'Editar' });
+
 const NOTICE = 'Enviamos um link para o e-mail novo. Confirme para trocar.';
 // Midday UTC: the same calendar day in any timezone.
 const withChangedPassword = { ...helena, passwordChangedAt: '2026-11-02T15:00:00.000Z' };
 
-/** A tiny stand-in for the page: owns the open section, the one-shot notice and the profile. */
-function Harness({ initial = withChangedPassword }: { initial?: MyProfileDTO }) {
-  const [profile, setProfile] = useState(initial);
-  const [openSection, setOpenSection] = useState<ProfileSectionId | null>(null);
-  const [emailChangeSent, setEmailChangeSent] = useState(false);
-  return (
-    <AccountSecuritySection
-      profile={profile}
-      openSection={openSection}
-      pendingTarget={null}
-      emailChangeSent={emailChangeSent}
-      onOpen={(id) => {
-        setEmailChangeSent(false);
-        setOpenSection(id);
-      }}
-      onClose={() => setOpenSection(null)}
-      onDirtyChange={vi.fn()}
-      onKeepEditing={vi.fn()}
-      onEmailChangeSent={() => {
-        setOpenSection(null);
-        setEmailChangeSent(true);
-      }}
-      onSaved={(saved, section) => {
-        setProfile(saved);
-        setOpenSection(null);
-        toast.success(`“${section}” salvo.`);
-      }}
-    />
-  );
+function renderPage(profile: MyProfileDTO = withChangedPassword) {
+  const view = render(page(profile, 'visible'));
+  return { user: userEvent.setup(), page: (mode: 'visible' | 'hidden') => view.rerender(page(profile, mode)), ...view };
 }
 
-function renderSection(initial?: MyProfileDTO) {
-  const view = render(
+function page(profile: MyProfileDTO, mode: 'visible' | 'hidden'): ReactNode {
+  return (
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
-      <Harness initial={initial} />
-    </NextIntlClientProvider>,
+      <Activity mode={mode}>
+        <ProfilePage profile={profile} />
+      </Activity>
+    </NextIntlClientProvider>
   );
-  return { user: userEvent.setup(), ...view };
 }
 
 const section = () => screen.getByRole('region', { name: 'Conta e segurança' });
@@ -79,24 +55,25 @@ const section = () => screen.getByRole('region', { name: 'Conta e segurança' })
 const markup = () => section().innerHTML.replace(/ id="[^"]*"/g, '');
 
 async function sendEmailChange(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[0]);
+  await user.click(within(section()).getByRole('button', { name: 'Alterar e-mail' }));
   await user.type(screen.getByRole('textbox', { name: 'E-mail novo' }), 'helena@duarte.com.br');
   await user.type(screen.getByLabelText('Senha atual'), 'estante20');
   await user.click(screen.getByRole('button', { name: 'Enviar confirmação' }));
 }
 
 test('shows e-mail and the password date in pt-BR', () => {
-  renderSection();
+  renderPage();
   expect(within(section()).getByText('helena.duarte@exemplo.com')).toBeTruthy();
   expect(within(section()).getByText('Alterada em 2 de nov. de 2026')).toBeTruthy();
-  expect(within(section()).getAllByRole('button', { name: 'Alterar' })).toHaveLength(2);
+  expect(within(section()).getByRole('button', { name: 'Alterar e-mail' }).textContent).toBe('Alterar');
+  expect(within(section()).getByRole('button', { name: 'Alterar senha' }).textContent).toBe('Alterar');
   expect(within(section()).queryByRole('button', { name: 'Editar' })).toBeNull();
 });
 
 test('a sent e-mail change closes the form and shows the notice once', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
-  const { user } = renderSection();
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[0]);
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar e-mail' }));
   expect(screen.getByText('Alterando e-mail')).toBeTruthy();
   expect(screen.getByText('Hoje: helena.duarte@exemplo.com')).toBeTruthy();
   expect(
@@ -117,14 +94,18 @@ test('a sent e-mail change closes the form and shows the notice once', async () 
 
 test('the notice is the same whatever the action answered for the address', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
-  const first = renderSection();
+  const first = renderPage();
   await sendEmailChange(first.user);
   await screen.findByText(NOTICE);
   const freeAddress = markup();
   first.unmount();
 
-  requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
-  const second = renderSection();
+  // Whatever else the answer carried (here, an address), the screen reads none of it.
+  requestEmailChangeAction.mockResolvedValue({
+    ok: true,
+    data: { pendingEmail: 'helena@duarte.com.br' } as unknown as null,
+  });
+  const second = renderPage();
   await sendEmailChange(second.user);
   await screen.findByText(NOTICE);
   expect(markup()).toBe(freeAddress);
@@ -132,17 +113,17 @@ test('the notice is the same whatever the action answered for the address', asyn
 
 test('the notice disappears when the section is opened again', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
-  const { user } = renderSection();
+  const { user } = renderPage();
   await sendEmailChange(user);
   await screen.findByText(NOTICE);
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[1]);
+  await user.click(within(section()).getByRole('button', { name: 'Alterar senha' }));
   await user.click(screen.getByRole('button', { name: 'Cancelar' }));
   expect(screen.queryByText(NOTICE)).toBeNull();
 });
 
 test('INVALID_CURRENT_PASSWORD shows under Senha atual', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: false, errors: ['INVALID_CURRENT_PASSWORD'] });
-  const { user } = renderSection();
+  const { user } = renderPage();
   await sendEmailChange(user);
   expect(await screen.findByText('A senha atual não confere.')).toBeTruthy();
   expect(screen.getByRole('textbox', { name: 'E-mail novo' })).toBeTruthy();
@@ -151,14 +132,14 @@ test('INVALID_CURRENT_PASSWORD shows under Senha atual', async () => {
 
 test('EMAIL_UNCHANGED shows under E-mail novo', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: false, errors: ['EMAIL_UNCHANGED'] });
-  const { user } = renderSection();
+  const { user } = renderPage();
   await sendEmailChange(user);
   expect(await screen.findByText('Esse já é o e-mail da sua conta.')).toBeTruthy();
 });
 
 test('MAIL_DELIVERY_FAILED goes to a toast and keeps the form open', async () => {
   requestEmailChangeAction.mockResolvedValue({ ok: false, errors: ['MAIL_DELIVERY_FAILED'] });
-  const { user } = renderSection();
+  const { user } = renderPage();
   await sendEmailChange(user);
   await screen.findByRole('textbox', { name: 'E-mail novo' });
   expect(toast.error).toHaveBeenCalledWith('Não conseguimos enviar o e-mail agora. Tente de novo em instantes.');
@@ -166,8 +147,8 @@ test('MAIL_DELIVERY_FAILED goes to a toast and keeps the form open', async () =>
 });
 
 test('the new-password checklist updates while typing', async () => {
-  const { user } = renderSection();
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[1]);
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar senha' }));
   expect(screen.getByText('Alterando senha')).toBeTruthy();
   const checklist = () => screen.getAllByRole('listitem');
   const before = checklist().filter((item) => item.textContent?.includes(': atendido')).length;
@@ -181,8 +162,8 @@ test('a saved password updates the date and toasts', async () => {
     ok: true,
     data: { ...withChangedPassword, passwordChangedAt: '2026-12-05T15:00:00.000Z' },
   });
-  const { user } = renderSection();
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[1]);
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar senha' }));
   await user.type(screen.getByLabelText('Senha atual'), 'estante20');
   await user.type(screen.getByLabelText('Senha nova'), 'Estante2026!x');
   await user.click(screen.getByRole('button', { name: 'Salvar' }));
@@ -194,10 +175,36 @@ test('a saved password updates the date and toasts', async () => {
 
 test('PASSWORD_UNCHANGED shows under Senha nova', async () => {
   changePasswordAction.mockResolvedValue({ ok: false, errors: ['PASSWORD_UNCHANGED'] });
-  const { user } = renderSection();
-  await user.click(within(section()).getAllByRole('button', { name: 'Alterar' })[1]);
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar senha' }));
   await user.type(screen.getByLabelText('Senha atual'), 'Estante2026!x');
   await user.type(screen.getByLabelText('Senha nova'), 'Estante2026!x');
   await user.click(screen.getByRole('button', { name: 'Salvar' }));
   expect(await screen.findByText('A senha nova é igual à atual.')).toBeTruthy();
+});
+
+test('the notice is gone after the page was hidden and shown again', async () => {
+  requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
+  const { user, page: showPage } = renderPage();
+  await sendEmailChange(user);
+  await screen.findByText(NOTICE);
+  showPage('hidden');
+  showPage('visible');
+  expect(screen.queryByText(NOTICE)).toBeNull();
+});
+
+test('a dirty e-mail form asked to switch: Salvar sends it, opens the other section and toasts the notice text', async () => {
+  requestEmailChangeAction.mockResolvedValue({ ok: true, data: null });
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar e-mail' }));
+  await user.type(screen.getByRole('textbox', { name: 'E-mail novo' }), 'helena@duarte.com.br');
+  await user.type(screen.getByLabelText('Senha atual'), 'estante20');
+  await user.click(editIn('Sobre você'));
+  expect(within(section()).getByText('Salvar o que mudou em “Conta e segurança”?')).toBeTruthy();
+
+  await user.click(within(section()).getByRole('button', { name: 'Salvar' }));
+  expect(await screen.findByRole('textbox', { name: 'Nome de exibição' })).toBeTruthy();
+  expect(requestEmailChangeAction).toHaveBeenCalledTimes(1);
+  expect(toast.success).toHaveBeenCalledWith(NOTICE);
+  expect(screen.queryByText(NOTICE)).toBeNull();
 });
