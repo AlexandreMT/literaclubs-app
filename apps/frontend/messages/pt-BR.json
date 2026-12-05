@@ -720,5 +720,15 @@
     "URL_INVALID": "URL inválida.",
     "USER_ROLE_LOCKED": "Este é o papel base de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
     "WEAK_PASSWORD": "A senha é muito fraca."
+  },
+  "siteFooter": {
+    "brand": "LiteraClubs",
+    "disclaimer": "Trocas e vendas são acordos diretos entre pessoas usuárias. O LiteraClubs não é parte da negociação e não se responsabiliza por pagamentos, envios ou estado dos exemplares.",
+    "legalLabel": "Documentos legais",
+    "links": {
+      "terms": "Termos de uso",
+      "privacy": "Privacidade e LGPD",
+      "marketplaceRules": "Regras de trocas e vendas"
+    }
   }
 }
