@@ -16,7 +16,7 @@ export class InMemoryPasswordRepository implements PasswordRepository, Snapshott
   async findCurrentByUserId(userId: string): Promise<Result<Password | null>> {
     const owned = [...this.items.values()].filter((password) => password.userId === userId);
     const current = owned.reduce<Password | null>(
-      (latest, password) => (!latest || password.createdAt > latest.createdAt ? password : latest),
+      (latest, password) => (!latest || password.createdAt >= latest.createdAt ? password : latest),
       null,
     );
     return Result.ok(current);

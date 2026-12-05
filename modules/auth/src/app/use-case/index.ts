@@ -1,3 +1,4 @@
+export * from './change-password.use-case';
 export * from './create-user.use-case';
 export * from './sign-in.use-case';
 export * from './update-profile.use-case';

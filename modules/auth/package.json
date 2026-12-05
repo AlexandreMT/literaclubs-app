@@ -17,6 +17,7 @@
     "test:watch": "jest --watchAll"
   },
   "dependencies": {
+    "@literaclubs/notification": "*",
     "@literaclubs/shared": "*"
   },
   "devDependencies": {

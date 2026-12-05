@@ -22,6 +22,10 @@ export class InMemoryUserRepository implements UserRepository, Snapshottable {
     return Result.ok(found ?? null);
   }
 
+  async findById(id: string): Promise<Result<User | null>> {
+    return Result.ok(this.items.get(id) ?? null);
+  }
+
   snapshot(): () => void {
     const saved = new Map(this.items);
     return () => {
