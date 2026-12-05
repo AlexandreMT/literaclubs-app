@@ -142,6 +142,13 @@ O próprio design system em código, o guia em [`style-guide/`](style-guide/inde
 - 2026-12-02 — Foto do hero: escolhida quando a home ganhar mockup; até lá não há hero.
 - 2026-12-02 — A receita é verificada por `scripts/check-design-recipe.mjs`, ligado ao `npm run lint`; a única isenção é o comentário `design-recipe-allow: <motivo>`.
 - 2026-12-04 — Switch (`ui/switch.tsx`, Radix): o desenho do `.sw` do mockup de papéis — trilho `rounded-full` 36×20px em `input` (desligado) ou `primary` (ligado), bolinha creme (`card`) de 16px que desliza 16px com a sombra pequena de tinta do mockup (`shadow-xs shadow-ink/30`, isenta na checagem da receita), foco, desabilitado e cursor da receita. O contraste do desligado (1,3:1, ver Lacunas no guia) segue como no mockup.
+- 2026-12-05 — PersonAvatar (`modules/access/components/person-avatar.component.tsx`, o `.av` do mockup de papéis): iniciais (primeiro e último nome) num círculo `rounded-full` em Fraunces semibold; tom `default` (`secondary`) ou `wine` (a pessoa logada); tamanhos 32px (`text-xs`) e 40px (`lg`, a conta encontrada no diálogo de atribuir). Decorativo (`aria-hidden`): o nome sempre fica ao lado.
+- 2026-12-05 — Chip de papel (lista da equipe): `rounded-sm bg-secondary text-secondary-foreground text-xs`, com "×" (`aria-label` "Remover {papel} de {nome}") para remover, ou cadeado com a nota da trava quando o papel não pode sair; data e autoria embaixo em `text-xs muted`.
+- 2026-12-05 — RolePicker (`role-picker.component.tsx`): lista com borda `rounded-sm`, uma linha por papel separada por `border-t`; checkbox, nome em `text-sm` e o resumo ("6 permissões, 3 com dados pessoais") em `text-xs muted`; a linha inteira é o rótulo clicável.
+- 2026-12-05 — Checkbox (`ui/checkbox.tsx`) ganha `tone`: `primary` (padrão), `wine` ou `destructive`, seguindo a caixa em volta (`ack--wine` e `ack` do mockup).
+- 2026-12-05 — ConfirmationCheck (`confirmation-check.component.tsx`, o `ack` do mockup): caixa `rounded-sm` com borda `wine/35` e fundo `wine/5` para confirmar um ganho sensível, ou `destructive/40` e `destructive/5` para uma remoção; o checkbox usa o mesmo `tone`.
+- 2026-12-05 — Dialog (`ui/dialog.tsx`) ganha `placement`: `center` (padrão) ou `top`, a 3rem do topo como o `.dlg-stage__veil` do mockup, com rolagem interna; `top` para diálogos que crescem conforme a pessoa responde (atribuir papel), para crescerem para baixo em vez de pular.
+- 2026-12-05 — AdminShell sem `sidebar`: não desenha barra lateral nem o botão de alternar; a marca (`brand`: logo com o selo "Painel") vai para o topo. Usado pelo painel quando a pessoa ainda não tem nenhum item no menu.
 
 ## Perguntas em aberto
 
