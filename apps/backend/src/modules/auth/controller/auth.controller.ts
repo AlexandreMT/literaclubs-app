@@ -4,6 +4,7 @@ import {
   Body,
   ConflictException,
   Controller,
+  Headers,
   HttpCode,
   InternalServerErrorException,
   Logger,
@@ -13,6 +14,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiInternalServerErrorResponse,
@@ -22,21 +24,33 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  ConfirmEmailChange,
+  ConfirmEmailChangeErrors,
   CreateUser,
   CreateUserErrors,
   SignIn,
   SignInErrors,
+  UserErrors,
 } from '@literaclubs/auth';
+import type { AuthenticatedUser } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
-import { Public } from '../../../shared/decorators';
-import { ApiErrorResponse } from '../../../shared/errors';
+import { CurrentUser, Public } from '../../../shared/decorators';
+import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { JwtPayload } from '../../../shared/types/jwt-payload.type';
+import { AccountDirectoryPrisma } from '../provider/account-directory.prisma';
 import { BcryptPasswordCrypto } from '../provider/bcrypt-password-crypto.provider';
+import { CryptoSecureToken } from '../provider/crypto-secure-token.provider';
+import { EmailChangePrisma } from '../provider/email-change.prisma';
 import { PasswordPrisma } from '../provider/password.prisma';
 import { ProfilePrisma } from '../provider/profile.prisma';
 import { UserPrisma } from '../provider/user.prisma';
-import { SignInBody, SignUpBody } from './auth.request';
-import { SignInResponse, UserResponse } from './auth.response';
+import { ConfirmEmailChangeBody, SignInBody, SignUpBody } from './auth.request';
+import {
+  ConfirmEmailChangeResponse,
+  SessionTokenResponse,
+  SignInResponse,
+  UserResponse,
+} from './auth.response';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -50,6 +64,9 @@ export class AuthController {
     private readonly passwordCrypto: BcryptPasswordCrypto,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly emailChangePrisma: EmailChangePrisma,
+    private readonly secureToken: CryptoSecureToken,
+    private readonly accountDirectory: AccountDirectoryPrisma,
   ) {}
 
   @Public()
@@ -144,5 +161,104 @@ export class AuthController {
       email: user.email,
     } satisfies JwtPayload;
     return { accessToken: this.jwtService.sign(payload), user };
+  }
+
+  @Public()
+  @Post('email-change/confirm')
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Confirm an e-mail change with the token from the link sent by e-mail',
+  })
+  @ApiOkResponse({ type: ConfirmEmailChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'EMAIL_CHANGE_LINK_INVALID: the link is unknown, expired, already used or replaced',
+  })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description: 'EMAIL_ALREADY_IN_USE: the address was taken meanwhile',
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponse,
+    description: 'Unexpected error',
+  })
+  async confirmEmailChange(
+    @Body() body: ConfirmEmailChangeBody,
+  ): Promise<ConfirmEmailChangeResponse> {
+    const result = await new ConfirmEmailChange(
+      this.userPrisma,
+      this.emailChangePrisma,
+      this.secureToken,
+      this.prisma,
+    ).execute({ token: body?.token });
+    if (result.isFailure) {
+      const errors = result.errors ?? [];
+      if (errors.includes(ConfirmEmailChangeErrors.EMAIL_ALREADY_IN_USE)) {
+        throw new ConflictException(
+          ConfirmEmailChangeErrors.EMAIL_ALREADY_IN_USE,
+        );
+      }
+      if (errors.includes(ConfirmEmailChangeErrors.EMAIL_CHANGE_LINK_INVALID)) {
+        throw new BadRequestException(
+          ConfirmEmailChangeErrors.EMAIL_CHANGE_LINK_INVALID,
+        );
+      }
+      throw unexpectedError(
+        this.logger,
+        'Could not confirm the e-mail change',
+        errors,
+      );
+    }
+    return { userId: result.instance.userId };
+  }
+
+  @Post('token')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Exchange the current access token for one with the current name and e-mail and the same expiry',
+  })
+  @ApiOkResponse({ type: SessionTokenResponse })
+  @ApiUnauthorizedResponse({
+    type: ApiErrorResponse,
+    description:
+      'Missing, invalid or expired token, or ACCOUNT_NOT_FOUND for a missing or deleted account',
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponse,
+    description: 'Unexpected error',
+  })
+  async refreshToken(
+    @CurrentUser() user: AuthenticatedUser,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<SessionTokenResponse> {
+    const decoded = this.jwtService.decode<{ exp?: number } | null>(
+      (authorization ?? '').replace(/^Bearer\s+/i, ''),
+    );
+    // Saving never extends the session: the new token expires when the old one does.
+    const expiresIn =
+      typeof decoded?.exp === 'number'
+        ? decoded.exp - Math.floor(Date.now() / 1000)
+        : 0;
+    if (expiresIn <= 0) throw new UnauthorizedException();
+    const found = await this.accountDirectory.findByIds([user.id]);
+    if (found.isFailure) {
+      throw unexpectedError(
+        this.logger,
+        'Could not read the account',
+        found.errors ?? [],
+      );
+    }
+    const account = found.instance[0];
+    if (!account) throw new UnauthorizedException(UserErrors.ACCOUNT_NOT_FOUND);
+    const payload = {
+      sub: account.id,
+      name: account.name,
+      email: account.email,
+    } satisfies JwtPayload;
+    return { accessToken: this.jwtService.sign(payload, { expiresIn }) };
   }
 }
