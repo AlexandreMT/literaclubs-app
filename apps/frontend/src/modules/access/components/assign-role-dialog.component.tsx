@@ -88,6 +88,10 @@ export function AssignRoleDialog({ roles }: { roles: readonly RoleDetailDTO[] })
     setAssignErrors([]);
   };
 
+  // ACCOUNT_NOT_FOUND also answers a look-up by id; on the e-mail field it gets the field's own words.
+  const lookupErrorOf = (errors: string[]) =>
+    errors.includes('ACCOUNT_NOT_FOUND') ? t('notFound') : getErrorMessage({ errors });
+
   const onLookUp = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void lookUp();
@@ -145,7 +149,7 @@ export function AssignRoleDialog({ roles }: { roles: readonly RoleDetailDTO[] })
             labelVariant="overline"
             label={t('email')}
             hint={lookup.status === 'loading' ? t('looking') : t('emailHint')}
-            error={lookup.status === 'error' ? getErrorMessage({ errors: lookup.errors }) : undefined}
+            error={lookup.status === 'error' ? lookupErrorOf(lookup.errors) : undefined}
           >
             {(control) => (
               <Input

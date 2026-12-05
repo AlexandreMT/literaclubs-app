@@ -5,7 +5,6 @@ import {
   confirmationPartiesOf,
   conflictChangesOf,
   initialsOf,
-  lowerFirst,
   remainingHoldersOf,
   summarizePreview,
 } from '../../data/role-review.util';
@@ -122,13 +121,6 @@ test('C3: four changes, plain apply, needs confirmation for personal data', () =
 
 test('C4: a sensitive removal turns the button into "apply and remove"', () =>
   expect(summarizePreview(c4Preview).applyKind).toBe('applyAndRemove'));
-
-test('lowerFirst follows the locale', () => expect(lowerFirst('Banir contas', 'pt-BR')).toBe('banir contas'));
-
-test('lowerFirst keeps an empty text and the rest of the text as it is', () => {
-  expect(lowerFirst('', 'pt-BR')).toBe('');
-  expect(lowerFirst('Ver dados de IA', 'pt-BR')).toBe('ver dados de IA');
-});
 
 test('initialsOf takes the first and the last name', () => {
   expect(initialsOf('Joana Bastos', 'pt-BR')).toBe('JB');

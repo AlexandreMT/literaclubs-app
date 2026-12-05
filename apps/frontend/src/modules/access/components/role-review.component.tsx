@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ChevronRight } from 'lucide-react';
 import { ACCESS_CHANGE_REASON_MAX_LENGTH } from '@literaclubs/access';
@@ -17,7 +17,7 @@ import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { reviseRoleAction } from '../data/access.actions';
 import { countChanges, rebaseDraft } from '../data/role-draft.util';
-import { confirmationPartiesOf, lowerFirst, remainingHoldersOf, summarizePreview } from '../data/role-review.util';
+import { confirmationPartiesOf, remainingHoldersOf, summarizePreview } from '../data/role-review.util';
 import { conflictOf, useRolePreview } from '../data/use-role-preview';
 import { ConfirmationCheck } from './confirmation-check.component';
 import { PermissionFlagTag } from './permission-flag-tag.component';
@@ -442,9 +442,8 @@ function PeopleList({ preview }: { preview: RoleChangePreviewDTO }) {
 function PersonEffect({ person, preview }: { person: PersonEffectDTO; preview: RoleChangePreviewDTO }) {
   const t = useTranslations('access');
   const format = useFormatter();
-  const locale = useLocale();
   const listOf = (permissions: PlatformPermission[]) =>
-    format.list(permissions.map((permission) => lowerFirst(permissionName(t, permission), locale)));
+    format.list(permissions.map((permission) => `“${permissionName(t, permission)}”`));
 
   if (person.gains.length > 0 || person.losses.length > 0) {
     const shape =

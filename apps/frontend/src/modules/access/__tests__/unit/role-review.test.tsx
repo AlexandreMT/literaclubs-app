@@ -262,7 +262,7 @@ test('C3: what changes, for whom, the confirmation and the reason', async () => 
   const joana = screen.getByText('Joana Bastos').closest('li') as HTMLElement;
   expect(within(joana).getByText('JB')).toBeTruthy();
   expect(joana.textContent).toContain(
-    'Ganha banir contas, ver dados pessoais e ver métricas da plataforma. Perde gerenciar links verificados.',
+    'Ganha “Banir contas”, “Ver dados pessoais” e “Ver métricas da plataforma”. Perde “Gerenciar links verificados”.',
   );
   expect(screen.getByText('Nada muda: já tem tudo isso pelo papel Operações.')).toBeTruthy();
   expect(screen.getByText('5 pessoas têm o papel Moderação')).toBeTruthy();
@@ -326,7 +326,7 @@ test('C4: a sensitive removal asks for the confirmation and applies with "Aplica
   expect(screen.getByText(/1 permissão sai/).closest('p')?.textContent).toBe(
     '1 permissão sai. 2 pessoas perdem o acesso.',
   );
-  expect(screen.getByText('Depois disso, só Super admin (2 pessoas) têm “Atender pedidos de dados”.')).toBeTruthy();
+  expect(screen.getByText('Depois disso, “Atender pedidos de dados” fica só com Super admin: 2 pessoas.')).toBeTruthy();
   expect(screen.getByText('Nada muda: continua pelo papel Super admin.')).toBeTruthy();
 
   expect(apply.hasAttribute('disabled')).toBe(true);
@@ -455,6 +455,6 @@ test('a permission key this build does not know is shown by its key, without bre
   expect(await screen.findByRole('button', { name: 'Aplicar 4 mudanças' })).toBeTruthy();
   expect(within(screen.getByRole('table')).getByText('reports.export')).toBeTruthy();
   expect((screen.getByText('Joana Bastos').closest('li') as HTMLElement).textContent).toContain(
-    'Ganha reports.export.',
+    'Ganha “reports.export”.',
   );
 });

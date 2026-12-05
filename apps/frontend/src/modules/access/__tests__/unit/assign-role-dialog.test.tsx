@@ -119,7 +119,7 @@ test('a person who already has a role: it is not offered again and the effect co
   ).toBeTruthy();
 });
 
-test('an e-mail without an account shows the translated code on the field', async () => {
+test('an e-mail without an account says so on the field, in the words of the e-mail look-up', async () => {
   lookUpAccountAction.mockResolvedValue({ ok: false, errors: ['ACCOUNT_NOT_FOUND'], details: [] });
   render(
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
@@ -129,7 +129,7 @@ test('an e-mail without an account shows the translated code on the field', asyn
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Atribuir papel' }));
   await user.type(screen.getByLabelText('E-mail da conta'), 'ninguem@exemplo.com{Enter}');
-  expect(await screen.findByText(ptBR.errors.ACCOUNT_NOT_FOUND)).toBeTruthy();
+  expect(await screen.findByText('Nenhuma conta com este e-mail.')).toBeTruthy();
   expect(within(dialog()).queryAllByRole('checkbox')).toHaveLength(0);
 });
 

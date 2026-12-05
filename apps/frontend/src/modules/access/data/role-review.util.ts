@@ -18,12 +18,6 @@ export function summarizePreview(preview: RoleChangePreviewDTO): PreviewSummary 
   };
 }
 
-/** A permission name inside a sentence: "Banir contas" → "banir contas". */
-export function lowerFirst(text: string, locale: string): string {
-  const [first = '', ...rest] = text;
-  return first.toLocaleLowerCase(locale) + rest.join('');
-}
-
 /** The avatar letters: first and last name ("Maria da Silva Couto" → "MC"). */
 export function initialsOf(name: string, locale: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

@@ -270,6 +270,31 @@ test('C6: deleting a team role shows who loses it and sends the confirmation', a
   expect(push).toHaveBeenCalledWith('/admin/roles');
 });
 
+test('C6: the delete dialog names who loses a sensitive permission, with the verb agreeing', async () => {
+  previewRoleChangeAction.mockResolvedValue({
+    ok: true,
+    data: {
+      ...c2Preview,
+      role: { ref: curation.ref, id: curation.id, key: null, name: curation.name },
+      added: [],
+      removed: ['account.view_personal'],
+      permissionCounts: [],
+      people: [
+        person('Luiza Almeida', 2, { losses: ['account.view_personal'] }),
+        person('Caio Nishimura', 3, { coveredBy: [{ ref: 'ops_admin', id: 'r-ops', key: 'ops_admin', name: 'Operações' }] }),
+      ],
+      peopleTotal: 2,
+      peopleChanging: 1,
+      confirmation: { required: true, gained: [], lost: ['account.view_personal'] },
+    },
+  });
+  const user = renderDraft(curation);
+
+  await user.click(screen.getByRole('button', { name: /Apagar papel/ }));
+  const dialog = screen.getByRole('alertdialog', { name: 'Apagar Curadoria de catálogo?' });
+  expect(await within(dialog).findByText('Luiza Almeida deixa de ter “Ver dados pessoais”.')).toBeTruthy();
+});
+
 test('"Sair e descartar" leaves and drops the draft, so coming back starts from the stored role', async () => {
   previewRoleChangeAction.mockResolvedValue({ ok: true, data: c2Preview });
   const user = renderDraft(moderator);

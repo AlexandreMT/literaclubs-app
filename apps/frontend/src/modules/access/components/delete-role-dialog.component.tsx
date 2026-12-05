@@ -123,9 +123,9 @@ function DeleteEffect({ effect }: { effect: Effect }) {
   const { people, confirmation } = effect.preview;
   const names = format.list(people.map((person) => person.account.name));
   const stopsPanel = people.filter((person) => person.opensPanelBefore && !person.opensPanelAfter);
-  const lost = confirmation.lost
-    .filter(isPlatformPermission)
-    .map((permission) => `“${t(`permissions.${permission}.name`)}”`);
+  const lostKeys = confirmation.lost.filter(isPlatformPermission);
+  const lost = lostKeys.map((permission) => `“${t(`permissions.${permission}.name`)}”`);
+  const losers = people.filter((person) => person.losses.some((permission) => lostKeys.includes(permission)));
 
   return (
     <DialogDescription asChild>
@@ -139,8 +139,14 @@ function DeleteEffect({ effect }: { effect: Effect }) {
               })
             : null}
         </p>
-        {people.length > 0 && lost.length > 0 ? (
-          <p>{t('deleteRole.sensitive', { permissions: format.list(lost) })}</p>
+        {losers.length > 0 && lost.length > 0 ? (
+          <p>
+            {t('deleteRole.sensitive', {
+              count: losers.length,
+              names: format.list(losers.map((person) => person.account.name)),
+              permissions: format.list(lost),
+            })}
+          </p>
         ) : null}
         <p>{t('deleteRole.irreversible')}</p>
       </div>

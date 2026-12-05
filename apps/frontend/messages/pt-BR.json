@@ -435,7 +435,7 @@
       }
     },
     "effect": {
-      "added": "{count, plural, =0 {Ninguém passa a ter “{permission}” agora.} =1 {<b>+1 pessoa</b> passa a ter “{permission}”.} other {<b>+# pessoas</b> passam a ter “{permission}”.}}",
+      "added": "{count, plural, =0 {Ninguém passa a ter “{permission}”.} =1 {<b>+1 pessoa</b> passa a ter “{permission}”.} other {<b>+# pessoas</b> passam a ter “{permission}”.}}",
       "removed": "{count, plural, =0 {Ninguém deixa de ter “{permission}”.} =1 {<b>−1 pessoa</b> deixa de ter “{permission}”.} other {<b>−# pessoas</b> deixam de ter “{permission}”.}}",
       "alreadyHad": "{count, plural, =1 {{names} já tinha, por {roles}.} other {{names} já tinham, por {roles}.}}",
       "keeps": "{count, plural, =1 {{names} continua, por {roles}.} other {{names} continuam, por {roles}.}}",
@@ -456,7 +456,7 @@
       "loading": "Calculando quem perde o papel…",
       "people": "{count, plural, =0 {Ninguém tem este papel.} =1 {1 pessoa perde o papel: {names}.} other {# pessoas perdem o papel: {names}.}}",
       "stopsPanel": "{count, plural, =1 {{names} deixa de abrir o painel.} other {{names} deixam de abrir o painel.}}",
-      "sensitive": "Com isso, deixam de ter {permissions}.",
+      "sensitive": "{count, plural, =1 {{names} deixa de ter {permissions}.} other {{names} deixam de ter {permissions}.}}",
       "irreversible": "Não dá para desfazer; o histórico fica no registro de auditoria.",
       "cancel": "Cancelar",
       "submit": "Apagar papel",
@@ -474,7 +474,7 @@
         "people": "{count, plural, =0 {Ninguém muda de acesso.} =1 {1 pessoa muda de acesso.} other {# pessoas mudam de acesso.}}",
         "peopleLose": "{count, plural, =0 {Ninguém perde o acesso.} =1 {1 pessoa perde o acesso.} other {# pessoas perdem o acesso.}}"
       },
-      "remaining": "{count, plural, =1 {Depois disso, só {roles} (1 pessoa) tem “{permission}”.} other {Depois disso, só {roles} (# pessoas) têm “{permission}”.}}",
+      "remaining": "Depois disso, “{permission}” fica só com {roles}: {count, plural, =1 {1 pessoa} other {# pessoas}}.",
       "nothingSaved": "Nada foi gravado ainda. Ao aplicar, vale na hora.",
       "loading": "Calculando o efeito das mudanças…",
       "changes": {
@@ -551,6 +551,7 @@
       "emailPlaceholder": "nome@exemplo.com",
       "emailHint": "Aperte Enter para buscar a conta.",
       "looking": "Buscando a conta…",
+      "notFound": "Nenhuma conta com este e-mail.",
       "since": "Conta desde {date}",
       "onlyBase": "hoje só {role}",
       "holds": "hoje com {roles}",
@@ -620,7 +621,7 @@
     },
     "empty": {
       "title": "Nada para você aqui ainda",
-      "description": "As áreas do painel que usam as suas permissões ainda estão sendo construídas. Elas aparecem aqui assim que ficarem prontas."
+      "description": "As áreas que usam as suas permissões ainda não estão prontas. Elas aparecem aqui assim que estiverem."
     }
   },
   "notFound": {
@@ -636,15 +637,15 @@
   },
   "errors": {
     "ACCESS_CHANGE_ACTION_INVALID": "Esta mudança de acesso não é reconhecida.",
-    "ACCESS_CHANGE_REASON_TOO_LONG": "O motivo está muito longo.",
-    "ACCOUNT_NOT_FOUND": "Nenhuma conta com este e-mail.",
+    "ACCESS_CHANGE_REASON_TOO_LONG": "O motivo passou de 500 caracteres.",
+    "ACCOUNT_NOT_FOUND": "Não encontramos esta conta.",
     "ALIAS_INVALID": "Alias inválido.",
     "ASSIGNMENT_NOT_FOUND": "Esta pessoa já não tem este papel.",
-    "CANNOT_REMOVE_OWN_SUPER_ADMIN": "Você não pode remover o próprio Super admin. Outra pessoa com Super admin pode.",
-    "CLUB_MODERATOR_DEFAULT_INVALID": "Os padrões da moderação de clubes não estão no formato esperado.",
-    "CONFIRMATION_REQUIRED": "Esta mudança mexe com permissão sensível ou crítica. Marque a confirmação para continuar.",
+    "CANNOT_REMOVE_OWN_SUPER_ADMIN": "Não dá para tirar este papel da sua própria conta. Outra pessoa com o mesmo papel pode.",
+    "CLUB_MODERATOR_DEFAULT_INVALID": "Não deu para salvar o padrão da moderação. Recarregue a página e tente de novo.",
+    "CONFIRMATION_REQUIRED": "Esta mudança envolve uma permissão sensível ou crítica. Marque a confirmação para continuar.",
     "CRITICAL_PERMISSION_LOCKED": "Esta permissão crítica está sempre ativa neste papel.",
-    "CRITICAL_PERMISSION_SUPER_ADMIN_ONLY": "Permissão crítica só pode ficar no Super admin.",
+    "CRITICAL_PERMISSION_SUPER_ADMIN_ONLY": "Esta permissão controla esta área e só pode ficar no papel de acesso total do sistema.",
     "DAY_OF_MONTH_OUT_OF_RANGE": "O dia está fora do intervalo do mês.",
     "DB_ERROR": "Ocorreu um erro ao acessar o banco de dados.",
     "DEFAULT_API_ERROR": "Ocorreu um erro inesperado na comunicação com o servidor.",
@@ -673,7 +674,7 @@
     "INVALID_POSITIVE_INTEGER": "O valor deve ser um número inteiro positivo.",
     "INVALID_URL": "URL inválida.",
     "INVALID_VALUE": "Valor inválido.",
-    "LAST_SUPER_ADMIN": "Única pessoa com Super admin. Sem ela, ninguém abre esta área. Atribua Super admin a outra pessoa antes.",
+    "LAST_SUPER_ADMIN": "Só uma pessoa tem este papel. Sem ele, ninguém abre esta área. Atribua o papel a outra pessoa antes.",
     "MAX_ITEMS": "Máximo de {max} itens.",
     "MIN_ITEMS": "Mínimo de {min} itens.",
     "MUST_HAVE_FIRST_AND_LAST_NAME": "Informe nome e sobrenome.",
@@ -687,7 +688,7 @@
     "PASSWORD_INVALID_FORMAT": "Formato de senha inválido.",
     "PASSWORD_WEAK": "A senha é muito fraca.",
     "PERMISSION_NOT_DELEGABLE": "Esta permissão é só da pessoa dona do clube e não vai para a moderação.",
-    "PERMISSION_UNKNOWN": "Permissão desconhecida.",
+    "PERMISSION_UNKNOWN": "Esta permissão não existe mais. Recarregue a página.",
     "PERSON_NAME_SURNAME_MISSING": "Informe nome e sobrenome.",
     "REQUIRED_FIELD": "Campo de preenchimento obrigatório.",
     "RESULT_EXPRESSION_FALSE": "A expressão deveria ser falsa.",
@@ -703,9 +704,9 @@
     "ROLE_DESCRIPTION_TOO_SHORT": "A descrição do papel está muito curta.",
     "ROLE_NAME_TOO_LONG": "O nome do papel está muito longo.",
     "ROLE_NAME_TOO_SHORT": "O nome do papel está muito curto.",
-    "ROLE_NOT_FOUND": "Este papel não existe mais.",
+    "ROLE_NOT_FOUND": "Não encontramos este papel. Ele pode ter sido apagado.",
     "ROLE_VERSION_CONFLICT": "Outra pessoa alterou este papel enquanto você editava.",
-    "ROLE_VERSION_INVALID": "A versão do papel não é válida.",
+    "ROLE_VERSION_INVALID": "Não deu para conferir a versão do papel. Recarregue a página e tente de novo.",
     "SHELL_CONTEXT_PROVIDER_REQUIRED": "useShellContext deve ser usado dentro de ShellProvider.",
     "SHORT_DESCRIPTION_TOO_LONG": "A descrição curta está muito longa.",
     "SHORT_DESCRIPTION_TOO_SHORT": "A descrição curta está muito curta.",
@@ -716,7 +717,7 @@
     "TEXT_TOO_SHORT": "O texto está muito curto.",
     "UNKNOWN_ERROR_CODE": "Erro desconhecido: {code}",
     "URL_INVALID": "URL inválida.",
-    "USER_ROLE_LOCKED": "O papel Pessoa usuária é de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
+    "USER_ROLE_LOCKED": "Este é o papel base de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
     "WEAK_PASSWORD": "A senha é muito fraca."
   }
 }
