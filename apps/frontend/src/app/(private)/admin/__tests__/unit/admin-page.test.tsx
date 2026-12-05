@@ -33,24 +33,24 @@ beforeEach(() => {
   redirect.mockClear();
 });
 
-test.each<[PlatformPermission[]]>([
-  [['metrics.view']],
-  [['metrics.view', 'roles.manage']],
-])('/admin renders the Dashboard view when the person holds metrics.view (%j)', async (permissions) => {
-  myAccess.mockResolvedValue(permissions);
-  render(
-    <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
-      {await AdminPage()}
-    </NextIntlClientProvider>,
-  );
+test.each<[PlatformPermission[]]>([[['metrics.view']], [['metrics.view', 'roles.manage']]])(
+  '/admin renders the Dashboard view when the person holds metrics.view (%j)',
+  async (permissions) => {
+    myAccess.mockResolvedValue(permissions);
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        {await AdminPage()}
+      </NextIntlClientProvider>,
+    );
 
-  expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy();
-  expect(screen.getByText('Visão geral da aplicação.')).toBeTruthy();
-  expect(screen.getByText('Métrica A')).toBeTruthy();
-  expect(screen.getByText('Métrica B')).toBeTruthy();
-  expect(screen.getByText('Métrica C')).toBeTruthy();
-  expect(redirect).not.toHaveBeenCalled();
-});
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeTruthy();
+    expect(screen.getByText('Visão geral da aplicação.')).toBeTruthy();
+    expect(screen.getByText('Métrica A')).toBeTruthy();
+    expect(screen.getByText('Métrica B')).toBeTruthy();
+    expect(screen.getByText('Métrica C')).toBeTruthy();
+    expect(redirect).not.toHaveBeenCalled();
+  },
+);
 
 test('/admin redirects to /admin/roles when the person holds roles.manage without metrics.view', async () => {
   myAccess.mockResolvedValue(['roles.manage']);
