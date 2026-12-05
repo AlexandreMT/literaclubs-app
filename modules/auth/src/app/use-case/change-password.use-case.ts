@@ -1,6 +1,7 @@
 import { MailSenderProvider } from '@literaclubs/notification';
 import { Id, Result, StrongPassword, UseCase } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
+import { VerifyCurrentPassword } from './verify-current-password.use-case';
 import { ProfileRepository } from '../../profile';
 import { User, UserErrors, UserRepository } from '../../user';
 
@@ -32,13 +33,14 @@ export class ChangePassword implements UseCase<ChangePasswordInput, ChangePasswo
   async execute(input: ChangePasswordInput): Promise<Result<ChangePasswordOutput>> {
     const user = await this.loadUser(input.userId);
     if (user.isFailure) return Result.fail(user.errors!);
-    const current = await this.loadCurrentPassword(user.instance.id);
-    if (current.isFailure) return Result.fail(current.errors!);
-    const verified = await this.verifyCurrentPassword(input.currentPassword, current.instance.value);
+    const verified = await new VerifyCurrentPassword(this.passwordRepository, this.passwordCrypto).execute({
+      userId: user.instance.id,
+      candidate: input.currentPassword,
+    });
     if (verified.isFailure) return Result.fail(verified.errors!);
     const strong = this.validateNewPassword(input.newPassword);
     if (strong.isFailure) return Result.fail(strong.errors!);
-    const changed = await this.ensureChanged(strong.instance.value, current.instance.value);
+    const changed = await this.ensureChanged(strong.instance.value, verified.instance);
     if (changed.isFailure) return Result.fail(changed.errors!);
     const hash = await this.passwordCrypto.hash(strong.instance.value);
     if (hash.isFailure) return Result.fail(hash.errors!);
@@ -54,23 +56,6 @@ export class ChangePassword implements UseCase<ChangePasswordInput, ChangePasswo
     if (found.isFailure) return Result.fail(found.errors!);
     if (!found.instance) return Result.fail(ChangePasswordErrors.ACCOUNT_NOT_FOUND);
     return Result.ok(found.instance);
-  }
-
-  private async loadCurrentPassword(userId: string): Promise<Result<Password>> {
-    const found = await this.passwordRepository.findCurrentByUserId(userId);
-    if (found.isFailure) return Result.fail(found.errors!);
-    if (!found.instance) return Result.fail(ChangePasswordErrors.ACCOUNT_NOT_FOUND);
-    return Result.ok(found.instance);
-  }
-
-  private async verifyCurrentPassword(candidate: unknown, hash: string): Promise<Result<void>> {
-    const plain = typeof candidate === 'string' ? candidate : '';
-    // An empty candidate still pays for one compare, then fails; a compare failure never leaks its message.
-    const compared = await this.passwordCrypto.compare(plain, hash);
-    if (compared.isFailure || !compared.instance || plain === '') {
-      return Result.fail(ChangePasswordErrors.INVALID_CURRENT_PASSWORD);
-    }
-    return Result.ok();
   }
 
   private validateNewPassword(value: unknown): Result<StrongPassword> {

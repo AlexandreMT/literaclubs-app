@@ -2,6 +2,7 @@ import { MailSenderProvider } from '@literaclubs/notification';
 import { Email, Id, Result, UseCase } from '@literaclubs/shared';
 import { EmailChange, EmailChangeRepository, SecureTokenProvider } from '../../email-change';
 import { PasswordCryptoProvider, PasswordRepository } from '../../password';
+import { VerifyCurrentPassword } from './verify-current-password.use-case';
 import { ProfileRepository } from '../../profile';
 import { User, UserErrors, UserRepository } from '../../user';
 
@@ -37,7 +38,10 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
   async execute(input: RequestEmailChangeInput): Promise<Result<RequestEmailChangeOutput>> {
     const user = await this.loadUser(input.userId);
     if (user.isFailure) return Result.fail(user.errors!);
-    const verified = await this.verifyCurrentPassword(user.instance.id, input.currentPassword);
+    const verified = await new VerifyCurrentPassword(this.passwordRepository, this.passwordCrypto).execute({
+      userId: user.instance.id,
+      candidate: input.currentPassword,
+    });
     if (verified.isFailure) return Result.fail(verified.errors!);
     const email = this.validateEmail(input.newEmail);
     if (email.isFailure) return Result.fail(email.errors!);
@@ -57,19 +61,6 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     if (found.isFailure) return Result.fail(found.errors!);
     if (!found.instance) return Result.fail(RequestEmailChangeErrors.ACCOUNT_NOT_FOUND);
     return Result.ok(found.instance);
-  }
-
-  private async verifyCurrentPassword(userId: string, candidate: unknown): Promise<Result<void>> {
-    const current = await this.passwordRepository.findCurrentByUserId(userId);
-    if (current.isFailure) return Result.fail(current.errors!);
-    if (!current.instance) return Result.fail(RequestEmailChangeErrors.ACCOUNT_NOT_FOUND);
-    const plain = typeof candidate === 'string' ? candidate : '';
-    // An empty candidate still pays for one compare, then fails; a compare failure never leaks its message.
-    const compared = await this.passwordCrypto.compare(plain, current.instance.value);
-    if (compared.isFailure || !compared.instance || plain === '') {
-      return Result.fail(RequestEmailChangeErrors.INVALID_CURRENT_PASSWORD);
-    }
-    return Result.ok();
   }
 
   private validateEmail(value: unknown): Result<Email> {
