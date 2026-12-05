@@ -90,6 +90,17 @@
       "success": "Conta criada. Agora é só entrar."
     }
   },
+  "confirmEmail": {
+    "title": "Confirmar e-mail novo",
+    "description": "Toque no botão para passar a usar este endereço na sua conta.",
+    "submit": "Confirmar e-mail",
+    "submitting": "Confirmando...",
+    "done": "E-mail confirmado.",
+    "toProfile": "Ir para o perfil",
+    "toSignIn": "Entrar",
+    "invalidTitle": "Este link não vale mais",
+    "invalidDescription": "Ele já foi usado, venceu ou foi trocado por um pedido mais novo. Peça de novo no seu perfil."
+  },
   "profile": {
     "overline": "Configurações",
     "title": "Seu perfil",
