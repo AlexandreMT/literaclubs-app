@@ -14,7 +14,7 @@ const { requestEmailChangeAction, changePasswordAction, toast } = vi.hoisted(() 
   requestEmailChangeAction:
     vi.fn<(input: { newEmail: string; currentPassword: string }) => Promise<ActionResult<null>>>(),
   changePasswordAction:
-    vi.fn<(input: { currentPassword: string; newPassword: string }) => Promise<ActionResult<MyProfileDTO>>>(),
+    vi.fn<(input: { currentPassword: string; newPassword: string }) => Promise<ActionResult<MyProfileDTO | null>>>(),
   toast: { success: vi.fn<(message: string) => void>(), error: vi.fn<(message: string) => void>() },
 }));
 
@@ -170,7 +170,20 @@ test('a saved password updates the date and toasts', async () => {
 
   expect(changePasswordAction).toHaveBeenCalledWith({ currentPassword: 'estante20', newPassword: 'Estante2026!x' });
   expect(await screen.findByText('Alterada em 5 de dez. de 2026')).toBeTruthy();
-  expect(toast.success).toHaveBeenCalledWith('“Senha” salvo.');
+  expect(toast.success).toHaveBeenCalledWith('Senha alterada.');
+});
+
+test('a password saved whose profile re-read failed still closes, toasts and dates the change now', async () => {
+  changePasswordAction.mockResolvedValue({ ok: true, data: null });
+  const { user } = renderPage();
+  await user.click(within(section()).getByRole('button', { name: 'Alterar senha' }));
+  await user.type(screen.getByLabelText('Senha atual'), 'estante20');
+  await user.type(screen.getByLabelText('Senha nova'), 'Estante2026!x');
+  await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+  expect(await screen.findByRole('button', { name: 'Alterar senha' })).toBeTruthy();
+  expect(toast.success).toHaveBeenCalledWith('Senha alterada.');
+  expect(screen.queryByText('Alterando senha')).toBeNull();
 });
 
 test('PASSWORD_UNCHANGED shows under Senha nova', async () => {

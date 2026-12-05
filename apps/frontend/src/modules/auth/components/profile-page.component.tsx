@@ -23,7 +23,7 @@ export type ProfileSectionControls = {
   /** A save from the pending question failed: drop the question and show the form with its errors. */
   onKeepEditing: () => void;
   /** Saved: adopts the answered profile, toasts "“{section}” salvo." and opens the pending section, if any. */
-  onSaved: (profile: MyProfileDTO, section: string) => void;
+  onSaved: (profile: MyProfileDTO, section: string, message?: string) => void;
 };
 
 type PageState = {
@@ -95,9 +95,9 @@ export function ProfilePage({ profile }: { profile: MyProfileDTO }) {
   };
 
   const onSaved = useCallback(
-    (saved: MyProfileDTO, section: string) => {
+    (saved: MyProfileDTO, section: string, message?: string) => {
       setState((current) => ({ ...opened(current, current.pendingTarget), profile: saved }));
-      toast.success(t('saved', { section }));
+      toast.success(message ?? t('saved', { section }));
     },
     [t],
   );

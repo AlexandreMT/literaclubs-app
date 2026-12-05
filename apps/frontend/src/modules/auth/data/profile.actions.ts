@@ -45,12 +45,13 @@ export async function requestEmailChangeAction(input: {
 export async function changePasswordAction(input: {
   currentPassword: string;
   newPassword: string;
-}): Promise<ActionResult<MyProfileDTO>> {
+}): Promise<ActionResult<MyProfileDTO | null>> {
   const changed = await putPassword({ currentPassword: input.currentPassword, newPassword: input.newPassword });
   if (!changed.ok) return { ok: false, errors: changed.errors };
 
   const profile = await fetchMyProfile();
-  return profile.ok ? { ok: true, data: profile.data } : { ok: false, errors: profile.errors };
+  // The password is already changed: a failed re-read must not look like a failed change.
+  return { ok: true, data: profile.ok ? profile.data : null };
 }
 
 /**

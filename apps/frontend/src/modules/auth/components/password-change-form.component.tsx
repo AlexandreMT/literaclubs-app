@@ -26,6 +26,7 @@ const FIELD_BY_ERROR_CODE: Readonly<Record<string, FieldPath<PasswordChangeFormD
 
 /** "Alterando senha": mounted only while open. */
 export function PasswordChangeForm({
+  profile,
   pendingTarget,
   onClose,
   onDirtyChange,
@@ -63,7 +64,9 @@ export function PasswordChangeForm({
           newPassword: data.newPassword ?? '',
         });
         if (result.ok) {
-          onSaved(result.data, t('account.password'));
+          // data is null when only the profile re-read failed: the change itself went through.
+          const saved = result.data ?? { ...profile, passwordChangedAt: new Date().toISOString() };
+          onSaved(saved, t('account.password'), t('account.passwordSaved'));
           return;
         }
         onKeepEditing();

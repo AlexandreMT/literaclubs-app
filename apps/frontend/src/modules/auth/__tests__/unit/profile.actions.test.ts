@@ -138,6 +138,12 @@ test('changePasswordAction re-reads the profile after the change', async () => {
   });
 });
 
+test('changePasswordAction answers ok with null data when only the re-read failed', async () => {
+  mockPutPassword.mockResolvedValue({ ok: true, data: null });
+  mockFetchProfile.mockResolvedValue({ ok: false, status: 500, errors: ['DEFAULT_API_ERROR'], details: [] });
+  expect(await changePasswordAction({ currentPassword: 'a', newPassword: 'b' })).toEqual({ ok: true, data: null });
+});
+
 test('confirmEmailChangeAction refreshes only the same account’s session', async () => {
   const token = tokenFor('u-1');
   mockConfirm.mockResolvedValue({ ok: true, data: { userId: 'u-1' } });
