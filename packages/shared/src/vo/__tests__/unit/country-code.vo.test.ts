@@ -5,7 +5,10 @@ describe('CountryCode', () => {
     expect(COUNTRY_CODES).toHaveLength(249);
     expect([...COUNTRY_CODES].sort()).toEqual(COUNTRY_CODES);
     expect(COUNTRY_CODES).toEqual(expect.arrayContaining(['BR', 'PT', 'US', 'AO']));
-    expect(COUNTRY_CODES).not.toEqual(expect.arrayContaining(['UK', 'EU', 'XK']));
+  });
+
+  test.each(['UK', 'EU', 'XK'])('does not list the unassigned code %p', (code) => {
+    expect(COUNTRY_CODES).not.toContain(code);
   });
 
   test.each([

@@ -5,7 +5,10 @@ describe('LanguageCode', () => {
     expect(LANGUAGE_CODES.length).toBeGreaterThanOrEqual(180);
     expect([...LANGUAGE_CODES].sort()).toEqual(LANGUAGE_CODES);
     expect(LANGUAGE_CODES).toEqual(expect.arrayContaining(['pt', 'es', 'en', 'fr', 'gn']));
-    expect(LANGUAGE_CODES).not.toEqual(expect.arrayContaining(['iw', 'in', 'ji', 'jw', 'mo', 'sh']));
+  });
+
+  test.each(['iw', 'in', 'ji', 'jw', 'mo', 'sh'])('does not list the withdrawn code %p', (code) => {
+    expect(LANGUAGE_CODES).not.toContain(code);
   });
 
   test.each([
