@@ -146,6 +146,11 @@ describe('Profile, e-mail change and my-profile adapters (e2e)', () => {
     expect((await users.findById(id)).instance).toBeNull();
   });
 
+  test('my-profile answers null for a user with no password row', async () => {
+    const id = await seed('nopassword');
+    expect((await myProfile.findById(id)).instance).toBeNull();
+  });
+
   test('email-change create, findByTokenHash and expirePendingByUserId leave confirmed rows untouched', async () => {
     const id = await seed('change');
     const now = new Date('2026-12-05T10:00:00.000Z');

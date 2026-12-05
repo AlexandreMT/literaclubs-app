@@ -17,8 +17,9 @@ interface MyProfileRow {
 }
 
 function toDTO(row: MyProfileRow): MyProfileDTO | null {
-  if (!row.profile) return null;
   const changedAt = row.passwords[0]?.createdAt;
+  // An account without a profile or a password cannot sign in: treat it as missing.
+  if (!row.profile || !changedAt) return null;
   return {
     id: row.id,
     name: row.profile.name,
@@ -27,7 +28,7 @@ function toDTO(row: MyProfileRow): MyProfileDTO | null {
     countryCode: row.profile.countryCode,
     city: row.profile.city,
     languages: row.profile.languages,
-    passwordChangedAt: changedAt ? changedAt.toISOString() : '',
+    passwordChangedAt: changedAt.toISOString(),
   };
 }
 
