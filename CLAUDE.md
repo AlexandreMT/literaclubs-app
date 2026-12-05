@@ -48,7 +48,7 @@ This project never has a root `docs/` folder. Any skill or plugin whose default 
 
 - `npm run dev`: starts Postgres via Docker and both apps (`scripts/dev.mjs`); stopping it also stops and removes the Postgres container
 - `npm run build`
-- `npm run lint`
+- `npm run lint`: turbo lint in each workspace, then `prettier --check` on `ts`, `tsx` and `md` (`npm run format` fixes it)
 - `npm test`
 - `npm --workspace apps/backend run prisma:generate`
 
