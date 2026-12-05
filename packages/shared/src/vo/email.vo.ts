@@ -23,6 +23,10 @@ export class Email extends ValueObject<string, ValueObjectConfig> {
     return this.value.split('@')?.[1] ?? '';
   }
 
+  get masked(): string {
+    return `${this.local.charAt(0)}•••@${this.domain}`;
+  }
+
   public static create(value: string, config?: ValueObjectConfig): Email {
     const result = Email.tryCreate(value, config);
     result.validator.throwsIfFailed();

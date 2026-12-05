@@ -46,4 +46,11 @@ describe('Email', () => {
   test('should throw when using create with invalid email', () => {
     expect(() => Email.create('invalid-email')).toThrow();
   });
+
+  test.each([
+    ['nova.pessoa@exemplo.com', 'n•••@exemplo.com'],
+    ['a@b.co', 'a•••@b.co'],
+  ])('masks %p as %p', (input, expected) => {
+    expect(Email.create(input).masked).toBe(expected);
+  });
 });

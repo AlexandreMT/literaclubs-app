@@ -1,4 +1,5 @@
 export * from './alias.vo';
+export * from './country-code.vo';
 export * from './date-only.vo';
 export * from './day-of-month.vo';
 export * from './description.vo';
@@ -8,6 +9,7 @@ export * from './encrypted-password.vo';
 export * from './hash-password.vo';
 export * from './hex-color.vo';
 export * from './id.vo';
+export * from './language-code.vo';
 export * from './non-negative.vo';
 export * from './password.vo';
 export * from './person-name.vo';
