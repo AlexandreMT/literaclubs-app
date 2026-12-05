@@ -3,6 +3,7 @@ import type { AuthenticatedUser } from '@literaclubs/shared';
 // Pure session helpers: no Next.js imports, so both `proxy.ts` and the server code can use them.
 
 export const SESSION_COOKIE = 'lc_session';
+export const REMEMBER_COOKIE = 'lc_remember';
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
 export type SessionCookieOptions = {

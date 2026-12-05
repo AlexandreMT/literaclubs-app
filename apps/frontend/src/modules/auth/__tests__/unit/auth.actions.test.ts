@@ -2,8 +2,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { PlatformPermission } from '@literaclubs/shared';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import { signInRequest } from '../../data/auth-api.client';
-import { signInAction } from '../../data/auth.actions';
-import { setSessionCookie } from '../../data/session';
+import { signInAction, signOutAction } from '../../data/auth.actions';
+import { deleteSessionCookie, setSessionCookie } from '../../data/session';
 
 vi.mock('../../data/auth-api.client', () => ({
   signInRequest: vi.fn(),
@@ -118,4 +118,9 @@ test('returns DEFAULT_API_ERROR without setting the cookie when the token is mal
   expect(result).toEqual({ ok: false, errors: ['DEFAULT_API_ERROR'] });
   expect(mockSetCookie).not.toHaveBeenCalled();
   expect(mockFetchPermissions).not.toHaveBeenCalled();
+});
+
+test('sign-out deletes the session cookies and goes to /sign-in', async () => {
+  await expect(signOutAction()).rejects.toThrow('NEXT_REDIRECT /sign-in');
+  expect(vi.mocked(deleteSessionCookie)).toHaveBeenCalled();
 });

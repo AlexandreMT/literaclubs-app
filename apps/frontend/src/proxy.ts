@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
-import { decodeSessionToken, SESSION_COOKIE } from '@/modules/auth/data/session-token';
+import { CONFIRM_EMAIL_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
+import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/modules/auth/data/session-token';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import {
   ADMIN_HIDDEN_ROUTE,
@@ -9,7 +9,7 @@ import {
   postAuthRoute,
 } from '@/modules/access/data/admin-route-access.util';
 
-const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE];
+const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE, CONFIRM_EMAIL_ROUTE];
 const AUTH_ROUTES = [SIGN_IN_ROUTE, SIGN_UP_ROUTE];
 
 // Optimistic check only: the backend validates the JWT on every call. A cookie that
@@ -20,7 +20,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const user = decodeSessionToken(token);
 
   const response = await routeFor(request, pathname, user !== null ? (token ?? null) : null);
-  if (token !== undefined && user === null) response.cookies.delete(SESSION_COOKIE);
+  if (token !== undefined && user === null) {
+    response.cookies.delete(SESSION_COOKIE);
+    response.cookies.delete(REMEMBER_COOKIE);
+  }
 
   return response;
 }

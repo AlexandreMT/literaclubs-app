@@ -126,3 +126,16 @@ test('non-admin non-auth routes (including /) and visitors without a session nev
   expect((await proxy(requestFor('/admin', null))).status).toBe(307);
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test('the proxy lets a signed-out visitor open /confirm-email', async () => {
+  const response = await proxy(requestFor('/confirm-email?token=abc', null));
+  expect(response.headers.get('x-middleware-next')).toBe('1');
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('an unreadable session cookie is deleted together with lc_remember', async () => {
+  const response = await proxy(requestFor('/sign-in', 'garbage'));
+  const cleared = response.headers.get('set-cookie') ?? '';
+  expect(cleared).toContain('lc_session=;');
+  expect(cleared).toContain('lc_remember=;');
+});

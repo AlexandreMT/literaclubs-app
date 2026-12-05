@@ -27,6 +27,11 @@ export async function signInRequest(body: { email: string; password: string }): 
   return postJson('/auth/sign-in', body, isSignInData);
 }
 
+/** Public: the link in the e-mail carries the token; no session needed. */
+export async function confirmEmailChangeRequest(token: string): Promise<ApiResult<{ userId: string }>> {
+  return postJson('/auth/email-change/confirm', { token }, isUserIdData);
+}
+
 /**
  * Calls the backend as the signed-in user (`Authorization: Bearer <session cookie>`).
  * Without a valid session it redirects to /sign-in; on a backend 401 it redirects to /sign-out,
@@ -131,6 +136,10 @@ function isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
 
 function isAccountDTO(value: unknown): value is AccountDTO {
   return isAuthenticatedUser(value) && (!('avatarUrl' in value) || typeof value.avatarUrl === 'string');
+}
+
+function isUserIdData(value: unknown): value is { userId: string } {
+  return isRecord(value) && typeof value.userId === 'string';
 }
 
 function isSignInData(value: unknown): value is SignInData {
