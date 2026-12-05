@@ -35,6 +35,10 @@ describe('RolePolicy', () => {
       expect(lock('super_admin', OTHER, 2)).toBeNull();
     });
 
+    test('the last holder is told so even when it is the actor: nobody else could remove it either', () => {
+      expect(lock('super_admin', ME.toLowerCase(), 1)).toBe('LAST_SUPER_ADMIN');
+    });
+
     test('without a count only the own-role rule is checked', () => {
       expect(lock('super_admin', OTHER)).toBeNull();
     });

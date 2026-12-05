@@ -98,12 +98,12 @@ describe('ListTeam', () => {
     expect((await team(HELENA, 'CAIO@exemplo')).map((member) => member.account.id)).toEqual([CAIO]);
   });
 
-  test('own super admin is locked for the actor; a sole holder shows LAST_SUPER_ADMIN', async () => {
+  test('a sole Super admin shows LAST_SUPER_ADMIN, to others and on their own row', async () => {
     removeAssignment(TOMAS, SUPER_ADMIN_ROLE);
     const helena = await memberOf(JOANA, HELENA);
     expect(helena?.roles[0].lock).toBe('LAST_SUPER_ADMIN');
     const self = await memberOf(HELENA, HELENA);
-    expect(self?.roles[0].lock).toBe('CANNOT_REMOVE_OWN_SUPER_ADMIN');
+    expect(self?.roles[0].lock).toBe('LAST_SUPER_ADMIN');
   });
 
   test('with two Super admins the other one can be removed, and only one own role is locked', async () => {

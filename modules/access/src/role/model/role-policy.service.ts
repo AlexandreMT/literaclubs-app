@@ -34,13 +34,13 @@ export class RolePolicy {
   }
 
   /**
-   * Why the holder cannot lose the role, or null when they can: nobody removes their own locked role, and a locked
-   * role keeps its last holder. The one rule the team list (its locks) and the removal itself both follow.
+   * Why the holder cannot lose the role, or null when they can: a locked role keeps its last holder (checked first, so
+   * the last holder reads why even on their own row), and nobody removes their own locked role. The one rule the team list (its locks) and the removal itself both follow.
    */
   static removalLockOf(removal: RoleRemoval): RoleRemovalLock | null {
     if (!RolePolicy.isLocked(removal.key)) return null;
-    if (removal.holderId === removal.actorId.toLowerCase()) return AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN;
     if (removal.holderCount !== undefined && removal.holderCount <= 1) return AccessErrors.LAST_SUPER_ADMIN;
+    if (removal.holderId === removal.actorId.toLowerCase()) return AccessErrors.CANNOT_REMOVE_OWN_SUPER_ADMIN;
     return null;
   }
 
