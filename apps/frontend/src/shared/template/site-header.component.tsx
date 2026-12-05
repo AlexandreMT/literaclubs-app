@@ -56,10 +56,10 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
           </Link>
           {isSignedIn ? (
             <>
-              <Button asChild>
+              <Button asChild className="hidden sm:inline-flex">
                 <Link href={SITE_ROUTES.library}>{t('library')}</Link>
               </Button>
-              <form action={signOutAction}>
+              <form action={signOutAction} className="hidden sm:block">
                 <button type="submit" className={QUIET_LINK_CLASS}>
                   {t('signOut')}
                 </button>
@@ -85,7 +85,7 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
                     <Link
                       href={link.href}
                       aria-current={isCurrent(link.href) ? 'page' : undefined}
-                      className={QUIET_LINK_CLASS}
+                      className={cn(QUIET_LINK_CLASS, isCurrent(link.href) && 'text-foreground')}
                     >
                       {t(`nav.${link.labelKey}`)}
                     </Link>
@@ -96,6 +96,20 @@ export function SiteHeader({ isSignedIn, signOutAction }: SiteHeaderProps) {
                     {secondary.label}
                   </Link>
                 </SheetClose>
+                {isSignedIn && (
+                  <>
+                    <SheetClose asChild>
+                      <Link href={SITE_ROUTES.library} className={QUIET_LINK_CLASS}>
+                        {t('library')}
+                      </Link>
+                    </SheetClose>
+                    <form action={signOutAction}>
+                      <button type="submit" className={QUIET_LINK_CLASS}>
+                        {t('signOut')}
+                      </button>
+                    </form>
+                  </>
+                )}
               </div>
             </SheetContent>
           </Sheet>

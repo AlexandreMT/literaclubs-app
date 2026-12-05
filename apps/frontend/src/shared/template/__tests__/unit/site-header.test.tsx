@@ -98,7 +98,13 @@ test('the phone menu carries Perfil for a signed-in person', () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
 
-  expect(hrefOf(screen.getByRole('dialog', { name: 'Menu' }), 'Perfil')).toBe('/profile');
+  const dialog = screen.getByRole('dialog', { name: 'Menu' });
+  expect(hrefOf(dialog, 'Perfil')).toBe('/profile');
+  expect(hrefOf(dialog, 'Minha biblioteca')).toBe('/library');
+  const signOut = within(dialog).getByRole('button', { name: 'Sair' });
+  expect(signOut.getAttribute('type')).toBe('submit');
+  expect(signOut.closest('form')).not.toBeNull();
+  expect(dialog.querySelector('a[href="/sign-out"]')).toBeNull();
 });
 
 test('choosing a link closes the phone menu', () => {
