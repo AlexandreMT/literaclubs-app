@@ -130,7 +130,8 @@ test('the search goes to the address after the person stops typing', async () =>
 test('"Busca sem resultado": clear the search or assign a role', async () => {
   const user = renderTeam([], 'fernanda');
   expect(screen.getByRole('heading', { name: 'Ninguém da equipe com “fernanda”' })).toBeTruthy();
-  expect(screen.getByText('0 pessoas')).toBeTruthy();
+  // The empty state already says it; "0 pessoas" stays only for screen readers, in the live count.
+  expect(screen.getByText('0 pessoas').classList.contains('sr-only')).toBe(true);
   expect(screen.getByRole('button', { name: 'Atribuir papel' })).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Limpar busca' }));
   expect(router.replace).toHaveBeenCalledWith('/admin/roles/people', { scroll: false });

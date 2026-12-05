@@ -1,11 +1,15 @@
 'use client';
 
 import { useTransition, type ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { signOutAction, useSessionUser } from '@/modules/auth';
 import { SidebarMenu } from '@/shared/components/ui/sidebar-menu.component';
 import { ShellProvider } from '@/shared/context/shell.context';
-import { AdminShell } from '@/shared/template/admin-shell.component';
+import { AppLogo } from '@/shared/components/branding/app-logo.component';
+import { AdminShell, type AdminShellMenuItem } from '@/shared/template/admin-shell.component';
+import { HOME_ROUTE } from '@/modules/auth/data/auth.constant';
 import { visibleAdminSections } from '../data/admin-navigation.constant';
 import { ADMIN_HOME_ROUTE } from '../data/admin-route-access.util';
 import { useAccess } from '../data/use-can';
@@ -21,10 +25,28 @@ function AdminPanelBadge() {
   );
 }
 
+const BACK_TO_APP_MENU_ITEM: AdminShellMenuItem = { labelKey: 'admin.backToApp', href: HOME_ROUTE, icon: ArrowLeft };
+
+/** The logo and badge in the top bar, for a panel with no menu item yet (no empty sidebar). */
+function AdminPanelBrand() {
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        href={ADMIN_HOME_ROUTE}
+        className="cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <AppLogo size="md" showText priority />
+      </Link>
+      <AdminPanelBadge />
+    </div>
+  );
+}
+
 /**
  * The admin panel shell: the app's AdminShell with the panel menu, filtered by the permissions of the
  * person (from the `AccessProvider` the admin layout fills on the server). The content is always the page's own,
- * so a route the person cannot use answers its 404; only `/admin` itself shows the empty state.
+ * so a route the person cannot use answers its 404; only `/admin` itself shows the empty state. With no item to
+ * show, there is no sidebar: the logo moves to the top bar. The user menu leads back to the app.
  */
 export function AdminPanelShell({ children }: { children: ReactNode }) {
   const user = useSessionUser();
@@ -34,7 +56,13 @@ export function AdminPanelShell({ children }: { children: ReactNode }) {
   return (
     <ShellProvider defaultOpen>
       <AdminShell
-        sidebar={<SidebarMenu sections={sections} homeHref={ADMIN_HOME_ROUTE} logoBadge={<AdminPanelBadge />} />}
+        sidebar={
+          sections.length > 0 ? (
+            <SidebarMenu sections={sections} homeHref={ADMIN_HOME_ROUTE} logoBadge={<AdminPanelBadge />} />
+          ) : undefined
+        }
+        brand={<AdminPanelBrand />}
+        extraMenuItems={[BACK_TO_APP_MENU_ITEM]}
         logoHref={ADMIN_HOME_ROUTE}
         userName={user?.name}
         userEmail={user?.email}

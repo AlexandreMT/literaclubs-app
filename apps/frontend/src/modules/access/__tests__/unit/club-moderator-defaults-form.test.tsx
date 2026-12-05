@@ -96,6 +96,14 @@ test('a changed switch says from what to what, with the reach, and the bar count
   expect(bar().textContent).toContain('1 padrão alterado');
 });
 
+test('a switch turned on is marked as an addition and one turned off as a removal, as in the role draft', async () => {
+  const user = renderForm();
+  await user.click(switchOf('Remover e suspender membros'));
+  await user.click(switchOf('Aprovar pedidos de entrada'));
+  expect(rowOf('Remover e suspender membros').getAttribute('data-change')).toBe('added');
+  expect(rowOf('Aprovar pedidos de entrada').getAttribute('data-change')).toBe('removed');
+});
+
 test('"Salvar padrão" sends only the changes, then toasts, refreshes and shows them as saved', async () => {
   saveClubModeratorDefaultsAction.mockResolvedValue({
     ok: true,

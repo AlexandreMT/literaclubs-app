@@ -179,29 +179,30 @@ type DelegableRowProps = {
 function DelegableRow({ permission, saved, enabled, disabled, onToggle }: DelegableRowProps) {
   const t = useTranslations('access');
   const name = t(`permissions.${permission}.name`);
-  const isChanged = enabled !== saved;
+  // Same marks as the role draft: a switch turned on is an addition, one turned off a removal.
+  const change = enabled === saved ? undefined : enabled ? 'added' : 'removed';
 
   return (
     <li
+      data-change={change}
       className={cn(
         'relative flex items-start justify-between gap-4 border-t px-5 py-3.5 first:border-t-0',
-        isChanged &&
-          "bg-primary/5 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary before:content-['']",
+        change && "before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-['']",
+        change === 'added' && 'bg-primary/5 before:bg-primary',
+        change === 'removed' && 'bg-destructive/4 before:bg-destructive',
       )}
     >
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium">
           {name}
-          {isChanged ? (
-            <AccessTag tone={enabled ? 'added' : 'removed'}>
-              {t(enabled ? 'clubModerators.turnedOn' : 'clubModerators.turnedOff')}
-            </AccessTag>
+          {change ? (
+            <AccessTag tone={change}>{t(enabled ? 'clubModerators.turnedOn' : 'clubModerators.turnedOff')}</AccessTag>
           ) : !enabled ? (
             <AccessTag tone="muted">{t('clubModerators.ownerCanGrant')}</AccessTag>
           ) : null}
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">{t(`permissions.${permission}.description`)}</p>
-        {isChanged ? (
+        {change ? (
           <p className="mt-2.5 flex items-start gap-2 rounded-sm border-l-2 border-accent bg-card px-3 py-2 text-xs leading-[1.125rem]">
             <Info className="mt-px size-3.5 shrink-0 text-ink" aria-hidden />
             <span>{t('clubModerators.reach')}</span>

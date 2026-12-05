@@ -7,6 +7,7 @@ import { Lock, Search } from 'lucide-react';
 import type { RoleDetailDTO, TeamMemberDTO } from '@literaclubs/access';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
+import { cn } from '@/shared/lib/class-name.util';
 import { rolesByIds } from '../data/team.util';
 import { AssignRoleDialog } from './assign-role-dialog.component';
 import { AccessTag } from './permission-flag-tag.component';
@@ -91,7 +92,11 @@ export function TeamList({ team, roles, search, currentAccountId }: TeamListProp
             onChange={(event) => setValue(event.target.value)}
           />
         </div>
-        <p className="text-xs text-muted-foreground tabular-nums" role="status">
+        {/* With an empty search the empty state says it; the live count stays for screen readers only. */}
+        <p
+          className={cn('text-xs text-muted-foreground tabular-nums', team.length === 0 && search && 'sr-only')}
+          role="status"
+        >
           {t('count', { count: team.length })}
         </p>
       </div>

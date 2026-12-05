@@ -15,9 +15,7 @@ export const ADMIN_NAVIGATION: AdminNavigationSection[] = [
   {
     id: 'platform',
     labelKey: 'admin.navigation.sections.platform',
-    items: [
-      { ...adminArea('roles'), labelKey: 'admin.navigation.items.roles', icon: Shield, match: 'prefix' },
-    ],
+    items: [{ ...adminArea('roles'), labelKey: 'admin.navigation.items.roles', icon: Shield, match: 'prefix' }],
   },
 ];
 

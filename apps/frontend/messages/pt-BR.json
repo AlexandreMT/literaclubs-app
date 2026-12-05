@@ -609,6 +609,7 @@
   },
   "admin": {
     "badge": "Painel",
+    "backToApp": "Voltar ao app",
     "navigation": {
       "sections": {
         "moderation": "Moderação",

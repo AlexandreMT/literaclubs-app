@@ -113,8 +113,8 @@ export function RoleDraftEditor() {
           <p>{getErrorMessage({ errors: otherErrors })}</p>
         </Notice>
       ) : null}
-      <DraftBar preview={preview} />
       {original.isSystem ? null : <DeleteRoleSection role={original} />}
+      <DraftBar preview={preview} />
     </>
   );
 }

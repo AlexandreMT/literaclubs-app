@@ -140,7 +140,7 @@ export function AssignRoleDialog({ roles }: { roles: readonly RoleDetailDTO[] })
           {t('open')}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2.5rem)] max-w-lg overflow-y-auto">
+      <DialogContent placement="top" className="max-w-lg">
         <DialogTitle className="text-xl">{t('title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('description')}</DialogDescription>
         <form onSubmit={onLookUp} noValidate className="mt-4">

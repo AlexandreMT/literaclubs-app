@@ -19,10 +19,21 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+/**
+ * `center` (default) for short dialogs; `top` pins the dialog 3rem from the top, so one that grows as the person
+ * answers (a look-up, a list of choices) grows downwards instead of moving.
+ */
+type DialogPlacement = 'center' | 'top';
+
+const PLACEMENT_CLASSES: Record<DialogPlacement, string> = {
+  center: 'top-1/2 -translate-y-1/2',
+  top: 'top-12 max-h-[calc(100dvh-6rem)] overflow-y-auto',
+};
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { placement?: DialogPlacement }
+>(({ className, children, placement = 'center', ...props }, ref) => {
   const t = useTranslations();
 
   return (
@@ -30,8 +41,10 @@ const DialogContent = React.forwardRef<
       <DialogOverlay />
       <DialogPrimitive.Content
         ref={ref}
+        data-placement={placement}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 -translate-y-1/2 surface-paper rounded-sm p-6 shadow-lift duration-200',
+          'fixed left-1/2 z-50 w-[calc(100%-2.5rem)] max-w-md -translate-x-1/2 surface-paper rounded-sm p-6 shadow-lift duration-200',
+          PLACEMENT_CLASSES[placement],
           className,
         )}
         {...props}

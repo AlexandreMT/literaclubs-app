@@ -58,6 +58,11 @@ test('P2: the account card and the roles the person can still get', async () => 
   expect(within(dialog()).queryByRole('checkbox', { name: /Pessoa usuária/ })).toBeNull();
 });
 
+test('P2 is pinned near the top, as in the mockup, so it grows downwards instead of moving', async () => {
+  await renderAssignDialog({ lookup: paulo, roles: allRoles });
+  expect(dialog().getAttribute('data-placement')).toBe('top');
+});
+
 test('P2: Moderação plus Curadoria shows the effect and "Atribuir 2 papéis"', async () => {
   const user = await renderAssignDialog({ lookup: paulo, roles: allRoles });
   await user.click(screen.getByRole('checkbox', { name: /Moderação/ }));

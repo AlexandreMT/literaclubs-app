@@ -26,7 +26,10 @@ export type AdminShellMenuItem = {
 };
 
 type AdminShellProps = {
-  sidebar: ReactNode;
+  /** Left out, the shell draws no sidebar and no menu toggle; `brand` then sits in the top bar. */
+  sidebar?: ReactNode;
+  /** The logo for the top bar, shown only when there is no sidebar to hold it. */
+  brand?: ReactNode;
   children: ReactNode;
   logoIcon?: ReactNode;
   logoText?: ReactNode;
@@ -42,6 +45,7 @@ type AdminShellProps = {
 
 export function AdminShell({
   sidebar,
+  brand,
   children,
   logoHref = '/dashboard',
   userName: userNameProp,
@@ -64,34 +68,42 @@ export function AdminShell({
   return (
     <div className="h-screen overflow-hidden bg-background text-foreground">
       <div className="flex h-full">
-        <aside
-          className={cn(
-            'relative hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex lg:flex-col',
-            collapsed ? 'w-18' : 'w-84 xl:w-88',
-          )}
-        >
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
-          </div>
-        </aside>
+        {sidebar ? (
+          <>
+            <aside
+              className={cn(
+                'relative hidden h-screen shrink-0 overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex lg:flex-col',
+                collapsed ? 'w-18' : 'w-84 xl:w-88',
+              )}
+            >
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
+              </div>
+            </aside>
 
-        <Sheet open={isMobile && isSidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent
-            side="left"
-            className="w-[22rem] max-w-[95vw] overflow-hidden border-sidebar-border p-0 text-sidebar-foreground"
-          >
-            <div className="relative flex h-full min-h-0 flex-col bg-sidebar">
-              <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
-            </div>
-          </SheetContent>
-        </Sheet>
+            <Sheet open={isMobile && isSidebarOpen} onOpenChange={setSidebarOpen}>
+              <SheetContent
+                side="left"
+                className="w-[22rem] max-w-[95vw] overflow-hidden border-sidebar-border p-0 text-sidebar-foreground"
+              >
+                <div className="relative flex h-full min-h-0 flex-col bg-sidebar">
+                  <div className="min-h-0 flex-1 overflow-y-auto">{sidebar}</div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </>
+        ) : null}
 
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-sm md:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label={t('shell.toggleSidebar')}>
-                <Menu className="size-5" />
-              </Button>
+              {sidebar ? (
+                <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label={t('shell.toggleSidebar')}>
+                  <Menu className="size-5" />
+                </Button>
+              ) : (
+                brand
+              )}
             </div>
 
             <div className="flex items-center gap-2">

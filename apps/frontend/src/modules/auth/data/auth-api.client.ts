@@ -90,7 +90,6 @@ async function readResult<T>(response: Response, isData: (value: unknown) => val
   return failure(response.status, errorCodesOf(response.status, payload), errorDetailsOf(response.status, payload));
 }
 
-
 async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();

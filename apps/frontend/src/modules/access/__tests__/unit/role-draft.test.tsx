@@ -237,6 +237,14 @@ test('a role that takes no permission shows the whole list disabled with a notic
   expect(screen.getAllByRole('checkbox').every((box) => box.hasAttribute('disabled'))).toBe(true);
 });
 
+test('C6: the delete section comes before the sticky bar, so the bar stays the last thing on the page', () => {
+  previewRoleChangeAction.mockResolvedValue({ ok: true, data: c2Preview });
+  renderDraft(curation);
+  const section = screen.getByRole('heading', { name: 'Apagar este papel' });
+  const bar = screen.getByRole('button', { name: 'Descartar' });
+  expect(section.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 test('C6: deleting a team role shows who loses it and sends the confirmation', async () => {
   previewRoleChangeAction.mockResolvedValue({
     ok: true,
@@ -281,7 +289,9 @@ test('C6: the delete dialog names who loses a sensitive permission, with the ver
       permissionCounts: [],
       people: [
         person('Luiza Almeida', 2, { losses: ['account.view_personal'] }),
-        person('Caio Nishimura', 3, { coveredBy: [{ ref: 'ops_admin', id: 'r-ops', key: 'ops_admin', name: 'Operações' }] }),
+        person('Caio Nishimura', 3, {
+          coveredBy: [{ ref: 'ops_admin', id: 'r-ops', key: 'ops_admin', name: 'Operações' }],
+        }),
       ],
       peopleTotal: 2,
       peopleChanging: 1,
