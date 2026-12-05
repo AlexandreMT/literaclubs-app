@@ -2,6 +2,7 @@ import { PLATFORM_PERMISSIONS } from '@literaclubs/shared';
 import { Role } from '../../../../role';
 import { ListRoles } from '../../list-roles.use-case';
 import {
+  BENEDITO,
   buildAccessScenario,
   CURATION_ROLE,
   MODERATOR_ROLE,
@@ -77,6 +78,12 @@ describe('ListRoles', () => {
       ['user', 12480],
       [CURATION_ROLE, 1],
     ]);
+  });
+
+  test('a holder whose account was removed is not counted, as on the team list', async () => {
+    world.directory.accounts.delete(BENEDITO);
+    const moderator = (await listRoles.execute()).instance.find((role) => role.ref === 'moderator');
+    expect(moderator?.peopleCount).toBe(4);
   });
 
   test('a role held by nobody counts zero', async () => {

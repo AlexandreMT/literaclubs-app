@@ -11,7 +11,8 @@ export type RoleRecordDTO = {
   isSystem: boolean;
   permissions: PlatformPermission[];
   version: number;
-  assignedCount: number;
+  /** Accounts holding the role (lowercase ids); the account directory says which of them are still active. */
+  holderIds: string[];
   updatedAt: string;
   updatedById: string | null;
 };

@@ -13,7 +13,9 @@ export class InMemoryAccountRoleRepository implements AccountRoleRepository, Tea
   private pendingAfterFindAll: (() => Promise<unknown>) | null = null;
 
   constructor(private readonly roles: InMemoryRoleRepository) {
-    roles.countAssignmentsWith((roleId) => [...this.items.values()].filter((entry) => entry.roleId === roleId).length);
+    roles.readHoldersWith((roleId) =>
+      [...this.items.values()].filter((entry) => entry.roleId === roleId).map((entry) => entry.accountId),
+    );
   }
 
   /** The people with a role: only active roles count, as in the real query. */

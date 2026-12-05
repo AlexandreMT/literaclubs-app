@@ -26,14 +26,14 @@ const withPermissions = {
   permissions: { select: { permissionKey: true } },
 } as const;
 
-const withPermissionsAndCount = {
+const withPermissionsAndHolders = {
   ...withPermissions,
-  _count: { select: { accounts: true } },
+  accounts: { select: { accountId: true } },
 } as const;
 
 type RoleRow = Prisma.RoleGetPayload<{ include: typeof withPermissions }>;
 type RoleRecordRow = Prisma.RoleGetPayload<{
-  include: typeof withPermissionsAndCount;
+  include: typeof withPermissionsAndHolders;
 }>;
 
 const active = { deletedAt: null } as const;
@@ -68,7 +68,7 @@ function toDTO(row: RoleRecordRow): RoleRecordDTO {
     isSystem: row.isSystem,
     permissions: sortByCatalog(keysOf(row)),
     version: row.version,
-    assignedCount: row._count.accounts,
+    holderIds: row.accounts.map((holder) => holder.accountId),
     updatedAt: row.updatedAt.toISOString(),
     updatedById: row.updatedBy,
   };
@@ -204,7 +204,7 @@ export class RolePrisma implements RoleRepository, RoleQuery {
     return Result.tryAsync(async () => {
       const rows = await this.prisma.client.role.findMany({
         where: active,
-        include: withPermissionsAndCount,
+        include: withPermissionsAndHolders,
         orderBy: { createdAt: 'asc' },
       });
       return rows.map(toDTO);
@@ -215,7 +215,7 @@ export class RolePrisma implements RoleRepository, RoleQuery {
     return Result.tryAsync(async () => {
       const row = await this.prisma.client.role.findFirst({
         where: byRef(ref),
-        include: withPermissionsAndCount,
+        include: withPermissionsAndHolders,
       });
       return row ? toDTO(row) : null;
     });

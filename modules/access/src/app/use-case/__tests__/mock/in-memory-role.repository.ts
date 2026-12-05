@@ -10,7 +10,7 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
   private readonly bumpRefs = new Set<string>();
   private pendingInterleave: (() => Promise<unknown>) | null = null;
   private pendingAfterFindByRef: (() => Promise<unknown>) | null = null;
-  private assignedCountOf: (roleId: string) => number = () => 0;
+  private holderIdsOf: (roleId: string) => string[] = () => [];
 
   async create(role: Role, _tx?: TransactionContext): Promise<Result<void>> {
     this.items.set(role.id, role);
@@ -70,9 +70,9 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
     this.pendingAfterFindByRef = operation;
   }
 
-  /** Wired by the fake that holds the assignments, so a record carries how many people have the role. */
-  countAssignmentsWith(counter: (roleId: string) => number): void {
-    this.assignedCountOf = counter;
+  /** Wired by the fake that holds the assignments, so a record carries who has the role. */
+  readHoldersWith(reader: (roleId: string) => string[]): void {
+    this.holderIdsOf = reader;
   }
 
   /** Test helper: the active role with this key. */
@@ -95,7 +95,7 @@ export class InMemoryRoleRepository implements RoleRepository, RoleQuery, Snapsh
       isSystem: role.isSystem,
       permissions: role.permissions,
       version: role.version,
-      assignedCount: this.assignedCountOf(role.id),
+      holderIds: this.holderIdsOf(role.id),
       updatedAt: role.updatedAt.toISOString(),
       updatedById: role.updatedBy,
     };

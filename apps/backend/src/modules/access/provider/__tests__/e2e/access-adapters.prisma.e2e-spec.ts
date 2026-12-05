@@ -75,7 +75,7 @@ describe('access Prisma adapters (e2e)', () => {
       id: role.id,
       key: null,
       isSystem: false,
-      assignedCount: 1,
+      holderIds: [accountId],
     });
     expect((await accountRoles.rolesOf(accountId)).instance).toEqual([
       expect.objectContaining({
