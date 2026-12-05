@@ -13,14 +13,14 @@ The Swagger page at `/docs` is the API contract the frontend reads, so it lists 
 1. `@ApiOperation({ summary })`: one sentence saying what the route does.
 2. The success response, with the class that documents the body: `@ApiOkResponse({ type })` (200), `@ApiCreatedResponse({ type })` (201) or `@ApiNoContentResponse()` (204). Use `{ type: [X] }` for arrays. Response classes live in `controller/<module>.response.ts` and request body classes in `controller/<module>.request.ts`, with `@ApiProperty` on each field so the schema shows on both sides.
 3. One decorator per error status, with `type: ApiErrorResponse` (from `shared/errors`) and a `description` that names the error codes:
-   - `@ApiBadRequestResponse`: on every route that takes input (params, query, body) or calls a use case, since invalid input and unmapped error codes answer 400.
+   - `@ApiBadRequestResponse`: on every route that takes input (params, query, body) or calls a use case, since invalid input and the module's other error codes answer 400.
 
 - `@ApiUnauthorizedResponse`: always, except on `@Public()` routes, since the global JWT guard answers 401.
 - `@ApiForbiddenResponse`: when the controller maps an `UNAUTHORIZED` (ownership) code to 403.
 
 - `@ApiNotFoundResponse`: when the controller maps a `*_NOT_FOUND` code to 404.
 - `@ApiConflictResponse`, or another status: when the controller throws it.
-- `@ApiInternalServerErrorResponse`: always, since `ApiExceptionFilter` answers 500 to unexpected errors.
+- `@ApiInternalServerErrorResponse`: always, since a code outside the module's `XxxErrors` (an infrastructure or Prisma failure) is logged and answers 500 `UNEXPECTED_ERROR` (`unexpectedError()`), and `ApiExceptionFilter` answers 500 to anything thrown.
 
 Derive the error list from the controller's own error mapping: every exception it can throw has its decorator. An undocumented status reaches the frontend as a surprise, and a missing `type` shows an empty schema.
 

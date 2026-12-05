@@ -49,7 +49,31 @@ private async ensureNotArchived(id: string): Promise<Result<void>> {
 }
 ```
 
+## Inside a Transaction, a Failure After a Write Throws
+
+`runInTransaction` commits whatever the operation returns and rolls back only on a throw. So inside it, run every check that can fail **before** the first write; a step that can still fail after a write throws (`result.validator.throwsIfFailed()`), and `Result.tryAsync` around `runInTransaction` turns the throw back into `Result.fail` with the same code. Returning `Result.fail` after a write commits the half-done change.
+
+```ts
+// Incorrect: the log entry fails after the delete, and the delete is committed anyway
+return this.transactions.runInTransaction(async (tx) => {
+  await this.assignments.delete(accountId, role.id, tx);
+  const change = AccessChange.record(RoleChangeLog.unassigned(role, accountId, input));
+  if (change.isFailure) return Result.fail(change.errors!);
+  return this.changes.append(change.instance, tx);
+});
+
+// Correct: checks first; a failure after a write throws and rolls back
+return Result.tryAsync(() =>
+  this.transactions.runInTransaction(async (tx) => {
+    const change = unwrap(AccessChange.record(RoleChangeLog.unassigned(role, accountId, input)));
+    unwrap(await this.assignments.delete(accountId, role.id, tx));
+    unwrap(await this.changes.append(change, tx));
+  }),
+);
+```
+
 ## Reference (example paths)
 
 - `modules/project/src/project/use-case/save-project.use-case.ts`
 - `modules/task/src/task/use-case/create-task.use-case.ts` (`Result.tryAsync` style)
+- `modules/access/src/app/use-case/unassign-role.use-case.ts` (`unwrap` inside `runInTransaction`)
