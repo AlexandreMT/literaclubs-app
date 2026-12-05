@@ -111,7 +111,16 @@ export function PendingChangesNotice({ section, isSaving, onSave, onDiscard }: P
 }
 
 /** Cancelar and Salvar at the foot of an open section (`.b-sec__actions`). */
-export function ProfileSectionActions({ isSaving, onCancel }: { isSaving: boolean; onCancel: () => void }) {
+export function ProfileSectionActions({
+  isSaving,
+  onCancel,
+  submitLabel,
+}: {
+  isSaving: boolean;
+  onCancel: () => void;
+  /** The submit button's label when it is not "Salvar". */
+  submitLabel?: string;
+}) {
   const t = useTranslations('profile');
 
   return (
@@ -120,7 +129,7 @@ export function ProfileSectionActions({ isSaving, onCancel }: { isSaving: boolea
         {t('cancel')}
       </Button>
       <Button type="submit" disabled={isSaving}>
-        {isSaving ? t('saving') : t('save')}
+        {isSaving ? t('saving') : (submitLabel ?? t('save'))}
       </Button>
     </div>
   );

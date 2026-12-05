@@ -23,9 +23,18 @@
       "exploreMap": "Explorar no mapa-múndi"
     },
     "pillars": {
-      "courses": { "title": "Clubes que parecem cursos", "body": "Criadores organizam vídeos, textos e encontros ao vivo na ordem que quiserem. Membros comentam, curtem e acompanham o progresso módulo a módulo." },
-      "library": { "title": "Sua biblioteca, em camadas", "body": "Lidos, não lidos, desejados e disponíveis para troca. A lista do ano é reordenável e se divide em metas mensais, semanais e diárias." },
-      "trades": { "title": "Trocas com reputação", "body": "Anúncios de venda e troca com avaliação pública do anunciante, histórico e denúncia em um clique. O acordo é entre leitores." }
+      "courses": {
+        "title": "Clubes que parecem cursos",
+        "body": "Criadores organizam vídeos, textos e encontros ao vivo na ordem que quiserem. Membros comentam, curtem e acompanham o progresso módulo a módulo."
+      },
+      "library": {
+        "title": "Sua biblioteca, em camadas",
+        "body": "Lidos, não lidos, desejados e disponíveis para troca. A lista do ano é reordenável e se divide em metas mensais, semanais e diárias."
+      },
+      "trades": {
+        "title": "Trocas com reputação",
+        "body": "Anúncios de venda e troca com avaliação pública do anunciante, histórico e denúncia em um clique. O acordo é entre leitores."
+      }
     },
     "clubs": {
       "title": "Clubes lendo agora",
@@ -33,9 +42,24 @@
       "reading": "Lendo <highlight>{book}</highlight>",
       "members": "{count, plural, =1 {1 membro} other {# membros}}",
       "items": {
-        "cafe-com-clarice": { "genre": "Literatura brasileira", "name": "Café com Clarice", "description": "Leitura lenta da obra completa de Clarice Lispector, um conto por semana.", "book": "A Hora da Estrela" },
-        "orbita-scifi": { "genre": "Ficção científica", "name": "Órbita Sci-Fi", "description": "Space opera e ficção especulativa com encontros ao vivo quinzenais.", "book": "Duna" },
-        "midnight-classics": { "genre": "Clássicos", "name": "Midnight Classics", "description": "Reading the 19th century canon out loud, in English, after dark.", "book": "Middlemarch" }
+        "cafe-com-clarice": {
+          "genre": "Literatura brasileira",
+          "name": "Café com Clarice",
+          "description": "Leitura lenta da obra completa de Clarice Lispector, um conto por semana.",
+          "book": "A Hora da Estrela"
+        },
+        "orbita-scifi": {
+          "genre": "Ficção científica",
+          "name": "Órbita Sci-Fi",
+          "description": "Space opera e ficção especulativa com encontros ao vivo quinzenais.",
+          "book": "Duna"
+        },
+        "midnight-classics": {
+          "genre": "Clássicos",
+          "name": "Midnight Classics",
+          "description": "Reading the 19th century canon out loud, in English, after dark.",
+          "book": "Middlemarch"
+        }
       }
     }
   },
@@ -98,6 +122,22 @@
       "removeLanguage": "Remover {language}",
       "readsIn": "lê em {languages}",
       "empty": "Diga de onde você é e em que línguas lê."
+    },
+    "account": {
+      "title": "Conta e segurança",
+      "email": "E-mail",
+      "password": "Senha",
+      "change": "Alterar",
+      "passwordChangedOn": "Alterada em {date}",
+      "changingEmail": "Alterando e-mail",
+      "currentEmail": "Hoje: {email}",
+      "newEmail": "E-mail novo",
+      "currentPassword": "Senha atual",
+      "newPassword": "Senha nova",
+      "emailHint": "Mandamos um link para o e-mail novo. O atual continua valendo até você confirmar.",
+      "sendConfirmation": "Enviar confirmação",
+      "emailChangeSent": "Enviamos um link para o e-mail novo. Confirme para trocar.",
+      "changingPassword": "Alterando senha"
     }
   },
   "dashboard": {
@@ -703,6 +743,8 @@
     "DESCRIPTION_TOO_LONG": "A descrição está muito longa.",
     "DESCRIPTION_TOO_SHORT": "A descrição está muito curta.",
     "DURATION_NEGATIVE": "A duração não pode ser negativa.",
+    "EMAIL_CHANGE_LINK_INVALID": "Este link não vale mais.",
+    "EMAIL_UNCHANGED": "Esse já é o e-mail da sua conta.",
     "EMAIL_ALREADY_IN_USE": "Este e-mail já tem uma conta.",
     "EMAIL_INVALID": "E-mail inválido.",
     "EMAIL_IS_REQUIRED": "Informe um e-mail.",
@@ -714,6 +756,7 @@
     "INVALID_ALIAS": "Alias inválido.",
     "INVALID_ARRAY": "O valor deve ser uma lista.",
     "INVALID_COUNTRY_CODE": "Escolha um país da lista.",
+    "INVALID_CURRENT_PASSWORD": "A senha atual não confere.",
     "INVALID_CREDENTIALS": "E-mail ou senha não conferem.",
     "INVALID_DATE_ONLY": "Data inválida.",
     "INVALID_DAY_OF_MONTH": "Dia do mês inválido.",
@@ -729,6 +772,7 @@
     "INVALID_URL": "URL inválida.",
     "INVALID_VALUE": "Valor inválido.",
     "LAST_SUPER_ADMIN": "Só uma pessoa tem este papel. Sem ele, ninguém abre esta área. Atribua o papel a outra pessoa antes.",
+    "MAIL_DELIVERY_FAILED": "Não conseguimos enviar o e-mail agora. Tente de novo em instantes.",
     "MAX_ITEMS": "Máximo de {max} itens.",
     "MIN_ITEMS": "Mínimo de {min} itens.",
     "MUST_HAVE_FIRST_AND_LAST_NAME": "Informe nome e sobrenome.",
@@ -740,6 +784,7 @@
     "ORDER_NEGATIVE": "A ordem não pode ser negativa.",
     "PASSWORD_EMPTY": "A senha não pode ficar vazia.",
     "PASSWORD_INVALID_FORMAT": "Formato de senha inválido.",
+    "PASSWORD_UNCHANGED": "A senha nova é igual à atual.",
     "PASSWORD_WEAK": "A senha é muito fraca.",
     "PERMISSION_NOT_DELEGABLE": "Esta permissão é só da pessoa dona do clube e não vai para a moderação.",
     "PERMISSION_UNKNOWN": "Esta permissão não existe mais. Recarregue a página.",

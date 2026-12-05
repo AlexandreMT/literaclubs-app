@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type { MyProfileDTO } from '@literaclubs/auth';
+import { AccountSecuritySection } from './account-security-section.component';
 import { AboutSection } from './about-section.component';
 import { LocationSection } from './location-section.component';
 import { ProfileIdentity } from './profile-identity.component';
@@ -83,6 +84,14 @@ export function ProfilePage({ profile }: { profile: MyProfileDTO }) {
     setState((current) => (current.pendingTarget === null ? current : { ...current, pendingTarget: null }));
   }, []);
 
+  const onEmailChangeSent = useCallback(() => {
+    // The notice belongs to the summary; if another section was asked for meanwhile, it opens instead.
+    setState((current) => ({
+      ...opened(current, current.pendingTarget),
+      emailChangeSent: current.pendingTarget === null,
+    }));
+  }, []);
+
   const onSaved = useCallback(
     (saved: MyProfileDTO, section: string) => {
       setState((current) => ({ ...opened(current, current.pendingTarget), profile: saved }));
@@ -106,6 +115,12 @@ export function ProfilePage({ profile }: { profile: MyProfileDTO }) {
       <ProfileIdentity profile={state.profile} />
       <AboutSection profile={state.profile} {...controls} />
       <LocationSection profile={state.profile} {...controls} />
+      <AccountSecuritySection
+        profile={state.profile}
+        {...controls}
+        emailChangeSent={state.emailChangeSent}
+        onEmailChangeSent={onEmailChangeSent}
+      />
     </>
   );
 }
