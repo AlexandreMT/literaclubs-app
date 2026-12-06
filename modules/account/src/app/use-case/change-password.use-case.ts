@@ -1,9 +1,16 @@
-import { MailSenderProvider } from '@literaclubs/notification';
-import { Id, Result, StrongPassword, StrongPasswordErrors, UseCase } from '@literaclubs/shared';
+import {
+  type DomainEventPublisher,
+  Id,
+  Result,
+  StrongPassword,
+  StrongPasswordErrors,
+  UseCase,
+} from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
-import { VerifyCurrentPassword } from './verify-current-password.use-case';
 import { ProfileRepository } from '../../profile';
 import { User, UserErrors, UserRepository } from '../../user';
+import { ACCOUNT_PASSWORD_CHANGED_EVENT } from '../event';
+import { VerifyCurrentPassword } from './verify-current-password.use-case';
 
 export const ChangePasswordErrors = {
   ACCOUNT_NOT_FOUND: UserErrors.ACCOUNT_NOT_FOUND,
@@ -18,20 +25,16 @@ export interface ChangePasswordInput {
   newPassword: string;
 }
 
-export interface ChangePasswordOutput {
-  noticeDelivered: boolean;
-}
-
-export class ChangePassword implements UseCase<ChangePasswordInput, ChangePasswordOutput> {
+export class ChangePassword implements UseCase<ChangePasswordInput, void> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly passwordRepository: PasswordRepository,
     private readonly profileRepository: ProfileRepository,
     private readonly passwordCrypto: PasswordCryptoProvider,
-    private readonly mailSender: MailSenderProvider,
+    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
-  async execute(input: ChangePasswordInput): Promise<Result<ChangePasswordOutput>> {
+  async execute(input: ChangePasswordInput): Promise<Result<void>> {
     const user = await this.loadUser(input.userId);
     if (user.isFailure) return Result.fail(user.errors!);
     const verified = await new VerifyCurrentPassword(this.passwordRepository, this.passwordCrypto).execute({
@@ -49,7 +52,8 @@ export class ChangePassword implements UseCase<ChangePasswordInput, ChangePasswo
     if (entity.isFailure) return Result.fail(entity.errors!);
     const saved = await this.passwordRepository.create(entity.instance);
     if (saved.isFailure) return Result.fail(saved.errors!);
-    return Result.ok({ noticeDelivered: await this.sendNotice(user.instance) });
+    await this.publishPasswordChanged(user.instance);
+    return Result.ok();
   }
 
   private async loadUser(userId: string): Promise<Result<User>> {
@@ -74,15 +78,14 @@ export class ChangePassword implements UseCase<ChangePasswordInput, ChangePasswo
     return Password.tryCreate({ id: Id.createUUID(), userId, value: hash });
   }
 
-  // A failed notice never fails the change: the caller only learns it was not delivered.
-  private async sendNotice(user: User): Promise<boolean> {
+  private async publishPasswordChanged(user: User): Promise<void> {
     const profile = await this.profileRepository.findById(user.id);
-    if (profile.isFailure || !profile.instance) return false;
-    const sent = await this.mailSender.send({
-      to: user.email,
-      template: 'passwordChangedNotice',
-      params: { name: profile.instance.name },
+    // The event carries the profile name; without a profile the best-effort notice is skipped, never the change.
+    if (profile.isFailure || !profile.instance) return;
+    await this.eventPublisher.publish({
+      name: ACCOUNT_PASSWORD_CHANGED_EVENT,
+      occurredAt: new Date(),
+      payload: { userId: user.id, email: user.email, name: profile.instance.name },
     });
-    return sent.isOk;
   }
 }

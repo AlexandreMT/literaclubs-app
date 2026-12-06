@@ -12,6 +12,7 @@ import {
   UpdateProfile,
 } from '@literaclubs/account';
 import { AuthenticatedUser, Result } from '@literaclubs/shared';
+import { InProcessEventBus } from '../../../../../shared/events';
 import { SmtpMailSender } from '../../../../notification';
 import { BcryptPasswordCrypto } from '../../../provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from '../../../provider/crypto-secure-token.provider';
@@ -50,11 +51,9 @@ const PASSWORD_BODY = {
 describe('MeProfileController', () => {
   let controller: MeProfileController;
   let findById: jest.Mock;
-  let warn: jest.SpyInstance;
 
   beforeEach(() => {
     findById = jest.fn().mockResolvedValue(Result.ok(PROFILE));
-    warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     jest.spyOn(Logger.prototype, 'error').mockImplementation();
     controller = new MeProfileController(
       {} as UserPrisma,
@@ -65,6 +64,7 @@ describe('MeProfileController', () => {
       {} as BcryptPasswordCrypto,
       {} as CryptoSecureToken,
       {} as SmtpMailSender,
+      {} as InProcessEventBus,
       { get: () => 'http://localhost:3000' } as unknown as ConfigService,
     );
   });
@@ -85,6 +85,7 @@ describe('MeProfileController', () => {
           {} as BcryptPasswordCrypto,
           {} as CryptoSecureToken,
           {} as SmtpMailSender,
+          {} as InProcessEventBus,
           { get: () => '' } as unknown as ConfigService,
         ),
     ).toThrow('APP_URL');
@@ -156,7 +157,7 @@ describe('MeProfileController', () => {
     test('answers nothing and builds the link from APP_URL', async () => {
       const execute = jest
         .spyOn(RequestEmailChange.prototype, 'execute')
-        .mockResolvedValue(Result.ok({ noticeDelivered: true }));
+        .mockResolvedValue(Result.ok());
       await expect(
         controller.requestEmailChange(EMAIL_BODY, USER),
       ).resolves.toBeUndefined();
@@ -166,18 +167,6 @@ describe('MeProfileController', () => {
         currentPassword: EMAIL_BODY.currentPassword,
         confirmationUrl: 'http://localhost:3000/confirm-email',
       });
-      expect(warn).not.toHaveBeenCalled();
-    });
-
-    test('warns without naming a recipient when the notice was not delivered', async () => {
-      jest
-        .spyOn(RequestEmailChange.prototype, 'execute')
-        .mockResolvedValue(Result.ok({ noticeDelivered: false }));
-      await controller.requestEmailChange(EMAIL_BODY, USER);
-      expect(warn).toHaveBeenCalledTimes(1);
-      const message = String(warn.mock.calls[0][0]);
-      expect(message).toContain(USER.id);
-      expect(message).not.toContain('exemplo.com');
     });
 
     test('maps ACCOUNT_NOT_FOUND to 401', async () => {
@@ -224,19 +213,10 @@ describe('MeProfileController', () => {
     test('answers nothing', async () => {
       jest
         .spyOn(ChangePassword.prototype, 'execute')
-        .mockResolvedValue(Result.ok({ noticeDelivered: true }));
+        .mockResolvedValue(Result.ok());
       await expect(
         controller.changePassword(PASSWORD_BODY, USER),
       ).resolves.toBeUndefined();
-      expect(warn).not.toHaveBeenCalled();
-    });
-
-    test('warns when the notice was not delivered', async () => {
-      jest
-        .spyOn(ChangePassword.prototype, 'execute')
-        .mockResolvedValue(Result.ok({ noticeDelivered: false }));
-      await controller.changePassword(PASSWORD_BODY, USER);
-      expect(warn).toHaveBeenCalledTimes(1);
     });
 
     test('maps ACCOUNT_NOT_FOUND to 401', async () => {

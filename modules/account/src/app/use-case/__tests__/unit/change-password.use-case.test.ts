@@ -1,6 +1,7 @@
+import { ACCOUNT_PASSWORD_CHANGED_EVENT } from '../../..';
 import { CreateUser } from '../../create-user.use-case';
 import { ChangePassword, ChangePasswordErrors } from '../../change-password.use-case';
-import { FakeMailSender } from '../mock/fake-mail-sender.provider';
+import { FakeEventPublisher } from '../mock/fake-event-publisher.provider';
 import { FakePasswordCrypto } from '../mock/fake-password-crypto.provider';
 import { InMemoryPasswordRepository } from '../mock/in-memory-password.repository';
 import { InMemoryProfileRepository } from '../mock/in-memory-profile.repository';
@@ -16,7 +17,7 @@ describe('ChangePassword', () => {
   let passwords: InMemoryPasswordRepository;
   let profiles: InMemoryProfileRepository;
   let crypto: FakePasswordCrypto;
-  let mail: FakeMailSender;
+  let events: FakeEventPublisher;
   let useCase: ChangePassword;
 
   beforeEach(async () => {
@@ -24,11 +25,11 @@ describe('ChangePassword', () => {
     passwords = new InMemoryPasswordRepository();
     profiles = new InMemoryProfileRepository();
     crypto = new FakePasswordCrypto();
-    mail = new FakeMailSender();
+    events = new FakeEventPublisher();
     const tx = new InMemoryTransactionManager([users, passwords, profiles]);
     const created = await new CreateUser(users, passwords, profiles, crypto, tx).execute(INPUT);
     expect(created.isFailure).toBe(false);
-    useCase = new ChangePassword(users, passwords, profiles, crypto, mail);
+    useCase = new ChangePassword(users, passwords, profiles, crypto, events);
   });
 
   const run = (currentPassword: unknown, newPassword: unknown = NEW_PASSWORD, userId = USER_ID) =>
@@ -38,25 +39,28 @@ describe('ChangePassword', () => {
 
   test('inserts a new password row and keeps the old one as history', async () => {
     const result = await run('#Senha123');
-    expect(result.instance).toEqual({ noticeDelivered: true });
+    expect(result.isOk).toBe(true);
     expect(userPasswords()).toHaveLength(2);
     const current = await passwords.findCurrentByUserId(USER_ID);
     expect(current.instance!.value).toBe((await crypto.hash(NEW_PASSWORD)).instance);
   });
 
-  test('sends passwordChangedNotice to the account e-mail with the name', async () => {
+  test('publishes account.password_changed with userId, email and name', async () => {
     await run('#Senha123');
-    expect(mail.sent).toEqual([
-      { to: 'ana.souza@exemplo.com', template: 'passwordChangedNotice', params: { name: 'Ana Souza' } },
-    ]);
+    expect(events.published).toHaveLength(1);
+    expect(events.published[0]).toMatchObject({
+      name: ACCOUNT_PASSWORD_CHANGED_EVENT,
+      payload: { userId: USER_ID, email: 'ana.souza@exemplo.com', name: 'Ana Souza' },
+    });
+    expect(events.published[0].occurredAt).toBeInstanceOf(Date);
   });
 
-  test('a failed notice still changes the password and answers noticeDelivered: false', async () => {
-    mail.failFor = 'passwordChangedNotice';
+  test('still changes the password when the profile cannot be loaded for the event', async () => {
+    profiles.items.clear();
     const result = await run('#Senha123');
     expect(result.isOk).toBe(true);
-    expect(result.instance).toEqual({ noticeDelivered: false });
     expect(userPasswords()).toHaveLength(2);
+    expect(events.published).toEqual([]);
   });
 
   test.each(['#Errada123', '', undefined, 123])(
@@ -65,7 +69,7 @@ describe('ChangePassword', () => {
       const result = await run(current);
       expect(result.errors).toEqual([ChangePasswordErrors.INVALID_CURRENT_PASSWORD]);
       expect(userPasswords()).toHaveLength(1);
-      expect(mail.sent).toEqual([]);
+      expect(events.published).toEqual([]);
     },
   );
 
@@ -73,17 +77,19 @@ describe('ChangePassword', () => {
     const result = await run('#Senha123', 'fraca');
     expect(result.errors).toEqual(['WEAK_PASSWORD']);
     expect(userPasswords()).toHaveLength(1);
+    expect(events.published).toEqual([]);
   });
 
   test('the same password fails PASSWORD_UNCHANGED', async () => {
     const result = await run('#Senha123', '#Senha123');
     expect(result.errors).toEqual([ChangePasswordErrors.PASSWORD_UNCHANGED]);
     expect(userPasswords()).toHaveLength(1);
-    expect(mail.sent).toEqual([]);
+    expect(events.published).toEqual([]);
   });
 
   test('an unknown user fails ACCOUNT_NOT_FOUND', async () => {
     const result = await run('#Senha123', NEW_PASSWORD, '11111111-2222-4333-8444-555555555555');
     expect(result.errors).toEqual([ChangePasswordErrors.ACCOUNT_NOT_FOUND]);
+    expect(events.published).toEqual([]);
   });
 });

@@ -1,8 +1,17 @@
-import { Module } from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
+import {
+  ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
+  ACCOUNT_PASSWORD_CHANGED_EVENT,
+  type AccountEmailChangeRequestedEvent,
+  type AccountPasswordChangedEvent,
+} from '@literaclubs/account';
 import { DbModule } from '../../db/db.module';
-import { NotificationModule } from '../notification/notification.module';
+import { InProcessEventBus } from '../../shared/events';
+import { MailTemplateRegistry, NotificationModule } from '../notification';
 import { AuthController } from './controller/auth.controller';
 import { MeProfileController } from './controller/me-profile.controller';
+import { AccountMailListener } from './listener/account-mail.listener';
+import accountMailTemplates from './messages/pt-BR.json';
 import { AccountDirectoryPrisma } from './provider/account-directory.prisma';
 import { BcryptPasswordCrypto } from './provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from './provider/crypto-secure-token.provider';
@@ -24,6 +33,7 @@ import { UserPrisma } from './provider/user.prisma';
     EmailChangePrisma,
     MyProfilePrisma,
     CryptoSecureToken,
+    AccountMailListener,
   ],
   exports: [
     UserPrisma,
@@ -36,4 +46,22 @@ import { UserPrisma } from './provider/user.prisma';
     CryptoSecureToken,
   ],
 })
-export class AccountModule {}
+export class AccountModule implements OnModuleInit {
+  constructor(
+    private readonly mailTemplates: MailTemplateRegistry,
+    private readonly eventBus: InProcessEventBus,
+    private readonly mailListener: AccountMailListener,
+  ) {}
+
+  onModuleInit(): void {
+    this.mailTemplates.register(accountMailTemplates);
+    this.eventBus.subscribe<AccountPasswordChangedEvent>(
+      ACCOUNT_PASSWORD_CHANGED_EVENT,
+      { handle: (event) => this.mailListener.onPasswordChanged(event) },
+    );
+    this.eventBus.subscribe<AccountEmailChangeRequestedEvent>(
+      ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
+      { handle: (event) => this.mailListener.onEmailChangeRequested(event) },
+    );
+  }
+}

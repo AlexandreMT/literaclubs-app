@@ -3,6 +3,7 @@ import { User } from '../../../../user';
 import { ConfirmEmailChange } from '../../confirm-email-change.use-case';
 import { CreateUser } from '../../create-user.use-case';
 import { RequestEmailChange } from '../../request-email-change.use-case';
+import { FakeEventPublisher } from '../mock/fake-event-publisher.provider';
 import { FakeMailSender } from '../mock/fake-mail-sender.provider';
 import { FakePasswordCrypto } from '../mock/fake-password-crypto.provider';
 import { FakeSecureToken } from '../mock/fake-secure-token.provider';
@@ -43,7 +44,16 @@ describe('ConfirmEmailChange', () => {
       new InMemoryTransactionManager([users, passwords, profiles]),
     );
     await create.execute({ id: USER_ID, name: 'Ana Souza', email: 'ana.souza@exemplo.com', password: '#Senha123' });
-    request = new RequestEmailChange(users, passwords, profiles, changes, crypto, token, new FakeMailSender());
+    request = new RequestEmailChange(
+      users,
+      passwords,
+      profiles,
+      changes,
+      crypto,
+      token,
+      new FakeMailSender(),
+      new FakeEventPublisher(),
+    );
     useCase = new ConfirmEmailChange(users, changes, token, tx);
   });
 

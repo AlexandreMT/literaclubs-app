@@ -37,6 +37,7 @@ import {
 import type { AuthenticatedUser } from '@literaclubs/shared';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
+import { InProcessEventBus } from '../../../shared/events';
 import { SmtpMailSender } from '../../notification';
 import { BcryptPasswordCrypto } from '../provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from '../provider/crypto-secure-token.provider';
@@ -85,6 +86,7 @@ export class MeProfileController {
     private readonly passwordCrypto: BcryptPasswordCrypto,
     private readonly secureToken: CryptoSecureToken,
     private readonly mailSender: SmtpMailSender,
+    private readonly eventBus: InProcessEventBus,
     configService: ConfigService,
   ) {
     const appUrl = configService.get<string>('APP_URL');
@@ -184,6 +186,7 @@ export class MeProfileController {
       this.passwordCrypto,
       this.secureToken,
       this.mailSender,
+      this.eventBus,
     ).execute({
       userId: user.id,
       newEmail: body?.newEmail,
@@ -196,10 +199,6 @@ export class MeProfileController {
         REQUEST_EMAIL_CHANGE_CODES,
         'Could not request the e-mail change',
       );
-    }
-    // The flag means a different recipient on each path, so the log names neither the address nor the path.
-    if (!result.instance.noticeDelivered) {
-      this.logger.warn(`E-mail change notice not delivered (user ${user.id})`);
     }
   }
 
@@ -228,7 +227,7 @@ export class MeProfileController {
       this.passwordPrisma,
       this.profilePrisma,
       this.passwordCrypto,
-      this.mailSender,
+      this.eventBus,
     ).execute({
       userId: user.id,
       currentPassword: body?.currentPassword,
@@ -239,11 +238,6 @@ export class MeProfileController {
         result.errors ?? [],
         CHANGE_PASSWORD_CODES,
         'Could not change the password',
-      );
-    }
-    if (!result.instance.noticeDelivered) {
-      this.logger.warn(
-        `Password change notice not delivered (user ${user.id})`,
       );
     }
   }

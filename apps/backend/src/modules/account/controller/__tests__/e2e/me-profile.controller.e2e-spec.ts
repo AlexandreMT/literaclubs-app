@@ -281,19 +281,19 @@ describe('MeProfileController (e2e)', () => {
     expect(
       await prisma.client.emailChange.count({ where: { userId: a.id } }),
     ).toBe(1);
-    expect(mail.last('emailInUseNotice')?.to).toBe(b.email);
+    expect(mail.last('account.emailInUseNotice')?.to).toBe(b.email);
   });
 
   test('an in-use request expires the earlier link and sends the requester notice like a free one', async () => {
     const a = await createAccount();
     const b = await createAccount();
     await requestChange(a.token, freshEmail()).expect(204);
-    const earlier = linkTokenOf(mail.last('emailChangeConfirmation'));
+    const earlier = linkTokenOf(mail.last('account.emailChangeConfirmation'));
     mail.sent.length = 0;
     await requestChange(a.token, b.email).expect(204);
     expect(mail.sent.map((m) => [m.to, m.template])).toEqual([
-      [b.email, 'emailInUseNotice'],
-      [a.email, 'emailChangeNotice'],
+      [b.email, 'account.emailInUseNotice'],
+      [a.email, 'account.emailChangeNotice'],
     ]);
     const res = await confirm(earlier).expect(400);
     expect(JSON.stringify(res.body.message)).toContain(
@@ -337,14 +337,14 @@ describe('MeProfileController (e2e)', () => {
 
   test('a failing link send answers 503 MAIL_DELIVERY_FAILED', async () => {
     const a = await createAccount();
-    mail.failing.add('emailChangeConfirmation');
+    mail.failing.add('account.emailChangeConfirmation');
     const res = await requestChange(a.token, freshEmail()).expect(503);
     expect(JSON.stringify(res.body.message)).toContain('MAIL_DELIVERY_FAILED');
   });
 
   test('a failing notice does not fail the request', async () => {
     const a = await createAccount();
-    mail.failing.add('emailChangeNotice');
+    mail.failing.add('account.emailChangeNotice');
     await requestChange(a.token, freshEmail()).expect(204);
   });
 
@@ -352,7 +352,7 @@ describe('MeProfileController (e2e)', () => {
     const a = await createAccount();
     const target = freshEmail();
     await requestChange(a.token, target).expect(204);
-    const token = linkTokenOf(mail.last('emailChangeConfirmation'));
+    const token = linkTokenOf(mail.last('account.emailChangeConfirmation'));
     const done = await confirm(token).expect(200);
     expect(done.body).toEqual({ userId: a.id });
     const row = await prisma.client.user.findUnique({ where: { id: a.id } });
@@ -368,7 +368,7 @@ describe('MeProfileController (e2e)', () => {
     const a = await createAccount();
     const target = freshEmail();
     await requestChange(a.token, target).expect(204);
-    const token = linkTokenOf(mail.last('emailChangeConfirmation'));
+    const token = linkTokenOf(mail.last('account.emailChangeConfirmation'));
     await createAccount('Beatriz Lima', target);
     const res = await confirm(token).expect(409);
     expect(JSON.stringify(res.body.message)).toContain('EMAIL_ALREADY_IN_USE');
@@ -392,7 +392,7 @@ describe('MeProfileController (e2e)', () => {
       .post('/api/v1/auth/sign-in')
       .send({ email: a.email, password: PASSWORD })
       .expect(401);
-    expect(mail.last('passwordChangedNotice')?.to).toBe(a.email);
+    expect(mail.last('account.passwordChangedNotice')?.to).toBe(a.email);
   });
 
   test('PUT /me/password with a weak new password answers 400 WEAK_PASSWORD', async () => {

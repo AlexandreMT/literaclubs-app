@@ -1,10 +1,12 @@
-import { MailSenderProvider } from '@literaclubs/notification';
-import { Email, EmailErrors, Id, Result, UseCase } from '@literaclubs/shared';
+import type { MailSenderProvider } from '@literaclubs/notification';
+import { type DomainEventPublisher, Email, EmailErrors, Id, Result, UseCase } from '@literaclubs/shared';
 import { EmailChange, EmailChangeRepository, SecureTokenProvider } from '../../email-change';
 import { PasswordCryptoProvider, PasswordRepository } from '../../password';
-import { VerifyCurrentPassword } from './verify-current-password.use-case';
 import { ProfileRepository } from '../../profile';
 import { User, UserErrors, UserRepository } from '../../user';
+import { ACCOUNT_MAIL_TEMPLATES } from '../account-mail-template.constant';
+import { ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT } from '../event';
+import { VerifyCurrentPassword } from './verify-current-password.use-case';
 
 export const RequestEmailChangeErrors = {
   ACCOUNT_NOT_FOUND: UserErrors.ACCOUNT_NOT_FOUND,
@@ -21,10 +23,8 @@ export type RequestEmailChangeInput = {
   confirmationUrl: string;
 };
 
-export type RequestEmailChangeOutput = { noticeDelivered: boolean };
-
-// The answer never depends on whether the new address has an account: both paths answer ok({ noticeDelivered }).
-export class RequestEmailChange implements UseCase<RequestEmailChangeInput, RequestEmailChangeOutput> {
+// The answer never depends on whether the new address has an account: both paths answer ok().
+export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly passwordRepository: PasswordRepository,
@@ -33,9 +33,10 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     private readonly passwordCrypto: PasswordCryptoProvider,
     private readonly secureToken: SecureTokenProvider,
     private readonly mailSender: MailSenderProvider,
+    private readonly eventPublisher: DomainEventPublisher,
   ) {}
 
-  async execute(input: RequestEmailChangeInput): Promise<Result<RequestEmailChangeOutput>> {
+  async execute(input: RequestEmailChangeInput): Promise<Result<void>> {
     const user = await this.loadUser(input.userId);
     if (user.isFailure) return Result.fail(user.errors!);
     const verified = await new VerifyCurrentPassword(this.passwordRepository, this.passwordCrypto).execute({
@@ -57,7 +58,7 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
 
     const holder = await this.userRepository.findByEmail(email.instance.value);
     if (holder.isFailure) return Result.fail(holder.errors!);
-    if (holder.instance) return this.notifyInUse(user.instance, email.instance, name.instance);
+    if (holder.instance) return this.notifyInUse(user.instance, email.instance, name.instance, now);
     return this.requestChange(user.instance, email.instance, name.instance, input.confirmationUrl, now);
   }
 
@@ -84,12 +85,21 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     return Result.ok(profile.instance.name);
   }
 
-  // No row and no link: the owner of that address only hears that someone tried it.
-  // The requester still gets the same notice as on the free path.
-  private async notifyInUse(user: User, email: Email, name: string): Promise<Result<RequestEmailChangeOutput>> {
-    const sent = await this.mailSender.send({ to: email.value, template: 'emailInUseNotice', params: {} });
-    const notice = await this.sendNotice(user, email, name);
-    return Result.ok({ noticeDelivered: sent.isOk && notice });
+  // No row and no link: best-effort notices go through the domain event listener.
+  private async notifyInUse(user: User, email: Email, name: string, now: Date): Promise<Result<void>> {
+    await this.eventPublisher.publish({
+      name: ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
+      occurredAt: now,
+      payload: {
+        kind: 'in_use',
+        userId: user.id,
+        currentEmail: user.email,
+        targetEmail: email.value,
+        maskedNewEmail: email.masked,
+        name,
+      },
+    });
+    return Result.ok();
   }
 
   private async requestChange(
@@ -98,7 +108,7 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     name: string,
     confirmationUrl: string,
     now: Date,
-  ): Promise<Result<RequestEmailChangeOutput>> {
+  ): Promise<Result<void>> {
     const token = await this.secureToken.generate();
     if (token.isFailure) return Result.fail(token.errors!);
     const change = EmailChange.start({
@@ -113,7 +123,12 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
     if (saved.isFailure) return Result.fail(saved.errors!);
     const link = await this.sendLink(email, name, this.buildLink(confirmationUrl, token.instance.token));
     if (link.isFailure) return Result.fail(link.errors!);
-    return Result.ok({ noticeDelivered: await this.sendNotice(user, email, name) });
+    await this.eventPublisher.publish({
+      name: ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
+      occurredAt: now,
+      payload: { kind: 'pending', userId: user.id, currentEmail: user.email, maskedNewEmail: email.masked, name },
+    });
+    return Result.ok();
   }
 
   private buildLink(confirmationUrl: string, token: string): string {
@@ -123,20 +138,10 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, Requ
   private async sendLink(email: Email, name: string, link: string): Promise<Result<void>> {
     const sent = await this.mailSender.send({
       to: email.value,
-      template: 'emailChangeConfirmation',
+      template: ACCOUNT_MAIL_TEMPLATES.EMAIL_CHANGE_CONFIRMATION,
       params: { name, link },
     });
     if (sent.isFailure) return Result.fail(RequestEmailChangeErrors.MAIL_DELIVERY_FAILED);
     return Result.ok();
-  }
-
-  // A failed notice never fails the request: the caller only learns it was not delivered.
-  private async sendNotice(user: User, email: Email, name: string): Promise<boolean> {
-    const sent = await this.mailSender.send({
-      to: user.email,
-      template: 'emailChangeNotice',
-      params: { name, maskedEmail: email.masked },
-    });
-    return sent.isOk;
   }
 }
