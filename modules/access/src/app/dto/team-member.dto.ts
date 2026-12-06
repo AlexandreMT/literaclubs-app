@@ -1,4 +1,4 @@
-import type { AccountSummaryDTO } from '@literaclubs/auth';
+import type { AccountSummaryDTO } from '@literaclubs/account';
 import type { RoleRefDTO, RoleRemovalLock } from '../../role';
 import type { ActorDTO } from './role-detail.dto';
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { RoleDetailDTO } from '@literaclubs/access';
 import { AccessUnavailableError, fetchMyAccess, lookUpAccount, reviseRole } from '../../data/access-api.client';
 
-vi.mock('@/modules/auth/data/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
+vi.mock('@/modules/account/data/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
 
 const API_URL = 'http://api.test/api/v1';
 const fetchMock = vi.fn<typeof fetch>();

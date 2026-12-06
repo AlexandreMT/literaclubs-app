@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Password, Profile, User } from '@literaclubs/auth';
+import { Password, Profile, User } from '@literaclubs/account';
 import { Id } from '@literaclubs/shared';
 import { PrismaClient } from '@prisma/client';
-import { BcryptPasswordCrypto } from '../../src/modules/auth/provider/bcrypt-password-crypto.provider';
+import { BcryptPasswordCrypto } from '../../src/modules/account/provider/bcrypt-password-crypto.provider';
 
 export const SEED_PASSWORD = '#Senha123';
 

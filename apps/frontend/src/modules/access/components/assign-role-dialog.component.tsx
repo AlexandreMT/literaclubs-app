@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { FormField } from '@/shared/components/ui/form-field.component';
 import { Input } from '@/shared/components/ui/input';
 import { Notice } from '@/shared/components/ui/notice.component';
-import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
+import { DEFAULT_API_ERROR } from '@/modules/account/data/auth.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { assignRolesAction, lookUpAccountAction } from '../data/access.actions';
 import { assignmentEffect, firstNameOf, rolesByIds } from '../data/team.util';

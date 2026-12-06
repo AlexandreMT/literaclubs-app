@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@literaclubs/access": "*",
-    "@literaclubs/auth": "*",
+    "@literaclubs/account": "*",
     "@literaclubs/notification": "*",
     "@literaclubs/shared": "*",
     "@nestjs/common": "^12.0.1",

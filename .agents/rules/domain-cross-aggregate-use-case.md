@@ -15,10 +15,10 @@ A use case that loads or saves more than one aggregate (`SignIn` reads `User`, `
 The sign-in flow sits inside `user/` and pulls in the `password` and `profile` aggregates from there.
 
 ```text
-modules/auth/src/user/use-case/sign-in.use-case.ts
+modules/account/src/user/use-case/sign-in.use-case.ts
   import { PasswordRepository } from '../../password';
   import { ProfileRepository } from '../../profile';
-modules/auth/src/user/dto/account.dto.ts
+modules/account/src/user/dto/account.dto.ts
 ```
 
 ## Correct
@@ -26,14 +26,14 @@ modules/auth/src/user/dto/account.dto.ts
 The flow lives in `app/`, which depends on the aggregates; no aggregate depends on another.
 
 ```text
-modules/auth/src/app/use-case/sign-in.use-case.ts
-modules/auth/src/app/use-case/create-user.use-case.ts
-modules/auth/src/app/dto/account.dto.ts
-modules/auth/src/app/index.ts      export * from './use-case'; export * from './dto';
-modules/auth/src/index.ts          export * from './app';
+modules/account/src/app/use-case/sign-in.use-case.ts
+modules/account/src/app/use-case/create-user.use-case.ts
+modules/account/src/app/dto/account.dto.ts
+modules/account/src/app/index.ts      export * from './use-case'; export * from './dto';
+modules/account/src/index.ts          export * from './app';
 ```
 
 ## Reference (example paths)
 
-- `modules/auth/src/app/use-case/sign-in.use-case.ts`
-- `modules/auth/src/app/use-case/create-user.use-case.ts`
+- `modules/account/src/app/use-case/sign-in.use-case.ts`
+- `modules/account/src/app/use-case/create-user.use-case.ts`

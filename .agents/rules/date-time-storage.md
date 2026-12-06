@@ -64,6 +64,6 @@ Every instant on screen goes through next-intl's formatter (`useFormatter().date
 
 ## Reference (example paths)
 
-- `apps/backend/prisma/models/auth.model.prisma`
+- `apps/backend/prisma/models/account.model.prisma`
 - `packages/shared/src/vo/date-only.vo.ts`
 - `apps/frontend/src/i18n/locales.ts` (`DISPLAY_TIME_ZONE`)

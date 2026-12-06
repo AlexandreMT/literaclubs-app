@@ -1,4 +1,4 @@
-import { AuthForm } from '@/modules/auth/components/auth-form.component';
+import { AuthForm } from '@/modules/account/components/auth-form.component';
 
 type SignInPageProps = { searchParams: Promise<{ email?: string | string[] }> };
 

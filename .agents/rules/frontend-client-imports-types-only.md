@@ -8,7 +8,7 @@ description: 'Client Components Import Only Types From Domain Packages'
 
 # Client Components Import Only Types From Domain Packages
 
-A `'use client'` file imports from a domain package (`@literaclubs/access`, `@literaclubs/auth`) with `import type` only. A value import pulls the package's entities, use cases and their dependencies into the browser bundle, and a server-only piece breaks the build. The one exception is a value object or constant a form schema needs (`new-role.schema.ts` builds on `RoleName`): keep it to that VO or constant, and check that `next build` passes. Rules that need the domain (locks, effects) come ready from the API instead.
+A `'use client'` file imports from a domain package (`@literaclubs/access`, `@literaclubs/account`) with `import type` only. A value import pulls the package's entities, use cases and their dependencies into the browser bundle, and a server-only piece breaks the build. The one exception is a value object or constant a form schema needs (`new-role.schema.ts` builds on `RoleName`): keep it to that VO or constant, and check that `next build` passes. Rules that need the domain (locks, effects) come ready from the API instead.
 
 ## Incorrect
 

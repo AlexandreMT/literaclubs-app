@@ -10,7 +10,7 @@ import type {
   RoleRefDTO,
   UnassignRoleOutput,
 } from '@literaclubs/access';
-import type { ApiResult } from '@/modules/auth/data/auth-api.client';
+import type { ApiResult } from '@/modules/account/data/auth-api.client';
 import {
   assignRoles,
   createRole,

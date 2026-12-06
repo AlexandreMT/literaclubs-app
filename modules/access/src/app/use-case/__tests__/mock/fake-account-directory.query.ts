@@ -1,5 +1,5 @@
 import { Result } from '@literaclubs/shared';
-import type { AccountDirectoryQuery, AccountSummaryDTO } from '@literaclubs/auth';
+import type { AccountDirectoryQuery, AccountSummaryDTO } from '@literaclubs/account';
 
 export class FakeAccountDirectoryQuery implements AccountDirectoryQuery {
   readonly accounts = new Map<string, AccountSummaryDTO>();

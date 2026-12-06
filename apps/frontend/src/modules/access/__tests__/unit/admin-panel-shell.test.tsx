@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
 }));
 
-vi.mock('@/modules/auth', () => ({
+vi.mock('@/modules/account', () => ({
   useSessionUser: () => ({
     id: '00000000-0000-4000-8000-000000000001',
     name: 'Helena Duarte',

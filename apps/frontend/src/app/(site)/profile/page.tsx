@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import { ProfilePage } from '@/modules/auth';
-import { fetchMyProfile } from '@/modules/auth/data/profile-api.client';
+import { ProfilePage } from '@/modules/account';
+import { fetchMyProfile } from '@/modules/account/data/profile-api.client';
 
 // Personal data, read per request and never cached: navigations here are not instant.
 export const instant = false;

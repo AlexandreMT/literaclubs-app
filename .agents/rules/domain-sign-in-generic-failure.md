@@ -1,6 +1,6 @@
 ---
 trigger: glob
-globs: '**/modules/auth/src/**/use-case/*.use-case.ts, **/apps/backend/src/modules/auth/**/*.controller.ts'
+globs: '**/modules/account/src/**/use-case/*.use-case.ts, **/apps/backend/src/modules/account/**/*.controller.ts'
 description: 'Sign-in Never Reveals Whether the E-mail Exists'
 ---
 
@@ -43,5 +43,5 @@ private async loadUser(email: string | undefined, candidate: string): Promise<Re
 
 ## Reference (example paths)
 
-- `modules/auth/src/app/use-case/sign-in.use-case.ts`
-- `apps/backend/src/modules/auth/controller/auth.controller.ts` (`signIn`)
+- `modules/account/src/app/use-case/sign-in.use-case.ts`
+- `apps/backend/src/modules/account/controller/auth.controller.ts` (`signIn`)

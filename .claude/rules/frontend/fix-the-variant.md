@@ -32,4 +32,4 @@ The `block` size gives the full width; the variant already carries the rest.
 ## Reference (example paths)
 
 - `apps/frontend/src/shared/components/ui/button.tsx`
-- `apps/frontend/src/modules/auth/components/sign-in-form.component.tsx`
+- `apps/frontend/src/modules/account/components/sign-in-form.component.tsx`

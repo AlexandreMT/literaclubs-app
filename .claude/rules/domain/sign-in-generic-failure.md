@@ -2,8 +2,8 @@
 title: Sign-in Never Reveals Whether the E-mail Exists
 impact: CRITICAL
 paths:
-  - 'modules/auth/src/**/use-case/*.use-case.ts'
-  - 'apps/backend/src/modules/auth/**/*.controller.ts'
+  - 'modules/account/src/**/use-case/*.use-case.ts'
+  - 'apps/backend/src/modules/account/**/*.controller.ts'
 ---
 
 # Sign-in Never Reveals Whether the E-mail Exists
@@ -43,5 +43,5 @@ private async loadUser(email: string | undefined, candidate: string): Promise<Re
 
 ## Reference (example paths)
 
-- `modules/auth/src/app/use-case/sign-in.use-case.ts`
-- `apps/backend/src/modules/auth/controller/auth.controller.ts` (`signIn`)
+- `modules/account/src/app/use-case/sign-in.use-case.ts`
+- `apps/backend/src/modules/account/controller/auth.controller.ts` (`signIn`)

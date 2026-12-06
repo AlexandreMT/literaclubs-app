@@ -1,6 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { CONFIRM_EMAIL_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/modules/auth/data/auth.constant';
-import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/modules/auth/data/session-token';
+import {
+  CONFIRM_EMAIL_ROUTE,
+  SIGN_IN_ROUTE,
+  SIGN_OUT_ROUTE,
+  SIGN_UP_ROUTE,
+} from '@/modules/account/data/auth.constant';
+import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/modules/account/data/session-token';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import {
   ADMIN_HIDDEN_ROUTE,

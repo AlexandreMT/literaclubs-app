@@ -5,7 +5,6 @@ export * from './day-of-month.vo';
 export * from './description.vo';
 export * from './duration.vo';
 export * from './email.vo';
-export * from './hash-password.vo';
 export * from './hex-color.vo';
 export * from './id.vo';
 export * from './language-code.vo';

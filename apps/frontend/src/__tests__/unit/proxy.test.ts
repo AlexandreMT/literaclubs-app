@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
-import { SESSION_COOKIE } from '@/modules/auth/data/session-token';
+import { SESSION_COOKIE } from '@/modules/account/data/session-token';
 
 const API = 'http://api.test/api/v1';
 const fetchMock = vi.fn<typeof fetch>();

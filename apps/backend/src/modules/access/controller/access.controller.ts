@@ -50,7 +50,7 @@ import { PERMISSION_CATALOG, type Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
-import { AccountDirectoryPrisma } from '../../auth/provider/account-directory.prisma';
+import { AccountDirectoryPrisma } from '../../account/provider/account-directory.prisma';
 import { RequirePermission } from '../guard/require-permission.decorator';
 import { AccessChangePrisma } from '../provider/access-change.prisma';
 import { AccountRolePrisma } from '../provider/account-role.prisma';

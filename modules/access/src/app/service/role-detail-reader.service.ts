@@ -1,4 +1,4 @@
-import type { AccountDirectoryQuery } from '@literaclubs/auth';
+import type { AccountDirectoryQuery } from '@literaclubs/account';
 import { Result } from '@literaclubs/shared';
 import { RolePolicy, type RoleRecordDTO } from '../../role';
 import type { RoleDetailDTO } from '../dto';

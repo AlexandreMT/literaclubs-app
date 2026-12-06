@@ -1,4 +1,4 @@
-import type { AccountSummaryDTO } from '@literaclubs/auth';
+import type { AccountSummaryDTO } from '@literaclubs/account';
 import type { PlatformPermission } from '@literaclubs/shared';
 import type { RoleRefDTO } from '../../role';
 import type { ConfirmationNeed } from '../service';

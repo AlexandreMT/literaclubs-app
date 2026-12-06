@@ -4,8 +4,8 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { pickClientMessages } from '@/i18n/messages';
-import { SessionUserProvider } from '@/modules/auth';
-import { getSessionUser } from '@/modules/auth/data/session';
+import { SessionUserProvider } from '@/modules/account';
+import { getSessionUser } from '@/modules/account/data/session';
 import { Toaster } from '@/shared/components/ui/toaster';
 import './globals.css';
 

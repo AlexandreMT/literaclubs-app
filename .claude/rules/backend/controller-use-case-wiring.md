@@ -15,7 +15,7 @@ The controller's constructor receives the concrete adapters (`UserPrisma`, `Bcry
 The repository is bound to a token, and the use case is injected as a Nest provider.
 
 ```ts
-// auth.module.ts
+// account.module.ts
 providers: [{ provide: 'UserRepository', useClass: UserPrisma }, SignIn],
 
 // auth.controller.ts
@@ -30,7 +30,7 @@ async signIn(@Body() body: SignInBody) {
 The module lists the adapters; the method builds the use case.
 
 ```ts
-// auth.module.ts
+// account.module.ts
 providers: [UserPrisma, PasswordPrisma, ProfilePrisma, BcryptPasswordCrypto],
 
 // auth.controller.ts
@@ -48,5 +48,5 @@ async signIn(@Body() body: SignInBody) {
 
 ## Reference (example paths)
 
-- `apps/backend/src/modules/auth/controller/auth.controller.ts`
-- `apps/backend/src/modules/auth/auth.module.ts`
+- `apps/backend/src/modules/account/controller/auth.controller.ts`
+- `apps/backend/src/modules/account/account.module.ts`

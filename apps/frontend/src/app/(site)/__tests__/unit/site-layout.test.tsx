@@ -4,12 +4,12 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { PlatformPermission } from '@literaclubs/shared';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
-import { getSessionToken } from '@/modules/auth/data/session';
+import { getSessionToken } from '@/modules/account/data/session';
 import SiteLayout from '../../layout';
 
-vi.mock('@/modules/auth/data/session', () => ({ getSessionToken: vi.fn() }));
+vi.mock('@/modules/account/data/session', () => ({ getSessionToken: vi.fn() }));
 vi.mock('@/modules/access/data/access-proxy-api.client', () => ({ fetchPlatformPermissions: vi.fn() }));
-vi.mock('@/modules/auth', () => ({ signOutAction: vi.fn() }));
+vi.mock('@/modules/account', () => ({ signOutAction: vi.fn() }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
   useRouter: () => ({ refresh: vi.fn<() => void>() }),

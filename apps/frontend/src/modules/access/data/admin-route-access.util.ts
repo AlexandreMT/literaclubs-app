@@ -1,5 +1,5 @@
 import { opensPanel, type PlatformPermission } from '@literaclubs/shared';
-import { HOME_ROUTE } from '@/modules/auth/data/auth.constant';
+import { HOME_ROUTE } from '@/modules/account/data/auth.constant';
 
 export const ADMIN_HOME_ROUTE = '/admin';
 

@@ -1,7 +1,7 @@
 import { adminArea, AssignRoleDialog, RolesPageHead, TeamList } from '@/modules/access';
 import { fetchRoles, fetchTeam } from '@/modules/access/data/access-api.client';
 import { requirePermission } from '@/modules/access/data/require-permission';
-import { getSessionUser } from '@/modules/auth/data/session';
+import { getSessionUser } from '@/modules/account/data/session';
 
 // Read per request, behind the roles layout, which blocks on the permission check: navigations here are not instant.
 export const instant = false;

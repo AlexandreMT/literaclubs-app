@@ -1,4 +1,4 @@
-import type { AccountSummaryDTO } from '@literaclubs/auth';
+import type { AccountSummaryDTO } from '@literaclubs/account';
 import { opensPanel, Result, sortByCatalog, type PlatformPermission } from '@literaclubs/shared';
 import { SYSTEM_ROLE_KEYS, type Role, type RoleRefDTO } from '../../role';
 import type { PermissionCountDTO, PersonEffectDTO, RoleChangePreviewDTO } from '../dto';

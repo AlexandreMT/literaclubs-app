@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Info, Lock } from 'lucide-react';
 import type { ClubModeratorDefaultsDTO } from '@literaclubs/access';
 import type { ClubPermission } from '@literaclubs/shared';
-import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
+import { DEFAULT_API_ERROR } from '@/modules/account/data/auth.constant';
 import { Button } from '@/shared/components/ui/button';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { Switch } from '@/shared/components/ui/switch';

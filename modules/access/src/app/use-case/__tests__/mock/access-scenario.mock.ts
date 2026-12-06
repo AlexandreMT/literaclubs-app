@@ -1,4 +1,4 @@
-import type { AccountSummaryDTO } from '@literaclubs/auth';
+import type { AccountSummaryDTO } from '@literaclubs/account';
 import { AccountRole } from '../../../../account-role';
 import { Role, type SystemRoleKey } from '../../../../role';
 import { FakeAccountDirectoryQuery } from './fake-account-directory.query';

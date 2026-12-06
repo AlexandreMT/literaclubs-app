@@ -132,7 +132,6 @@ Todos os VOs e entidades seguem este contrato:
 | ---------------- | -------------------------------------------------------------- |
 | `Password`       | Senha plana não-vazia (sem regras de força)                    |
 | `StrongPassword` | Mín. 8 chars, maiúscula, minúscula, número, caractere especial |
-| `HashPassword`   | Hash bcrypt validado por regex (`$2[aby]$...`)                 |
 
 ### Números e datas
 

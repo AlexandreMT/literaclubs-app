@@ -1,4 +1,4 @@
-import { ConfirmEmail } from '@/modules/auth/components/confirm-email.component';
+import { ConfirmEmail } from '@/modules/account/components/confirm-email.component';
 
 type ConfirmEmailPageProps = { searchParams: Promise<{ token?: string | string[] }> };
 

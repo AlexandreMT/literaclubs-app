@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ClubModeratorDefaultsDTO, RoleDetailDTO, TeamMemberDTO } from '@literaclubs/access';
 import type { PlatformPermission } from '@literaclubs/shared';
-import type { ApiResult } from '@/modules/auth/data/auth-api.client';
+import type { ApiResult } from '@/modules/account/data/auth-api.client';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../../../../messages/pt-BR.json';
 import { savedDefaults } from '@/modules/access/__tests__/mock/club-defaults.mock';

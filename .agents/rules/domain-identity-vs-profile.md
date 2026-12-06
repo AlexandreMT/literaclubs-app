@@ -63,4 +63,4 @@ model Profile {
 
 ## Reference (example paths)
 
-- `apps/backend/prisma/models/auth.model.prisma`
+- `apps/backend/prisma/models/account.model.prisma`

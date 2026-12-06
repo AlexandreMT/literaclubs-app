@@ -13,7 +13,7 @@ import { Button } from '@/shared/components/ui/button';
 import { FormField } from '@/shared/components/ui/form-field.component';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { Textarea } from '@/shared/components/ui/textarea';
-import { DEFAULT_API_ERROR } from '@/modules/auth/data/auth.constant';
+import { DEFAULT_API_ERROR } from '@/modules/account/data/auth.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { reviseRoleAction } from '../data/access.actions';
 import { countChanges, rebaseDraft } from '../data/role-draft.util';
