@@ -6,7 +6,7 @@ import {
 import { AccessErrors, type TeamAssignmentDTO } from '@literaclubs/access';
 import { type PlatformPermission, Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../../../db/prisma.service';
-import { AccountDirectoryPrisma } from '../../../../account/provider/account-directory.prisma';
+import { AccountDirectoryPrisma } from '../../../../account';
 import { AccessPrisma } from '../../../provider/access.prisma';
 import { AccessChangePrisma } from '../../../provider/access-change.prisma';
 import { AccountRolePrisma } from '../../../provider/account-role.prisma';

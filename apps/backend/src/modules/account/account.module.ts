@@ -35,16 +35,7 @@ import { UserPrisma } from './provider/user.prisma';
     CryptoSecureToken,
     AccountMailListener,
   ],
-  exports: [
-    UserPrisma,
-    PasswordPrisma,
-    ProfilePrisma,
-    BcryptPasswordCrypto,
-    AccountDirectoryPrisma,
-    EmailChangePrisma,
-    MyProfilePrisma,
-    CryptoSecureToken,
-  ],
+  exports: [AccountDirectoryPrisma],
 })
 export class AccountModule implements OnModuleInit {
   constructor(

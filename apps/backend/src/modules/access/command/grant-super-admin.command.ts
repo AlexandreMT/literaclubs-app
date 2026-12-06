@@ -5,7 +5,7 @@ import { AccessErrors, AssignRoles } from '@literaclubs/access';
 import { Result } from '@literaclubs/shared';
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../db/prisma.service';
-import { AccountDirectoryPrisma } from '../../account/provider/account-directory.prisma';
+import { AccountDirectoryPrisma } from '../../account';
 import { AccessChangePrisma } from '../provider/access-change.prisma';
 import { AccountRolePrisma } from '../provider/account-role.prisma';
 import { RolePrisma } from '../provider/role.prisma';
