@@ -10,7 +10,7 @@ import { isPlatformPermission } from '@literaclubs/shared';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/shared/components/ui/dialog';
 import { Notice } from '@/shared/components/ui/notice.component';
-import { DEFAULT_API_ERROR } from '@/modules/account/data/auth.constant';
+import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { getErrorMessage } from '@/shared/i18n';
 import { deleteRoleAction, previewRoleChangeAction } from '../data/access.actions';
 

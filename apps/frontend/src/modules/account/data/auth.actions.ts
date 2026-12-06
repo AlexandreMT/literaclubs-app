@@ -1,15 +1,21 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
-import { postAuthRoute } from '@/modules/access/data/admin-route-access.util';
-import { signInRequest, signUpRequest } from './auth-api.client';
-import { DEFAULT_API_ERROR, SIGN_IN_ROUTE } from './auth.constant';
-import { deleteSessionCookie, setSessionCookie } from './session';
-import { decodeSessionToken } from './session-token';
+import { SIGN_IN_ROUTE } from '@/shared/routes.constant';
+import { deleteSessionCookie } from '@/shared/session/session';
+import { signUpRequest } from './auth-api.client';
 
 export type AuthActionResult = { ok: true } | { ok: false; errors: string[] };
 export type SignInActionResult = { ok: true; redirectTo: string } | { ok: false; errors: string[] };
+/**
+ * The Server Action the sign-in form submits to. The app composes it (`app/(public)/sign-in/actions.ts`)
+ * from `establishSession` and the post-sign-in route; it returns only the route or error codes, never the token.
+ */
+export type SignInSubmitAction = (input: {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}) => Promise<SignInActionResult>;
 
 export async function signUpAction(input: {
   name: string;
@@ -18,23 +24,6 @@ export async function signUpAction(input: {
 }): Promise<AuthActionResult> {
   const result = await signUpRequest({ name: input.name, email: input.email, password: input.password });
   return result.ok ? { ok: true } : { ok: false, errors: result.errors };
-}
-
-/** Stores the JWT in the HttpOnly session cookie and resolves the destination on the server; the token never goes back to the browser. */
-export async function signInAction(input: {
-  email: string;
-  password: string;
-  rememberMe: boolean;
-}): Promise<SignInActionResult> {
-  const result = await signInRequest({ email: input.email, password: input.password });
-  if (!result.ok) return { ok: false, errors: result.errors };
-
-  // A token the proxy would refuse would leave the user bouncing back to /sign-in.
-  if (decodeSessionToken(result.data.accessToken) === null) return { ok: false, errors: [DEFAULT_API_ERROR] };
-
-  await setSessionCookie(result.data.accessToken, input.rememberMe === true);
-  const permissions = await fetchPlatformPermissions(result.data.accessToken);
-  return { ok: true, redirectTo: postAuthRoute(permissions) };
 }
 
 export async function signOutAction(): Promise<never> {

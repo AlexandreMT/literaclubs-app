@@ -16,17 +16,19 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
 }));
 
-vi.mock('@/modules/account', () => ({
+vi.mock('@/shared/session', () => ({
   useSessionUser: () => ({
     id: '00000000-0000-4000-8000-000000000001',
     name: 'Helena Duarte',
     email: 'helena@exemplo.com',
   }),
-  signOutAction: vi.fn(),
 }));
+
+const signOutAction = vi.fn<() => Promise<never>>();
 
 beforeEach(() => {
   push.mockReset();
+  signOutAction.mockReset();
   pathname = '/admin/roles';
 });
 
@@ -34,7 +36,7 @@ function renderPanel(permissions: readonly PlatformPermission[]) {
   return render(
     <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
       <AccessProvider permissions={permissions}>
-        <AdminPanelShell>
+        <AdminPanelShell signOutAction={signOutAction}>
           <p>conteúdo</p>
         </AdminPanelShell>
       </AccessProvider>
@@ -94,7 +96,7 @@ test('the 404 a page answers (/admin/roles without roles.manage) reaches the per
     render(
       <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
         <AccessProvider permissions={['reports.review']}>
-          <AdminPanelShell>
+          <AdminPanelShell signOutAction={signOutAction}>
             <RolesWithoutPermission />
           </AdminPanelShell>
         </AccessProvider>

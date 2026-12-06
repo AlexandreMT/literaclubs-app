@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { RoleDetailDTO, TeamMemberDTO } from '@literaclubs/access';
 import type { AuthenticatedUser, PlatformPermission } from '@literaclubs/shared';
-import type { ApiResult } from '@/modules/account/data/auth-api.client';
+import type { ApiResult } from '@/shared/api/authenticated-api.client';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../../../../messages/pt-BR.json';
 import { allRoles, HELENA_ID, helena, joana, tomas } from '@/modules/access/__tests__/mock/team.mock';
@@ -22,7 +22,7 @@ vi.mock('@/modules/access/data/access-api.client', async (importOriginal) => ({
   fetchRoles: roles,
   fetchTeam: team,
 }));
-vi.mock('@/modules/account/data/session', () => ({ getSessionUser: sessionUser }));
+vi.mock('@/shared/session/session', () => ({ getSessionUser: sessionUser }));
 vi.mock('@/modules/access/data/access.actions', () => ({}));
 vi.mock('next/navigation', () => ({
   notFound: (): never => {

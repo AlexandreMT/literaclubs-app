@@ -1,10 +1,10 @@
 'use server';
 
 import type { MyProfileDTO } from '@literaclubs/account';
+import { getRememberMe, getSessionUser, setSessionCookie } from '@/shared/session/session';
+import { decodeSessionToken } from '@/shared/session/session-token';
 import { confirmEmailChangeRequest } from './auth-api.client';
 import { fetchMyProfile, patchProfile, postEmailChange, postSessionToken, putPassword } from './profile-api.client';
-import { getRememberMe, getSessionUser, setSessionCookie } from './session';
-import { decodeSessionToken } from './session-token';
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; errors: string[] };
 export type ConfirmEmailChangeResult = { ok: true; signedIn: boolean } | { ok: false; errors: string[] };

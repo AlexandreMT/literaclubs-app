@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RoleChangePreviewDTO, RoleDetailDTO } from '@literaclubs/access';
-import { DEFAULT_API_ERROR } from '@/modules/account/data/auth.constant';
+import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { useRoleDraft } from '../components/role-draft-provider.component';
 import type { RoleDraftRequest } from './access-api.client';
 import { previewRoleChangeAction } from './access.actions';

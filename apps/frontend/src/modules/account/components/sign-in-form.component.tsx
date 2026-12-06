@@ -6,13 +6,14 @@ import { FormField } from '@/shared/components/ui/form-field.component';
 import { Input } from '@/shared/components/ui/input';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { PasswordInput } from '@/shared/components/ui/password-input.component';
+import type { SignInSubmitAction } from '../data/auth.actions';
 import { useSignIn } from '../data/use-sign-in';
 
-type SignInFormProps = { defaultEmail?: string };
+type SignInFormProps = { defaultEmail?: string; signInAction: SignInSubmitAction };
 
-export function SignInForm({ defaultEmail }: SignInFormProps) {
+export function SignInForm({ defaultEmail, signInAction }: SignInFormProps) {
   const t = useTranslations();
-  const { form, onSubmit, isPending, rememberMe, setRememberMe, formError } = useSignIn(defaultEmail);
+  const { form, onSubmit, isPending, rememberMe, setRememberMe, formError } = useSignIn(defaultEmail, signInAction);
   const { register, formState } = form;
   const { errors } = formState;
 

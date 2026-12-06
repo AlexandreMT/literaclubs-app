@@ -6,7 +6,7 @@ vi.mock('next/navigation', () => ({
   redirect: vi.fn(),
   unstable_rethrow: vi.fn(),
 }));
-vi.mock('../../session', () => ({ getSessionToken: vi.fn() }));
+vi.mock('@/shared/session/session', () => ({ getSessionToken: vi.fn() }));
 
 function answer(status: number, body: unknown): void {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));

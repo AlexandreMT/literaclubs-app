@@ -7,7 +7,7 @@ paths:
 
 # The JWT Lives Only in the HttpOnly Session Cookie
 
-The access token never reaches browser code. A server action (`signInAction`) calls the backend and stores the token with `setSessionCookie`, which writes the `HttpOnly` cookie `lc_session`; it returns only `{ ok }` or error codes. Every call that needs the user goes, on the server, through `authenticatedFetch` from `@/modules/account/data/auth-api.client` (imported by path, it is `server-only`), which adds the `Authorization` header and redirects to `/sign-in` or `/sign-out` when the session is missing or refused. A token in `localStorage`, `sessionStorage`, a readable cookie or client state can be stolen by any injected script.
+The access token never reaches browser code. A `server-only` helper (`establishSession`, never exported from a `'use server'` file or a barrel) calls the backend and stores the token with `setSessionCookie`, which writes the `HttpOnly` cookie `lc_session`; the sign-in Server Action `signInAndResolveRouteAction` (in `app/(public)/sign-in/actions.ts`) returns only `{ ok, redirectTo }` or error codes. The sign-in form takes that action as a required prop: there is no default sign-in action in the `account` module. Every call that needs the user goes, on the server, through `authenticatedFetch` or `authenticatedJson` from `@/shared/api/authenticated-api.client` (imported by path, it is `server-only`), which adds the `Authorization` header and redirects to `/sign-in` or `/sign-out` when the session is missing or refused. A token in `localStorage`, `sessionStorage`, a readable cookie, client state or the return value of a Server Action can be stolen by any injected script.
 
 ## Incorrect
 
@@ -26,22 +26,23 @@ const clubs = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/clubs`, {
 
 ## Correct
 
-The server action stores the cookie; server code calls the API through the helper.
+The `server-only` helper stores the cookie; the Server Action returns only the redirect route; server code calls the API through the shared helper.
 
 ```ts
-// auth.actions.ts ('use server')
-const result = await signInRequest({ email: input.email, password: input.password });
-if (!result.ok) return { ok: false, errors: result.errors };
-await setSessionCookie(result.data.accessToken, input.rememberMe === true);
-return { ok: true };
+// app/(public)/sign-in/actions.ts ('use server')
+const session = await establishSession(input);
+if (!session.ok) return { ok: false, errors: session.errors };
+const permissions = await fetchPlatformPermissions(session.token);
+return { ok: true, redirectTo: postAuthRoute(permissions) };
 
 // a server component or server action
-import { authenticatedFetch } from '@/modules/account/data/auth-api.client';
+import { authenticatedFetch } from '@/shared/api/authenticated-api.client';
 const response = await authenticatedFetch('/clubs');
 ```
 
 ## Reference (example paths)
 
-- `apps/frontend/src/modules/account/data/auth.actions.ts`
-- `apps/frontend/src/modules/account/data/session.ts`
-- `apps/frontend/src/modules/account/data/auth-api.client.ts`
+- `apps/frontend/src/modules/account/data/establish-session.ts`
+- `apps/frontend/src/app/(public)/sign-in/actions.ts`
+- `apps/frontend/src/shared/session/session.ts`
+- `apps/frontend/src/shared/api/authenticated-api.client.ts`

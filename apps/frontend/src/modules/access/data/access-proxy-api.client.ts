@@ -1,5 +1,5 @@
 import { isPlatformPermission, type PlatformPermission } from '@literaclubs/shared';
-import { apiUrl } from '@/modules/account/data/api-url';
+import { apiUrl } from '@/shared/api/api-url';
 
 /** The `GET /me/access` body: the platform keys as strings (a key this build does not know is dropped). */
 export function isMyAccess(value: unknown): value is { platform: string[] } {

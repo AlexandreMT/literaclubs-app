@@ -13,7 +13,7 @@ import type {
   TeamMemberDTO,
   UnassignRoleOutput,
 } from '@literaclubs/access';
-import { authenticatedJson, type ApiResult } from '@/modules/account/data/auth-api.client';
+import { authenticatedJson, type ApiResult } from '@/shared/api/authenticated-api.client';
 import { isMyAccess } from './access-proxy-api.client';
 
 /** `GET /me/access` did not answer the permissions; each caller decides what that means (plan decision 10). */

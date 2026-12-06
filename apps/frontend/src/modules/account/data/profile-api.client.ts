@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { MyProfileDTO } from '@literaclubs/account';
-import { authenticatedJson, type ApiResult } from './auth-api.client';
+import { authenticatedJson, type ApiResult } from '@/shared/api/authenticated-api.client';
 
 export type AboutRequest = { section: 'about'; name: string; bio: string };
 export type LocationRequest = { section: 'location'; countryCode: string; city: string; languages: string[] };

@@ -7,12 +7,16 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { v } from '@/shared/components/form/validator';
 import { getErrorMessage } from '@/shared/i18n';
-import { signInAction } from './auth.actions';
+import type { SignInSubmitAction } from './auth.actions';
 import { signInSchema, type SignInFormData } from './sign-in.schema';
 
 const INVALID_CREDENTIALS = 'INVALID_CREDENTIALS';
 
-export function useSignIn(defaultEmail?: string): {
+/** `submitAction` is the composed sign-in Server Action; it stores the session cookie and answers only the route. */
+export function useSignIn(
+  defaultEmail: string | undefined,
+  submitAction: SignInSubmitAction,
+): {
   form: UseFormReturn<SignInFormData>;
   onSubmit: (event?: BaseSyntheticEvent) => Promise<void>;
   isPending: boolean;
@@ -37,7 +41,7 @@ export function useSignIn(defaultEmail?: string): {
   const onSubmit = form.handleSubmit((data) => {
     setFormError(null);
     startTransition(async () => {
-      const result = await signInAction({ email: data.email, password: data.password, rememberMe });
+      const result = await submitAction({ email: data.email, password: data.password, rememberMe });
 
       if (result.ok) {
         toast.success(t('auth.signIn.welcome'));

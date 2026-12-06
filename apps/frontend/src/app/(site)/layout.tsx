@@ -3,7 +3,7 @@ import { opensPanel } from '@literaclubs/shared';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import { ADMIN_HOME_ROUTE } from '@/modules/access/data/admin-route-access.util';
 import { signOutAction } from '@/modules/account';
-import { getSessionToken } from '@/modules/account/data/session';
+import { getSessionToken } from '@/shared/session/session';
 import { SiteFooter, SiteHeader } from '@/shared/template';
 
 // The session is read per request to choose the header's actions, so the group renders per request (blocking under Cache Components).

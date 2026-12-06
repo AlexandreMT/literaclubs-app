@@ -15,7 +15,7 @@ import {
   updateAboutAction,
   updateLocationAction,
 } from '../../data/profile.actions';
-import { getRememberMe, getSessionUser, setSessionCookie } from '../../data/session';
+import { getRememberMe, getSessionUser, setSessionCookie } from '@/shared/session/session';
 
 vi.mock('../../data/auth-api.client', () => ({ confirmEmailChangeRequest: vi.fn() }));
 vi.mock('../../data/profile-api.client', () => ({
@@ -25,7 +25,7 @@ vi.mock('../../data/profile-api.client', () => ({
   putPassword: vi.fn(),
   postSessionToken: vi.fn(),
 }));
-vi.mock('../../data/session', () => ({
+vi.mock('@/shared/session/session', () => ({
   getSessionUser: vi.fn(),
   getRememberMe: vi.fn(),
   setSessionCookie: vi.fn(),

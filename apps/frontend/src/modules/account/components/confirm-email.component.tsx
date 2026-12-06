@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/shared/components/ui/button';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { getErrorMessage } from '@/shared/i18n';
-import { PROFILE_ROUTE, SIGN_IN_ROUTE } from '../data/auth.constant';
+import { PROFILE_ROUTE, SIGN_IN_ROUTE } from '@/shared/routes.constant';
 import { confirmEmailChangeAction } from '../data/profile.actions';
 
 type Status =

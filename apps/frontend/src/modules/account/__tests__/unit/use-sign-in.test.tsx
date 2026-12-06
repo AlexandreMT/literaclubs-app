@@ -4,16 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { SignInForm } from '../../components/sign-in-form.component';
-import { signInAction } from '../../data/auth.actions';
+import type { SignInSubmitAction } from '../../data/auth.actions';
 
 const { replace, toastSuccess, toastError } = vi.hoisted(() => ({
   replace: vi.fn<(href: string) => void>(),
   toastSuccess: vi.fn<(message: string) => void>(),
   toastError: vi.fn<(message: string) => void>(),
-}));
-
-vi.mock('../../data/auth.actions', () => ({
-  signInAction: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -24,7 +20,8 @@ vi.mock('sonner', () => ({
   toast: { success: toastSuccess, error: toastError },
 }));
 
-const mockSignInAction = vi.mocked(signInAction);
+// The form submits to the Server Action it is given (the app composes `signInAndResolveRouteAction`).
+const mockSignInAction = vi.fn<SignInSubmitAction>();
 
 beforeEach(() => {
   replace.mockReset();
@@ -36,7 +33,7 @@ beforeEach(() => {
 async function submitCredentials() {
   render(
     <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
-      <SignInForm />
+      <SignInForm signInAction={mockSignInAction} />
     </NextIntlClientProvider>,
   );
   const user = userEvent.setup();
@@ -54,6 +51,7 @@ test.each(['/admin', '/admin/roles', '/'])('replaces the route with result.redir
     expect(replace).toHaveBeenCalledWith(redirectTo);
   });
   expect(toastSuccess).toHaveBeenCalledWith('Bem-vindo de volta!');
+  expect(mockSignInAction).toHaveBeenCalledWith({ email: 'ana@exemplo.com', password: 'secret123', rememberMe: true });
 });
 
 test('shows the inline credentials notice and does not navigate on INVALID_CREDENTIALS', async () => {

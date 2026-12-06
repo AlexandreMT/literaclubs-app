@@ -1,0 +1,1 @@
+export const DEFAULT_API_ERROR = 'DEFAULT_API_ERROR';

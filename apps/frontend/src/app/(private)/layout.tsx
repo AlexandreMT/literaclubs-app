@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { AccessProvider, AdminPanelShell } from '@/modules/access';
 import { requirePanelAccess } from '@/modules/access/data/require-permission';
+import { signOutAction } from '@/modules/account';
 
 // The permissions are read per request from the API, so the panel renders per request (blocking under Cache Components).
 export const instant = false;
@@ -14,7 +15,7 @@ export default async function PrivateGroupLayout({ children }: { children: React
 
   return (
     <AccessProvider permissions={permissions}>
-      <AdminPanelShell>{children}</AdminPanelShell>
+      <AdminPanelShell signOutAction={signOutAction}>{children}</AdminPanelShell>
     </AccessProvider>
   );
 }

@@ -21,12 +21,15 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-vi.mock('@/modules/account', () => ({
+vi.mock('@/shared/session', () => ({
   useSessionUser: () => ({
     id: '00000000-0000-4000-8000-000000000001',
     name: 'Helena Duarte',
     email: 'helena@exemplo.com',
   }),
+}));
+
+vi.mock('@/modules/account', () => ({
   signOutAction: vi.fn(),
 }));
 

@@ -8,7 +8,7 @@ import { AppLogo } from '@/shared/components/branding/app-logo.component';
 import { Button } from '@/shared/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/components/ui/sheet';
 import { cn } from '@/shared/lib/class-name.util';
-import { SIGN_IN_ROUTE, SIGN_UP_ROUTE } from '@/modules/account/data/auth.constant';
+import { SIGN_IN_ROUTE, SIGN_UP_ROUTE } from '@/shared/routes.constant';
 import { FOCUS_CLASS, QUIET_LINK_CLASS, SITE_NAV_LINKS, SITE_ROUTES } from './site-navigation.constant';
 
 type SiteHeaderProps = {

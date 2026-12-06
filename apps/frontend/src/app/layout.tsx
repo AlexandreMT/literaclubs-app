@@ -4,9 +4,9 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { pickClientMessages } from '@/i18n/messages';
-import { SessionUserProvider } from '@/modules/account';
-import { getSessionUser } from '@/modules/account/data/session';
 import { Toaster } from '@/shared/components/ui/toaster';
+import { SessionUserProvider } from '@/shared/session';
+import { getSessionUser } from '@/shared/session/session';
 import './globals.css';
 
 // The locale comes from the NEXT_LOCALE cookie, so routes render per request (blocking under Cache Components).

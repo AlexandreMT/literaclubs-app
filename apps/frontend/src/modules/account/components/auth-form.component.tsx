@@ -1,12 +1,15 @@
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@/shared/components/branding/app-logo.component';
 import { LinkTabs } from '@/shared/components/ui/link-tabs.component';
+import type { SignInSubmitAction } from '../data/auth.actions';
 import { SignInForm } from './sign-in-form.component';
 import { SignUpForm } from './sign-up-form.component';
 
-type AuthFormProps = { mode: 'sign-in' | 'sign-up'; defaultEmail?: string };
+// Sign-in needs the Server Action the app composes (session + post-sign-in route); sign-up takes none.
+type AuthFormProps = { mode: 'sign-in'; defaultEmail?: string; signInAction: SignInSubmitAction } | { mode: 'sign-up' };
 
-export function AuthForm({ mode, defaultEmail }: AuthFormProps) {
+export function AuthForm(props: AuthFormProps) {
+  const { mode } = props;
   const t = useTranslations();
 
   return (
@@ -33,7 +36,11 @@ export function AuthForm({ mode, defaultEmail }: AuthFormProps) {
                 <p className="mt-1.5 text-sm text-muted-foreground">{t('auth.signUp.description')}</p>
               </div>
             ) : null}
-            {mode === 'sign-in' ? <SignInForm defaultEmail={defaultEmail} /> : <SignUpForm />}
+            {props.mode === 'sign-in' ? (
+              <SignInForm defaultEmail={props.defaultEmail} signInAction={props.signInAction} />
+            ) : (
+              <SignUpForm />
+            )}
           </div>
         </div>
       </div>

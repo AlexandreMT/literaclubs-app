@@ -4,8 +4,8 @@ const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), delete: vi.fn() })
 vi.mock('next/headers', () => ({ cookies: async () => store }));
 vi.mock('next/server', () => ({ connection: async () => undefined }));
 
-import { deleteSessionCookie, getRememberMe, setSessionCookie } from '../../data/session';
-import { SESSION_MAX_AGE_SECONDS } from '../../data/session-token';
+import { deleteSessionCookie, getRememberMe, setSessionCookie } from '../../session';
+import { SESSION_MAX_AGE_SECONDS } from '../../session-token';
 
 beforeEach(() => {
   store.get.mockReset();

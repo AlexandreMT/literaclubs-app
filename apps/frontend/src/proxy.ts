@@ -1,11 +1,4 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import {
-  CONFIRM_EMAIL_ROUTE,
-  SIGN_IN_ROUTE,
-  SIGN_OUT_ROUTE,
-  SIGN_UP_ROUTE,
-} from '@/modules/account/data/auth.constant';
-import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/modules/account/data/session-token';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import {
   ADMIN_HIDDEN_ROUTE,
@@ -13,6 +6,8 @@ import {
   isAdminPath,
   postAuthRoute,
 } from '@/modules/access/data/admin-route-access.util';
+import { CONFIRM_EMAIL_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/shared/routes.constant';
+import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/shared/session/session-token';
 
 const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE, CONFIRM_EMAIL_ROUTE];
 const AUTH_ROUTES = [SIGN_IN_ROUTE, SIGN_UP_ROUTE];
