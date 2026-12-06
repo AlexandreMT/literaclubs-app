@@ -8,7 +8,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "test": "turbo run test"
+    "check:prisma-boundaries": "node scripts/check-prisma-boundaries.mjs",
+    "test": "node --test \"scripts/**/*.test.mjs\" && turbo run test"
   },
   "devDependencies": {
     "prettier": "3.9.6",
