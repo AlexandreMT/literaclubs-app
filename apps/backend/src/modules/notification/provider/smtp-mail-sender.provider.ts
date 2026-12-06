@@ -3,25 +3,19 @@ import { ConfigService } from '@nestjs/config';
 import { MailMessage, MailSenderProvider } from '@literaclubs/notification';
 import { Result } from '@literaclubs/shared';
 import { createTransport, Transporter } from 'nodemailer';
-import copy from '../messages/pt-BR.json';
+import { describeFailure } from '../../../shared/errors/describe-failure';
+import { MailTemplateRegistry } from './mail-template-registry.provider';
 
 const SMTP_TIMEOUT_MS = 10_000;
 
+export const MAIL_TEMPLATE_NOT_FOUND = 'MAIL_TEMPLATE_NOT_FOUND';
 export const MAIL_TEMPLATE_PARAM_MISSING = 'MAIL_TEMPLATE_PARAM_MISSING';
-
-interface TemplateCopy {
-  subject: string;
-  paragraphs: string[];
-  action?: { label: string; url: string };
-}
 
 export interface RenderedMail {
   subject: string;
   text: string;
   html: string;
 }
-
-const TEMPLATES: Record<string, TemplateCopy> = copy;
 
 function escapeHtml(value: string): string {
   return value
@@ -42,20 +36,17 @@ function requireSetting(configService: ConfigService, name: string): string {
   return value;
 }
 
-function describeFailure(error: unknown): string {
-  if (!(error instanceof Error)) return 'unknown error';
-  const code = (error as { code?: unknown }).code;
-  return typeof code === 'string' ? `${error.name} ${code}` : error.name;
-}
-
-/** Sends e-mail through SMTP (Mailpit in development); the copy lives in messages/pt-BR.json. */
+/** Sends e-mail through SMTP (Mailpit in development); each owning module registers its copy in MailTemplateRegistry. */
 @Injectable()
 export class SmtpMailSender implements MailSenderProvider {
   private readonly logger = new Logger(SmtpMailSender.name);
   private readonly transport: Transporter;
   private readonly from: string;
 
-  constructor(configService: ConfigService) {
+  constructor(
+    configService: ConfigService,
+    private readonly templates: MailTemplateRegistry,
+  ) {
     const host = requireSetting(configService, 'SMTP_HOST');
     this.from = requireSetting(configService, 'MAIL_FROM');
     const user = configService.get<string>('SMTP_USER');
@@ -72,8 +63,8 @@ export class SmtpMailSender implements MailSenderProvider {
   }
 
   render(message: MailMessage): Result<RenderedMail> {
-    const template = TEMPLATES[message.template];
-    if (!template) return Result.fail(MAIL_TEMPLATE_PARAM_MISSING);
+    const template = this.templates.get(message.template);
+    if (!template) return Result.fail(MAIL_TEMPLATE_NOT_FOUND);
     let missing = false;
     const fill = (text: string): string =>
       text.replace(/\{(\w+)\}/g, (_match, key: string) => {

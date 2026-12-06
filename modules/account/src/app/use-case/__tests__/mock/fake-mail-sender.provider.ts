@@ -1,9 +1,9 @@
-import { MailMessage, MailSenderProvider, MailTemplate } from '@literaclubs/notification';
+import type { MailMessage, MailSenderProvider } from '@literaclubs/notification';
 import { Result } from '@literaclubs/shared';
 
 export class FakeMailSender implements MailSenderProvider {
   sent: MailMessage[] = [];
-  failFor?: MailTemplate;
+  failFor?: string;
 
   async send(message: MailMessage): Promise<Result<void>> {
     if (this.failFor === message.template) return Result.fail('MAIL_DELIVERY_FAILED');

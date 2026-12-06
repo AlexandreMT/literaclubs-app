@@ -6,6 +6,7 @@ import { PassportModule } from '@nestjs/passport';
 import { readJwtSecret } from './auth/jwt-secret.config';
 import { JwtStrategy } from './auth/jwt.strategy';
 import { JwtGuard } from './auth/jwt.guard';
+import { InProcessEventBus } from './events/in-process-event-bus.service';
 
 @Global()
 @Module({
@@ -24,8 +25,9 @@ import { JwtGuard } from './auth/jwt.guard';
   providers: [
     JwtStrategy,
     JwtGuard,
+    InProcessEventBus,
     { provide: APP_GUARD, useClass: JwtGuard },
   ],
-  exports: [JwtModule, JwtGuard],
+  exports: [JwtModule, JwtGuard, InProcessEventBus],
 })
 export class SharedModule {}

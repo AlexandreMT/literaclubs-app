@@ -1,7 +1,10 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MAIL_TEMPLATES } from '@literaclubs/notification';
 import { createTransport } from 'nodemailer';
+import {
+  MailTemplateRegistry,
+  type MailTemplateCopy,
+} from '../../mail-template-registry.provider';
 import { SmtpMailSender } from '../../smtp-mail-sender.provider';
 
 const sendMail = jest.fn();
@@ -9,10 +12,16 @@ jest.mock('nodemailer', () => ({
   createTransport: jest.fn(() => ({ sendMail })),
 }));
 
-const FULL_PARAMS = {
-  name: 'Ana',
-  link: 'http://x/confirm-email?token=t%2B',
-  maskedEmail: 'a***@b.co',
+const TEST_TEMPLATES: Record<string, MailTemplateCopy> = {
+  'test.notice': {
+    subject: 'Aviso para {name}',
+    paragraphs: ['Olá, {name}.', 'Algo aconteceu na sua conta.'],
+  },
+  'test.action': {
+    subject: 'Confirme sua ação',
+    paragraphs: ['Olá, {name}.', 'Use o botão abaixo para continuar.'],
+    action: { label: 'Confirmar ação', url: '{link}' },
+  },
 };
 
 function build(env: Record<string, string> = {}): SmtpMailSender {
@@ -22,9 +31,12 @@ function build(env: Record<string, string> = {}): SmtpMailSender {
     MAIL_FROM: 'LiteraClubs <nao-responda@literaclubs.local>',
     ...env,
   };
-  return new SmtpMailSender({
-    get: (key: string) => values[key],
-  } as unknown as ConfigService);
+  const registry = new MailTemplateRegistry();
+  registry.register(TEST_TEMPLATES);
+  return new SmtpMailSender(
+    { get: (key: string) => values[key] } as unknown as ConfigService,
+    registry,
+  );
 }
 
 describe('SmtpMailSender', () => {
@@ -34,19 +46,19 @@ describe('SmtpMailSender', () => {
     jest.mocked(createTransport).mockClear();
   });
 
-  test('every template has copy', () => {
-    const sender = build();
-    for (const template of MAIL_TEMPLATES) {
-      expect(
-        sender.render({ to: 'a@b.co', template, params: FULL_PARAMS }).isOk,
-      ).toBe(true);
-    }
+  test('fails with MAIL_TEMPLATE_NOT_FOUND for an unregistered template', () => {
+    const result = build().render({
+      to: 'a@b.co',
+      template: 'unknown.template',
+      params: {},
+    });
+    expect(result.errors).toEqual(['MAIL_TEMPLATE_NOT_FOUND']);
   });
 
   test('fills params into text and escapes them in html', () => {
     const r = build().render({
       to: 'a@b.co',
-      template: 'passwordChangedNotice',
+      template: 'test.notice',
       params: { name: '<Ana & "Bia">' },
     }).instance;
     expect(r.text).toContain('Olá, <Ana & "Bia">.');
@@ -56,22 +68,20 @@ describe('SmtpMailSender', () => {
   test('renders the action as a link in html and as label: url in text', () => {
     const r = build().render({
       to: 'a@b.co',
-      template: 'emailChangeConfirmation',
-      params: FULL_PARAMS,
+      template: 'test.action',
+      params: { name: 'Ana', link: 'http://x/confirm?token=t%2B' },
     }).instance;
-    expect(r.html).toContain('href="http://x/confirm-email?token=t%2B"');
-    expect(r.html).toContain('Confirmar e-mail novo');
-    expect(r.text).toContain(
-      'Confirmar e-mail novo: http://x/confirm-email?token=t%2B',
-    );
+    expect(r.html).toContain('href="http://x/confirm?token=t%2B"');
+    expect(r.html).toContain('Confirmar ação');
+    expect(r.text).toContain('Confirmar ação: http://x/confirm?token=t%2B');
     expect(r.text).toContain('\n\n');
   });
 
   test('escapes the href value', () => {
     const r = build().render({
       to: 'a@b.co',
-      template: 'emailChangeConfirmation',
-      params: { ...FULL_PARAMS, link: 'http://x/?a=1&b="2"' },
+      template: 'test.action',
+      params: { name: 'Ana', link: 'http://x/?a=1&b="2"' },
     }).instance;
     expect(r.html).toContain('href="http://x/?a=1&amp;b=&quot;2&quot;"');
   });
@@ -80,7 +90,7 @@ describe('SmtpMailSender', () => {
     expect(
       build().render({
         to: 'a@b.co',
-        template: 'passwordChangedNotice',
+        template: 'test.notice',
         params: {},
       }).errors,
     ).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);
@@ -89,14 +99,14 @@ describe('SmtpMailSender', () => {
   test('send passes from, to, subject, text and html to nodemailer', async () => {
     const result = await build().send({
       to: 'a@b.co',
-      template: 'passwordChangedNotice',
+      template: 'test.notice',
       params: { name: 'Ana' },
     });
     expect(result.isOk).toBe(true);
     expect(sendMail).toHaveBeenCalledWith({
       from: 'LiteraClubs <nao-responda@literaclubs.local>',
       to: 'a@b.co',
-      subject: 'Sua senha do LiteraClubs foi alterada',
+      subject: 'Aviso para Ana',
       text: expect.stringContaining('Olá, Ana.'),
       html: expect.stringContaining('Olá, Ana.'),
     });
@@ -106,7 +116,7 @@ describe('SmtpMailSender', () => {
     sendMail.mockRejectedValue(new Error('smtp down'));
     const result = await build().send({
       to: 'a@b.co',
-      template: 'passwordChangedNotice',
+      template: 'test.notice',
       params: { name: 'Ana' },
     });
     expect(result.isFailure).toBe(true);
@@ -119,12 +129,12 @@ describe('SmtpMailSender', () => {
     );
     await build().send({
       to: 'a@b.co',
-      template: 'passwordChangedNotice',
+      template: 'test.notice',
       params: { name: 'Ana' },
     });
     expect(logged).toHaveBeenCalledTimes(1);
     const output = JSON.stringify(logged.mock.calls);
-    expect(output).toContain('passwordChangedNotice');
+    expect(output).toContain('test.notice');
     expect(output).toContain('ECONNECTION');
     expect(output).not.toContain('a@b.co');
     logged.mockRestore();
@@ -133,7 +143,7 @@ describe('SmtpMailSender', () => {
   test('send answers a failure without calling nodemailer when a param is missing', async () => {
     const result = await build().send({
       to: 'a@b.co',
-      template: 'passwordChangedNotice',
+      template: 'test.notice',
       params: {},
     });
     expect(result.errors).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);

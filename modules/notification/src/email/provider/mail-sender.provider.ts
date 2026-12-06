@@ -1,9 +1,8 @@
-import { Result } from '@literaclubs/shared';
-import { MailTemplate } from '../model/mail-template.constant';
+import type { Result } from '@literaclubs/shared';
 
 export interface MailMessage {
   to: string;
-  template: MailTemplate;
+  template: string;
   params: Record<string, string>;
 }
 
