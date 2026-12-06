@@ -4,14 +4,17 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "node scripts/dev.mjs",
-    "lint": "turbo run lint && npm run format:check",
+    "lint": "turbo run lint && npm run format:check && npm run check:arch && npm run check:prisma-boundaries && npm run check:rules-sync",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types",
+    "check:arch": "depcruise --config .dependency-cruiser.cjs packages/shared/src modules apps/backend/src apps/frontend/src",
     "check:prisma-boundaries": "node scripts/check-prisma-boundaries.mjs",
+    "check:rules-sync": "node .agents/scripts/sync-claude-rules.mjs --check",
+    "check-types": "turbo run check-types",
     "test": "node --test \"scripts/**/*.test.mjs\" && turbo run test"
   },
   "devDependencies": {
+    "dependency-cruiser": "^18.9.0",
     "prettier": "3.9.6",
     "ts-node": "^10.9.2",
     "turbo": "^2.11.13",

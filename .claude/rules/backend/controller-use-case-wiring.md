@@ -8,7 +8,7 @@ paths:
 
 # The Controller Builds the Use Case With the Concrete Adapters
 
-The controller's constructor receives the concrete adapters (`UserPrisma`, `BcryptPasswordCrypto`, `PrismaService` as the `TransactionManager`), and each route method creates the use case with `new SignIn(...)` and calls `execute`. The module lists those classes in `providers`. Use cases are plain domain classes: they are never `@Injectable`, never registered in a module, and no string or `Symbol` token stands for a repository interface. A token adds a second name for the same class, and registering a use case puts Nest decorators in the domain package.
+The controller's constructor receives the concrete adapters (`UserPrisma`, `BcryptPasswordCrypto`, `PrismaService` as the `TransactionManager`), and each route method creates the use case with `new SignIn(...)` and calls `execute`. The module lists those classes in `providers`. Use cases are plain domain classes: they are never `@Injectable`, never registered in a module, and no string or `Symbol` token stands for a repository interface. A token adds a second name for the same class, and registering a use case puts Nest decorators in the domain package. The module's own adapters come from its `provider/` folder; an adapter supplied by another module (`AccountDirectoryPrisma`) is imported only from that module's public barrel (`../../account`), never from its `provider/` path (see `module-boundaries.md`).
 
 ## Incorrect
 
