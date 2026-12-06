@@ -44,7 +44,7 @@ test('Deve tentar criar uma url com sucesso', () => {
 test('Deve tentar criar uma url inválida', () => {
   const url = Url.tryCreate('www.google.com');
   expect(url.isOk).toBe(false);
-  expect(url.errors[0]?.code).toBe(errPadrao);
+  expect(url.errors[0]).toBe('INVALID_URL');
 });
 
 test('Deve criar instância via subclasse URL', () => {

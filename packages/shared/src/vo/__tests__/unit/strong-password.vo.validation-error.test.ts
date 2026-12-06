@@ -44,5 +44,5 @@ test('Deve tentar criar uma senha com sucesso', () => {
 test('Deve tentar criar uma senha inválida', () => {
   const password = StrongPassword.tryCreate('1234567890');
   expect(password.isOk).toBe(false);
-  expect(password.errors[0]?.code).toBe('strong-password.too-weak');
+  expect(password.errors[0]).toBe('WEAK_PASSWORD');
 });

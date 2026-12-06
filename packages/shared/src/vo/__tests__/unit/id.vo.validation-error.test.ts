@@ -37,5 +37,5 @@ test('Deve tentar criar um id com sucesso', () => {
 test('Deve tentar criar um id inválido', () => {
   const id = Id.tryCreate('invalid-id');
   expect(id.isOk).toBe(false);
-  expect(id.errors[0]?.code).toBe('id.invalid');
+  expect(id.errors[0]).toBe('INVALID_ID');
 });

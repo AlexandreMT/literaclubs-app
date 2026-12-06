@@ -78,7 +78,7 @@ test('Deve tentar criar uma duração com sucesso', () => {
 test('Deve tentar criar uma duração inválida', () => {
   const duration = Duration.tryCreate(-10000);
   expect(duration.isOk).toBe(false);
-  expect(duration.errors[0]?.code).toBe('duration.negative');
+  expect(duration.errors[0]).toBe('duration.negative');
 });
 
 test('Deve criar uma duração válida via create', () => {

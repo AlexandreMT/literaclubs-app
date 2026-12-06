@@ -36,16 +36,6 @@ result.validator
 
 Todos os métodos aceitam um segundo parâmetro `exceptionFactory` para substituir o `ResultError` padrão por qualquer tipo de exceção.
 
-### Extensões em `String.prototype`
-
-O módulo `Result` adiciona três propriedades ao tipo primitivo `string`:
-
-| Extensão         | Comportamento                                                                           |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `.code`          | Mapeia constantes de erro para códigos semânticos (`INVALID_EMAIL` → `'email.invalid'`) |
-| `.value`         | Retorna `this.toString()` — compatibilidade com a interface de VOs                      |
-| `.equals(other)` | Compara com string ou com `{ value: string }`                                           |
-
 ---
 
 ## Blocos de construção do domínio
@@ -138,12 +128,11 @@ Todos os VOs e entidades seguem este contrato:
 
 ### Senhas
 
-| VO                  | Propósito                                                                        |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `Password`          | Senha plana não-vazia (sem regras de força)                                      |
-| `StrongPassword`    | Mín. 8 chars, maiúscula, minúscula, número, caractere especial                   |
-| `HashPassword`      | Hash bcrypt validado por regex (`$2[aby]$...`)                                   |
-| `EncryptedPassword` | Mesmo formato que `HashPassword`; nome semântico para contextos de armazenamento |
+| VO               | Propósito                                                      |
+| ---------------- | -------------------------------------------------------------- |
+| `Password`       | Senha plana não-vazia (sem regras de força)                    |
+| `StrongPassword` | Mín. 8 chars, maiúscula, minúscula, número, caractere especial |
+| `HashPassword`   | Hash bcrypt validado por regex (`$2[aby]$...`)                 |
 
 ### Números e datas
 

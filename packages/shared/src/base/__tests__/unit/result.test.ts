@@ -229,36 +229,10 @@ describe('Result', () => {
     expect(validatedResult.instance).toBe(true);
   });
 
-  test('should skip String.prototype property definitions when already defined', () => {
-    jest.isolateModules(() => {
-      require('../../../base/result');
-    });
-
-    expect('INVALID_ALIAS'.code).toBe('alias.invalid');
-    expect('hello'.value).toBe('hello');
-    expect('hello'.equals('hello')).toBe(true);
-  });
-
-  describe('String.prototype.equals', () => {
-    test('should return true when compared string matches', () => {
-      expect('hello'.equals('hello')).toBe(true);
-    });
-
-    test('should return false when compared string does not match', () => {
-      expect('hello'.equals('world')).toBe(false);
-    });
-
-    test('should return true when compared object value matches', () => {
-      expect('hello'.equals({ value: 'hello' })).toBe(true);
-    });
-
-    test('should return false when compared object value does not match', () => {
-      expect('hello'.equals({ value: 'world' })).toBe(false);
-    });
-
-    test('should return false when other is nullish', () => {
-      expect('hello'.equals(null as unknown as string)).toBe(false);
-    });
+  test('does not pollute String.prototype with custom properties', () => {
+    expect(Object.getOwnPropertyDescriptor(String.prototype, 'code')).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(String.prototype, 'value')).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(String.prototype, 'equals')).toBeUndefined();
   });
 
   test('should convert to string for ok and fail', () => {

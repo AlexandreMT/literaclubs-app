@@ -36,5 +36,5 @@ test('Deve tentar criar uma cor com sucesso', () => {
 test('Deve tentar criar uma cor inválida', () => {
   const cor = HexColor.tryCreate('#ff000');
   expect(cor.isOk).toBe(false);
-  expect(cor.errors[0]?.code).toBe(error);
+  expect(cor.errors[0]).toBe('INVALID_HEX_COLOR');
 });

@@ -37,5 +37,5 @@ test('Deve tentar criar um email com sucesso', () => {
 test('Deve tentar criar um email inválido', () => {
   const email = Email.tryCreate('invalid-email@');
   expect(email.isOk).toBe(false);
-  expect(email.errors[0]?.code).toBe('email.invalid');
+  expect(email.errors[0]).toBe('INVALID_EMAIL');
 });

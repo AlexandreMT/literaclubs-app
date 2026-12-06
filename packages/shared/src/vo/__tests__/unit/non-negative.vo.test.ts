@@ -20,7 +20,7 @@ test('Deve tentar criar um número não negativo com sucesso', () => {
 test('Deve tentar criar um número não negativo inválido', () => {
   const nonNegative = NonNegative.tryCreate(-10);
   expect(nonNegative.isOk).toBe(false);
-  expect(nonNegative.errors[0]?.code).toBe('non-negative.invalid');
+  expect(nonNegative.errors[0]).toBe('non-negative.invalid');
 });
 
 test('Deve criar um número não negativo válido via create', () => {

@@ -54,5 +54,5 @@ test('Deve tentar criar um nome com sucesso', () => {
 test('Deve tentar criar um nome inválido', () => {
   const name = PersonName.tryCreate('João');
   expect(name.isOk).toBe(false);
-  expect(name.errors[0]?.code).toBe('person-name.surname-missing');
+  expect(name.errors[0]).toBe('MUST_HAVE_FIRST_AND_LAST_NAME');
 });

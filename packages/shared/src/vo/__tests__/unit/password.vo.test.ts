@@ -20,7 +20,7 @@ test('Deve tentar criar uma senha com sucesso', () => {
 test('Deve tentar criar uma senha inválida', () => {
   const password = Password.tryCreate('    ');
   expect(password.isOk).toBe(false);
-  expect(password.errors[0]?.code).toBe('password.empty');
+  expect(password.errors[0]).toBe('password.empty');
 });
 
 test('Deve criar uma senha válida via create', () => {

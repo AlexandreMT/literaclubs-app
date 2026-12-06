@@ -38,5 +38,5 @@ test('Deve tentar criar um alias com sucesso', () => {
 test('Deve tentar criar um alias inválido', () => {
   const alias = Alias.tryCreate('invalid alias');
   expect(alias.isOk).toBe(false);
-  expect(alias.errors[0]?.code).toBe('alias.invalid');
+  expect(alias.errors[0]).toBe('INVALID_ALIAS');
 });
