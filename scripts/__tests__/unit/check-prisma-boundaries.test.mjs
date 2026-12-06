@@ -137,3 +137,92 @@ test('CLI exits 0 when clean and 1 with file:line output on violations', () => {
   assert.match(fail.stdout, /apps\/backend\/src\/modules\/access\/provider\/leak\.prisma\.ts:1/);
   assert.match(fail.stdout, /cross-module-table-access/);
 });
+
+function accessViolationsFor(files) {
+  const root = makeTempRepo({
+    'apps/backend/prisma/models/account.model.prisma': 'model User { id String @id }\n',
+    'apps/backend/prisma/models/access.model.prisma': 'model Role { id String @id }\n',
+    ...files,
+  });
+  const owners = discoverModelOwners(path.join(root, 'apps/backend/prisma/models'));
+  return checkModuleTableAccess(path.join(root, 'apps/backend/src/modules'), owners, root);
+}
+
+const ACCESS_PROVIDER = 'apps/backend/src/modules/access/provider/case.prisma.ts';
+
+test('Rule B flags accessor-wrapped clients such as this.clientOf(tx).user.findMany()', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export class RoleStore {
+  async run(tx: any) {
+    return this.clientOf(tx).user.findMany();
+  }
+}
+`,
+  });
+  assert.deepEqual(
+    violations.map((v) => ({ rule: v.rule, line: v.line })),
+    [{ rule: 'cross-module-table-access', line: 3 }],
+  );
+});
+
+test('Rule B flags a multi-line chain and reports the line of the foreign delegate', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export async function run(prisma: any) {
+  return prisma.client
+    .user
+    .findMany();
+}
+`,
+  });
+  assert.deepEqual(
+    violations.map((v) => ({ rule: v.rule, line: v.line })),
+    [{ rule: 'cross-module-table-access', line: 3 }],
+  );
+});
+
+test('Rule B flags bracket access such as client["user"].findMany()', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export const run = (client: any) => client['user'].findMany();\n`,
+  });
+  assert.deepEqual(
+    violations.map((v) => ({ rule: v.rule, line: v.line })),
+    [{ rule: 'cross-module-table-access', line: 1 }],
+  );
+});
+
+test('Rule B flags a foreign delegate reached through $transaction callback', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export const run = (prisma: any) => prisma.$transaction((t: any) => t.user.create({ data: {} }));\n`,
+  });
+  assert.deepEqual(
+    violations.map((v) => ({ rule: v.rule, line: v.line })),
+    [{ rule: 'cross-module-table-access', line: 1 }],
+  );
+});
+
+test('Rule B flags a foreign delegate reached through an alias variable', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export async function run(prisma: any) {
+  const c = prisma.client;
+  return c.user.findMany();
+}
+`,
+  });
+  assert.deepEqual(
+    violations.map((v) => ({ rule: v.rule, line: v.line })),
+    [{ rule: 'cross-module-table-access', line: 3 }],
+  );
+});
+
+test('Rule B does not flag own-module delegates or non-Prisma chains like input.user.name', () => {
+  const violations = accessViolationsFor({
+    [ACCESS_PROVIDER]: `export class RoleStore {
+  async run(tx: any, input: any) {
+    const label = input.user.name;
+    return this.clientOf(tx).role.findMany({ where: { name: label } });
+  }
+}
+`,
+  });
+  assert.deepEqual(violations, []);
+});

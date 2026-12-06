@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MODEL_FILE_SUFFIX = '.model.prisma';
-const PRISMA_DELEGATE_ACCESS = /\b(?:prisma(?:\.client)?|client|tx|db)\s*\.\s*([a-z][A-Za-z0-9]*)\s*\./g;
+const PRISMA_DELEGATE_METHOD = '(?:find\\w*|create\\w*|update\\w*|upsert|delete\\w*|count|aggregate|groupBy)\\b';
 
 function toPosix(filePath) {
   return filePath.split(path.sep).join('/');
@@ -19,6 +19,15 @@ function toPosix(filePath) {
 
 function toDelegateName(modelName) {
   return modelName[0].toLowerCase() + modelName.slice(1);
+}
+
+// Receiver-agnostic: matches `.<delegate>.<method>` and `['<delegate>'].<method>` wherever the receiver
+// comes from (prisma.client, this.clientOf(tx), a $transaction callback, an alias, ...).
+function delegateAccessPattern(delegate) {
+  return new RegExp(
+    `(?:\\.\\s*${delegate}\\s*\\.|\\[\\s*['"]${delegate}['"]\\s*\\]\\s*\\.)\\s*${PRISMA_DELEGATE_METHOD}`,
+    'g',
+  );
 }
 
 function stripCommentsPreservingLines(source) {
@@ -126,21 +135,24 @@ export function checkModuleTableAccess(modulesDir, owners, rootDir) {
 
     for (const fullPath of files) {
       const relPath = toPosix(path.relative(rootDir, fullPath));
-      const lines = stripCommentsPreservingLines(readFileSync(fullPath, 'utf8')).split('\n');
+      const content = stripCommentsPreservingLines(readFileSync(fullPath, 'utf8'));
 
-      for (let index = 0; index < lines.length; index += 1) {
-        for (const match of lines[index].matchAll(PRISMA_DELEGATE_ACCESS)) {
-          const delegate = match[1];
-          const target = delegateOwner.get(delegate);
-          if (target && target.owner !== moduleName) {
-            violations.push({
-              rule: 'cross-module-table-access',
-              file: relPath,
-              line: index + 1,
-              message: `Module "${moduleName}" accesses Prisma delegate "${delegate}" (${target.modelName}), owned by "${target.owner}"`,
-            });
-          }
+      const hits = [];
+      for (const [delegate, target] of delegateOwner.entries()) {
+        if (target.owner === moduleName) continue;
+        for (const match of content.matchAll(delegateAccessPattern(delegate))) {
+          hits.push({ offset: match.index, delegate, target });
         }
+      }
+      hits.sort((a, b) => a.offset - b.offset);
+
+      for (const { offset, delegate, target } of hits) {
+        violations.push({
+          rule: 'cross-module-table-access',
+          file: relPath,
+          line: content.slice(0, offset).split('\n').length,
+          message: `Module "${moduleName}" accesses Prisma delegate "${delegate}" (${target.modelName}), owned by "${target.owner}"`,
+        });
       }
     }
   }
