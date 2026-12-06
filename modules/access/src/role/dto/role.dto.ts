@@ -1,5 +1,5 @@
 import type { PlatformPermission } from '@literaclubs/shared';
-import type { SystemRoleKey } from '../model';
+import type { SystemRoleKey } from '../model/system-role.constant';
 
 export type RoleRefDTO = { ref: string; id: string; key: SystemRoleKey | null; name: string };
 

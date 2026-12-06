@@ -4,6 +4,7 @@ import { useEffect, useId, useTransition } from 'react';
 import { useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import type { MyProfileDTO } from '@literaclubs/account';
 import { v } from '@/shared/components/form/validator';
 import { FormField } from '@/shared/components/ui/form-field.component';
 import { PasswordInput } from '@/shared/components/ui/password-input.component';
@@ -12,8 +13,14 @@ import { getErrorMessage } from '@/shared/i18n';
 import { passwordChangeSchema, type PasswordChangeFormData } from '../data/password-change.schema';
 import { changePasswordAction } from '../data/profile.actions';
 import { setServerErrors } from '../data/profile-form.util';
-import type { AccountSecuritySectionProps } from './account-security-section.component';
-import { PendingChangesNotice, ProfileSection, ProfileSectionActions } from './profile-section.component';
+import {
+  PendingChangesNotice,
+  ProfileSection,
+  ProfileSectionActions,
+  type ProfileSectionControls,
+} from './profile-section.component';
+
+type PasswordChangeFormProps = ProfileSectionControls & { profile: MyProfileDTO };
 
 const FIELD_BY_ERROR_CODE: Readonly<Record<string, FieldPath<PasswordChangeFormData>>> = {
   INVALID_CURRENT_PASSWORD: 'currentPassword',
@@ -32,7 +39,7 @@ export function PasswordChangeForm({
   onDirtyChange,
   onKeepEditing,
   onSaved,
-}: AccountSecuritySectionProps) {
+}: PasswordChangeFormProps) {
   const t = useTranslations('profile');
   const currentId = useId();
   const newId = useId();

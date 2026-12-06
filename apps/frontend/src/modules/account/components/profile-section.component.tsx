@@ -3,11 +3,28 @@
 import { useId, type ReactNode } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { MyProfileDTO } from '@literaclubs/account';
 import { Button } from '@/shared/components/ui/button';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
-import type { ProfileSectionId } from './profile-page.component';
+
+export type ProfileSectionId = 'about' | 'location' | 'email' | 'password';
+
+/** What an editable section receives from the page: one section open at a time, and the pending question. */
+export type ProfileSectionControls = {
+  openSection: ProfileSectionId | null;
+  /** The section asked for while the open one has unsaved changes. */
+  pendingTarget: ProfileSectionId | null;
+  onOpen: (id: ProfileSectionId) => void;
+  /** Cancelar or Descartar: closes without saving, then opens the pending section, if any. */
+  onClose: () => void;
+  onDirtyChange: (dirty: boolean) => void;
+  /** A save from the pending question failed: drop the question and show the form with its errors. */
+  onKeepEditing: () => void;
+  /** Saved: adopts the answered profile, toasts "“{section}” salvo." and opens the pending section, if any. */
+  onSaved: (profile: MyProfileDTO, section: string, message?: string) => void;
+};
 
 type ProfileSectionProps = {
   id: ProfileSectionId;

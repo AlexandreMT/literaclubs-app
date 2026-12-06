@@ -1,7 +1,7 @@
 import type { AccountSummaryDTO } from '@literaclubs/account';
 import type { PlatformPermission } from '@literaclubs/shared';
 import type { RoleRefDTO } from '../../role';
-import type { ConfirmationNeed } from '../service';
+import type { ConfirmationNeed } from '../service/access-effect.service';
 
 export type PermissionCountDTO = {
   permission: PlatformPermission;

@@ -8,23 +8,7 @@ import { AccountSecuritySection } from './account-security-section.component';
 import { AboutSection } from './about-section.component';
 import { LocationSection } from './location-section.component';
 import { ProfileIdentity } from './profile-identity.component';
-
-export type ProfileSectionId = 'about' | 'location' | 'email' | 'password';
-
-/** What an editable section receives from the page: one section open at a time, and the pending question. */
-export type ProfileSectionControls = {
-  openSection: ProfileSectionId | null;
-  /** The section asked for while the open one has unsaved changes. */
-  pendingTarget: ProfileSectionId | null;
-  onOpen: (id: ProfileSectionId) => void;
-  /** Cancelar or Descartar: closes without saving, then opens the pending section, if any. */
-  onClose: () => void;
-  onDirtyChange: (dirty: boolean) => void;
-  /** A save from the pending question failed: drop the question and show the form with its errors. */
-  onKeepEditing: () => void;
-  /** Saved: adopts the answered profile, toasts "“{section}” salvo." and opens the pending section, if any. */
-  onSaved: (profile: MyProfileDTO, section: string, message?: string) => void;
-};
+import type { ProfileSectionControls, ProfileSectionId } from './profile-section.component';
 
 type PageState = {
   source: MyProfileDTO;

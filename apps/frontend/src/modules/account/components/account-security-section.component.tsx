@@ -6,8 +6,7 @@ import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
 import { EmailChangeForm } from './email-change-form.component';
 import { PasswordChangeForm } from './password-change-form.component';
-import type { ProfileSectionControls } from './profile-page.component';
-import { ProfileSection, ProfileSectionSummary } from './profile-section.component';
+import { ProfileSection, ProfileSectionSummary, type ProfileSectionControls } from './profile-section.component';
 
 export type AccountSecuritySectionProps = ProfileSectionControls & {
   profile: MyProfileDTO;

@@ -4,6 +4,7 @@ import { useEffect, useId, useTransition } from 'react';
 import { useForm, type FieldPath } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import type { MyProfileDTO } from '@literaclubs/account';
 import { v } from '@/shared/components/form/validator';
 import { FormField } from '@/shared/components/ui/form-field.component';
 import { Input } from '@/shared/components/ui/input';
@@ -12,8 +13,17 @@ import { getErrorMessage } from '@/shared/i18n';
 import { emailChangeSchema, type EmailChangeFormData } from '../data/email-change.schema';
 import { requestEmailChangeAction } from '../data/profile.actions';
 import { setServerErrors } from '../data/profile-form.util';
-import type { AccountSecuritySectionProps } from './account-security-section.component';
-import { PendingChangesNotice, ProfileSection, ProfileSectionActions } from './profile-section.component';
+import {
+  PendingChangesNotice,
+  ProfileSection,
+  ProfileSectionActions,
+  type ProfileSectionControls,
+} from './profile-section.component';
+
+type EmailChangeFormProps = ProfileSectionControls & {
+  profile: MyProfileDTO;
+  onEmailChangeSent: () => void;
+};
 
 const FIELD_BY_ERROR_CODE: Readonly<Record<string, FieldPath<EmailChangeFormData>>> = {
   INVALID_EMAIL: 'newEmail',
@@ -29,7 +39,7 @@ export function EmailChangeForm({
   onDirtyChange,
   onKeepEditing,
   onEmailChangeSent,
-}: AccountSecuritySectionProps) {
+}: EmailChangeFormProps) {
   const t = useTranslations('profile');
   const newEmailId = useId();
   const passwordId = useId();

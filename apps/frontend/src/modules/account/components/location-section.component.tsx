@@ -16,8 +16,8 @@ import { updateLocationAction } from '../data/profile.actions';
 import { countryOptions, languagesListOf, placeOf } from '../data/profile-display.util';
 import { setServerErrors } from '../data/profile-form.util';
 import { LanguagePicker } from './language-picker.component';
-import type { ProfileSectionControls } from './profile-page.component';
 import {
+  type ProfileSectionControls,
   PendingChangesNotice,
   ProfileSection,
   ProfileSectionActions,

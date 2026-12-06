@@ -13,8 +13,8 @@ import { getErrorMessage } from '@/shared/i18n';
 import { aboutSchema, type AboutFormData } from '../data/about.schema';
 import { updateAboutAction } from '../data/profile.actions';
 import { setServerErrors } from '../data/profile-form.util';
-import type { ProfileSectionControls } from './profile-page.component';
 import {
+  type ProfileSectionControls,
   PendingChangesNotice,
   ProfileSection,
   ProfileSectionActions,
