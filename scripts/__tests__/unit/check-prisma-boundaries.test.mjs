@@ -226,3 +226,24 @@ test('Rule B does not flag own-module delegates or non-Prisma chains like input.
   });
   assert.deepEqual(violations, []);
 });
+
+test('Rule B flags optional-chained delegate access from a foreign module', () => {
+  const root = makeTempRepo({
+    'apps/backend/prisma/models/account.model.prisma': 'model User { id String @id }\n',
+    'apps/backend/prisma/models/access.model.prisma': 'model Role { id String @id }\n',
+    'apps/backend/src/modules/access/provider/optional.prisma.ts': `
+export async function bad(prisma: any) {
+  await this.prisma.client?.user?.findMany();
+  await prisma.client?.['user']?.findMany();
+}
+`,
+  });
+
+  const owners = discoverModelOwners(path.join(root, 'apps/backend/prisma/models'));
+  const violations = checkModuleTableAccess(path.join(root, 'apps/backend/src/modules'), owners, root);
+
+  assert.deepEqual(
+    violations.map((v) => v.line),
+    [3, 4],
+  );
+});

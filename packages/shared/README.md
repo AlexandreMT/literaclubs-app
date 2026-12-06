@@ -80,9 +80,9 @@ class CriarUsuario implements UseCase<CriarUsuarioDto, Usuario> {
 Contexto imutável e fluente para enriquecer erros de validação.
 
 ```typescript
-const meta = new Metadata({ module: 'auth', object: 'user' });
+const meta = new Metadata({ module: 'account', object: 'user' });
 const emailMeta = meta.to('email', 'valor-invalido');
-// { module: 'auth', object: 'user', attribute: 'email', value: 'valor-invalido' }
+// { module: 'account', object: 'user', attribute: 'email', value: 'valor-invalido' }
 ```
 
 Campos: `module`, `object`, `attribute`, `value`, `id`. Métodos: `withModule/Object/Attribute/Value/Id`, `to(attribute, value?)`.
@@ -149,6 +149,29 @@ Todos os VOs e entidades seguem este contrato:
 | ---------- | ----------------------------------------------------------------------------------- |
 | `HexColor` | Formatos `#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`; normaliza para maiúsculas com `#` |
 | `Url`      | HTTP/HTTPS; expõe `domain`, `protocol`, `pathname`, `parameters`                    |
+
+---
+
+## Eventos de domínio (`events/`)
+
+Contratos mínimos para módulos reagirem a fatos de outros módulos sem acoplamento direto.
+
+```typescript
+interface DomainEvent<Name extends string = string, Payload = unknown> {
+  readonly name: Name; // <módulo>.<fato_no_passado>, ex.: 'account.email_change_requested'
+  readonly occurredAt: Date;
+  readonly payload: Payload;
+}
+interface DomainEventPublisher {
+  publish(event: DomainEvent): Promise<void>;
+  publishAll(events: readonly DomainEvent[]): Promise<void>;
+}
+interface DomainEventHandler<E extends DomainEvent = DomainEvent> {
+  handle(event: E): Promise<void>;
+}
+```
+
+A publicação é _best-effort_ para efeitos colaterais: os casos de uso a aguardam depois que o estado já foi persistido, então o `DomainEventPublisher` nunca deve rejeitar. Falhas de handlers são isoladas e registradas em log pelo próprio publicador.
 
 ---
 

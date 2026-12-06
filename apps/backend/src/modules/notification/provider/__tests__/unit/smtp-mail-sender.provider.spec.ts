@@ -120,9 +120,10 @@ describe('SmtpMailSender', () => {
       params: { name: 'Ana' },
     });
     expect(result.isFailure).toBe(true);
+    expect(result.errors).toEqual(['MAIL_SEND_FAILED']);
   });
 
-  test('a failed send logs the template and the error, never the recipient address', async () => {
+  test('a failed send logs a fixed message and the error, never the template or the recipient address', async () => {
     const logged = jest.spyOn(Logger.prototype, 'error').mockImplementation();
     sendMail.mockRejectedValue(
       Object.assign(new Error('rejected a@b.co'), { code: 'ECONNECTION' }),
@@ -134,7 +135,8 @@ describe('SmtpMailSender', () => {
     });
     expect(logged).toHaveBeenCalledTimes(1);
     const output = JSON.stringify(logged.mock.calls);
-    expect(output).toContain('test.notice');
+    expect(output).toContain('Could not send mail');
+    expect(output).not.toContain('test.notice');
     expect(output).toContain('ECONNECTION');
     expect(output).not.toContain('a@b.co');
     logged.mockRestore();

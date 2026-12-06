@@ -50,8 +50,8 @@ This project never has a root `docs/` folder. Any skill or plugin whose default 
 
 - `npm run dev`: starts Postgres via Docker and both apps (`scripts/dev.mjs`); stopping it also stops and removes the Postgres container
 - `npm run build`
-- `npm run lint`
-- `npm test`
+- `npm run lint`: turbo lint, `prettier --check`, then `check:arch` (dependency-cruiser), `check:prisma-boundaries` and `check:rules-sync`
+- `npm test`: `node --test "scripts/**/*.test.mjs"`, then turbo test in each workspace
 - `npm --workspace apps/backend run prisma:generate`
 - `node .agents/scripts/sync-claude-rules.mjs`: re-sync `.agents/rules/` from `.claude/rules/` (add `--check` to verify sync without writing)
 

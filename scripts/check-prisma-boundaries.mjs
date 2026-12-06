@@ -3,7 +3,8 @@
  * Dynamic Prisma module-boundary fitness function:
  *   Rule A (cross-module-relation): no model in <A>.model.prisma may reference a model defined in <B>.model.prisma.
  *   Rule B (cross-module-table-access): no production file in apps/backend/src/modules/<A> may access a Prisma
- *     delegate belonging to <B> via prisma / prisma.client / client / tx / db.
+ *     delegate belonging to <B>: any `.<delegate>.<method>` or `['<delegate>'].<method>` chain (optional chaining
+ *     included) on a foreign model's delegate, whatever the receiver.
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -21,11 +22,11 @@ function toDelegateName(modelName) {
   return modelName[0].toLowerCase() + modelName.slice(1);
 }
 
-// Receiver-agnostic: matches `.<delegate>.<method>` and `['<delegate>'].<method>` wherever the receiver
-// comes from (prisma.client, this.clientOf(tx), a $transaction callback, an alias, ...).
+// Receiver-agnostic: matches `.<delegate>.<method>` and `['<delegate>'].<method>` (with optional `?.` links)
+// wherever the receiver comes from (prisma.client, this.clientOf(tx), a $transaction callback, an alias, ...).
 function delegateAccessPattern(delegate) {
   return new RegExp(
-    `(?:\\.\\s*${delegate}\\s*\\.|\\[\\s*['"]${delegate}['"]\\s*\\]\\s*\\.)\\s*${PRISMA_DELEGATE_METHOD}`,
+    `(?:\\.\\s*${delegate}\\s*\\??\\.|\\[\\s*['"]${delegate}['"]\\s*\\]\\s*\\??\\.)\\s*${PRISMA_DELEGATE_METHOD}`,
     'g',
   );
 }

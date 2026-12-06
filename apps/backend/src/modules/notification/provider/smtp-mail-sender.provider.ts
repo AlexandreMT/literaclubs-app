@@ -9,6 +9,7 @@ import { MailTemplateRegistry } from './mail-template-registry.provider';
 const SMTP_TIMEOUT_MS = 10_000;
 
 export const MAIL_TEMPLATE_NOT_FOUND = 'MAIL_TEMPLATE_NOT_FOUND';
+export const MAIL_SEND_FAILED = 'MAIL_SEND_FAILED';
 export const MAIL_TEMPLATE_PARAM_MISSING = 'MAIL_TEMPLATE_PARAM_MISSING';
 
 export interface RenderedMail {
@@ -109,13 +110,10 @@ export class SmtpMailSender implements MailSenderProvider {
       });
       return Result.ok();
     } catch (error: unknown) {
-      // The error message can quote the recipient, so only its kind and code are logged.
-      this.logger.error(
-        `Could not send "${message.template}": ${describeFailure(error)}`,
-      );
-      return Result.fail(
-        error instanceof Error ? error.message : 'MAIL_SEND_FAILED',
-      );
+      // The error message can quote the recipient, and the template key can reveal a private branch,
+      // so only a fixed message with the failure's kind and code is logged.
+      this.logger.error(`Could not send mail: ${describeFailure(error)}`);
+      return Result.fail(MAIL_SEND_FAILED);
     }
   }
 }
