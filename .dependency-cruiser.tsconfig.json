@@ -1,0 +1,9 @@
+{
+  "//": "Module resolution for dependency-cruiser only (never used by tsc, Next.js, Nest, or Jest). Workspace packages resolve to their TypeScript source, so check:arch works without a build and sees cross-package cycles.",
+  "compilerOptions": {
+    "paths": {
+      "@literaclubs/*": ["./packages/*/src/index.ts", "./modules/*/src/index.ts"],
+      "@/*": ["./apps/frontend/src/*"]
+    }
+  }
+}

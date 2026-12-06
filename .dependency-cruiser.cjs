@@ -2,6 +2,19 @@
 module.exports = {
   forbidden: [
     {
+      name: 'workspace-import-resolvable',
+      severity: 'error',
+      comment:
+        'Workspace (@literaclubs/*), @/ and relative imports must resolve to source (see .dependency-cruiser.tsconfig.json); an unresolved one is invisible to every boundary rule below.',
+      from: {
+        path: '^(?:packages/[^/]+/src|modules/[^/]+/src|apps/backend/src|apps/frontend/src)',
+      },
+      to: {
+        couldNotResolve: true,
+        path: '^(?:@literaclubs/|@/|\\.)',
+      },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       comment: 'Circular dependencies are forbidden across shared kernel, domain modules, backend, and frontend.',
@@ -79,7 +92,7 @@ module.exports = {
         path: '^apps/backend/src/(?:shared|db)/',
       },
       to: {
-        path: '(?:^apps/backend/src/modules/|@literaclubs/(?!shared\\b))',
+        path: '(?:^apps/backend/src/modules/|^modules/|@literaclubs/(?!shared\\b))',
       },
     },
     {
@@ -101,14 +114,16 @@ module.exports = {
         path: '^apps/frontend/src/shared/',
       },
       to: {
-        path: '(?:^apps/frontend/src/modules/|@literaclubs/(?!shared\\b))',
+        path: '(?:^apps/frontend/src/modules/|^modules/|@literaclubs/(?!shared\\b))',
       },
     },
   ],
   options: {
     tsPreCompilationDeps: 'specify',
+    // Resolution only: maps @literaclubs/* to packages/*/src or modules/*/src and @/* to apps/frontend/src,
+    // so the check needs no build and no-circular sees cycles between workspace packages.
     tsConfig: {
-      fileName: 'apps/frontend/tsconfig.json',
+      fileName: '.dependency-cruiser.tsconfig.json',
     },
     preserveSymlinks: true,
     combinedDependencies: true,
@@ -116,8 +131,7 @@ module.exports = {
       path: ['node_modules'],
     },
     exclude: {
-      // Workspace build output only: `@literaclubs/*` imports resolve into `node_modules/@literaclubs/<m>/dist/`
-      // and must stay in the graph so the cross-package rules can see them.
+      // Workspace build output (the scanned folders hold dist/, .next/, coverage/); sources are what the rules judge.
       path: '^(?:apps|modules|packages(?:/config)?)/[^/]+/(?:dist|\\.next|coverage|\\.turbo)/',
     },
     enhancedResolveOptions: {
