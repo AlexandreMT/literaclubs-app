@@ -24,6 +24,18 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "4322", "--directory", ".docs"],
       "port": 4322
+    },
+    {
+      "name": "backend-remote",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "JWT_SECRET=$(openssl rand -hex 32) APP_URL=${APP_URL:-http://localhost:3100} npm run start:dev --workspace=@literaclubs/backend"],
+      "port": 4000
+    },
+    {
+      "name": "frontend-remote",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "--workspace=@literaclubs/frontend", "--", "-p", "3100"],
+      "port": 3100
     }
   ]
 }
