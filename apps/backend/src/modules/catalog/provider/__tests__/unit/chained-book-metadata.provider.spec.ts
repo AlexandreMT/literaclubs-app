@@ -158,11 +158,18 @@ describe('ChainedBookMetadata', () => {
     expect(result.instance?.work.authors).toEqual([]);
   });
 
-  test('an incomplete candidate is answered when the other source is down', async () => {
+  test('an incomplete candidate with the other source down answers CATALOG_SOURCE_UNAVAILABLE', async () => {
     const { chain } = build('incomplete', 'down');
     const result = await chain.findByIsbn(brazilian);
 
-    expect(result.isOk).toBe(true);
-    expect(result.instance?.source.provider).toBe('brasil_api');
+    expect(result.isFailure).toBe(true);
+    expect(result.errors).toEqual([CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]);
+  });
+
+  test('a complete candidate wins even when the other source is down', async () => {
+    const { chain } = build('down', 'hit');
+    const result = await chain.findByIsbn(brazilian);
+
+    expect(result.instance?.source.provider).toBe('open_library');
   });
 });

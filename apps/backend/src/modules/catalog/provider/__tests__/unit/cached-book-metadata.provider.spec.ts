@@ -8,7 +8,9 @@ import {
 } from '@literaclubs/catalog';
 import { Result } from '@literaclubs/shared';
 import { CachedBookMetadata } from '../../cached-book-metadata.provider';
+import { BrasilApiBookMetadata } from '../../brasil-api-book-metadata.provider';
 import { ChainedBookMetadata } from '../../chained-book-metadata.provider';
+import { OpenLibraryBookMetadata } from '../../open-library-book-metadata.provider';
 
 const candidate: BookCandidate = {
   source: { provider: ExternalProvider.OPEN_LIBRARY, externalId: 'OL1M' },
@@ -48,6 +50,33 @@ describe('CachedBookMetadata', () => {
     cached = new CachedBookMetadata(chain as unknown as ChainedBookMetadata);
   });
   afterEach(() => jest.useRealTimers());
+
+  test('an incomplete candidate with the other source down is a failure and is not cached', async () => {
+    let brasilCalls = 0;
+    const brasil = {
+      findByIsbn: () => {
+        brasilCalls += 1;
+        return Promise.resolve(
+          Result.ok({ ...candidate, work: { title: 'T', authors: [] } }),
+        );
+      },
+    };
+    const openLibrary = {
+      findByIsbn: () =>
+        Promise.resolve(Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE)),
+    };
+    const real = new ChainedBookMetadata(
+      openLibrary as unknown as OpenLibraryBookMetadata,
+      brasil as unknown as BrasilApiBookMetadata,
+    );
+    const wrapped = new CachedBookMetadata(real);
+
+    const first = await wrapped.findByIsbn(isbn);
+    await wrapped.findByIsbn(isbn);
+
+    expect(first.errors).toEqual([CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]);
+    expect(brasilCalls).toBe(2);
+  });
 
   test('a second identical search within 10 minutes does not call the chain', async () => {
     await cached.search('dom casmurro', 20);

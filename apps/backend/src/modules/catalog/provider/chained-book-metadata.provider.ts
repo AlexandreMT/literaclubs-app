@@ -42,11 +42,11 @@ export class ChainedBookMetadata implements BookMetadataProvider {
       else if (result.instance && isComplete(result.instance)) return result;
       else if (result.instance) incomplete ??= result.instance;
     }
-    // An incomplete candidate beats a miss: the import then refuses it with EXTERNAL_BOOK_INCOMPLETE.
-    if (incomplete) return Result.ok(incomplete);
-    return unavailable
-      ? Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE)
-      : Result.ok(null);
+    // A failure is never cached, so an outage must not be answered as a (cacheable) incomplete candidate.
+    if (unavailable)
+      return Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE);
+    // Every source answered: an incomplete candidate beats a miss, the import then refuses it with EXTERNAL_BOOK_INCOMPLETE.
+    return Result.ok(incomplete ?? null);
   }
 
   findByExternalId(ref: ExternalRef): Promise<Result<BookCandidate | null>> {
