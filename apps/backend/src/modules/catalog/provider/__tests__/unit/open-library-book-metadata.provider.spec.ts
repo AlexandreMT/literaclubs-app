@@ -237,6 +237,22 @@ describe('OpenLibraryBookMetadata', () => {
       expect(result.instance?.work.authors).toHaveLength(1);
     });
 
+    test('stores the queried ISBN-13 when the edition lists several', async () => {
+      stubFetch({
+        ...baseRoutes(),
+        '/isbn/9780140449136.json': {
+          ...fixture('isbn-9780140449136'),
+          isbn_13: ['9781234567897', '9780140449136'],
+        },
+      });
+
+      const result = await build().findByIsbn(
+        Isbn.tryCreate('9780140449136').instance,
+      );
+
+      expect(result.instance?.edition.isbn13).toBe('9780140449136');
+    });
+
     test('404 answers ok(null)', async () => {
       stubFetch({});
       const result = await build().findByIsbn(

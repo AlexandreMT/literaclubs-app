@@ -217,7 +217,7 @@ export class OpenLibraryBookMetadata implements BookMetadataProvider {
     if (failed) return failed.withFail;
 
     const isbn10Raw = asStrings(edition.isbn_10)[0];
-    let isbn13 = asStrings(edition.isbn_13)[0] ?? queriedIsbn13;
+    let isbn13 = queriedIsbn13 ?? asStrings(edition.isbn_13)[0];
     if (!isbn13 && isbn10Raw) {
       const converted = Isbn.tryCreate(isbn10Raw);
       if (converted.isOk) isbn13 = converted.instance.isbn13;
