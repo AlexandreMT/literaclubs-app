@@ -2,12 +2,13 @@ import { CatalogErrors, CATALOG_SOURCE_TIMEOUT_MS } from '@literaclubs/catalog';
 import { Result } from '@literaclubs/shared';
 
 /**
- * Reads JSON from an external book source. `null` on a 404; CATALOG_SOURCE_UNAVAILABLE on a
+ * Reads JSON from an external book source. `null` on a 404 (or any status in `absentStatuses`); CATALOG_SOURCE_UNAVAILABLE on a
  * timeout, a network error, any other non-2xx status or a body that is not JSON.
  */
 export async function fetchSourceJson(
   url: string,
   headers: Record<string, string> = {},
+  absentStatuses: readonly number[] = [404],
 ): Promise<Result<unknown | null>> {
   let response: Response;
   try {
@@ -19,7 +20,7 @@ export async function fetchSourceJson(
     return Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE);
   }
 
-  if (response.status === 404) return Result.ok(null);
+  if (absentStatuses.includes(response.status)) return Result.ok(null);
   if (!response.ok)
     return Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE);
 
