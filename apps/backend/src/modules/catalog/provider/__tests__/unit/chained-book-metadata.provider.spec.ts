@@ -10,7 +10,7 @@ import { BrasilApiBookMetadata } from '../../brasil-api-book-metadata.provider';
 import { ChainedBookMetadata } from '../../chained-book-metadata.provider';
 import { OpenLibraryBookMetadata } from '../../open-library-book-metadata.provider';
 
-type Answer = 'hit' | 'null' | 'down';
+type Answer = 'hit' | 'incomplete' | 'null' | 'down';
 
 const candidate = (provider: ExternalProvider): BookCandidate => ({
   source: { provider, externalId: 'x' },
@@ -27,9 +27,14 @@ function fake(
   const reply = (): Result<BookCandidate | null> =>
     answer === 'hit'
       ? Result.ok(candidate(provider))
-      : answer === 'null'
-        ? Result.ok(null)
-        : Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE);
+      : answer === 'incomplete'
+        ? Result.ok({
+            ...candidate(provider),
+            work: { title: 'T', authors: [] },
+          })
+        : answer === 'null'
+          ? Result.ok(null)
+          : Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE);
   return {
     search: () => {
       calls.push(`${name}.search`);
@@ -134,5 +139,30 @@ describe('ChainedBookMetadata', () => {
     });
 
     expect(calls).toEqual(['brasil.externalId']);
+  });
+
+  test('an incomplete BrasilAPI candidate falls through to a complete Open Library one', async () => {
+    const { chain, calls } = build('incomplete', 'hit');
+    const result = await chain.findByIsbn(brazilian);
+
+    expect(result.instance?.source.provider).toBe('open_library');
+    expect(calls).toEqual(['brasil', 'openLibrary']);
+  });
+
+  test('an incomplete candidate is answered when no source has a complete one', async () => {
+    const { chain } = build('incomplete', 'null');
+    const result = await chain.findByIsbn(brazilian);
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance?.source.provider).toBe('brasil_api');
+    expect(result.instance?.work.authors).toEqual([]);
+  });
+
+  test('an incomplete candidate is answered when the other source is down', async () => {
+    const { chain } = build('incomplete', 'down');
+    const result = await chain.findByIsbn(brazilian);
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance?.source.provider).toBe('brasil_api');
   });
 });
