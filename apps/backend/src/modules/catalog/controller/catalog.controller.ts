@@ -3,10 +3,12 @@ import {
   Body,
   ConflictException,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
   Logger,
   NotFoundException,
+  Param,
   Post,
   Res,
   ServiceUnavailableException,
@@ -21,6 +23,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -35,12 +38,13 @@ import {
   ImportEditionByIsbn,
   isCatalogErrorCode,
 } from '@literaclubs/catalog';
-import { type Result } from '@literaclubs/shared';
+import { Id, Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { AuthorPrisma } from '../provider/author.prisma';
 import { ChainedBookMetadata } from '../provider/chained-book-metadata.provider';
+import { WorkEditionsPrisma } from '../provider/catalog-read.prisma';
 import { EditionPrisma } from '../provider/edition.prisma';
 import { WorkPrisma } from '../provider/work.prisma';
 import {
@@ -48,7 +52,10 @@ import {
   ImportCandidateBody,
   ImportIsbnBody,
 } from './catalog.request';
-import { ImportedBookResponse } from './catalog.response';
+import {
+  EditionSummaryResponse,
+  ImportedBookResponse,
+} from './catalog.response';
 
 /** Codes from the shared value objects that the catalog entities pass through; they answer 400 like the catalog's own. */
 const SHARED_CODES: readonly string[] = [
@@ -61,6 +68,7 @@ const STATUS_OF: Partial<Record<string, HttpStatus>> = {
   [CatalogErrors.ISBN_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [CatalogErrors.EXTERNAL_BOOK_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [CatalogErrors.EXTERNAL_BOOK_INCOMPLETE]: HttpStatus.UNPROCESSABLE_ENTITY,
+  [CatalogErrors.WORK_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [CatalogErrors.WORK_ALREADY_EXISTS]: HttpStatus.CONFLICT,
   [CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
 };
@@ -91,6 +99,7 @@ export class CatalogController {
     private readonly authorPrisma: AuthorPrisma,
     private readonly source: ChainedBookMetadata,
     private readonly prisma: PrismaService,
+    private readonly workEditions: WorkEditionsPrisma,
   ) {}
 
   @Post('imports/isbn')
@@ -230,6 +239,34 @@ export class CatalogController {
       accountId,
     });
     return this.answer(result, res);
+  }
+
+  @Get('works/:workId/editions')
+  @ApiOperation({
+    summary:
+      'List the editions of a work: the default edition first, then by creation',
+  })
+  @ApiParam({ name: 'workId', format: 'uuid' })
+  @ApiOkResponse({ type: EditionSummaryResponse, isArray: true })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID: the work id is not a UUID',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description: 'WORK_NOT_FOUND: the catalog has no such work',
+  })
+  async listEditions(
+    @Param('workId') workId: string,
+  ): Promise<EditionSummaryResponse[]> {
+    const id = Id.tryCreate(workId);
+    if (id.isFailure) throw this.exceptionOf(id.errors ?? []);
+    const result = await this.workEditions.execute(id.instance.value);
+    if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
+    if (result.instance === null) {
+      throw this.exceptionOf([CatalogErrors.WORK_NOT_FOUND]);
+    }
+    return result.instance;
   }
 
   /** 201 when something was created, 200 when the edition already existed. */

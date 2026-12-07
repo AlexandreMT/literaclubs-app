@@ -228,4 +228,46 @@ describe('catalog imports (e2e)', () => {
       1,
     );
   });
+
+  test('GET /catalog/works/:id/editions lists the editions, answers 404 WORK_NOT_FOUND and 400 INVALID_ID', async () => {
+    const isbn = randomIsbn13();
+    openLibrary.knowsIsbn(
+      isbn,
+      openLibraryCandidate(olId('M'), olId('W'), { isbn13: isbn }),
+    );
+    const imported = await post('/api/v1/catalog/imports/isbn')
+      .set(bearer())
+      .send({ isbn })
+      .expect(201);
+    remember(imported.body.workId);
+    const get = (path: string) => request(app.getHttpServer()).get(path);
+
+    const listed = await get(
+      `/api/v1/catalog/works/${imported.body.workId}/editions`,
+    )
+      .set(bearer())
+      .expect(200);
+    const missing = await get(`/api/v1/catalog/works/${randomUUID()}/editions`)
+      .set(bearer())
+      .expect(404);
+    const invalid = await get('/api/v1/catalog/works/not-a-uuid/editions')
+      .set(bearer())
+      .expect(400);
+    await get(`/api/v1/catalog/works/${imported.body.workId}/editions`).expect(
+      401,
+    );
+
+    expect(listed.body).toEqual([
+      expect.objectContaining({
+        editionId: imported.body.editionId,
+        workId: imported.body.workId,
+        isbn13: isbn,
+        format: 'physical',
+        isDefault: true,
+        unreviewed: true,
+      }),
+    ]);
+    expect(missing.body.message).toEqual(['WORK_NOT_FOUND']);
+    expect(invalid.body.message).toEqual(['INVALID_ID']);
+  });
 });

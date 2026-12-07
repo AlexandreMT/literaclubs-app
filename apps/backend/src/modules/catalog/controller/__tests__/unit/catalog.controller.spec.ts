@@ -11,6 +11,7 @@ import type { Response } from 'express';
 import { CatalogErrors, isCatalogErrorCode } from '@literaclubs/catalog';
 import { Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../../../db/prisma.service';
+import { WorkEditionsPrisma } from '../../../provider/catalog-read.prisma';
 import { AuthorPrisma } from '../../../provider/author.prisma';
 import { ChainedBookMetadata } from '../../../provider/chained-book-metadata.provider';
 import { EditionPrisma } from '../../../provider/edition.prisma';
@@ -35,6 +36,7 @@ const failingWith = (errors: string[]) =>
     {} as AuthorPrisma,
     {} as ChainedBookMetadata,
     {} as PrismaService,
+    {} as WorkEditionsPrisma,
   );
 
 const response = () => {

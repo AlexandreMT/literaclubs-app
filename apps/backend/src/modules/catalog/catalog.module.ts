@@ -4,6 +4,10 @@ import { CatalogController } from './controller/catalog.controller';
 import { AuthorPrisma } from './provider/author.prisma';
 import { BrasilApiBookMetadata } from './provider/brasil-api-book-metadata.provider';
 import { ChainedBookMetadata } from './provider/chained-book-metadata.provider';
+import {
+  WorkEditionsPrisma,
+  WorkSummariesPrisma,
+} from './provider/catalog-read.prisma';
 import { EditionPrisma } from './provider/edition.prisma';
 import { OpenLibraryBookMetadata } from './provider/open-library-book-metadata.provider';
 import { WorkPrisma } from './provider/work.prisma';
@@ -18,7 +22,9 @@ import { WorkPrisma } from './provider/work.prisma';
     OpenLibraryBookMetadata,
     BrasilApiBookMetadata,
     ChainedBookMetadata,
+    WorkSummariesPrisma,
+    WorkEditionsPrisma,
   ],
-  exports: [WorkPrisma, EditionPrisma, AuthorPrisma],
+  exports: [WorkSummariesPrisma, WorkEditionsPrisma],
 })
 export class CatalogModule {}
