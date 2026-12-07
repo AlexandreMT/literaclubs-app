@@ -1,0 +1,13 @@
+export const WORK_TITLE_MAX_LENGTH = 500;
+export const EDITION_SUBTITLE_MAX_LENGTH = 500;
+export const AUTHOR_NAME_MAX_LENGTH = 200;
+export const PUBLISHER_NAME_MAX_LENGTH = 200;
+export const WORK_AUTHORS_MAX = 20;
+export const PAGE_COUNT_MAX = 20000;
+export const EXTERNAL_ID_MAX_LENGTH = 100;
+export const SEARCH_QUERY_MIN_LENGTH = 3;
+export const SEARCH_OWN_LIMIT = 10;
+export const SEARCH_TOTAL_LIMIT = 20;
+export const CATALOG_SOURCE_TIMEOUT_MS = 5000;
+export const EXTERNAL_CACHE_TTL_MS = 600000;
+export const EXTERNAL_CACHE_MAX_ENTRIES = 500;
