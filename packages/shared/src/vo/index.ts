@@ -9,6 +9,7 @@ export * from './hex-color.vo';
 export * from './id.vo';
 export * from './language-code.vo';
 export * from './non-negative.vo';
+export * from './partial-date.vo';
 export * from './password.vo';
 export * from './person-name.vo';
 export * from './positive-integer.vo';
