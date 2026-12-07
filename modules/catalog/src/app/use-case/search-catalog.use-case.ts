@@ -1,6 +1,11 @@
 import { Result, UseCase } from '@literaclubs/shared';
 import { CatalogErrors } from '../../catalog.errors';
-import { SEARCH_OWN_LIMIT, SEARCH_QUERY_MIN_LENGTH, SEARCH_TOTAL_LIMIT } from '../../catalog.constant';
+import {
+  CATALOG_SOURCE_TIMEOUT_MS,
+  SEARCH_OWN_LIMIT,
+  SEARCH_QUERY_MIN_LENGTH,
+  SEARCH_TOTAL_LIMIT,
+} from '../../catalog.constant';
 import { BookCandidate, BookMetadataProvider, Isbn } from '../../edition';
 import { CatalogTextNormalizer } from '../../record';
 import { CatalogSearchDTO, OwnSearchHitDTO } from '../dto';
@@ -38,7 +43,7 @@ export class SearchCatalog implements UseCase<SearchCatalogInput, SearchCatalogO
   private searchByIsbn(isbn: Isbn): Promise<[Result<OwnSearchHitDTO[]>, Result<BookCandidate[]>]> {
     return Promise.all([
       this.own.execute({ isbn13: isbn.isbn13, limit: SEARCH_OWN_LIMIT }),
-      this.readSourceByIsbn(isbn),
+      this.withDeadline(this.readSourceByIsbn(isbn)),
     ]);
   }
 
@@ -49,7 +54,7 @@ export class SearchCatalog implements UseCase<SearchCatalogInput, SearchCatalogO
         nameText: CatalogTextNormalizer.personName(query),
         limit: SEARCH_OWN_LIMIT,
       }),
-      this.source.search(query, SEARCH_TOTAL_LIMIT),
+      this.withDeadline(this.source.search(query, SEARCH_TOTAL_LIMIT)),
     ]);
   }
 
@@ -57,5 +62,17 @@ export class SearchCatalog implements UseCase<SearchCatalogInput, SearchCatalogO
     const found = await this.source.findByIsbn(isbn);
     if (found.isFailure) return Result.fail(found.errors!);
     return Result.ok(found.instance === null ? [] : [found.instance]);
+  }
+
+  /** One overall limit for the external branch; on expiry the search answers without it (imports keep per-call limits). */
+  private withDeadline<T>(pending: Promise<Result<T>>): Promise<Result<T>> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const expired = new Promise<Result<T>>((resolve) => {
+      timer = setTimeout(
+        () => resolve(Result.fail(CatalogErrors.CATALOG_SOURCE_UNAVAILABLE)),
+        CATALOG_SOURCE_TIMEOUT_MS,
+      );
+    });
+    return Promise.race([pending, expired]).finally(() => clearTimeout(timer));
   }
 }
