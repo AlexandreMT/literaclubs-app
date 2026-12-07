@@ -6,11 +6,14 @@ export class FakeBookMetadataProvider implements BookMetadataProvider {
   isbnResult: BookCandidate | null = null;
   externalResult: BookCandidate | null = null;
   failWith?: string;
+  searchResult: BookCandidate[] = [];
+  readonly searchCalls: { query: string; limit: number }[] = [];
   readonly isbnCalls: string[] = [];
   readonly externalCalls: ExternalRef[] = [];
 
-  async search(): Promise<Result<BookCandidate[]>> {
-    return Result.ok([]);
+  async search(query: string, limit: number): Promise<Result<BookCandidate[]>> {
+    this.searchCalls.push({ query, limit });
+    return this.failWith ? Result.fail(this.failWith) : Result.ok(this.searchResult);
   }
 
   async findByIsbn(isbn: Isbn): Promise<Result<BookCandidate | null>> {
