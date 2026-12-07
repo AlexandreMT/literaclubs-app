@@ -176,6 +176,17 @@ describe('OpenLibraryBookMetadata', () => {
       expect(result.instance?.edition.isbn10).toBe('0306406153');
     });
 
+    test('an edition with only isbn_10 gets its isbn13 converted from it', async () => {
+      const { isbn_13: _removed, ...isbn10Only } =
+        fixture('edition-OL8265063M');
+      stubFetch({ ...baseRoutes(), '/books/OL8265063M.json': isbn10Only });
+
+      const result = await build().findByExternalId(ref('OL8265063M'));
+
+      expect(result.instance?.edition.isbn10).toBe('0850515033');
+      expect(result.instance?.edition.isbn13).toBe('9780850515039');
+    });
+
     test.each(['abc', '/books/OL1M', 'OL1W'])(
       'a malformed external id %s answers ok(null) without calling fetch',
       async (id) => {
