@@ -270,4 +270,43 @@ describe('catalog imports (e2e)', () => {
     expect(missing.body.message).toEqual(['WORK_NOT_FOUND']);
     expect(invalid.body.message).toEqual(['INVALID_ID']);
   });
+
+  test('two parallel imports of two editions of the same new work answer 201 and 201 with one work', async () => {
+    const workId = olId('W');
+    const title = `Livro concorrente ${randomUUID()}`;
+    const editions = [olId('M'), olId('M')];
+    for (const editionId of editions) {
+      openLibrary.knowsExternalId(
+        editionId,
+        openLibraryCandidate(editionId, workId, {
+          isbn13: randomIsbn13(),
+          title,
+        }),
+      );
+    }
+
+    const responses = await Promise.all(
+      editions.map((externalId) =>
+        post('/api/v1/catalog/imports')
+          .set(bearer())
+          .send({ provider: ExternalProvider.OPEN_LIBRARY, externalId }),
+      ),
+    );
+    const [first] = responses;
+    if (first.body.workId) remember(first.body.workId);
+
+    expect(responses.map((response) => response.status)).toEqual([201, 201]);
+    expect(responses[1].body.workId).toBe(first.body.workId);
+    expect(responses[1].body.editionId).not.toBe(first.body.editionId);
+    expect(
+      await prisma.client.work.count({
+        where: { externalRefs: { some: { externalId: workId } } },
+      }),
+    ).toBe(1);
+    expect(
+      await prisma.client.edition.count({
+        where: { workId: first.body.workId },
+      }),
+    ).toBe(2);
+  });
 });
