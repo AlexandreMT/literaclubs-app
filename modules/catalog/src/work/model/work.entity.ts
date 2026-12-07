@@ -83,6 +83,9 @@ export class Work extends Entity<Work, WorkProps> {
       createdBy,
     ]);
     if (combined.isFailure) return Result.fail(combined.errors!);
+    // A title with no letter or digit has no matching key.
+    if (CatalogTextNormalizer.title(title.instance.value) === '')
+      return Result.fail(CatalogErrors.WORK_TITLE_TOO_SHORT);
 
     return Result.ok(
       new Work({

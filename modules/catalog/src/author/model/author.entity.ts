@@ -1,4 +1,5 @@
 import { Entity, EntityProps, Id, Result } from '@literaclubs/shared';
+import { CatalogErrors } from '../../catalog.errors';
 import { CatalogTextNormalizer, RecordSource } from '../../record';
 import { AuthorName } from './author-name.vo';
 
@@ -26,6 +27,10 @@ export class Author extends Entity<Author, AuthorProps> {
 
     const combined = Result.combine([id, name, source]);
     if (combined.isFailure) return Result.fail(combined.errors!);
+    // A name with no letter or digit has no matching key, and would match every other such name.
+    if (CatalogTextNormalizer.personName(name.instance.value) === '') {
+      return Result.fail(CatalogErrors.AUTHOR_NAME_TOO_SHORT);
+    }
 
     return Result.ok(
       new Author({

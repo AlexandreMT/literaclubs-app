@@ -1,5 +1,5 @@
-const COMBINING_MARKS = /[̀-ͯ]/g;
-const NON_ALPHANUMERIC_RUN = /[^a-z0-9]+/g;
+const COMBINING_MARKS = /[\u0300-\u036f]/g;
+const NON_LETTER_OR_DIGIT_RUN = /[^\p{L}\p{N}]+/gu;
 const LEADING_ARTICLES: readonly string[] = [
   'o',
   'a',
@@ -20,7 +20,7 @@ const LEADING_ARTICLES: readonly string[] = [
 ];
 
 function fold(text: string): string {
-  return text.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase().replace(NON_ALPHANUMERIC_RUN, ' ').trim();
+  return text.normalize('NFD').replace(COMBINING_MARKS, '').toLowerCase().replace(NON_LETTER_OR_DIGIT_RUN, ' ').trim();
 }
 
 /** The comparison keys the catalog matches titles and people on: no accents, case, punctuation or leading article. */

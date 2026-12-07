@@ -7,6 +7,14 @@ describe('Author', () => {
   test('a blank name fails with AUTHOR_NAME_TOO_SHORT', () =>
     expect(Author.tryCreate({ name: '  ', source: withExternalId }).errors).toEqual(['AUTHOR_NAME_TOO_SHORT']));
 
+  test('a name with no letters or digits fails with AUTHOR_NAME_TOO_SHORT', () =>
+    expect(Author.tryCreate({ name: '???', source: withExternalId }).errors).toEqual(['AUTHOR_NAME_TOO_SHORT']));
+
+  test('a non-Latin name keeps a normalized name', () =>
+    expect(Author.tryCreate({ name: 'Фёдор Достоевский', source: withExternalId }).instance.normalizedName).toBe(
+      'федор достоевскии',
+    ));
+
   test('a 201-character name fails with AUTHOR_NAME_TOO_LONG', () =>
     expect(Author.tryCreate({ name: 'a'.repeat(201), source: withExternalId }).errors).toEqual([
       'AUTHOR_NAME_TOO_LONG',

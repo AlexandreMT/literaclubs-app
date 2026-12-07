@@ -30,6 +30,9 @@ describe('Work', () => {
   test('a 501-character title fails with WORK_TITLE_TOO_LONG', () =>
     expect(Work.tryCreate(props({ title: 'a'.repeat(501) })).errors).toEqual(['WORK_TITLE_TOO_LONG']));
 
+  test('a title with no letters or digits fails with WORK_TITLE_TOO_SHORT', () =>
+    expect(Work.tryCreate(props({ title: '???' })).errors).toEqual(['WORK_TITLE_TOO_SHORT']));
+
   test('a blank title fails with WORK_TITLE_TOO_SHORT', () =>
     expect(Work.tryCreate(props({ title: ' ' })).errors).toEqual(['WORK_TITLE_TOO_SHORT']));
 

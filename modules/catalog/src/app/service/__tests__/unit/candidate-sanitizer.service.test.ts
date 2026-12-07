@@ -98,6 +98,11 @@ describe('CandidateSanitizer', () => {
     expect(result.instance.work.authors).toEqual(['Assis, Machado de', 'Outro']);
   });
 
+  test('keeps a Cyrillic author', () =>
+    expect(
+      CandidateSanitizer.sanitize(candidate({ work: { authors: ['Фёдор Достоевский'] } })).instance.work.authors,
+    ).toEqual(['Фёдор Достоевский']));
+
   test('keeps at most 20 authors', () => {
     const authors = Array.from({ length: 25 }, (_, i) => `Autor ${String.fromCharCode(97 + i)}`);
     expect(CandidateSanitizer.sanitize(candidate({ work: { authors } })).instance.work.authors).toHaveLength(20);

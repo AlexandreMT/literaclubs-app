@@ -11,6 +11,8 @@ describe('CatalogTextNormalizer', () => {
     ['A', 'a'],
     ['Memórias Póstumas de Brás Cubas', 'memorias postumas de bras cubas'],
     ['100% _verdade_', '100 verdade'],
+    ['三体', '三体'],
+    ['???', ''],
   ])('title(%s) = %s', (input, expected) => expect(CatalogTextNormalizer.title(input)).toBe(expected));
 
   test.each([
@@ -19,5 +21,7 @@ describe('CatalogTextNormalizer', () => {
     ['J. R. R. Tolkien', 'j r r tolkien'],
     ['João Guimarães Rosa', 'joao guimaraes rosa'],
     ['Silva, João, Jr.', 'silva joao jr'],
+    ['Фёдор Достоевский', 'федор достоевскии'],
+    ['Достоевский, Фёдор', 'федор достоевскии'],
   ])('personName(%s) = %s', (input, expected) => expect(CatalogTextNormalizer.personName(input)).toBe(expected));
 });
