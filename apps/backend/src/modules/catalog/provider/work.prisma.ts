@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  CatalogErrors,
   ExternalProvider,
   ExternalRef,
   Work,
@@ -13,6 +14,8 @@ import {
 } from '../../../db/prisma.service';
 
 type Client = Prisma.TransactionClient;
+
+const UNIQUE_VIOLATION = 'P2002';
 
 const withLinks = {
   authors: { select: { authorId: true }, orderBy: { position: 'asc' } },
@@ -89,10 +92,23 @@ export class WorkPrisma implements WorkRepository {
     steps: (client: Client) => Promise<void>,
   ): Promise<Result<void>> {
     return Result.tryAsync(async () => {
-      if (tx) {
-        await steps(this.clientOf(tx));
-      } else {
-        await this.prisma.runInTransaction((context) => steps(context.client));
+      try {
+        if (tx) {
+          await steps(this.clientOf(tx));
+        } else {
+          await this.prisma.runInTransaction((context) =>
+            steps(context.client),
+          );
+        }
+      } catch (error) {
+        // Another work holds one of this work's external refs (a concurrent import of the same book).
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === UNIQUE_VIOLATION
+        ) {
+          throw new Error(CatalogErrors.WORK_ALREADY_EXISTS);
+        }
+        throw error;
       }
     });
   }

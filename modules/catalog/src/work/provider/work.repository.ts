@@ -3,6 +3,7 @@ import type { ExternalRef } from '../../record';
 import type { Work } from '../model';
 
 export interface WorkRepository {
+  /** Fails with WORK_ALREADY_EXISTS when one of the work's external refs is already taken by another work. */
   create(work: Work, tx?: TransactionContext): Promise<Result<void>>;
   /** Writes the work with its author links and external refs as they are now. */
   update(work: Work, tx?: TransactionContext): Promise<Result<void>>;

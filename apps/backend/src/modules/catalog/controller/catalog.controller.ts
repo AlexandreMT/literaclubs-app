@@ -1,34 +1,248 @@
-import { Controller, Get } from '@nestjs/common';
 import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpException,
+  HttpStatus,
+  Logger,
+  NotFoundException,
+  Post,
+  Res,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiCreatedResponse,
   ApiInternalServerErrorResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { ApiErrorResponse } from '../../../shared/errors';
-import { CatalogExampleResponse } from './catalog.response';
+import type { Response } from 'express';
+import {
+  AddManualBook,
+  CatalogErrors,
+  type ImportedBookDTO,
+  ImportCandidate,
+  ImportEditionByIsbn,
+  isCatalogErrorCode,
+} from '@literaclubs/catalog';
+import { type Result } from '@literaclubs/shared';
+import { PrismaService } from '../../../db/prisma.service';
+import { CurrentUser } from '../../../shared/decorators';
+import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
+import { AuthorPrisma } from '../provider/author.prisma';
+import { ChainedBookMetadata } from '../provider/chained-book-metadata.provider';
+import { EditionPrisma } from '../provider/edition.prisma';
+import { WorkPrisma } from '../provider/work.prisma';
+import {
+  AddManualBookBody,
+  ImportCandidateBody,
+  ImportIsbnBody,
+} from './catalog.request';
+import { ImportedBookResponse } from './catalog.response';
+
+/** Codes from the shared value objects that the catalog entities pass through; they answer 400 like the catalog's own. */
+const SHARED_CODES: readonly string[] = [
+  'INVALID_PARTIAL_DATE',
+  'INVALID_LANGUAGE_CODE',
+  'INVALID_ID',
+];
+
+const STATUS_OF: Partial<Record<string, HttpStatus>> = {
+  [CatalogErrors.ISBN_NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [CatalogErrors.EXTERNAL_BOOK_NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [CatalogErrors.EXTERNAL_BOOK_INCOMPLETE]: HttpStatus.UNPROCESSABLE_ENTITY,
+  [CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
+};
+
+const isKnownCode = (code: string): boolean =>
+  isCatalogErrorCode(code) || SHARED_CODES.includes(code);
+
+const ANY_OTHER_CODE = 'Any other catalog error code, such as INVALID_ISBN';
 
 @ApiTags('catalog')
 @ApiBearerAuth()
+@ApiUnauthorizedResponse({
+  type: ApiErrorResponse,
+  description: 'Missing or invalid token',
+})
+@ApiInternalServerErrorResponse({
+  type: ApiErrorResponse,
+  description:
+    'UNEXPECTED_ERROR: any failure that is no catalog error code (a database error, say), logged on the server',
+})
 @Controller('catalog')
 export class CatalogController {
-  @Get()
-  @ApiOperation({ summary: 'Check that the catalog module answers' })
-  @ApiOkResponse({ type: CatalogExampleResponse })
-  @ApiUnauthorizedResponse({
-    type: ApiErrorResponse,
-    description: 'Missing or invalid token',
+  private readonly logger = new Logger(CatalogController.name);
+
+  constructor(
+    private readonly workPrisma: WorkPrisma,
+    private readonly editionPrisma: EditionPrisma,
+    private readonly authorPrisma: AuthorPrisma,
+    private readonly source: ChainedBookMetadata,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Post('imports/isbn')
+  @ApiOperation({
+    summary:
+      'Bring a book into the catalog by its ISBN: the stored edition if there is one, else the one the sources know',
   })
-  @ApiInternalServerErrorResponse({
-    type: ApiErrorResponse,
-    description: 'Unexpected error',
+  @ApiCreatedResponse({
+    type: ImportedBookResponse,
+    description: 'The edition was created',
   })
-  getExample(): CatalogExampleResponse {
-    return {
-      module: 'catalog',
-      message: 'catalog endpoint is working',
-    };
+  @ApiOkResponse({
+    type: ImportedBookResponse,
+    description: 'The edition already existed (created is false)',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: `INVALID_ISBN, ${ANY_OTHER_CODE}`,
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description: 'ISBN_NOT_FOUND: no source knows the ISBN',
+  })
+  @ApiUnprocessableEntityResponse({
+    type: ApiErrorResponse,
+    description: 'EXTERNAL_BOOK_INCOMPLETE: the source has no title or author',
+  })
+  @ApiServiceUnavailableResponse({
+    type: ApiErrorResponse,
+    description: 'CATALOG_SOURCE_UNAVAILABLE: every source failed',
+  })
+  async importByIsbn(
+    @Body() body: ImportIsbnBody,
+    @CurrentUser('id') accountId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ImportedBookResponse> {
+    const result = await new ImportEditionByIsbn(
+      this.source,
+      this.workPrisma,
+      this.editionPrisma,
+      this.authorPrisma,
+      this.prisma,
+    ).execute({ isbn: body?.isbn, accountId });
+    return this.answer(result, res);
+  }
+
+  @Post('imports')
+  @ApiOperation({
+    summary:
+      'Import a search result: the book is re-read from its source and grouped with what the catalog already holds',
+  })
+  @ApiCreatedResponse({
+    type: ImportedBookResponse,
+    description: 'The edition was created',
+  })
+  @ApiOkResponse({
+    type: ImportedBookResponse,
+    description: 'The edition already existed (created is false)',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: `EXTERNAL_PROVIDER_INVALID, EXTERNAL_ID_INVALID, ${ANY_OTHER_CODE}`,
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description: 'EXTERNAL_BOOK_NOT_FOUND: the source has no such book',
+  })
+  @ApiUnprocessableEntityResponse({
+    type: ApiErrorResponse,
+    description: 'EXTERNAL_BOOK_INCOMPLETE: the source has no title or author',
+  })
+  @ApiServiceUnavailableResponse({
+    type: ApiErrorResponse,
+    description: 'CATALOG_SOURCE_UNAVAILABLE: the source failed',
+  })
+  async importCandidate(
+    @Body() body: ImportCandidateBody,
+    @CurrentUser('id') accountId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ImportedBookResponse> {
+    const result = await new ImportCandidate(
+      this.source,
+      this.workPrisma,
+      this.editionPrisma,
+      this.authorPrisma,
+      this.prisma,
+    ).execute({
+      provider: body?.provider,
+      externalId: body?.externalId,
+      accountId,
+    });
+    return this.answer(result, res);
+  }
+
+  @Post('books')
+  @ApiOperation({
+    summary:
+      'Register a book the sources do not have, as an unreviewed manual record',
+  })
+  @ApiCreatedResponse({
+    type: ImportedBookResponse,
+    description: 'The book was created',
+  })
+  @ApiOkResponse({
+    type: ImportedBookResponse,
+    description: 'An edition with this ISBN already existed (created is false)',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: `WORK_TITLE_TOO_SHORT, WORK_AUTHOR_REQUIRED, INVALID_ISBN, ${ANY_OTHER_CODE}`,
+  })
+  async addManualBook(
+    @Body() body: AddManualBookBody,
+    @CurrentUser('id') accountId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ImportedBookResponse> {
+    const result = await new AddManualBook(
+      this.workPrisma,
+      this.editionPrisma,
+      this.authorPrisma,
+      this.prisma,
+    ).execute({
+      title: body?.title,
+      authors: body?.authors,
+      pageCount: body?.pageCount,
+      isbn: body?.isbn,
+      accountId,
+    });
+    return this.answer(result, res);
+  }
+
+  /** 201 when something was created, 200 when the edition already existed. */
+  private answer(
+    result: Result<ImportedBookDTO>,
+    res: Response,
+  ): ImportedBookResponse {
+    if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
+    const { workId, editionId, created } = result.instance;
+    res.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    return { workId, editionId, created };
+  }
+
+  private exceptionOf(errors: string[]): HttpException {
+    if (errors.length === 0 || !errors.every(isKnownCode)) {
+      return unexpectedError(this.logger, 'Unexpected catalog failure', errors);
+    }
+    const status = errors
+      .map((code) => STATUS_OF[code])
+      .find((found) => found !== undefined);
+    if (status === HttpStatus.NOT_FOUND)
+      return new NotFoundException({ message: errors });
+    if (status === HttpStatus.UNPROCESSABLE_ENTITY)
+      return new UnprocessableEntityException({ message: errors });
+    if (status === HttpStatus.SERVICE_UNAVAILABLE)
+      return new ServiceUnavailableException({ message: errors });
+    return new BadRequestException({ message: errors });
   }
 }

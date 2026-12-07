@@ -205,9 +205,12 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
     );
   }
 
-  // A concurrent import took the ISBN-13 or the source ref first: answer the edition it stored.
+  // A concurrent import took the ISBN-13, the source ref or the work's external ref first: answer the edition it stored.
   private async recoverFromRace(failure: Result<void>, plan: ImportPlan): Promise<Result<RegisterCandidateOutput>> {
-    if (!failure.errors!.includes(CatalogErrors.EDITION_ALREADY_EXISTS)) return Result.fail(failure.errors!);
+    const lostRace = failure.errors!.some(
+      (code) => code === CatalogErrors.EDITION_ALREADY_EXISTS || code === CatalogErrors.WORK_ALREADY_EXISTS,
+    );
+    if (!lostRace) return Result.fail(failure.errors!);
     const winner = await this.findWinner(plan);
     if (winner.isFailure) return Result.fail(winner.errors!);
     if (!winner.instance) return Result.fail(failure.errors!);

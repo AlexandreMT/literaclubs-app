@@ -2,13 +2,23 @@ import { Module } from '@nestjs/common';
 import { DbModule } from '../../db/db.module';
 import { CatalogController } from './controller/catalog.controller';
 import { AuthorPrisma } from './provider/author.prisma';
+import { BrasilApiBookMetadata } from './provider/brasil-api-book-metadata.provider';
+import { ChainedBookMetadata } from './provider/chained-book-metadata.provider';
 import { EditionPrisma } from './provider/edition.prisma';
+import { OpenLibraryBookMetadata } from './provider/open-library-book-metadata.provider';
 import { WorkPrisma } from './provider/work.prisma';
 
 @Module({
   imports: [DbModule],
   controllers: [CatalogController],
-  providers: [WorkPrisma, EditionPrisma, AuthorPrisma],
+  providers: [
+    WorkPrisma,
+    EditionPrisma,
+    AuthorPrisma,
+    OpenLibraryBookMetadata,
+    BrasilApiBookMetadata,
+    ChainedBookMetadata,
+  ],
   exports: [WorkPrisma, EditionPrisma, AuthorPrisma],
 })
 export class CatalogModule {}

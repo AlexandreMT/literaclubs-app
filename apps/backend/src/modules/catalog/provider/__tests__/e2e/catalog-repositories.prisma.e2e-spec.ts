@@ -262,6 +262,23 @@ describe('catalog Prisma repositories (e2e)', () => {
     expect((await editions.findById(randomUUID())).instance).toBeNull();
   });
 
+  test('a second work with the same external ref fails with WORK_ALREADY_EXISTS', async () => {
+    const author = await newAuthor(`Autor ${tag} Ref`);
+    const refs = [
+      { provider: ExternalProvider.OPEN_LIBRARY, externalId: `OL${tag}X` },
+    ];
+    await newWork(`Obra ${tag} Ref`, [author.id], { externalRefs: refs });
+    const second = Work.create(
+      workProps(`Obra ${tag} Ref 2`, [author.id], { externalRefs: refs }),
+    );
+    workIds.push(second.id);
+
+    const result = await works.create(second);
+
+    expect(result.errors).toEqual([CatalogErrors.WORK_ALREADY_EXISTS]);
+    expect((await works.findById(second.id)).instance).toBeNull();
+  });
+
   test('a second edition with the same isbn13 fails with EDITION_ALREADY_EXISTS', async () => {
     const author = await newAuthor(`Autor ${tag} Isbn`);
     const work = await newWork(`Obra ${tag} Isbn`, [author.id]);

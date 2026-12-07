@@ -16,6 +16,12 @@ export class InMemoryEditionRepository implements EditionRepository, Snapshottab
     this.pendingConcurrent = edition;
   }
 
+  /** Stores `edition` as if another request committed it right now, whatever this one writes next. */
+  commitElsewhere(edition: Edition): void {
+    this.items.set(edition.id, edition);
+    this.committedElsewhere.set(edition.id, edition);
+  }
+
   async create(edition: Edition, _tx?: TransactionContext): Promise<Result<void>> {
     if (this.pendingConcurrent !== null) {
       this.items.set(this.pendingConcurrent.id, this.pendingConcurrent);

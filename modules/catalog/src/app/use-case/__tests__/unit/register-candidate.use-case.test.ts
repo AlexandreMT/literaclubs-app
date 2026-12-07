@@ -1,3 +1,4 @@
+import { Result } from '@literaclubs/shared';
 import { CatalogErrors } from '../../../../catalog.errors';
 import { Edition } from '../../../../edition';
 import { ExternalProvider, ReviewStatus } from '../../../../record';
@@ -153,6 +154,25 @@ describe('RegisterCandidate', () => {
     expect(editions.items.size).toBe(1);
     expect(works.items.size).toBe(0);
     expect(authors.items.size).toBe(0);
+  });
+
+  test('WORK_ALREADY_EXISTS on save (a concurrent import took the work ref) answers the existing edition', async () => {
+    const { useCase, editions, works } = setup();
+    const winner = Edition.create({
+      workId: '55555555-5555-4555-8555-555555555555',
+      title: 'Dom Casmurro',
+      isbn13: '9788535902778',
+      reviewStatus: 'unreviewed',
+      source: { provider: 'open_library', externalId: 'OL1M' },
+    });
+    jest.spyOn(works, 'create').mockImplementation(async () => {
+      editions.commitElsewhere(winner);
+      return Result.fail(CatalogErrors.WORK_ALREADY_EXISTS);
+    });
+
+    const result = await useCase.execute({ candidate: bookCandidate(), accountId: ACCOUNT_ID });
+
+    expect(result.instance).toEqual({ workId: winner.workId, editionId: winner.id, created: false });
   });
 
   test('an incomplete candidate fails with EXTERNAL_BOOK_INCOMPLETE and writes nothing', async () => {

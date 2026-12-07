@@ -1,0 +1,23 @@
+[
+  {
+    "workId": "5a1b7c10-0000-4000-8000-000000000001",
+    "editionId": "5a1b7c10-0000-4000-8000-000000000011",
+    "authorId": "5a1b7c10-0000-4000-8000-000000000021",
+    "title": "Dom Casmurro",
+    "authorName": "Machado de Assis"
+  },
+  {
+    "workId": "5a1b7c10-0000-4000-8000-000000000002",
+    "editionId": "5a1b7c10-0000-4000-8000-000000000012",
+    "authorId": "5a1b7c10-0000-4000-8000-000000000022",
+    "title": "Úrsula",
+    "authorName": "Maria Firmina dos Reis"
+  },
+  {
+    "workId": "5a1b7c10-0000-4000-8000-000000000003",
+    "editionId": "5a1b7c10-0000-4000-8000-000000000013",
+    "authorId": "5a1b7c10-0000-4000-8000-000000000023",
+    "title": "Os Sertões",
+    "authorName": "Euclides da Cunha"
+  }
+]
