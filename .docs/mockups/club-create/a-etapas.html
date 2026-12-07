@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Em quatro passos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  /* A: um assistente com um tema por passo, rascunho salvo a cada "Continuar" e revisão antes de publicar. */
+  .a-wrap { display: grid; gap: 2rem; padding-block: 1.25rem 3.5rem; }
+  @media (min-width: 900px) { .a-wrap { grid-template-columns: 13rem minmax(0, 34rem); justify-content: center; gap: 4rem; padding-block: 3rem 5rem; } }
+  .a-rail { display: none; }
+  @media (min-width: 900px) { .a-rail { display: block; } .a-wrap .ex-stepper { display: none; } }
+  .a-rail ol { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.25rem; font-size: var(--text-sm); }
+  .a-rail li { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0; color: var(--muted-foreground); }
+  .a-rail li span { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-full); border: 1px solid var(--border); font-family: var(--font-display); font-size: var(--text-xs); }
+  .a-rail li.is-done span { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  .a-rail li[aria-current="step"] { color: var(--foreground); font-weight: 600; }
+  .a-rail li[aria-current="step"] span { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 18%, var(--card)); color: var(--foreground); }
+  .a-rail .overline { color: var(--muted-foreground); }
+  .a-h1 { margin: 1rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  @media (min-width: 900px) { .a-h1 { margin-top: 0; } }
+  .a-review { margin-top: 1.5rem; border-radius: var(--radius-sm); padding: 0 1.25rem; }
+  .a-review h2 { margin: 0; padding-top: 1.25rem; font-size: var(--text-lg); line-height: var(--text-lg--lh); display: flex; justify-content: space-between; align-items: baseline; }
+  .a-review h2 a { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 400; letter-spacing: 0; }
+  .a-review + .a-review { margin-top: 0.75rem; }
+  .a-done { max-width: 30rem; margin-inline: auto; padding-block: 2.5rem 4rem; text-align: center; }
+  .a-done h1 { margin: 1rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  .a-next { margin-top: 2rem; text-align: left; display: grid; gap: 0.5rem; }
+  .a-next a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-radius: var(--radius-sm); padding: 1rem 1.25rem; color: inherit; text-decoration: none; }
+  .a-next a b { display: block; font-weight: 600; }
+  .a-next a span { font-size: var(--text-xs); color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+
+<!-- ========== PASSO 1 ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>1 · Identidade · passo 1 de 4</b> <code>/clubs/new</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Continuar depois</a></div>
+    <div class="a-wrap">
+      <nav class="a-rail" aria-label="Passos">
+        <p class="overline">Novo clube</p>
+        <ol>
+          <li aria-current="step"><span>1</span>Identidade</li>
+          <li><span>2</span>Para quem</li>
+          <li><span>3</span>Encontros</li>
+          <li><span>4</span>Quem entra</li>
+          <li><span>✓</span>Revisar e publicar</li>
+        </ol>
+      </nav>
+      <div>
+        <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-now"></span><span></span><span></span><span></span><span></span></div><span>Passo 1 de 4 · Identidade</span></div>
+        <h1 class="a-h1">Como o seu clube <em>se chama</em>?</h1>
+        <p class="ex-lead">É o que as pessoas leem primeiro na busca. Dá para mudar tudo depois.</p>
+        <form class="ex-form ex-form--top" onsubmit="return false">
+          <label class="lc-field">
+            <span class="overline">Nome do clube</span>
+            <input class="lc-input is-focus" value="Sertões e Veredas" maxlength="60">
+            <div class="ex-hint-row"><p class="ex-slug">literaclubs.com/clubs/<b>sertoes-e-veredas</b></p><p class="ex-count">17/60</p></div>
+          </label>
+          <label class="lc-field">
+            <span class="overline">Descrição</span>
+            <textarea class="lc-input" rows="4">Um romance brasileiro por mês, lido devagar e conversado com calma. Começamos por Guimarães Rosa e seguimos pelo interior do país: Graciliano, Rachel de Queiroz, Itamar Vieira Junior.</textarea>
+            <div class="ex-hint-row"><p class="lc-hint">Conte o que se lê e como é o clima.</p><p class="ex-count">196/600</p></div>
+          </label>
+          <div class="lc-field">
+            <span class="overline">Imagem de capa <span class="ex-opt">(opcional)</span></span>
+            <div class="ex-photo">
+              <img src="../../../apps/frontend/public/images/hero-reading-community.jpg" alt="Pessoas lendo juntas numa sala">
+              <div class="ex-photo__actions"><button class="lc-btn lc-btn--sm">Trocar</button><button class="lc-btn lc-btn--sm">Remover</button></div>
+            </div>
+            <p class="lc-hint">Horizontal, JPG ou PNG, até 5 MB. Sem capa, usamos uma padrão.</p>
+          </div>
+        </form>
+        <div class="ex-step-actions">
+          <span class="ex-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Rascunho salvo</span>
+          <button class="lc-btn lc-btn--primary lc-btn--tall">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PASSO 2 ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>2 · Para quem · passo 2 de 4</b> <code>/clubs/new?step=audience</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Continuar depois</a></div>
+    <div class="a-wrap">
+      <nav class="a-rail" aria-label="Passos">
+        <p class="overline">Novo clube</p>
+        <ol>
+          <li class="is-done"><span>✓</span>Identidade</li>
+          <li aria-current="step"><span>2</span>Para quem</li>
+          <li><span>3</span>Encontros</li>
+          <li><span>4</span>Quem entra</li>
+          <li><span>✓</span>Revisar e publicar</li>
+        </ol>
+      </nav>
+      <div>
+        <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-now"></span><span></span><span></span><span></span></div><span>Passo 2 de 4 · Para quem</span></div>
+        <h1 class="a-h1">Quem vai <em>ler junto</em>?</h1>
+        <p class="ex-lead">Isso ajuda o clube a aparecer para as pessoas certas.</p>
+        <form class="ex-form ex-form--top" onsubmit="return false">
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Tipo de clube</legend>
+            <div class="ex-choices" role="radiogroup">
+              <button class="ex-choice" aria-pressed="false">Geral</button>
+              <button class="ex-choice" aria-pressed="true">Temático</button>
+              <button class="ex-choice" aria-pressed="false">Acadêmico</button>
+              <button class="ex-choice" aria-pressed="false">Corporativo</button>
+            </div>
+          </fieldset>
+          <div class="lc-field">
+            <span class="overline">Gêneros literários</span>
+            <div class="ex-tokens">
+              <span class="ex-token">Literatura brasileira<button aria-label="Remover Literatura brasileira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+              <span class="ex-token">Romance<button aria-label="Remover Romance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+              <span class="ex-token">Regionalismo<button aria-label="Remover Regionalismo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+              <input placeholder="Adicionar gênero" aria-label="Adicionar gênero">
+            </div>
+            <p class="lc-hint">Até 5.</p>
+          </div>
+          <div class="ex-grid-2">
+            <label class="lc-field"><span class="overline">Idioma principal</span><select class="lc-input"><option>Português</option></select></label>
+            <label class="lc-field"><span class="overline">País</span><select class="lc-input"><option>Brasil</option></select></label>
+          </div>
+          <label class="lc-field"><span class="overline">Cidade <span class="ex-opt">(opcional)</span></span><input class="lc-input" value="Belo Horizonte, MG"></label>
+          <label class="lc-field">
+            <span class="overline">Para quem é <span class="ex-opt">(opcional)</span></span>
+            <input class="lc-input" value="Quem gosta de clássicos brasileiros e quer companhia para os livros longos">
+          </label>
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Faixa etária</legend>
+            <div class="ex-choices">
+              <button class="ex-choice" aria-pressed="true">Todas (18+)</button>
+              <button class="ex-choice" aria-pressed="false">18 a 29</button>
+              <button class="ex-choice" aria-pressed="false">30 a 59</button>
+              <button class="ex-choice" aria-pressed="false">60+</button>
+            </div>
+          </fieldset>
+        </form>
+        <div class="ex-step-actions">
+          <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Voltar</a>
+          <button class="lc-btn lc-btn--primary lc-btn--tall">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PASSO 3 ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>3 · Encontros · passo 3 de 4</b> <code>/clubs/new?step=meetings</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Continuar depois</a></div>
+    <div class="a-wrap">
+      <nav class="a-rail" aria-label="Passos">
+        <p class="overline">Novo clube</p>
+        <ol>
+          <li class="is-done"><span>✓</span>Identidade</li>
+          <li class="is-done"><span>✓</span>Para quem</li>
+          <li aria-current="step"><span>3</span>Encontros</li>
+          <li><span>4</span>Quem entra</li>
+          <li><span>✓</span>Revisar e publicar</li>
+        </ol>
+      </nav>
+      <div>
+        <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-now"></span><span></span><span></span></div><span>Passo 3 de 4 · Encontros</span></div>
+        <h1 class="a-h1">Onde e de quanto em quanto <em>vocês se encontram</em>?</h1>
+        <p class="ex-lead">As datas de cada encontro você marca depois, na agenda do clube.</p>
+        <form class="ex-form ex-form--top" onsubmit="return false">
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Modalidade</legend>
+            <div class="ex-options">
+              <label class="ex-option"><input type="radio" name="a-fmt"><div><b>Presencial</b><span>Num lugar da cidade</span></div></label>
+              <label class="ex-option"><input type="radio" name="a-fmt"><div><b>On-line</b><span>Por vídeo, de qualquer lugar</span></div></label>
+              <label class="ex-option"><input type="radio" name="a-fmt" checked><div><b>Híbrido</b><span>Presencial com transmissão</span></div></label>
+            </div>
+          </fieldset>
+          <label class="lc-field">
+            <span class="overline">Periodicidade</span>
+            <select class="lc-input"><option>Mensal</option></select>
+            <p class="lc-hint">Semanal, quinzenal, mensal ou sem data fixa.</p>
+          </label>
+          <label class="lc-field">
+            <span class="overline">Fuso horário</span>
+            <select class="lc-input"><option>Horário de Brasília (São Paulo, UTC−3)</option></select>
+            <p class="lc-hint">Quem vê de outro fuso recebe os horários convertidos.</p>
+          </label>
+        </form>
+        <div class="ex-step-actions">
+          <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Voltar</a>
+          <button class="lc-btn lc-btn--primary lc-btn--tall">Continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PASSO 4 ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>4 · Quem entra · passo 4 de 4</b> <code>/clubs/new?step=access</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Continuar depois</a></div>
+    <div class="a-wrap">
+      <nav class="a-rail" aria-label="Passos">
+        <p class="overline">Novo clube</p>
+        <ol>
+          <li class="is-done"><span>✓</span>Identidade</li>
+          <li class="is-done"><span>✓</span>Para quem</li>
+          <li class="is-done"><span>✓</span>Encontros</li>
+          <li aria-current="step"><span>4</span>Quem entra</li>
+          <li><span>✓</span>Revisar e publicar</li>
+        </ol>
+      </nav>
+      <div>
+        <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-now"></span><span></span></div><span>Passo 4 de 4 · Quem entra</span></div>
+        <h1 class="a-h1">Quem pode <em>entrar</em>?</h1>
+        <p class="ex-lead">A participação é gratuita.</p>
+        <form class="ex-form ex-form--top" onsubmit="return false">
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Visibilidade</legend>
+            <div class="ex-options">
+              <label class="ex-option"><input type="radio" name="a-vis" checked><div><b>Público</b><span>Aparece na busca e no mapa</span></div></label>
+              <label class="ex-option"><input type="radio" name="a-vis"><div><b>Privado</b><span>Só quem tem o link ou um convite encontra</span></div></label>
+            </div>
+          </fieldset>
+          <fieldset class="ex-fieldset">
+            <legend class="overline">Entrada</legend>
+            <div class="ex-options">
+              <label class="ex-option"><input type="radio" name="a-join"><div><b>Livre</b><span>Entra na hora</span></div></label>
+              <label class="ex-option"><input type="radio" name="a-join" checked><div><b>Com aprovação</b><span>Você aceita cada pedido</span></div></label>
+              <label class="ex-option"><input type="radio" name="a-join"><div><b>Só por convite</b><span>Ninguém pede para entrar</span></div></label>
+            </div>
+          </fieldset>
+          <label class="lc-field">
+            <span class="overline">Limite de pessoas <span class="ex-opt">(opcional)</span></span>
+            <input class="lc-input" inputmode="numeric" value="40" style="max-width:8rem">
+            <p class="lc-hint">Com o limite cheio, novos pedidos esperam uma vaga.</p>
+          </label>
+          <label class="lc-field">
+            <span class="overline">Regras de participação</span>
+            <textarea class="lc-input" rows="4">Leia o trecho combinado antes do encontro.
+Sem spoilers além da etapa da semana.
+Discorde do livro, não das pessoas.</textarea>
+            <p class="ex-count">112/1.000</p>
+          </label>
+        </form>
+        <div class="ex-step-actions">
+          <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Voltar</a>
+          <button class="lc-btn lc-btn--primary lc-btn--tall">Revisar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== REVISÃO ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>5 · Revisar e publicar</b> <code>/clubs/new?step=review</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Continuar depois</a></div>
+    <div class="a-wrap">
+      <nav class="a-rail" aria-label="Passos">
+        <p class="overline">Novo clube</p>
+        <ol>
+          <li class="is-done"><span>✓</span>Identidade</li>
+          <li class="is-done"><span>✓</span>Para quem</li>
+          <li class="is-done"><span>✓</span>Encontros</li>
+          <li class="is-done"><span>✓</span>Quem entra</li>
+          <li aria-current="step"><span>✓</span>Revisar e publicar</li>
+        </ol>
+      </nav>
+      <div>
+        <div class="ex-stepper"><div class="ex-stepper__bars" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-now"></span></div><span>Revisar e publicar</span></div>
+        <h1 class="a-h1">Tudo certo com <em>Sertões e Veredas</em>?</h1>
+        <p class="ex-lead">O clube fica em rascunho até você publicar. Só você o vê.</p>
+
+        <article class="surface-paper ex-club" style="margin-top:1.5rem">
+          <div class="ex-club__img"><img src="../../../apps/frontend/public/images/hero-reading-community.jpg" alt=""></div>
+          <div class="ex-club__body">
+            <p class="overline">Temático · Literatura brasileira</p>
+            <h2 class="ex-club__name">Sertões e Veredas</h2>
+            <p class="ex-club__desc">Um romance brasileiro por mês, lido devagar e conversado com calma. Começamos por Guimarães Rosa e seguimos pelo interior do país.</p>
+            <p class="ex-club__meta"><span class="lc-tag">Híbrido · Belo Horizonte</span><span class="lc-tag">Mensal</span><span class="lc-tag">Com aprovação</span></p>
+          </div>
+        </article>
+        <p class="lc-meta" style="margin-top:.5rem">Assim o clube aparece na busca.</p>
+
+        <section class="surface-paper a-review">
+          <h2>Para quem <a href="#" class="lc-link">Editar</a></h2>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Gêneros</p><p class="ex-kv__v">Literatura brasileira, Romance, Regionalismo</p></div></div>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Idioma e lugar</p><p class="ex-kv__v">Português · Belo Horizonte, MG, Brasil</p></div></div>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Público</p><p class="ex-kv__v">Quem gosta de clássicos brasileiros e quer companhia para os livros longos · Todas as idades (18+)</p></div></div>
+        </section>
+        <section class="surface-paper a-review">
+          <h2>Encontros <a href="#" class="lc-link">Editar</a></h2>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Modalidade e ritmo</p><p class="ex-kv__v">Híbrido, mensal · Horário de Brasília</p></div></div>
+        </section>
+        <section class="surface-paper a-review">
+          <h2>Quem entra <a href="#" class="lc-link">Editar</a></h2>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Acesso</p><p class="ex-kv__v">Público, com aprovação · até 40 pessoas · gratuito</p></div></div>
+          <div class="ex-kv"><div><p class="ex-kv__k overline">Regras</p><p class="ex-kv__v">3 regras</p></div></div>
+        </section>
+
+        <div class="ex-step-actions">
+          <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Guardar rascunho</a>
+          <button class="lc-btn lc-btn--primary lc-btn--tall">Publicar clube</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PUBLICADO ========== -->
+<section class="ex-screen">
+  <p class="ex-screen__cap"><b>6 · Publicado</b> <code>/clubs/new?step=done</code></p>
+  <div class="lc-container">
+    <div class="ex-bar"><a href="#" class="lc-logo">Litera<span>Clubs</span></a><a href="#" class="lc-link--quiet">Ir para o clube</a></div>
+    <div class="a-done">
+      <span class="ex-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+      <h1><em>Sertões e Veredas</em> está aberto</h1>
+      <p class="ex-lead">Já aparece na busca. Agora falta gente e o primeiro livro.</p>
+      <div class="lc-field" style="margin-top:1.5rem;text-align:left">
+        <span class="overline" style="color:var(--muted-foreground)">Link do clube</span>
+        <div class="ex-copy"><input class="lc-input" readonly value="literaclubs.com/clubs/sertoes-e-veredas" aria-label="Link do clube"><button class="lc-btn lc-btn--primary">Copiar</button></div>
+      </div>
+      <div class="a-next">
+        <a href="#" class="surface-paper"><div><b>Escolher a primeira leitura</b><span>Livro, etapas e datas de discussão</span></div><span aria-hidden="true">→</span></a>
+        <a href="#" class="surface-paper"><div><b>Convidar pessoas</b><span>Por e-mail ou pelo perfil</span></div><span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Estados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+</head>
+<body>
+<section class="ex-states" aria-labelledby="st">
+  <div>
+    <h2 class="ex-states__h" id="st">Estados</h2>
+    <p class="lc-body-sm" style="margin-top:.375rem">O que muda nas telas do assistente fora do caminho feliz.</p>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Continuar com um campo obrigatório vazio.</b> O passo não avança; o foco vai para o primeiro erro e o rascunho guarda o que já foi preenchido.</p>
+    <div class="ex-state__frame">
+      <label class="lc-field">
+        <span class="overline">Nome do clube</span>
+        <input class="lc-input" aria-invalid="true" value="">
+        <p class="lc-error">Dê um nome ao clube para continuar.</p>
+      </label>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Voltar à criação com um rascunho aberto.</b> Em <code>/clubs/new</code>, antes do passo 1. Um rascunho por vez evita clubes esquecidos pela metade.</p>
+    <div class="ex-state__frame">
+      <div class="ex-notice ex-notice--wait">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        <div>
+          <p>Você tem um clube em rascunho: <b>Sertões e Veredas</b>.</p>
+          <p>Parou no passo 3, Encontros. Editado em 4 de dezembro.</p>
+          <div style="margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap"><button class="lc-btn lc-btn--primary lc-btn--sm">Continuar de onde parei</button><button class="lc-btn lc-btn--outline lc-btn--sm">Descartar e começar outro</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Pular para um passo pela barra lateral (desktop) ou por "Editar" na revisão.</b> Só passos já visitados abrem; os outros ficam desabilitados. Ao salvar, volta para a revisão.</p>
+    <div class="ex-state__frame">
+      <div class="ex-step-actions" style="margin-top:0">
+        <a href="#" class="lc-link--quiet" style="font-size:var(--text-sm)">Cancelar</a>
+        <button class="lc-btn lc-btn--primary lc-btn--tall">Salvar e voltar à revisão</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Falha ao salvar o passo.</b> O texto fica na tela; a pessoa tenta de novo sem perder nada.</p>
+    <div class="ex-state__frame">
+      <div class="ex-step-actions" style="margin-top:0">
+        <span class="ex-saved ex-saved--error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Não foi possível salvar</span>
+        <button class="lc-btn lc-btn--primary lc-btn--tall">Tentar de novo</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Capa · vazia.</b> Opcional. Sem capa, o clube usa a padrão da marca.</p>
+    <div class="ex-state__frame">
+      <div class="lc-field">
+        <span class="overline" style="color:var(--muted-foreground)">Imagem de capa <span class="ex-opt">(opcional)</span></span>
+        <div class="ex-drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Escolher imagem</button>
+          <p class="lc-meta">Ou arraste aqui. Horizontal, JPG ou PNG, até 5 MB.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Capa · enviando.</b> Os outros campos continuam editáveis enquanto envia.</p>
+    <div class="ex-state__frame">
+      <div class="ex-photo">
+        <img src="../../../apps/frontend/public/images/hero-reading-community.jpg" alt="">
+        <div class="ex-photo__loading"><span>Enviando capa… 62%</span><div class="lc-progress"><span style="width:62%;background:var(--background)"></span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Capa · recusada.</b> Arquivo grande demais ou formato errado.</p>
+    <div class="ex-state__frame">
+      <div class="ex-drop is-invalid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        <button class="lc-btn lc-btn--outline lc-btn--sm">Escolher outra</button>
+      </div>
+      <p class="lc-error">A imagem tem 9 MB. Envie uma de até 5 MB.</p>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Nome · endereço em uso.</b> O nome pode repetir; o endereço não. Sugere um livre.</p>
+    <div class="ex-state__frame">
+      <label class="lc-field">
+        <span class="overline" style="color:var(--muted-foreground)">Nome do clube</span>
+        <input class="lc-input" aria-invalid="true" value="Clube do Livro">
+        <p class="lc-error">O endereço literaclubs.com/clubs/clube-do-livro já é de outro clube.</p>
+        <p class="lc-hint">Sugestão: <button class="lc-link--action">clube-do-livro-bh</button></p>
+      </label>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Gêneros · buscando.</b> A lista vem da taxonomia administrada (LC-37); no limite de 5, o campo fica desabilitado.</p>
+    <div class="ex-state__frame">
+      <div class="lc-field">
+        <span class="overline" style="color:var(--muted-foreground)">Gêneros literários</span>
+        <div class="ex-tokens is-focus">
+          <span class="ex-token">Literatura brasileira<button aria-label="Remover Literatura brasileira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>
+          <input value="rom" aria-label="Adicionar gênero" role="combobox" aria-expanded="true">
+        </div>
+        <div class="ex-listbox" role="listbox">
+          <div class="ex-listbox__opt is-hover" role="option">Romance <small>4.812 clubes</small></div>
+          <div class="ex-listbox__opt" role="option">Romance histórico <small>1.204 clubes</small></div>
+          <div class="ex-listbox__opt" role="option">Romance policial <small>933 clubes</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>Fuso horário.</b> Vem do fuso do navegador; a lista busca por cidade.</p>
+    <div class="ex-state__frame">
+      <label class="lc-field">
+        <span class="overline" style="color:var(--muted-foreground)">Fuso horário</span>
+        <select class="lc-input"><option>Horário de Brasília (São Paulo, UTC−3)</option></select>
+        <p class="lc-hint">Detectado pelo seu aparelho.</p>
+      </label>
+    </div>
+  </div>
+</section>
+</body>
+</html>
