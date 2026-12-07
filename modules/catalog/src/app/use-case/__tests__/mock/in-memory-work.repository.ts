@@ -1,4 +1,5 @@
 import { Result, TransactionContext } from '@literaclubs/shared';
+import { CatalogErrors } from '../../../../catalog.errors';
 import type { ExternalRef } from '../../../../record';
 import type { Work, WorkRepository } from '../../../../work';
 import type { InMemoryAuthorRepository } from './in-memory-author.repository';
@@ -9,7 +10,28 @@ export class InMemoryWorkRepository implements WorkRepository, Snapshottable {
 
   constructor(private readonly authors: InMemoryAuthorRepository) {}
 
+  private pendingConcurrent: Work | null = null;
+  // Rows another transaction committed: a rollback of this one never takes them away.
+  private readonly committedElsewhere = new Map<string, Work>();
+
+  /** Stores `work` as if another request committed it right before the next `create`. */
+  simulateConcurrentWorkInsert(work: Work): void {
+    this.pendingConcurrent = work;
+  }
+
+  /** Fails with WORK_ALREADY_EXISTS on a taken external ref, like the unique index does. */
   async create(work: Work, _tx?: TransactionContext): Promise<Result<void>> {
+    if (this.pendingConcurrent !== null) {
+      this.items.set(this.pendingConcurrent.id, this.pendingConcurrent);
+      this.committedElsewhere.set(this.pendingConcurrent.id, this.pendingConcurrent);
+      this.pendingConcurrent = null;
+    }
+    const taken = [...this.items.values()].some((other) =>
+      other.externalRefs.some((ref) =>
+        work.externalRefs.some((mine) => mine.provider === ref.provider && mine.externalId === ref.externalId),
+      ),
+    );
+    if (taken) return Result.fail(CatalogErrors.WORK_ALREADY_EXISTS);
     this.items.set(work.id, work);
     return Result.ok();
   }
@@ -46,6 +68,7 @@ export class InMemoryWorkRepository implements WorkRepository, Snapshottable {
     return () => {
       this.items.clear();
       saved.forEach((value, key) => this.items.set(key, value));
+      this.committedElsewhere.forEach((value, key) => this.items.set(key, value));
     };
   }
 }

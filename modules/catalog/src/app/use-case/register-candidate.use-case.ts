@@ -41,8 +41,16 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
   async execute(input: RegisterCandidateInput): Promise<Result<RegisterCandidateOutput>> {
     const sanitized = CandidateSanitizer.sanitize(input.candidate);
     if (sanitized.isFailure) return Result.fail(sanitized.errors!);
-    const candidate = sanitized.instance;
 
+    const first = await this.register(sanitized.instance, input.accountId);
+    // Lost the race for the work with no edition to answer: register again, now matching the work that won.
+    if (first.isFailure && first.errors!.includes(CatalogErrors.WORK_ALREADY_EXISTS)) {
+      return this.register(sanitized.instance, input.accountId);
+    }
+    return first;
+  }
+
+  private async register(candidate: SanitizedCandidate, accountId: string): Promise<Result<RegisterCandidateOutput>> {
     const known = await this.findEditionFromSource(candidate.source);
     if (known.isFailure) return Result.fail(known.errors!);
     if (known.instance) return this.toOutput(known.instance, false);
@@ -51,7 +59,7 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
     if (match.isFailure) return Result.fail(match.errors!);
     if (match.instance.kind === 'existing_edition') return this.toOutput(match.instance.edition, false);
 
-    const plan = await this.plan(match.instance, candidate, input.accountId);
+    const plan = await this.plan(match.instance, candidate, accountId);
     if (plan.isFailure) return Result.fail(plan.errors!);
 
     const persisted = await this.persist(plan.instance);

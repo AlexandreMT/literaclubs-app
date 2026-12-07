@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -57,6 +58,7 @@ describe('CatalogController', () => {
     [CatalogErrors.EXTERNAL_BOOK_NOT_FOUND, NotFoundException],
     [CatalogErrors.EXTERNAL_BOOK_INCOMPLETE, UnprocessableEntityException],
     [CatalogErrors.CATALOG_SOURCE_UNAVAILABLE, ServiceUnavailableException],
+    [CatalogErrors.WORK_ALREADY_EXISTS, ConflictException],
     [CatalogErrors.INVALID_ISBN, BadRequestException],
     [CatalogErrors.WORK_AUTHOR_REQUIRED, BadRequestException],
     ['INVALID_PARTIAL_DATE', BadRequestException],

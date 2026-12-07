@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   HttpException,
   HttpStatus,
@@ -14,6 +15,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
@@ -59,6 +61,7 @@ const STATUS_OF: Partial<Record<string, HttpStatus>> = {
   [CatalogErrors.ISBN_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [CatalogErrors.EXTERNAL_BOOK_NOT_FOUND]: HttpStatus.NOT_FOUND,
   [CatalogErrors.EXTERNAL_BOOK_INCOMPLETE]: HttpStatus.UNPROCESSABLE_ENTITY,
+  [CatalogErrors.WORK_ALREADY_EXISTS]: HttpStatus.CONFLICT,
   [CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]: HttpStatus.SERVICE_UNAVAILABLE,
 };
 
@@ -119,6 +122,11 @@ export class CatalogController {
     type: ApiErrorResponse,
     description: 'CATALOG_SOURCE_UNAVAILABLE: every source failed',
   })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description:
+      'WORK_ALREADY_EXISTS: a concurrent import took the work and the retry lost too; try again',
+  })
   async importByIsbn(
     @Body() body: ImportIsbnBody,
     @CurrentUser('id') accountId: string,
@@ -162,6 +170,11 @@ export class CatalogController {
   @ApiServiceUnavailableResponse({
     type: ApiErrorResponse,
     description: 'CATALOG_SOURCE_UNAVAILABLE: the source failed',
+  })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description:
+      'WORK_ALREADY_EXISTS: a concurrent import took the work and the retry lost too; try again',
   })
   async importCandidate(
     @Body() body: ImportCandidateBody,
@@ -239,6 +252,8 @@ export class CatalogController {
       .find((found) => found !== undefined);
     if (status === HttpStatus.NOT_FOUND)
       return new NotFoundException({ message: errors });
+    if (status === HttpStatus.CONFLICT)
+      return new ConflictException({ message: errors });
     if (status === HttpStatus.UNPROCESSABLE_ENTITY)
       return new UnprocessableEntityException({ message: errors });
     if (status === HttpStatus.SERVICE_UNAVAILABLE)

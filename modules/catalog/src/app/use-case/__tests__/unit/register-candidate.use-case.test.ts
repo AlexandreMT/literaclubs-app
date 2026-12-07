@@ -1,6 +1,7 @@
 import { Result } from '@literaclubs/shared';
 import { CatalogErrors } from '../../../../catalog.errors';
 import { Edition } from '../../../../edition';
+import { Work } from '../../../../work';
 import { ExternalProvider, ReviewStatus } from '../../../../record';
 import { RegisterCandidate } from '../../register-candidate.use-case';
 import { bookCandidate } from '../mock/book-candidate.mock';
@@ -173,6 +174,47 @@ describe('RegisterCandidate', () => {
     const result = await useCase.execute({ candidate: bookCandidate(), accountId: ACCOUNT_ID });
 
     expect(result.instance).toEqual({ workId: winner.workId, editionId: winner.id, created: false });
+  });
+
+  test('losing the work race to another edition of the same work retries and adds the edition to that work', async () => {
+    const { useCase, editions, works } = setup();
+    const winnerWork = Work.create({
+      title: 'Dom Casmurro',
+      authorIds: ['66666666-6666-4666-8666-666666666666'],
+      externalRefs: [{ provider: ExternalProvider.OPEN_LIBRARY, externalId: 'OL1W' }],
+      reviewStatus: 'unreviewed',
+      source: { provider: 'open_library', externalId: 'OL1W' },
+    });
+    const winnerEdition = Edition.create({
+      workId: winnerWork.id,
+      title: 'Dom Casmurro',
+      isbn13: '9788535911664',
+      reviewStatus: 'unreviewed',
+      source: { provider: 'open_library', externalId: 'OL9M' },
+    });
+    editions.commitElsewhere(winnerEdition);
+    works.simulateConcurrentWorkInsert(winnerWork);
+
+    const result = await useCase.execute({
+      candidate: bookCandidate({ source: { externalId: 'OL2M' }, edition: { isbn13: '9788535902778' } }),
+      accountId: ACCOUNT_ID,
+    });
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance.created).toBe(true);
+    expect(result.instance.workId).toBe(winnerWork.id);
+    expect(works.items.size).toBe(1);
+    expect(editions.items.size).toBe(2);
+  });
+
+  test('losing the work race again after the retry fails with WORK_ALREADY_EXISTS', async () => {
+    const { useCase, works } = setup();
+    jest.spyOn(works, 'create').mockResolvedValue(Result.fail(CatalogErrors.WORK_ALREADY_EXISTS));
+
+    const result = await useCase.execute({ candidate: bookCandidate(), accountId: ACCOUNT_ID });
+
+    expect(result.errors).toEqual([CatalogErrors.WORK_ALREADY_EXISTS]);
+    expect(works.create).toHaveBeenCalledTimes(2);
   });
 
   test('an incomplete candidate fails with EXTERNAL_BOOK_INCOMPLETE and writes nothing', async () => {
