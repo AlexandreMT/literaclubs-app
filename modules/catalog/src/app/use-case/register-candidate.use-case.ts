@@ -20,6 +20,7 @@ type ImportPlan = {
   work: Work;
   workWrite: 'create' | 'update' | 'none';
   edition: Edition;
+  source: ExternalRef;
 };
 
 /** The value inside a Result, or a throw that rolls the transaction back (and that Result.tryAsync turns back). */
@@ -54,7 +55,7 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
     if (plan.isFailure) return Result.fail(plan.errors!);
 
     const persisted = await this.persist(plan.instance);
-    if (persisted.isFailure) return this.recoverFromRace(persisted, plan.instance.edition);
+    if (persisted.isFailure) return this.recoverFromRace(persisted, plan.instance);
     return this.toOutput(plan.instance.edition, true);
   }
 
@@ -105,7 +106,13 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
     const remembered = this.rememberWorkRef(work, candidate);
     if (remembered.isFailure) return Result.fail(remembered.errors!);
     const workWrite = remembered.instance === work ? 'none' : 'update';
-    return Result.ok({ newAuthors: [], work: remembered.instance, workWrite, edition: edition.instance });
+    return Result.ok({
+      newAuthors: [],
+      work: remembered.instance,
+      workWrite,
+      edition: edition.instance,
+      source: candidate.source,
+    });
   }
 
   private rememberWorkRef(work: Work, candidate: SanitizedCandidate): Result<Work> {
@@ -127,6 +134,7 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
       work: work.instance,
       workWrite: 'create',
       edition: edition.instance,
+      source: candidate.source,
     });
   }
 
@@ -198,24 +206,20 @@ export class RegisterCandidate implements UseCase<RegisterCandidateInput, Regist
   }
 
   // A concurrent import took the ISBN-13 or the source ref first: answer the edition it stored.
-  private async recoverFromRace(failure: Result<void>, edition: Edition): Promise<Result<RegisterCandidateOutput>> {
+  private async recoverFromRace(failure: Result<void>, plan: ImportPlan): Promise<Result<RegisterCandidateOutput>> {
     if (!failure.errors!.includes(CatalogErrors.EDITION_ALREADY_EXISTS)) return Result.fail(failure.errors!);
-    const winner = await this.findWinner(edition);
+    const winner = await this.findWinner(plan);
     if (winner.isFailure) return Result.fail(winner.errors!);
     if (!winner.instance) return Result.fail(failure.errors!);
     return this.toOutput(winner.instance, false);
   }
 
-  private async findWinner(edition: Edition): Promise<Result<Edition | null>> {
-    if (edition.isbn13 !== undefined) {
-      const byIsbn = await this.editions.findByIsbn13(edition.isbn13);
+  private async findWinner(plan: ImportPlan): Promise<Result<Edition | null>> {
+    if (plan.edition.isbn13 !== undefined) {
+      const byIsbn = await this.editions.findByIsbn13(plan.edition.isbn13);
       if (byIsbn.isFailure || byIsbn.instance) return byIsbn;
     }
-    return this.editions.findBySource(this.sourceRefOf(edition));
-  }
-
-  private sourceRefOf(edition: Edition): ExternalRef {
-    return { provider: edition.source.provider as ExternalRef['provider'], externalId: edition.source.externalId! };
+    return this.editions.findBySource(plan.source);
   }
 
   private toOutput(edition: Edition, created: boolean): Result<RegisterCandidateOutput> {
