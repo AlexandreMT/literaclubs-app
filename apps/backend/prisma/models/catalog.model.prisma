@@ -1,2 +1,88 @@
 // Prisma models for module: catalog
-// Add concrete models for this module below.
+model Work {
+  id               String            @id
+  title            String
+  normalizedTitle  String            @map("normalized_title")
+  originalLanguage String?           @map("original_language") @db.Char(2)
+  defaultEditionId String?           @map("default_edition_id")
+  reviewStatus     String            @map("review_status")
+  sourceProvider   String            @map("source_provider")
+  sourceExternalId String?           @map("source_external_id")
+  createdBy        String?           @map("created_by")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  authors          WorkAuthor[]
+  externalRefs     WorkExternalRef[]
+  editions         Edition[]
+
+  @@index([normalizedTitle])
+  @@map("work")
+}
+
+model WorkExternalRef {
+  workId     String   @map("work_id")
+  provider   String
+  externalId String   @map("external_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  work       Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@id([workId, provider, externalId])
+  @@unique([provider, externalId])
+  @@map("work_external_ref")
+}
+
+model Author {
+  id               String       @id
+  name             String
+  normalizedName   String       @map("normalized_name")
+  sourceProvider   String       @map("source_provider")
+  sourceExternalId String?      @map("source_external_id")
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  works            WorkAuthor[]
+
+  @@index([normalizedName])
+  @@map("author")
+}
+
+model WorkAuthor {
+  workId    String   @map("work_id")
+  authorId  String   @map("author_id")
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  work      Work     @relation(fields: [workId], references: [id], onDelete: Cascade)
+  author    Author   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@id([workId, authorId])
+  @@unique([workId, position])
+  @@map("work_author")
+}
+
+model Edition {
+  id                   String    @id
+  workId               String    @map("work_id")
+  title                String
+  subtitle             String?
+  isbn10               String?   @map("isbn10")
+  isbn13               String?   @unique @map("isbn13")
+  publisherName        String?   @map("publisher_name")
+  pageCount            Int?      @map("page_count")
+  format               String
+  language             String?   @db.Char(2)
+  publishedOn          DateTime? @map("published_on") @db.Date
+  publishedOnPrecision String?   @map("published_on_precision")
+  coverUrl             String?   @map("cover_url")
+  reviewStatus         String    @map("review_status")
+  sourceProvider       String    @map("source_provider")
+  sourceExternalId     String?   @map("source_external_id")
+  createdBy            String?   @map("created_by")
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  work                 Work      @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceProvider, sourceExternalId])
+  @@index([workId])
+  @@map("edition")
+}

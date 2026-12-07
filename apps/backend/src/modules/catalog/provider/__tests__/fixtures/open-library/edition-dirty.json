@@ -1,12 +1,8 @@
 {
-  "publishers": [
-    "Luso-Brazilian Books"
-  ],
+  "publishers": ["Luso-Brazilian Books"],
   "number_of_pages": 0,
   "weight": "1.8 pounds",
-  "covers": [
-    647501
-  ],
+  "covers": [647501],
   "physical_format": "Paperback",
   "key": "/books/OL8265063M",
   "authors": [
@@ -29,24 +25,16 @@
   },
   "title": "Dom Casmurro (Classicos Da Literatura Brasileira)",
   "identifiers": {
-    "goodreads": [
-      "82888"
-    ],
-    "librarything": [
-      "131271"
-    ]
+    "goodreads": ["82888"],
+    "librarything": ["131271"]
   },
-  "isbn_13": [
-    "9780850515039"
-  ],
+  "isbn_13": ["9780850515039"],
   "languages": [
     {
       "key": "/languages/mul"
     }
   ],
-  "isbn_10": [
-    "0306406153"
-  ],
+  "isbn_10": ["0306406153"],
   "publish_date": "March 2019",
   "works": [
     {
@@ -61,12 +49,8 @@
     "bwb:9780850515039",
     "marc:marc_columbia/Columbia-extract-20221130-014.mrc:161897705:820"
   ],
-  "lc_classifications": [
-    "PQ9697.M8 D6 2004"
-  ],
-  "oclc_numbers": [
-    "298305038"
-  ],
+  "lc_classifications": ["PQ9697.M8 D6 2004"],
+  "oclc_numbers": ["298305038"],
   "latest_revision": 9,
   "revision": 9,
   "created": {
