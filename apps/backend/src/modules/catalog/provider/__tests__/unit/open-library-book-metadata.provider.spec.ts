@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ConfigService } from '@nestjs/config';
@@ -59,6 +60,10 @@ const ref = (externalId: string) => ({
 });
 
 describe('OpenLibraryBookMetadata', () => {
+  beforeEach(() => {
+    // Failure paths log a warning; keep the test output pristine.
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+  });
   afterEach(() => jest.restoreAllMocks());
 
   describe('search', () => {

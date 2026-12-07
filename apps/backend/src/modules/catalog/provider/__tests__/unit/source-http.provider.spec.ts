@@ -10,9 +10,12 @@ function json(body: unknown, status = 200): Response {
 
 describe('fetchSourceJson', () => {
   let fetchSpy: jest.SpiedFunction<typeof fetch>;
+  let warnSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    warnSpy = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
     fetchSpy = jest.spyOn(globalThis, 'fetch');
   });
   afterEach(() => jest.restoreAllMocks());
@@ -52,6 +55,11 @@ describe('fetchSourceJson', () => {
     const result = await fetchSourceJson(URL_UNDER_TEST);
 
     expect(result.errors).toEqual([CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const message = String(warnSpy.mock.calls[0][0]);
+    expect(message).toContain('example.test');
+    expect(message).toContain((error as Error).name);
+    expect(message).not.toContain('secret-query');
   });
 
   test('a 404 answers ok(null)', async () => {
@@ -75,9 +83,16 @@ describe('fetchSourceJson', () => {
   test('another non-2xx status answers CATALOG_SOURCE_UNAVAILABLE', async () => {
     fetchSpy.mockResolvedValue(json({}, 500));
 
-    const result = await fetchSourceJson(URL_UNDER_TEST);
+    const result = await fetchSourceJson(URL_UNDER_TEST, {
+      'User-Agent': 'LiteraClubs/1.0 (me@example.org)',
+    });
 
     expect(result.errors).toEqual([CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]);
+    const message = String(warnSpy.mock.calls[0][0]);
+    expect(message).toContain('example.test');
+    expect(message).toContain('500');
+    expect(message).not.toContain('secret-query');
+    expect(message).not.toContain('me@example.org');
   });
 
   test('a body that is not JSON answers CATALOG_SOURCE_UNAVAILABLE', async () => {
@@ -86,5 +101,17 @@ describe('fetchSourceJson', () => {
     const result = await fetchSourceJson(URL_UNDER_TEST);
 
     expect(result.errors).toEqual([CatalogErrors.CATALOG_SOURCE_UNAVAILABLE]);
+    expect(String(warnSpy.mock.calls[0][0])).toContain('example.test');
+  });
+
+  test('success, 404 and absent statuses log nothing', async () => {
+    fetchSpy
+      .mockResolvedValueOnce(json({}))
+      .mockResolvedValueOnce(json({}, 404));
+
+    await fetchSourceJson(URL_UNDER_TEST);
+    await fetchSourceJson(URL_UNDER_TEST);
+
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CatalogErrors, ExternalProvider, Isbn } from '@literaclubs/catalog';
@@ -21,6 +22,10 @@ function jsonResponse(body: unknown, status = 200): Response {
 const isbn = (raw: string): Isbn => Isbn.tryCreate(raw).instance;
 
 describe('BrasilApiBookMetadata', () => {
+  beforeEach(() => {
+    // Failure paths log a warning; keep the test output pristine.
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+  });
   afterEach(() => jest.restoreAllMocks());
 
   test('maps a recorded answer to a candidate keyed by the ISBN-13', async () => {
