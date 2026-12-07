@@ -13,7 +13,8 @@ import { Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { WorkEditionsPrisma } from '../../../provider/catalog-read.prisma';
 import { AuthorPrisma } from '../../../provider/author.prisma';
-import { ChainedBookMetadata } from '../../../provider/chained-book-metadata.provider';
+import { CachedBookMetadata } from '../../../provider/cached-book-metadata.provider';
+import { CatalogSearchPrisma } from '../../../provider/catalog-search.prisma';
 import { EditionPrisma } from '../../../provider/edition.prisma';
 import { WorkPrisma } from '../../../provider/work.prisma';
 import { CatalogController } from '../../catalog.controller';
@@ -34,9 +35,10 @@ const failingWith = (errors: string[]) =>
         .mockResolvedValue(Result.fail(errors)),
     } as unknown as EditionPrisma,
     {} as AuthorPrisma,
-    {} as ChainedBookMetadata,
+    {} as CachedBookMetadata,
     {} as PrismaService,
     {} as WorkEditionsPrisma,
+    {} as CatalogSearchPrisma,
   );
 
 const response = () => {

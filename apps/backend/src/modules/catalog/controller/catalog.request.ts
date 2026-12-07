@@ -38,3 +38,12 @@ export class AddManualBookBody {
   @ApiProperty({ example: '9788535902778', required: false })
   isbn?: string;
 }
+
+export class CatalogSearchQueryParams {
+  @ApiProperty({
+    example: 'dom casmurro',
+    description:
+      'A title, an author or an ISBN (hyphens allowed); at least 3 characters',
+  })
+  q!: string;
+}

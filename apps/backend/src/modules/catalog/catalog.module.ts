@@ -3,6 +3,8 @@ import { DbModule } from '../../db/db.module';
 import { CatalogController } from './controller/catalog.controller';
 import { AuthorPrisma } from './provider/author.prisma';
 import { BrasilApiBookMetadata } from './provider/brasil-api-book-metadata.provider';
+import { CachedBookMetadata } from './provider/cached-book-metadata.provider';
+import { CatalogSearchPrisma } from './provider/catalog-search.prisma';
 import { ChainedBookMetadata } from './provider/chained-book-metadata.provider';
 import {
   WorkEditionsPrisma,
@@ -22,6 +24,8 @@ import { WorkPrisma } from './provider/work.prisma';
     OpenLibraryBookMetadata,
     BrasilApiBookMetadata,
     ChainedBookMetadata,
+    CachedBookMetadata,
+    CatalogSearchPrisma,
     WorkSummariesPrisma,
     WorkEditionsPrisma,
   ],

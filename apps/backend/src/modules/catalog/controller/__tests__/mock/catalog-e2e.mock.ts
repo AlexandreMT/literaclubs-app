@@ -19,6 +19,7 @@ import { OpenLibraryBookMetadata } from '../../../provider/open-library-book-met
 /** A book source driven per test: what it knows is set by ISBN-13 or by external id; the rest is a miss. */
 export class FakeBookSource implements BookMetadataProvider {
   private readonly byIsbn = new Map<string, Result<BookCandidate | null>>();
+  private readonly bySearch = new Map<string, Result<BookCandidate[]>>();
   private readonly byExternalId = new Map<
     string,
     Result<BookCandidate | null>
@@ -36,8 +37,22 @@ export class FakeBookSource implements BookMetadataProvider {
     this.byIsbn.set(isbn13, Result.fail('CATALOG_SOURCE_UNAVAILABLE'));
   }
 
-  search(): Promise<Result<BookCandidate[]>> {
-    return Promise.resolve(Result.ok([]));
+  /** What `search` answers for a query (compared trimmed and lower-cased); any other query finds nothing. */
+  knowsSearch(query: string, candidates: BookCandidate[]): void {
+    this.bySearch.set(query.trim().toLowerCase(), Result.ok(candidates));
+  }
+
+  failsForSearch(query: string): void {
+    this.bySearch.set(
+      query.trim().toLowerCase(),
+      Result.fail('CATALOG_SOURCE_UNAVAILABLE'),
+    );
+  }
+
+  search(query: string): Promise<Result<BookCandidate[]>> {
+    return Promise.resolve(
+      this.bySearch.get(query.trim().toLowerCase()) ?? Result.ok([]),
+    );
   }
 
   findByIsbn(isbn: Isbn): Promise<Result<BookCandidate | null>> {

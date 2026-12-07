@@ -10,6 +10,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Query,
   Res,
   ServiceUnavailableException,
   UnprocessableEntityException,
@@ -37,22 +38,26 @@ import {
   ImportCandidate,
   ImportEditionByIsbn,
   isCatalogErrorCode,
+  SearchCatalog,
 } from '@literaclubs/catalog';
 import { Id, Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { AuthorPrisma } from '../provider/author.prisma';
-import { ChainedBookMetadata } from '../provider/chained-book-metadata.provider';
+import { CachedBookMetadata } from '../provider/cached-book-metadata.provider';
+import { CatalogSearchPrisma } from '../provider/catalog-search.prisma';
 import { WorkEditionsPrisma } from '../provider/catalog-read.prisma';
 import { EditionPrisma } from '../provider/edition.prisma';
 import { WorkPrisma } from '../provider/work.prisma';
 import {
   AddManualBookBody,
   ImportCandidateBody,
+  CatalogSearchQueryParams,
   ImportIsbnBody,
 } from './catalog.request';
 import {
+  CatalogSearchResponse,
   EditionSummaryResponse,
   ImportedBookResponse,
 } from './catalog.response';
@@ -97,10 +102,35 @@ export class CatalogController {
     private readonly workPrisma: WorkPrisma,
     private readonly editionPrisma: EditionPrisma,
     private readonly authorPrisma: AuthorPrisma,
-    private readonly source: ChainedBookMetadata,
+    private readonly source: CachedBookMetadata,
     private readonly prisma: PrismaService,
     private readonly workEditions: WorkEditionsPrisma,
+    private readonly ownSearch: CatalogSearchPrisma,
   ) {}
+
+  @Get('search')
+  @ApiOperation({
+    summary:
+      'Search the catalog and the external source at once: up to 10 catalog rows first, then external rows, 20 in total',
+  })
+  @ApiOkResponse({
+    type: CatalogSearchResponse,
+    description:
+      'Never a 503: when the external source fails the answer carries the catalog rows and externalUnavailable true',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'SEARCH_QUERY_TOO_SHORT: fewer than 3 characters',
+  })
+  async search(
+    @Query() params: CatalogSearchQueryParams,
+  ): Promise<CatalogSearchResponse> {
+    const result = await new SearchCatalog(this.ownSearch, this.source).execute(
+      { query: typeof params?.q === 'string' ? params.q : '' },
+    );
+    if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
+    return result.instance;
+  }
 
   @Post('imports/isbn')
   @ApiOperation({

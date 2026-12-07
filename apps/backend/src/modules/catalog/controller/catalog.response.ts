@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { EditionFormat, type EditionSummaryDTO } from '@literaclubs/catalog';
+import {
+  type CatalogSearchDTO,
+  type CatalogSearchRowDTO,
+  EditionFormat,
+  type EditionSummaryDTO,
+  ExternalProvider,
+} from '@literaclubs/catalog';
 
 export class ImportedBookResponse {
   @ApiProperty({
@@ -78,4 +84,63 @@ export class EditionSummaryResponse implements EditionSummaryDTO {
     description: 'True until a reviewer confirms the record',
   })
   unreviewed!: boolean;
+}
+
+export class ExternalRefResponse {
+  @ApiProperty({ enum: ExternalProvider, enumName: 'ExternalProvider' })
+  provider!: ExternalProvider;
+
+  @ApiProperty({ example: 'OL8265063M' })
+  externalId!: string;
+}
+
+export class CatalogSearchRowResponse implements CatalogSearchRowDTO {
+  @ApiProperty({
+    enum: ['catalog', 'external'],
+    description:
+      'catalog: a work the catalog holds; external: only the source knows it',
+  })
+  origin!: 'catalog' | 'external';
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Present on catalog rows',
+  })
+  workId?: string;
+
+  @ApiPropertyOptional({
+    type: ExternalRefResponse,
+    description: 'Present on external rows; send it to POST /catalog/imports',
+  })
+  external?: ExternalRefResponse;
+
+  @ApiProperty({ example: 'Dom Casmurro' })
+  title!: string;
+
+  @ApiProperty({ type: [String], example: ['Machado de Assis'] })
+  authors!: string[];
+
+  @ApiPropertyOptional({ example: 2019 })
+  year?: number;
+
+  @ApiPropertyOptional({ example: 'https://covers.example/dom-casmurro.jpg' })
+  coverUrl?: string;
+
+  @ApiPropertyOptional({ example: 256 })
+  pageCount?: number;
+
+  @ApiProperty({ example: false })
+  unreviewed!: boolean;
+}
+
+export class CatalogSearchResponse implements CatalogSearchDTO {
+  @ApiProperty({ type: [CatalogSearchRowResponse] })
+  rows!: CatalogSearchRowResponse[];
+
+  @ApiProperty({
+    example: false,
+    description:
+      'True when the external source failed and only catalog rows are shown',
+  })
+  externalUnavailable!: boolean;
 }
