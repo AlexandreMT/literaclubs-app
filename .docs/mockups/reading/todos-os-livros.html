@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de leitura · Todos os livros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .t-tools { margin-top: 1.25rem; display: grid; gap: .75rem; }
+  @media (min-width: 768px) { .t-tools { grid-template-columns: 1fr auto auto; align-items: center; } }
+  .t-chips { margin-top: 1rem; display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+  .t-chips .lc-chip { white-space: nowrap; }
+  .t-chips .lc-chip span { color: var(--muted-foreground); margin-left: .25rem; }
+  .t-year { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; }
+  .t-year h2 { margin: 0; font-size: var(--text-2xl); line-height: var(--text-2xl--lh); }
+  .t-month { margin-top: 1.75rem; }
+  .t-month h3 { margin: 0 0 .75rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+  .t-month h3.overline { color: var(--muted-foreground); font-family: var(--font-sans); letter-spacing: 0.18em; }
+  .t-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 1rem; }
+  @media (min-width: 640px) { .t-grid { grid-template-columns: repeat(6, 1fr); } }
+  .t-grid a { color: inherit; text-decoration: none; display: block; transition: transform 150ms; }
+  .t-grid a:hover { transform: translateY(-2px); }
+  .t-t { margin: .5rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: var(--text-sm); line-height: 1.25; letter-spacing: -0.01em; }
+  .t-d { margin: .125rem 0 0; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .t-icon { display: inline-flex; align-items: center; gap: .375rem; }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal">
+      <a href="#" class="lc-link--quiet">Clubes</a>
+      <a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a>
+      <a href="#" class="lc-link--quiet">Para criadores</a>
+    </nav>
+    <div class="lc-header__actions">
+      <a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a>
+      <a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+      <a href="#" class="lc-link--quiet">Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="lc-container ex-page--tight">
+  <a href="#" class="lc-link--quiet rd-back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Minha biblioteca</a>
+  <div class="ex-head" style="margin-top:1rem">
+    <div>
+      <p class="overline">Minha biblioteca</p>
+      <h1 class="lc-h1">Todos os <em>livros</em></h1>
+    </div>
+    <button class="lc-btn lc-btn--primary lc-btn--tall"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar livro</button>
+  </div>
+
+  <div class="t-tools">
+    <div class="rd-search" style="margin:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="lc-input" placeholder="Buscar na sua biblioteca" aria-label="Buscar na sua biblioteca"></div>
+    <select class="lc-input lc-input--flush" aria-label="Ano de conclusão" style="width:auto"><option>Lidos em 2026</option><option>2025</option><option>Todos os anos</option></select>
+    <div class="lc-segmented" role="group" aria-label="Exibição">
+      <button class="lc-segment lc-segment--outlined t-icon" aria-pressed="true"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Grade</button>
+      <button class="lc-segment lc-segment--outlined t-icon" aria-pressed="false"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista</button>
+    </div>
+  </div>
+
+  <nav class="t-chips" aria-label="Estantes">
+    <a href="#" class="lc-chip">Todos<span>180</span></a>
+    <a href="#" class="lc-chip">Lendo<span>2</span></a>
+    <a href="#" class="lc-chip">A ler<span>23</span></a>
+    <a href="#" class="lc-chip" aria-current="page">Lidos<span>142</span></a>
+    <a href="#" class="lc-chip">Desejados<span>9</span></a>
+    <a href="#" class="lc-chip">Em pausa<span>1</span></a>
+    <a href="#" class="lc-chip">Abandonados<span>3</span></a>
+  </nav>
+
+  <div class="t-year">
+    <h2>14 livros lidos em 2026</h2>
+    <div class="ex-goal"><span>Meta: <strong>14 de 24</strong></span><div class="lc-progress lc-progress--thin" style="width:8rem" role="progressbar" aria-valuenow="14" aria-valuemax="24" aria-label="Meta do ano"><span style="width:58%"></span></div></div>
+  </div>
+
+  <section class="t-month" aria-labelledby="m-out">
+    <h3 class="overline" id="m-out">Outubro</h3>
+    <div class="t-grid">
+      <a href="#"><div class="ex-cover ex-cover--wine ex-cover--fill">Úrsula<small>Maria Firmina dos Reis</small></div><p class="t-t">Úrsula</p><p class="t-d">28 de outubro</p></a>
+      <a href="#"><div class="ex-cover ex-cover--fill">O Som do Rugido da Onça<small>Micheliny Verunschk</small></div><p class="t-t">O Som do Rugido da Onça</p><p class="t-d">15 de outubro</p></a>
+    </div>
+  </section>
+  <section class="t-month" aria-labelledby="m-set">
+    <h3 class="overline" id="m-set">Setembro</h3>
+    <div class="t-grid">
+      <a href="#"><div class="ex-cover ex-cover--paper ex-cover--fill">Quarto de Despejo<small>Carolina Maria de Jesus</small></div><p class="t-t">Quarto de Despejo</p><p class="t-d">30 de setembro</p></a>
+      <a href="#"><div class="ex-cover ex-cover--amber ex-cover--fill">Ponciá Vicêncio<small>Conceição Evaristo</small></div><p class="t-t">Ponciá Vicêncio</p><p class="t-d">12 de setembro</p></a>
+    </div>
+  </section>
+  <section class="t-month" aria-labelledby="m-ago">
+    <h3 class="overline" id="m-ago">Agosto</h3>
+    <div class="t-grid">
+      <a href="#"><div class="ex-cover ex-cover--muted ex-cover--fill">Vidas Secas<small>Graciliano Ramos</small></div><p class="t-t">Vidas Secas</p><p class="t-d">21 de agosto</p></a>
+      <a href="#"><div class="ex-cover ex-cover--ink ex-cover--fill">Dom Casmurro<small>Machado de Assis</small></div><p class="t-t">Dom Casmurro</p><p class="t-d">2 de agosto · releitura</p></a>
+    </div>
+  </section>
+  <section class="t-month" aria-labelledby="m-jul">
+    <h3 class="overline" id="m-jul">Julho</h3>
+    <div class="t-grid">
+      <a href="#"><div class="ex-cover ex-cover--paper ex-cover--fill">Água Viva<small>Clarice Lispector</small></div><p class="t-t">Água Viva</p><p class="t-d">19 de julho</p></a>
+      <a href="#"><div class="ex-cover ex-cover--wine ex-cover--fill">Niketche<small>Paulina Chiziane</small></div><p class="t-t">Niketche</p><p class="t-d">4 de julho</p></a>
+    </div>
+  </section>
+  <a href="#" class="lc-link ex-more">Mostrar de janeiro a junho (6)</a>
+</main>
+</body>
+</html>

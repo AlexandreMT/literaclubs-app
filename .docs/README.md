@@ -21,6 +21,9 @@ Propostas de layout para telas novas ou redesenhadas, feitas durante o desenvolv
   - **B · Abas e lista densa**: `b-lista.html`, `b-estados.html`
   - **C · Diário de leitura**: `c-diario.html`, `c-estados.html`
   - `current.html` é a tela como está hoje; `index.html` é o quadro que compara tudo (celular 390 px e desktop 1280 px), com o problema, a recomendação e o que fica em aberto (o modelo de dados ainda não tem o estado "lendo").
+- [`mockups/reading/`](mockups/reading/index.html): o **controle de leitura** (LC-34, LC-53 a LC-57), direção **A · Página do livro**. Cada livro tem uma página com as leituras dele (datas, progresso, nota por leitura, observações, citações e releituras). O mockup inclui também adicionar livro, Todos os livros em grade e em lista, e a aba Leituras do clube com o histórico e a meta coletiva:
+  - `a-livro.html` e `a-estados.html`: a página do livro e seus estados (lendo sem clube, editar, citar, mudar de estante, reler, leitura anterior)
+  - `todos-os-livros.html`, `clube-leituras.html` e `estados-gerais.html`: as telas e os estados que completam a funcionalidade
 
 Os mockups usam os tokens e os padrões do guia (`../../design-system/style-guide/assets/`), então abrir pelo servidor mantém o visual.
 

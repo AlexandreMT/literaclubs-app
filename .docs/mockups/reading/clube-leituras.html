@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de leitura · Leituras do clube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .k-head { padding-top: 2rem; }
+  .k-head .overline { color: var(--muted-foreground); }
+  .k-head h1 { margin: .25rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  @media (min-width: 768px) { .k-head h1 { font-size: var(--text-4xl); line-height: var(--text-4xl--lh); } }
+  .k-head .lc-tabs { margin-top: 1.5rem; flex-wrap: nowrap; overflow-x: auto; }
+  .k-head .lc-tab { white-space: nowrap; }
+  .k-head .lc-tabs { scrollbar-width: none; }
+  .k-hist-head { flex-wrap: wrap; align-items: center; }
+  .k-layout { margin-top: 2rem; display: grid; gap: 1.5rem; }
+  @media (min-width: 900px) { .k-layout { grid-template-columns: minmax(0,1fr) 20rem; align-items: start; } .k-side { order: 2; } }
+  .k-you { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--text-xs); color: var(--primary); text-decoration: none; white-space: nowrap; }
+  .k-you:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal">
+      <a href="#" class="lc-link--quiet">Clubes</a>
+      <a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a>
+      <a href="#" class="lc-link--quiet">Para criadores</a>
+    </nav>
+    <div class="lc-header__actions">
+      <a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a>
+      <a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+      <a href="#" class="lc-link--quiet">Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="lc-container" style="padding-bottom:4rem">
+  <div class="k-head">
+    <p class="overline">Clube · Clássicos brasileiros</p>
+    <h1>Clássicos de Domingo</h1>
+    <p class="lc-meta" style="margin-top:.375rem">24 pessoas · encontros quinzenais, aos domingos</p>
+    <div class="lc-tabs" role="tablist">
+      <button class="lc-tab" role="tab" aria-selected="false">Visão geral</button>
+      <button class="lc-tab" role="tab" aria-selected="true">Leituras</button>
+      <button class="lc-tab" role="tab" aria-selected="false">Agenda</button>
+      <button class="lc-tab" role="tab" aria-selected="false">Pessoas</button>
+    </div>
+  </div>
+
+  <div class="k-layout">
+    <aside class="k-side rd-stack">
+      <section class="surface-paper rd-goal" aria-labelledby="k-meta">
+        <p class="overline" id="k-meta" style="color:var(--muted-foreground)">Meta do clube em 2026</p>
+        <div class="rd-goal__nums"><span class="rd-goal__big">10</span><span class="lc-meta">de <strong>12 livros</strong> lidos juntos</span></div>
+        <div class="rd-goal__marks" role="img" aria-label="10 leituras concluídas, 1 em andamento, 1 a fazer">
+          <span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-now"></span><span></span>
+        </div>
+        <p class="lc-meta" style="margin-top:.75rem">Memórias Póstumas está em andamento. Meta definida por Lúcia Ramos.</p>
+      </section>
+
+      <section class="surface-paper rd-block" aria-labelledby="k-agora">
+        <p class="overline" id="k-agora" style="color:var(--muted-foreground)">Lendo agora · até 14 de dezembro</p>
+        <div style="display:flex;gap:.875rem;margin-top:.75rem">
+          <div class="ex-cover ex-cover--ink ex-cover--sm">Memórias Póstumas de Brás Cubas</div>
+          <div style="min-width:0">
+            <h2 class="ex-row__title">Memórias Póstumas de Brás Cubas</h2>
+            <p class="ex-row__author">Machado de Assis</p>
+            <p class="ex-row__meta"><span class="ex-flag">Na sua estante: A ler</span></p>
+          </div>
+        </div>
+        <button class="lc-btn lc-btn--primary lc-btn--sm" style="margin-top:.875rem">Começar a ler</button>
+      </section>
+    </aside>
+
+    <section aria-labelledby="k-hist">
+      <div class="ex-section__head k-hist-head">
+        <h2 class="lc-h2" id="k-hist" style="font-size:var(--text-2xl);line-height:var(--text-2xl--lh)">Leituras concluídas</h2>
+        <div class="lc-segmented" role="group" aria-label="Ano">
+          <button class="lc-segment" aria-pressed="true">2026</button>
+          <button class="lc-segment" aria-pressed="false">2025</button>
+        </div>
+      </div>
+
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--wine ex-cover--sm">Úrsula</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Úrsula</h3>
+          <p class="ex-row__author">Maria Firmina dos Reis</p>
+          <p class="ex-row__meta">Outubro · 19 de 24 pessoas terminaram</p>
+        </div>
+        <a href="#" class="k-you"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Você leu</a>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--paper ex-cover--sm">Quarto de Despejo</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Quarto de Despejo</h3>
+          <p class="ex-row__author">Carolina Maria de Jesus</p>
+          <p class="ex-row__meta">Setembro · 21 de 24 pessoas terminaram</p>
+        </div>
+        <a href="#" class="k-you"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Você leu</a>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--muted ex-cover--sm">Vidas Secas</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Vidas Secas</h3>
+          <p class="ex-row__author">Graciliano Ramos</p>
+          <p class="ex-row__meta">Agosto · 22 de 24 pessoas terminaram</p>
+        </div>
+        <a href="#" class="k-you"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Você leu</a>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--ink ex-cover--sm">Dom Casmurro</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">Dom Casmurro</h3>
+          <p class="ex-row__author">Machado de Assis</p>
+          <p class="ex-row__meta">Junho e julho · 20 de 23 pessoas terminaram</p>
+        </div>
+        <a href="#" class="k-you"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Você leu</a>
+      </div>
+      <div class="ex-row">
+        <div class="ex-cover ex-cover--amber ex-cover--sm">A Paixão Segundo G.H.</div>
+        <div class="ex-row__body">
+          <h3 class="ex-row__title">A Paixão Segundo G.H.</h3>
+          <p class="ex-row__author">Clarice Lispector</p>
+          <p class="ex-row__meta">Maio · 15 de 21 pessoas terminaram</p>
+        </div>
+        <button class="lc-btn lc-btn--outline lc-btn--sm">Adicionar</button>
+      </div>
+      <a href="#" class="lc-link ex-more">Ver as 10 leituras de 2026</a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de leitura · Estados gerais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+<style>
+  .g-h { margin: 1rem 0 0; font-size: var(--text-2xl); }
+  .g-h:first-child { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="ex-states">
+
+  <h2 class="g-h">Adicionar livro · LC-53</h2>
+
+  <div>
+    <p class="ex-state__cap"><b>1 · Busca no catálogo</b> — “Adicionar livro” (na estante, em Todos os livros e no clube) abre este diálogo. Um campo só para título, autoria ou ISBN.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper rd-dialog" role="dialog" aria-labelledby="d1">
+        <div class="rd-dialog__head"><h2 id="d1">Adicionar livro</h2><button class="ex-icon-btn" aria-label="Fechar"><svg viewBox="0 0 24 24" class="ic"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="rd-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="lc-input lc-input--lg is-focus" placeholder="Título, autoria ou ISBN" aria-label="Buscar livro"></div>
+        <p class="lc-hint">O ISBN fica no verso do livro, perto do código de barras.</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>2 · Resultados</b> — o que já está na sua biblioteca aparece marcado, sem botão. “Adicionar” abre a escolha da estante na própria linha.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper rd-dialog" role="dialog" aria-labelledby="d2">
+        <div class="rd-dialog__head"><h2 id="d2">Adicionar livro</h2><button class="ex-icon-btn" aria-label="Fechar"><svg viewBox="0 0 24 24" class="ic"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div class="rd-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="lc-input lc-input--lg" value="sertões" aria-label="Buscar livro"></div>
+        <div style="margin-top:.75rem">
+          <div class="rd-result">
+            <div class="ex-cover ex-cover--wine ex-cover--sm">Grande Sertão: Veredas</div>
+            <div class="rd-result__body"><h3 class="ex-row__title">Grande Sertão: Veredas</h3><p class="ex-row__author">João Guimarães Rosa · 1956</p><p class="ex-row__meta"><span class="ex-flag">Na sua estante: A ler</span></p></div>
+          </div>
+          <div class="rd-result" style="align-items:flex-start">
+            <div class="ex-cover ex-cover--paper ex-cover--sm">Os Sertões</div>
+            <div class="rd-result__body">
+              <h3 class="ex-row__title">Os Sertões</h3><p class="ex-row__author">Euclides da Cunha · 1902 · 640 páginas</p>
+              <p class="overline" style="margin:.75rem 0 0;color:var(--muted-foreground)">Guardar em</p>
+              <div class="rd-shelves">
+                <button class="lc-btn lc-btn--primary lc-btn--sm">A ler</button>
+                <button class="lc-btn lc-btn--outline lc-btn--sm">Lendo</button>
+                <button class="lc-btn lc-btn--outline lc-btn--sm">Já li…</button>
+                <button class="lc-btn lc-btn--outline lc-btn--sm">Desejados</button>
+              </div>
+            </div>
+          </div>
+          <div class="rd-result">
+            <div class="ex-cover ex-cover--sm">O Sertanejo</div>
+            <div class="rd-result__body"><h3 class="ex-row__title">O Sertanejo</h3><p class="ex-row__author">José de Alencar · 1875</p></div>
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Adicionar</button>
+          </div>
+        </div>
+        <p class="lc-meta" style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border)">Não achou? <button class="lc-link--action" style="font-size:var(--text-xs)">Cadastrar manualmente</button></p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>3 · “Já li…”</b> — pede a data de conclusão, que conta na meta do ano. Deixar em branco guarda como lido sem data.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper rd-block" style="max-width:24rem">
+        <p class="overline" style="color:var(--muted-foreground)">Os Sertões · Lidos</p>
+        <div class="rd-form" style="margin-top:.75rem">
+          <label class="lc-field"><span class="overline">Terminei em</span><input class="lc-input" placeholder="dd/mm/aaaa"></label>
+          <label class="lc-check"><input type="checkbox"> Já li mais de uma vez</label>
+          <div class="rd-form__actions"><button class="lc-btn lc-btn--outline lc-btn--sm">Voltar</button><button class="lc-btn lc-btn--primary lc-btn--sm">Guardar em Lidos</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>4 · Adicionado</b> — o diálogo fecha e um aviso leva ao registro do livro.</p>
+    <div class="ex-state__frame"><div class="ex-toast" role="status"><span>Os Sertões foi para A ler.</span><button>Abrir</button></div></div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>5 · Nada encontrado</b> — a busca não termina num beco: o cadastro manual já vem com o que foi digitado.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper rd-dialog">
+        <div class="rd-search" style="margin-top:0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="lc-input lc-input--lg" value="Cartas de Itabira" aria-label="Buscar livro"></div>
+        <div style="padding:1.5rem 0 .5rem">
+          <p class="lc-state">Nenhum livro com “Cartas de Itabira” no catálogo.</p>
+          <button class="lc-btn lc-btn--outline lc-btn--sm" style="margin-top:.75rem">Cadastrar manualmente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>6 · Cadastro manual</b> — título e autoria bastam. O livro entra agora na sua biblioteca e vai para a revisão do catálogo (LC-61).</p>
+    <div class="ex-state__frame">
+      <form class="surface-paper rd-dialog rd-form" onsubmit="return false">
+        <div class="rd-dialog__head"><h2>Cadastrar livro</h2></div>
+        <label class="lc-field"><span class="overline">Título</span><input class="lc-input" value="Cartas de Itabira"></label>
+        <label class="lc-field"><span class="overline">Autoria</span><input class="lc-input is-invalid" aria-invalid="true" aria-describedby="e6"><p class="lc-error" id="e6" style="margin:.375rem 0 0;font-size:var(--text-xs);color:var(--destructive)">Diga quem escreveu o livro.</p></label>
+        <div class="rd-form__row">
+          <label class="lc-field"><span class="overline">Páginas</span><input class="lc-input" inputmode="numeric" placeholder="Opcional"></label>
+          <label class="lc-field"><span class="overline">ISBN</span><input class="lc-input" inputmode="numeric" placeholder="Opcional"></label>
+        </div>
+        <label class="lc-field"><span class="overline">Guardar em</span><select class="lc-input"><option>A ler</option><option>Lendo</option><option>Lidos</option><option>Desejados</option></select></label>
+        <div class="rd-form__actions"><button class="lc-btn lc-btn--outline">Voltar à busca</button><button class="lc-btn lc-btn--primary">Adicionar</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>7 · Catálogo fora do ar</b> — a busca externa falhou. O cadastro manual continua disponível.</p>
+    <div class="ex-state__frame">
+      <div class="rd-notice rd-notice--error" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--destructive)"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><p>Não conseguimos buscar no catálogo agora.</p><p style="margin-top:.5rem;display:flex;gap:1rem"><button class="lc-link--action" style="font-size:var(--text-sm)">Tentar de novo</button><button class="lc-link--action" style="font-size:var(--text-sm)">Cadastrar manualmente</button></p></div></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>8 · Remover da biblioteca</b> — no menu ⋯ do livro. É a única ação que pede confirmação, porque apaga o histórico; quem só quer tirar da vista usa “Abandonei”.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper lc-modal" role="alertdialog" aria-labelledby="d8" aria-describedby="d8d">
+        <h2 id="d8" class="lc-h3">Remover Dom Casmurro?</h2>
+        <p id="d8d" class="lc-body-sm" style="margin-top:.5rem">Saem junto as 2 leituras, com as notas e as observações de cada uma, e as 3 citações. Isso não tem volta.</p>
+        <div class="ex-sheet__actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn" style="background:var(--destructive);color:var(--primary-foreground)">Remover</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="g-h">Todos os livros · LC-53 e LC-54</h2>
+
+  <div>
+    <p class="ex-state__cap"><b>9 · Lista</b> — a outra exibição de Todos os livros: uma linha por livro, com estante e datas.</p>
+    <div class="ex-state__frame">
+      <div class="ex-row"><div class="ex-cover ex-cover--wine ex-cover--sm">Úrsula</div><div class="ex-row__body"><h3 class="ex-row__title">Úrsula</h3><p class="ex-row__author">Maria Firmina dos Reis</p><p class="ex-row__meta">Lido · 2 a 28 de outubro de 2026</p></div><button class="ex-icon-btn" aria-label="Mais ações para Úrsula"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+      <div class="ex-row"><div class="ex-cover ex-cover--sm">O Som do Rugido da Onça</div><div class="ex-row__body"><h3 class="ex-row__title">O Som do Rugido da Onça</h3><p class="ex-row__author">Micheliny Verunschk</p><p class="ex-row__meta">Lido · 29 de setembro a 15 de outubro de 2026</p></div><button class="ex-icon-btn" aria-label="Mais ações para O Som do Rugido da Onça"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+      <div class="ex-row"><div class="ex-cover ex-cover--ink ex-cover--sm">Dom Casmurro</div><div class="ex-row__body"><h3 class="ex-row__title">Dom Casmurro</h3><p class="ex-row__author">Machado de Assis</p><p class="ex-row__meta">Lido · 14 de junho a 2 de agosto de 2026 <span class="ex-flag">Relido 1 vez</span></p></div><button class="ex-icon-btn" aria-label="Mais ações para Dom Casmurro"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>10 · Em pausa e Abandonados</b> — mostram onde você parou e há quanto tempo; “Retomar” devolve o livro para Lendo na mesma página.</p>
+    <div class="ex-state__frame">
+      <div class="ex-row"><div class="ex-cover ex-cover--amber ex-cover--sm">Cem Anos de Solidão</div><div class="ex-row__body"><h3 class="ex-row__title">Cem Anos de Solidão</h3><p class="ex-row__author">Gabriel García Márquez</p><p class="ex-row__meta">Em pausa desde hoje · parou na página 112 de 448</p></div><button class="lc-btn lc-btn--outline lc-btn--sm">Retomar</button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>11 · Estante vazia</b> — cada estante diz para que serve.</p>
+    <div class="ex-state__frame"><div class="surface-paper lc-state--boxed"><p class="lc-state">Nenhum livro abandonado. Quando você desistir de um, ele fica aqui com a página em que parou.</p></div></div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>12 · Adições ao mockup da Biblioteca</b> — sem refazer a tela: o menu ⋯ ganha “Em pausa” e “Abandonei”, e a linha de links do topo ganha “Em pausa (1)” quando houver.</p>
+    <div class="ex-state__frame rd-float">
+      <div class="ex-menu" role="menu">
+        <p class="ex-menu__label overline">Mover para</p>
+        <button class="ex-menu__item" role="menuitem">Lendo</button>
+        <button class="ex-menu__item" role="menuitem">Lidos…</button>
+        <button class="ex-menu__item" role="menuitem">Desejados</button>
+        <button class="ex-menu__item is-hover" role="menuitem">Em pausa</button>
+        <button class="ex-menu__item" role="menuitem">Abandonei</button>
+      </div>
+      <div style="display:flex;gap:1rem;font-size:var(--text-sm)"><a href="#" class="lc-link">Lista do ano</a><a href="#" class="lc-link">Desejados (9)</a><a href="#" class="lc-link">Em pausa (1)</a></div>
+    </div>
+  </div>
+
+  <h2 class="g-h">Leituras do clube · LC-34</h2>
+
+  <div>
+    <p class="ex-state__cap"><b>13 · Adicionar a partir do clube</b> — o botão de uma leitura concluída abre a escolha de estante, sem sair da página do clube. Começar por aqui liga a leitura ao clube; quem lê fora de um clube faz o mesmo pela busca, sem clube nenhum.</p>
+    <div class="ex-state__frame">
+      <div class="ex-row" style="border-bottom:0">
+        <div class="ex-cover ex-cover--amber ex-cover--sm">A Paixão Segundo G.H.</div>
+        <div class="ex-row__body"><h3 class="ex-row__title">A Paixão Segundo G.H.</h3><p class="ex-row__author">Clarice Lispector</p></div>
+        <button class="lc-btn lc-btn--outline lc-btn--sm" aria-expanded="true" style="background:var(--muted)">Adicionar</button>
+      </div>
+      <div class="ex-menu" role="menu" style="max-width:15rem;margin-left:auto">
+        <p class="ex-menu__label overline">Guardar em</p>
+        <button class="ex-menu__item is-hover" role="menuitem">A ler</button>
+        <button class="ex-menu__item" role="menuitem">Já li…</button>
+        <button class="ex-menu__item" role="menuitem">Desejados</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>14 · Quem criou o clube define a meta</b> — quantos livros e até quando. Só quem criou o clube (ou tem essa permissão) vê “Editar meta”; a checagem é no servidor.</p>
+    <div class="ex-state__frame">
+      <form class="surface-paper lc-modal rd-form" role="dialog" aria-labelledby="d14" onsubmit="return false">
+        <h2 id="d14" class="lc-h3">Meta do clube</h2>
+        <p class="lc-body-sm">Todas as pessoas do clube veem o progresso.</p>
+        <div class="rd-form__row">
+          <label class="lc-field" style="max-width:8rem"><span class="overline">Livros</span><input class="lc-input" value="12" inputmode="numeric"></label>
+          <label class="lc-field"><span class="overline">Até</span><select class="lc-input"><option>O fim de 2026</option><option>Uma data…</option></select></label>
+        </div>
+        <p class="lc-hint">Conta cada leitura que o clube marcar como concluída. Já são 10 em 2026.</p>
+        <div class="rd-form__actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--primary">Salvar meta</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>15 · Meta cumprida</b> — sem confete: a frase muda e a última marca se preenche.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-goal" style="max-width:20rem">
+        <p class="overline" style="color:var(--muted-foreground)">Meta do clube em 2026</p>
+        <div class="rd-goal__nums"><span class="rd-goal__big">12</span><span class="lc-meta">de <strong>12 livros</strong>. Meta cumprida.</span></div>
+        <div class="rd-goal__marks" aria-hidden="true"><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span><span class="is-done"></span></div>
+      </section>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>16 · Clube novo</b> — quem criou vê o convite para definir a meta; as outras pessoas não veem o cartão. O histórico vazio explica o que vai aparecer ali.</p>
+    <div class="ex-state__frame rd-stack">
+      <section class="surface-paper rd-goal" style="max-width:20rem">
+        <p class="overline" style="color:var(--muted-foreground)">Meta do clube</p>
+        <p class="lc-body-sm" style="margin-top:.5rem">Uma meta coletiva ajuda o grupo a manter o ritmo.</p>
+        <button class="lc-btn lc-btn--outline lc-btn--sm" style="margin-top:.875rem">Definir meta</button>
+      </section>
+      <div class="surface-paper lc-state--boxed"><p class="lc-state">Quando o clube terminar a primeira leitura, ela aparece aqui com quantas pessoas chegaram ao fim.</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Estados da página do livro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+</head>
+<body>
+<div class="ex-states">
+
+  <div>
+    <p class="ex-state__cap"><b>1 · Lendo agora, sem clube</b> — Cem Anos de Solidão, uma leitura só sua. A estante vira “Lendo” e a ação principal é Terminei; o progresso fica no bloco da leitura. Clube é sempre opcional.</p>
+    <div class="ex-state__frame">
+      <div class="rd-hero" style="margin-top:0">
+        <div class="ex-cover ex-cover--amber ex-cover--lg">Cem Anos de Solidão<small>G. García Márquez</small></div>
+        <div class="rd-hero__body">
+          <p class="overline">Lendo · leitura individual</p>
+          <h1>Cem Anos de Solidão</h1>
+          <p class="rd-hero__author">Gabriel García Márquez · 448 páginas</p>
+          <div class="rd-hero__actions">
+            <button class="rd-status" aria-haspopup="menu"><span class="rd-status__dot rd-status__dot--reading" aria-hidden="true"></span>Lendo<svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button class="lc-btn lc-btn--primary">Terminei</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>2 · Editar a leitura</b> — o bloco da leitura vira formulário: progresso por página ou porcentagem (e-book e audiolivro), datas e, se quiser, o clube com que você lê. Começar pela página do clube já preenche o clube.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-block section-open" style="max-width:24rem">
+        <div class="rd-block__head"><h2>1ª leitura</h2><span class="lc-meta">Editando</span></div>
+        <form class="rd-form rd-block__body" onsubmit="return false">
+          <div class="lc-segmented" role="group" aria-label="Acompanhar por">
+            <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="true">Página</button>
+            <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Porcentagem</button>
+          </div>
+          <div class="rd-form__row">
+            <label class="lc-field"><span class="overline">Página atual</span><input class="lc-input is-focus" value="112" inputmode="numeric"></label>
+            <span class="rd-of">de 448</span>
+          </div>
+          <div class="rd-form__row">
+            <label class="lc-field"><span class="overline">Comecei em</span><input class="lc-input" value="12/11/2026"></label>
+            <label class="lc-field"><span class="overline">Terminei em</span><input class="lc-input" placeholder="dd/mm/aaaa"></label>
+          </div>
+          <label class="lc-field"><span class="overline">Clube (opcional)</span><select class="lc-input"><option>Nenhum, leitura individual</option><option>Sertões e Veredas</option><option>Clássicos de Domingo</option></select></label>
+          <div class="rd-form__actions">
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Cancelar</button>
+            <button class="lc-btn lc-btn--primary lc-btn--sm">Salvar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>3 · Mudar de estante</b> — o botão de estado abre o menu. “Em pausa” e “Abandonei” (LC-54) guardam a página onde você parou; a leitura continua no histórico.</p>
+    <div class="ex-state__frame rd-float">
+      <div>
+        <button class="rd-status" aria-expanded="true" style="background:var(--muted)"><span class="rd-status__dot rd-status__dot--reading" aria-hidden="true"></span>Lendo<svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="ex-menu" role="menu" style="margin-top:.375rem">
+          <p class="ex-menu__label overline">Mover para</p>
+          <button class="ex-menu__item" role="menuitemradio" aria-checked="true">Lendo</button>
+          <button class="ex-menu__item is-hover" role="menuitemradio" aria-checked="false">Em pausa</button>
+          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Abandonei</button>
+          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Lido…</button>
+          <hr>
+          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">A ler</button>
+          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Desejados</button>
+        </div>
+      </div>
+      <div class="ex-toast" role="status" style="flex:1;min-width:16rem;align-self:flex-end"><span>Cem Anos de Solidão está em pausa na página 112.</span><button>Desfazer</button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>4 · Nova citação</b> — abre no próprio bloco, no topo da lista. Página é obrigatória (LC-56); a citação nasce “Só para você”. Pública, ela aparece no seu perfil e no feed.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-block section-open">
+        <div class="rd-block__head"><h2>Citações<span class="ex-count">3</span></h2></div>
+        <form class="rd-form rd-block__body" onsubmit="return false">
+          <label class="lc-field"><span class="overline">Trecho</span><textarea class="lc-input is-focus" rows="3">Retórica dos namorados, dá-me uma comparação exata e poética para dizer o que foram aqueles olhos de Capitu.</textarea></label>
+          <div class="rd-form__row">
+            <label class="lc-field" style="max-width:8rem"><span class="overline">Página</span><input class="lc-input" value="71" inputmode="numeric"></label>
+            <fieldset style="border:0;padding:0;margin:0;flex:2;min-width:12rem">
+              <legend class="overline" style="color:var(--muted-foreground);padding:0">Quem vê</legend>
+              <div class="lc-segmented" style="margin-top:.25rem">
+                <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="true">Só você</button>
+                <button type="button" class="lc-segment lc-segment--outlined" aria-pressed="false">Público</button>
+              </div>
+              <p class="lc-hint">Público: no seu perfil e no feed.</p>
+            </fieldset>
+          </div>
+          <div class="rd-form__actions">
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Cancelar</button>
+            <button class="lc-btn lc-btn--primary lc-btn--sm">Guardar citação</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>5 · Menu de uma citação</b> — editar, mudar quem vê e excluir. Excluir mostra um aviso com Desfazer, sem diálogo.</p>
+    <div class="ex-state__frame rd-float">
+      <div class="ex-menu" role="menu">
+        <button class="ex-menu__item" role="menuitem">Editar</button>
+        <button class="ex-menu__item is-hover" role="menuitem">Deixar só para você</button>
+        <hr>
+        <button class="ex-menu__item ex-menu__item--danger" role="menuitem">Excluir citação</button>
+      </div>
+      <div class="ex-toast" role="status" style="flex:1;min-width:16rem"><span>Citação da página 9 excluída.</span><button>Desfazer</button></div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>6 · Ler de novo</b> — começa a terceira leitura (LC-57), sem nota: cada leitura tem a sua. A nota, as observações e as citações da segunda ficam com ela.</p>
+    <div class="ex-state__frame">
+      <div class="surface-paper ex-sheet" role="dialog" aria-labelledby="t-reler" style="max-width:26rem">
+        <p class="overline" style="color:var(--muted-foreground)">Releitura</p>
+        <h3 class="ex-sheet__title" id="t-reler" style="margin-top:.25rem">Começar a 3ª leitura de <em style="color:var(--wine)">Dom Casmurro</em></h3>
+        <label class="lc-field" style="margin-top:1rem"><span class="overline">Comecei em</span><input class="lc-input" value="07/12/2026"></label>
+        <label class="lc-field" style="margin-top:.75rem"><span class="overline">Clube (opcional)</span><select class="lc-input"><option>Nenhum, leitura individual</option><option>Clássicos de Domingo</option></select></label>
+        <p class="lc-hint">O livro volta para Lendo, na página 1.</p>
+        <div class="ex-sheet__actions">
+          <button class="lc-btn lc-btn--outline">Cancelar</button>
+          <button class="lc-btn lc-btn--primary">Começar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>7 · Registrar uma leitura antiga</b> — para quem leu antes de entrar no LiteraClubs. Mês e ano bastam.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-block section-open" style="max-width:24rem">
+        <div class="rd-block__head"><h2>Leitura antiga</h2></div>
+        <form class="rd-form rd-block__body" onsubmit="return false">
+          <div class="rd-form__row">
+            <label class="lc-field"><span class="overline">Comecei</span><input class="lc-input" value="03/2009"></label>
+            <label class="lc-field"><span class="overline">Terminei</span><input class="lc-input" value="04/2009"></label>
+          </div>
+          <label class="lc-check"><input type="checkbox"> Não lembro as datas</label>
+          <div class="rd-form__actions">
+            <button class="lc-btn lc-btn--outline lc-btn--sm">Cancelar</button>
+            <button class="lc-btn lc-btn--primary lc-btn--sm">Registrar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>8 · Sem citações nem observações</b> — os blocos não somem; cada um diz o que guarda e oferece a ação.</p>
+    <div class="ex-state__frame rd-stack">
+      <section class="surface-paper rd-block">
+        <div class="rd-block__head"><h2>Citações</h2></div>
+        <div class="rd-block__body" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center">
+          <p class="lc-state" style="flex:1;min-width:12rem">Guarde trechos com a página para achar depois.</p>
+          <button class="lc-btn lc-btn--outline lc-btn--sm">Nova citação</button>
+        </div>
+      </section>
+      <section class="surface-paper rd-block">
+        <div class="rd-block__head"><h2>Sua nota nesta leitura</h2></div>
+        <div class="rd-block__body" style="display:flex;align-items:center;gap:.75rem">
+          <div class="rd-stars" role="radiogroup" aria-label="Avaliação de 1 a 5">
+            <button role="radio" aria-checked="false" aria-label="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button role="radio" aria-checked="false" aria-label="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button role="radio" aria-checked="false" aria-label="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button role="radio" aria-checked="false" aria-label="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button role="radio" aria-checked="false" aria-label="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          </div>
+          <span class="lc-meta">Dê a nota quando quiser, mesmo antes de terminar</span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div>
+    <p class="ex-state__cap"><b>9 · Ver uma leitura anterior</b> — “Ver”, em Leituras deste livro, troca o bloco da leitura e as observações para a primeira leitura (<code>/library/books/[bookId]?reading=1</code>). As citações continuam todas juntas.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-block" style="max-width:20rem">
+        <p class="overline" style="color:var(--muted-foreground)">Leitura anterior</p>
+        <div class="rd-block__head" style="margin-top:.25rem"><h2>1ª leitura</h2><button class="lc-link--action">Editar</button></div>
+        <div class="rd-block__body">
+          <dl class="rd-kv"><dt>Comecei</dt><dd>Março de 2009</dd><dt>Terminei</dt><dd>Abril de 2009</dd></dl>
+          <p class="lc-meta" style="margin-top:.75rem">Leitura individual</p>
+          <div style="margin-top:.875rem;padding-top:.875rem;border-top:1px solid var(--border)">
+            <span class="overline" style="color:var(--muted-foreground)">Sua nota nesta leitura</span>
+            <div class="rd-stars rd-stars--sm" role="img" aria-label="3 de 5" style="margin-top:.375rem"><span class=""><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class=""><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class=""><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class="is-off"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class="is-off"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span></div>
+          </div>
+          <a href="#" class="lc-link" style="display:inline-block;margin-top:.875rem;font-size:var(--text-sm)">Voltar para a leitura mais recente</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>

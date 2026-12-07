@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Página do livro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="explore.css">
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal">
+      <a href="#" class="lc-link--quiet">Clubes</a>
+      <a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a>
+      <a href="#" class="lc-link--quiet">Para criadores</a>
+    </nav>
+    <div class="lc-header__actions">
+      <a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a>
+      <a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a>
+      <a href="#" class="lc-link--quiet">Sair</a>
+    </div>
+  </div>
+</header>
+
+<main class="lc-container ex-page--tight">
+  <a href="#" class="lc-link--quiet rd-back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Minha biblioteca</a>
+
+  <div class="rd-hero">
+    <div class="ex-cover ex-cover--ink ex-cover--lg">Dom Casmurro<small>Machado de Assis</small></div>
+    <div class="rd-hero__body">
+      <p class="overline">Lido · relido 1 vez</p>
+      <h1>Dom Casmurro</h1>
+      <p class="rd-hero__author">Machado de Assis · 256 páginas</p>
+    </div>
+  </div>
+  <div class="rd-hero__actions rd-hero__actions--row">
+    <button class="rd-status" aria-haspopup="menu" aria-label="Estante: Lido. Mudar"><span class="rd-status__dot" aria-hidden="true"></span>Lido<svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="lc-btn lc-btn--outline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Ler de novo</button>
+    <button class="ex-icon-btn" aria-label="Mais ações para Dom Casmurro"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </div>
+
+  <div class="rd-layout">
+    <!-- Coluna lateral: a leitura e o histórico -->
+    <div class="rd-layout__side rd-stack">
+      <section class="surface-paper rd-block" aria-labelledby="h-esta">
+        <p class="overline" style="color:var(--muted-foreground)">Esta leitura</p>
+        <div class="rd-block__head" style="margin-top:.25rem"><h2 id="h-esta">2ª leitura</h2><button class="lc-link--action">Editar</button></div>
+        <div class="rd-block__body">
+          <div class="lc-progress lc-progress--square" role="progressbar" aria-valuenow="100" aria-label="Progresso"><span style="width:100%"></span></div>
+          <dl class="rd-kv" style="margin-top:1rem">
+            <dt>Comecei</dt><dd>14 de junho de 2026</dd>
+            <dt>Terminei</dt><dd>2 de agosto de 2026</dd>
+            <dt>Duração</dt><dd>49 dias · 5 páginas/dia</dd>
+          </dl>
+          <p class="lc-meta" style="margin-top:0.875rem;display:flex;align-items:center;gap:.375rem"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Com o clube <a href="#" class="lc-link">Clássicos de Domingo</a></p>
+          <div style="margin-top:1rem;padding-top:.875rem;border-top:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="overline" style="color:var(--muted-foreground)">Sua nota nesta leitura</span><button class="rd-vis" aria-label="Nota pública: aparece no seu perfil e no feed. Mudar"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Pública</button></div>
+            <div class="rd-stars" role="radiogroup" aria-label="Nota da segunda leitura, de 1 a 5" style="margin-top:.375rem"><button role="radio" aria-checked="true" aria-label="1"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><button role="radio" aria-checked="true" aria-label="2"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><button role="radio" aria-checked="true" aria-label="3"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><button role="radio" aria-checked="true" aria-label="4"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button><button role="radio" aria-checked="false" aria-label="5"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="surface-paper rd-block" aria-labelledby="h-leituras">
+        <div class="rd-block__head"><h2 id="h-leituras">Leituras deste livro<span class="ex-count">2</span></h2></div>
+        <div class="rd-block__body">
+          <ol class="rd-reads">
+            <li class="is-current"><span class="rd-reads__n">2ª</span><div class="rd-reads__body"><p>14 de junho – 2 de agosto de 2026</p><p class="lc-meta">Releitura · com o clube · nota 4</p></div></li>
+            <li><span class="rd-reads__n">1ª</span><div class="rd-reads__body"><p>Março – abril de 2009</p><p class="lc-meta">Leitura individual · nota 3</p></div><a href="#" class="lc-link--quiet" style="font-size:var(--text-xs)">Ver</a></li>
+          </ol>
+          <button class="lc-link--action" style="margin-top:0.75rem;font-size:var(--text-sm)">Registrar uma leitura antiga</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Coluna principal: observações da leitura e citações do livro -->
+    <div class="rd-stack">
+      <section class="surface-paper rd-block" aria-labelledby="h-obs">
+        <div class="rd-block__head"><h2 id="h-obs">Observações da 2ª leitura</h2><span class="rd-vis"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Só para você</span></div>
+        <div class="rd-block__body">
+          <p class="rd-text">Na primeira leitura, na escola, acreditei no Bento sem pensar. Agora li desconfiando dele desde a primeira página: o narrador é advogado e defende a própria causa. A conversa do clube sobre os olhos de ressaca mudou o jeito como li o final.</p>
+          <button class="lc-link--action" style="margin-top:.75rem;font-size:var(--text-sm)">Editar observações</button>
+        </div>
+      </section>
+
+      <section class="surface-paper rd-block" aria-labelledby="h-cit">
+        <div class="rd-block__head"><h2 id="h-cit">Citações<span class="ex-count">3, de todas as leituras</span></h2><button class="lc-btn lc-btn--outline lc-btn--sm"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova citação</button></div>
+        <div class="rd-block__body">
+          <figure class="rd-quote">
+            <p>“Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu.”</p>
+            <footer><span>Página 9 · segunda leitura</span><span class="rd-vis"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Pública</span><button class="ex-icon-btn" aria-label="Mais ações para a citação da página 9"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></footer>
+          </figure>
+          <figure class="rd-quote">
+            <p>“A vida é uma ópera e uma grande ópera.”</p>
+            <footer><span>Página 27 · segunda leitura</span><span class="rd-vis"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Só para você</span><button class="ex-icon-btn" aria-label="Mais ações para a citação da página 27"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></footer>
+          </figure>
+          <figure class="rd-quote">
+            <p>“Olhos de ressaca? Vá, de ressaca. É o que me dá ideia daquela feição nova.”</p>
+            <footer><span>Página 71 · segunda leitura</span><span class="rd-vis"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Pública</span><button class="ex-icon-btn" aria-label="Mais ações para a citação da página 71"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></footer>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

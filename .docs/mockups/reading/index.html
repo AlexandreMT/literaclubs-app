@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Controle de leitura · A, Página do livro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<style>
+  body { background: color-mix(in oklab, var(--muted) 70%, var(--background)); }
+  .bd { padding: 1.5rem var(--gutter) 4rem; }
+  .bd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .bd-top p { margin: 0; }
+  .bd-tag { display: inline-block; border: 1px dashed var(--muted-foreground); border-radius: var(--radius-sm); padding: 0.125rem 0.5rem; font-size: var(--text-xs); color: var(--muted-foreground); margin-left: 0.5rem; vertical-align: middle; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+
+  .legend { max-width: 80rem; border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .legend h1 { margin: 0; font-size: var(--text-2xl); }
+  .legend__lead { margin: 0.5rem 0 0; max-width: 56rem; color: var(--muted-foreground); font-size: var(--text-sm); }
+  .legend__grid { margin-top: 1.25rem; display: grid; gap: 1rem 2rem; }
+  @media (min-width: 900px) { .legend__grid { grid-template-columns: repeat(3, 1fr); } }
+  .legend__grid h2 { margin: 0; font-size: var(--text-lg); }
+  .legend__grid ul { margin: 0.375rem 0 0; padding-left: 1.1rem; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.25rem; }
+  .legend__foot { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.5rem; }
+  .legend__foot b { color: var(--foreground); }
+  code { font-size: 0.85em; background: var(--secondary); padding: 0 .25rem; border-radius: var(--radius-sm); }
+
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col); gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; }
+  .row-h { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin: 0 0 0.5rem; }
+  .row-h h2 { margin: 0; font-size: var(--text-lg); }
+  .row-h small { display: block; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .row-h a { font-size: var(--text-xs); white-space: nowrap; }
+  .frame { width: var(--col); height: var(--h); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); box-shadow: var(--shadow-paper); }
+  .frame iframe { border: 0; width: var(--fw); height: calc(var(--h) / var(--s)); transform: scale(var(--s)); transform-origin: 0 0; display: block; }
+
+  /* Celular 390 px (1:1) ou desktop 1280 px (reduzido). Cada quadro rola por dentro. */
+  .board[data-size="phone"] { --col: 390px; --fw: 390px; --s: 1; --h: 1400px; }
+  .board[data-size="desktop"] { --col: 540px; --fw: 1280px; --s: 0.421875; --h: 900px; }
+  .board[data-size="desktop"] .frame--states iframe { width: 800px; transform: scale(0.675); height: calc(900px / 0.675); }
+</style>
+</head>
+<body>
+<div class="bd">
+  <div class="bd-top">
+    <p class="lc-logo">Litera<span>Clubs</span> <span class="bd-tag">Mockup · referência para implementar · não é o produto</span></p>
+    <div class="lc-segmented" role="group" aria-label="Largura">
+      <button class="lc-segment lc-segment--outlined" aria-pressed="true" data-size="phone">Celular · 390 px</button>
+      <button class="lc-segment lc-segment--outlined" aria-pressed="false" data-size="desktop">Desktop · 1280 px</button>
+    </div>
+  </div>
+
+  <section class="surface-paper legend" aria-labelledby="lg">
+    <p class="overline" style="color:var(--muted-foreground)">Controle de leitura · LC-34, LC-53 a LC-57 · direção escolhida em 7 de dezembro de 2026</p>
+    <h1 id="lg">A · Página do livro</h1>
+    <p class="legend__lead">Cada livro da biblioteca tem uma página própria (<code>/library/books/[bookId]</code>) que guarda as leituras dele: datas, progresso, nota, observações e citações. A estante (mockup da Biblioteca, direção A) continua sendo o lugar do gesto rápido, atualizar a página; a página do livro é o lugar do que fica. Ler com um clube é opcional: uma leitura pode ser só sua.</p>
+    <div class="legend__grid">
+      <div>
+        <h2>Página do livro</h2>
+        <ul>
+          <li>Cabeçalho com a estante (Lendo, Em pausa, Abandonei, Lido, A ler, Desejados), “Ler de novo” e o menu ⋯.</li>
+          <li>Bloco da leitura: progresso por página ou porcentagem, datas, nota de 1 a 5 e o clube, se houver. Tudo se edita no lugar.</li>
+          <li>Leituras deste livro: cada leitura com as próprias datas e nota (LC-57); “Ver” abre a leitura anterior na mesma página.</li>
+          <li>Observações da leitura (só para você) e citações com página, de todas as leituras, cada uma marcada com a leitura em que foi guardada.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Biblioteca e livros</h2>
+        <ul>
+          <li>Adicionar livro: um diálogo com busca no catálogo por título, autoria ou ISBN, a estante escolhida na própria linha e o cadastro manual quando não acha.</li>
+          <li>Todos os livros (<code>/library/books</code>): grade ou lista, estantes em fichas (incluindo Em pausa e Abandonados) e “Lidos em 2026” por mês, que alimenta a meta do ano.</li>
+          <li>Remover pede confirmação, porque apaga as leituras; quem só desistiu usa “Abandonei”.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Leituras do clube</h2>
+        <ul>
+          <li>Aba Leituras (<code>/clubs/[slug]/readings</code>): leituras concluídas por ano, com quantas pessoas terminaram (só contagem, sem nomes).</li>
+          <li>Meta coletiva em livros, definida por quem criou o clube; todas as pessoas do clube veem o progresso.</li>
+          <li>Cada leitura do clube mostra “Você leu” (leva à sua página do livro) ou “Adicionar”, que liga a nova leitura ao clube.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend__foot">
+      <span><b>Decisões:</b> a nota vale para cada leitura, não para o livro. Observações também são da leitura; citações são do livro, com a leitura de origem. O que é público aparece no seu perfil (como uma visão do próprio feed) e no feed. Na página do clube, quem terminou aparece só como contagem. A meta do clube conta só livros. Uma leitura não precisa de clube: o clube é um campo opcional da leitura.</span>
+      <span><b>Modelo de dados:</b> o livro na biblioteca tem várias leituras desde o início (LC-57). Cada leitura tem estante, datas, progresso (página ou porcentagem), nota, visibilidade da nota, observações e o clube opcional. Citações pertencem ao livro e apontam para a leitura. A contagem do clube vem de uma consulta do módulo da biblioteca, sem ler as tabelas dele (regra 1). Hoje o modelo não tem “lendo”, “em pausa” nem “abandonado” (ver o mockup da Biblioteca).</span>
+      <span><b>Adições ao mockup da Biblioteca:</b> “Em pausa” e “Abandonei” no menu ⋯ e o link “Em pausa (1)” no topo (estado 12 dos estados gerais). A tela não foi refeita.</span>
+    </div>
+  </section>
+
+  <div class="board" data-size="phone" id="board">
+    <div><div class="row-h"><h2>Página do livro<small>Lido e relido, com clube</small></h2><a class="lc-link" href="a-livro.html" target="_blank">Abrir</a></div><div class="frame"><iframe src="a-livro.html" title="Página do livro" loading="lazy"></iframe></div></div>
+    <div><div class="row-h"><h2>Estados<small>Lendo sem clube, editar, citar, reler</small></h2><a class="lc-link" href="a-estados.html" target="_blank">Abrir</a></div><div class="frame frame--states"><iframe src="a-estados.html" title="Estados da página do livro" loading="lazy"></iframe></div></div>
+    <div><div class="row-h"><h2>Todos os livros<small>LC-53 grade e lista · LC-54 estantes</small></h2><a class="lc-link" href="todos-os-livros.html" target="_blank">Abrir</a></div><div class="frame"><iframe src="todos-os-livros.html" title="Todos os livros" loading="lazy"></iframe></div></div>
+    <div><div class="row-h"><h2>Leituras do clube<small>LC-34 histórico e meta</small></h2><a class="lc-link" href="clube-leituras.html" target="_blank">Abrir</a></div><div class="frame"><iframe src="clube-leituras.html" title="Leituras do clube" loading="lazy"></iframe></div></div>
+    <div><div class="row-h"><h2>Estados gerais<small>Adicionar, remover, estantes, clube</small></h2><a class="lc-link" href="estados-gerais.html" target="_blank">Abrir</a></div><div class="frame frame--states"><iframe src="estados-gerais.html" title="Estados gerais" loading="lazy"></iframe></div></div>
+  </div>
+</div>
+<script>
+  const board = document.getElementById("board");
+  const setSize = (size) => {
+    board.dataset.size = size;
+    document.querySelectorAll("button[data-size]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.size === size)));
+  };
+  if (location.hash === "#desktop") setSize("desktop");
+  document.querySelectorAll("button[data-size]").forEach((b) => b.addEventListener("click", () => setSize(b.dataset.size)));
+</script>
+</body>
+</html>
