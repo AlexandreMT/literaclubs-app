@@ -55,7 +55,7 @@ function asStrings(value: unknown): string[] {
 
 function asObjects(value: unknown): JsonObject[] {
   return Array.isArray(value)
-    ? value.flatMap((item) => asObject(item) ?? [])
+    ? value.filter((item): item is JsonObject => asObject(item) !== undefined)
     : [];
 }
 
