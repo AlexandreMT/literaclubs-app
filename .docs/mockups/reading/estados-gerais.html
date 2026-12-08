@@ -13,6 +13,18 @@
 <style>
   .g-h { margin: 1rem 0 0; font-size: var(--text-2xl); }
   .g-h:first-child { margin-top: 0; }
+  .g-switch {
+    position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+    width: 2.25rem; height: 1.25rem; border: 2px solid transparent; border-radius: var(--radius-full);
+    background: var(--input); cursor: pointer; padding: 0; transition: background-color 150ms;
+  }
+  .g-switch::after {
+    content: ""; display: block; width: 1rem; height: 1rem; border-radius: var(--radius-full);
+    background: var(--background); transition: transform 150ms;
+  }
+  .g-switch[aria-checked="true"] { background: var(--primary); }
+  .g-switch[aria-checked="true"]::after { transform: translateX(1rem); }
+  .g-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -227,6 +239,46 @@
         <button class="lc-btn lc-btn--outline lc-btn--sm" style="margin-top:.875rem">Definir meta</button>
       </section>
       <div class="surface-paper lc-state--boxed"><p class="lc-state">Quando o clube terminar a primeira leitura, ela aparece aqui com quantas pessoas chegaram ao fim.</p></div>
+    </div>
+  </div>
+
+  <h2 class="g-h">Meta pessoal · LC-118</h2>
+
+  <div>
+    <p class="ex-state__cap"><b>17 · Meta pessoal</b> — “Definir meta” ao lado de “14 livros lidos em 2026” na estante abre o mesmo diálogo do estado 14, em livros e ano (sem “Até”), com “Remover meta” e “Não quero acompanhar metas”.</p>
+    <div class="ex-state__frame rd-stack">
+      <div class="ex-goal" style="flex-wrap:wrap">
+        <span>14 livros lidos em 2026</span>
+        <button type="button" class="lc-link--action" style="font-size:var(--text-sm);color:var(--primary)">Definir meta</button>
+      </div>
+      <form class="surface-paper lc-modal rd-form" role="dialog" aria-labelledby="d17" onsubmit="return false">
+        <h2 id="d17" class="lc-h3">Meta pessoal</h2>
+        <p class="lc-body-sm">Acompanhe quantos livros quer ler no ano.</p>
+        <div class="rd-form__row">
+          <label class="lc-field" style="max-width:8rem"><span class="overline">Livros</span><input class="lc-input" value="24" inputmode="numeric"></label>
+          <label class="lc-field"><span class="overline">Ano</span><select class="lc-input"><option>2026</option><option>2027</option></select></label>
+        </div>
+        <p class="lc-hint">Conta cada leitura concluída com data no ano escolhido, inclusive releituras. Já são 14 em 2026.</p>
+        <div class="rd-form__actions">
+          <button type="button" class="lc-link--action" style="color:var(--destructive);margin-right:auto">Remover meta</button>
+          <button type="button" class="lc-btn lc-btn--outline">Cancelar</button>
+          <button type="submit" class="lc-btn lc-btn--primary">Salvar meta</button>
+        </div>
+        <p class="lc-meta" style="margin-top:.25rem;padding-top:.75rem;border-top:1px solid var(--border)"><button type="button" class="lc-link--action" style="font-size:var(--text-xs)">Não quero acompanhar metas</button></p>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <p class="ex-state__cap"><b>18 · Metas de leitura no perfil</b> — uma seção em Perfil no estilo de <code>b-perfil.html</code>; o interruptor liga ou volta a ligar o acompanhamento de metas depois de desligado.</p>
+    <div class="ex-state__frame">
+      <section class="surface-paper rd-block" style="max-width:var(--container-text)" aria-labelledby="s18">
+        <div class="rd-block__head" style="align-items:center">
+          <h2 id="s18">Metas de leitura</h2>
+          <button type="button" class="g-switch" role="switch" aria-checked="false" aria-labelledby="s18" aria-describedby="s18d" onclick="this.setAttribute('aria-checked',String(this.getAttribute('aria-checked')!=='true'))"></button>
+        </div>
+        <p id="s18d" class="lc-body-sm" style="margin-top:.5rem">Mostra sua meta anual na estante e em Todos os livros. Quando desligada, aparece só a contagem de livros lidos no ano.</p>
+      </section>
     </div>
   </div>
 </div>
