@@ -1,5 +1,5 @@
 import { Activity, useState, type ReactNode } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -160,4 +160,60 @@ test('leaving a kept-mounted page while open with an error closes and resets the
   expect(screen.queryByRole('alertdialog')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Remover da biblioteca' }));
   expect(within(alertDialog()).queryByText(ptBR.errors.BOOK_NOT_FOUND)).toBeNull();
+});
+
+test('an in-flight removeBookAction settling after <Activity> hide does not leak errors, toast, refresh, or unlock a newer submit', async () => {
+  let resolveFirst!: (value: ActionResult<null>) => void;
+  let resolveSecond!: (value: ActionResult<null>) => void;
+  removeBookAction
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveFirst = resolve;
+      }),
+    )
+    .mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSecond = resolve;
+      }),
+    );
+
+  const view = (mode: 'visible' | 'hidden'): ReactNode => (
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <Activity mode={mode}>
+        <ControlledHost />
+      </Activity>
+    </NextIntlClientProvider>
+  );
+
+  const { rerender } = render(view('visible'));
+  const user = userEvent.setup();
+
+  // Start first removal, then navigate away (<Activity mode="hidden">) while still pending.
+  await user.click(screen.getByRole('button', { name: 'Remover da biblioteca' }));
+  await user.click(within(alertDialog()).getByRole('button', { name: 'Remover' }));
+  expect(within(alertDialog()).getByRole('button', { name: 'Removendo…' }).hasAttribute('disabled')).toBe(true);
+
+  rerender(view('hidden'));
+  rerender(view('visible'));
+
+  // Reopen and start a second removal while the first promise is still unresolved.
+  await user.click(screen.getByRole('button', { name: 'Remover da biblioteca' }));
+  expect(within(alertDialog()).queryByText(ptBR.errors.BOOK_NOT_FOUND)).toBeNull();
+  await user.click(within(alertDialog()).getByRole('button', { name: 'Remover' }));
+  expect(removeBookAction).toHaveBeenCalledTimes(2);
+
+  // First promise settles with an error: must be ignored completely (no error text, no re-enabling).
+  await act(async () => {
+    resolveFirst({ ok: false, errors: ['BOOK_NOT_FOUND'] });
+  });
+  expect(within(alertDialog()).queryByText(ptBR.errors.BOOK_NOT_FOUND)).toBeNull();
+  expect(within(alertDialog()).getByRole('button', { name: 'Removendo…' }).hasAttribute('disabled')).toBe(true);
+
+  // A hide while the second promise is still pending, then the second promise settles: must not toast/refresh.
+  rerender(view('hidden'));
+  await act(async () => {
+    resolveSecond({ ok: true, data: null });
+  });
+  expect(toast).not.toHaveBeenCalled();
+  expect(router.refresh).not.toHaveBeenCalled();
 });

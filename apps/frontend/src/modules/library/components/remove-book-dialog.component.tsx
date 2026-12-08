@@ -40,6 +40,7 @@ export function RemoveBookDialog({
   const [errors, setErrors] = useState<string[]>([]);
   const [isRemoving, setIsRemoving] = useState(false);
   const submittingRef = useRef(false);
+  const requestSeqRef = useRef(0);
 
   const open = controlledOpen ?? internalOpen;
   const openRef = useRef(open);
@@ -58,6 +59,7 @@ export function RemoveBookDialog({
   };
 
   const reset = () => {
+    requestSeqRef.current += 1;
     submittingRef.current = false;
     setIsRemoving(false);
     setErrors([]);
@@ -66,6 +68,7 @@ export function RemoveBookDialog({
   // Next keeps pages mounted inside a hidden <Activity>; reset and close when leaving the page.
   useEffect(
     () => () => {
+      requestSeqRef.current += 1;
       submittingRef.current = false;
       setIsRemoving(false);
       setErrors([]);
@@ -85,11 +88,14 @@ export function RemoveBookDialog({
 
   const onRemove = async () => {
     if (submittingRef.current) return;
+    const seq = ++requestSeqRef.current;
     submittingRef.current = true;
     setIsRemoving(true);
     setErrors([]);
 
     const result = await removeBookAction(bookId).catch(() => null);
+    if (seq !== requestSeqRef.current) return;
+
     submittingRef.current = false;
     setIsRemoving(false);
 
