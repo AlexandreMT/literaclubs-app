@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { TimeZone } from '@literaclubs/shared';
 import { cookies } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from '../routes.constant';
@@ -133,7 +134,8 @@ async function readTimeZoneCookie(): Promise<string | undefined> {
     const raw = cookieStore.get(TIME_ZONE_COOKIE)?.value;
     if (!raw) return undefined;
     const decoded = decodeCookieValue(raw);
-    return decoded.length > 0 ? decoded : undefined;
+    const parsed = TimeZone.tryCreate(decoded);
+    return parsed.isOk ? parsed.instance.value : undefined;
   } catch {
     return undefined;
   }
@@ -142,7 +144,10 @@ async function readTimeZoneCookie(): Promise<string | undefined> {
 async function attachTimeZoneHeader(headers: Headers): Promise<void> {
   if (headers.has(TIME_ZONE_HEADER)) return;
   const timeZone = await readTimeZoneCookie();
-  if (timeZone !== undefined) {
+  if (timeZone === undefined) return;
+  try {
     headers.set(TIME_ZONE_HEADER, timeZone);
+  } catch {
+    // Fail open: ignore invalid header values from untrusted client cookies.
   }
 }

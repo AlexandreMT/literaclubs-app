@@ -58,3 +58,19 @@ test('postPublicJson also forwards X-Time-Zone when the cookie is set', async ()
   const headers = new Headers(fetchMock.mock.lastCall?.[1]?.headers);
   expect(headers.get(TIME_ZONE_HEADER)).toBe('Europe/Lisbon');
 });
+
+test.each(['America/Sao_Paulo%0AEvil', '%E6%9D%B1%E4%BA%AC'])(
+  'authenticatedFetch and postPublicJson omit X-Time-Zone without throwing when lc_tz is %s',
+  async (malformedCookie) => {
+    cookieStore.get.mockReturnValue({ value: malformedCookie });
+    fetchMock.mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 })));
+
+    await authenticatedFetch('/library');
+    const authHeaders = new Headers(fetchMock.mock.lastCall?.[1]?.headers);
+    expect(authHeaders.has(TIME_ZONE_HEADER)).toBe(false);
+
+    await postPublicJson('/auth/sign-in', { email: 'a@b.com' }, (v): v is { ok: boolean } => Boolean(v));
+    const publicHeaders = new Headers(fetchMock.mock.lastCall?.[1]?.headers);
+    expect(publicHeaders.has(TIME_ZONE_HEADER)).toBe(false);
+  },
+);
