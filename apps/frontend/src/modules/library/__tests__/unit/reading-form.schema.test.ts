@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { LibraryErrors, ReadingStatus, TOTAL_PAGES_MAX } from '@literaclubs/library';
+import { LibraryErrors, ReadingProgress, ReadingStatus, TOTAL_PAGES_MAX } from '@literaclubs/library';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
 import {
@@ -58,6 +58,40 @@ describe('readingFormSchema', () => {
     });
 
     expect(result.errors.progressValue?.message).toBe(ptBR.errors.PROGRESS_PAGE_NEEDS_TOTAL);
+  });
+
+  test('page progress validates through ReadingProgress.tryCreate (accepts 0, rejects negative, decimal, or unsafe integers)', async () => {
+    const spy = vi.spyOn(ReadingProgress, 'tryCreate');
+
+    const zeroOk = await runReadingResolver({
+      progressKind: 'page',
+      progressValue: '0',
+      totalPages: '256',
+      startedOn: '12/11/2026',
+    });
+    expect(zeroOk.errors).toEqual({});
+    expect(spy).toHaveBeenCalledWith({ kind: 'page', value: 0 });
+
+    const pageOk = await runReadingResolver({
+      progressKind: 'page',
+      progressValue: '120',
+      totalPages: '256',
+      startedOn: '12/11/2026',
+    });
+    expect(pageOk.errors).toEqual({});
+    expect(spy).toHaveBeenCalledWith({ kind: 'page', value: 120 });
+
+    for (const invalid of ['-1', '12.5', 'abc', '99999999999999999999']) {
+      const res = await runReadingResolver({
+        progressKind: 'page',
+        progressValue: invalid,
+        totalPages: '256',
+        startedOn: '12/11/2026',
+      });
+      expect(res.errors.progressValue?.message).toBe(ptBR.errors.PROGRESS_INVALID);
+    }
+
+    spy.mockRestore();
   });
 
   test('percent progress accepts 0..100 without totalPages and rejects values outside range or decimals', async () => {

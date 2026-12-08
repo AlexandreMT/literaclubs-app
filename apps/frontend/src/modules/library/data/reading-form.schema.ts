@@ -154,9 +154,9 @@ export function createReadingFormSchema(options?: { status?: ReadingStatus; now?
     })
     .refine(
       (data) => {
-        if (!data.progressValue || data.progressKind !== 'percent') return true;
+        if (data.progressValue === undefined || data.progressValue === '') return true;
         const parsed = parseIntegerField(data.progressValue);
-        return parsed !== undefined && ReadingProgress.tryCreate({ kind: 'percent', value: parsed }).isOk;
+        return parsed !== undefined && ReadingProgress.tryCreate({ kind: data.progressKind, value: parsed }).isOk;
       },
       { field: 'progressValue', message: getMessage(LibraryErrors.PROGRESS_INVALID) },
     )

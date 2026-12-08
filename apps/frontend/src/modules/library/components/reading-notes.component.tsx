@@ -42,6 +42,11 @@ export function ReadingNotes({ readingId, readingNumber, notes }: ReadingNotesPr
 
   const savingRef = useRef(false);
   const requestSeqRef = useRef(0);
+  const notesRef = useRef(notes ?? '');
+
+  useEffect(() => {
+    notesRef.current = notes ?? '';
+  });
 
   const currentSourceKey = `${readingId}:${notes ?? ''}`;
   if (sourceKey !== currentSourceKey) {
@@ -52,11 +57,16 @@ export function ReadingNotes({ readingId, readingNumber, notes }: ReadingNotesPr
     setErrors([]);
   }
 
+  // Next keeps pages mounted inside a hidden <Activity>; exit edit mode, reset draft/errors, and ignore stale responses.
   useEffect(
     () => () => {
       requestSeqRef.current += 1;
       savingRef.current = false;
       setIsSaving(false);
+      setIsEditing(false);
+      setDraft(notesRef.current);
+      setFieldError(null);
+      setErrors([]);
     },
     [],
   );

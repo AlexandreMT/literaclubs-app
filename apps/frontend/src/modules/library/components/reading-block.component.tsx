@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Users } from 'lucide-react';
@@ -70,6 +70,14 @@ export function ReadingBlock({
     setTrackedKey(readingKey);
     setIsEditing(false);
   }
+
+  // Next keeps pages mounted inside a hidden <Activity>; exit edit mode when leaving the page.
+  useEffect(
+    () => () => {
+      setIsEditing(false);
+    },
+    [],
+  );
 
   if (isEditing) {
     return (

@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { Activity, type ReactNode } from 'react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -389,4 +390,63 @@ test('active reading shows status menu (without A ler/Desejados), Terminei, and 
     expect(updateReadingProgressAction).toHaveBeenCalledWith('r-active', { kind: 'page', value: 200 });
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+});
+
+test('hiding under <Activity> exits inline edit mode and resets state in ReadingBlock and ReadingNotes', async () => {
+  let resolveNotes!: (value: ActionResult<null>) => void;
+  updateReadingNotesAction.mockReturnValueOnce(
+    new Promise((resolve) => {
+      resolveNotes = resolve;
+    }),
+  );
+
+  const view = (mode: 'visible' | 'hidden'): ReactNode => (
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <Activity mode={mode}>
+        <BookPage page={makeBookPage()} editionPicker={editionPicker} />
+      </Activity>
+    </NextIntlClientProvider>
+  );
+
+  const { rerender } = render(view('visible'));
+  const user = userEvent.setup();
+
+  // Open inline edit mode on ReadingBlock ("Editar") and verify ReadingForm renders
+  const readingRegion = screen.getByRole('region', { name: '2ª leitura' });
+  await user.click(within(readingRegion).getByRole('button', { name: 'Editar' }));
+  expect(screen.getByText('Editando')).toBeTruthy();
+
+  // Open inline edit mode on ReadingNotes, modify draft, and start saving
+  const notesRegion = screen.getByRole('region', { name: 'Observações da 2ª leitura' });
+  await user.click(within(notesRegion).getByRole('button', { name: 'Editar observações' }));
+  const textarea = within(notesRegion).getByLabelText('Observações') as HTMLTextAreaElement;
+  await user.clear(textarea);
+  await user.type(textarea, 'Rascunho alterado');
+  await user.click(within(notesRegion).getByRole('button', { name: 'Salvar' }));
+  expect(within(notesRegion).getByRole('button', { name: 'Salvando…' }).hasAttribute('disabled')).toBe(true);
+
+  // Hide and re-show under <Activity>: both inline editors exit back to view mode
+  rerender(view('hidden'));
+  rerender(view('visible'));
+
+  expect(screen.queryByText('Editando')).toBeNull();
+  expect(
+    within(screen.getByRole('region', { name: '2ª leitura' })).getByRole('button', { name: 'Editar' }),
+  ).toBeTruthy();
+
+  const restoredNotesRegion = screen.getByRole('region', { name: 'Observações da 2ª leitura' });
+  expect(within(restoredNotesRegion).getByText('O narrador é advogado e defende a própria causa.')).toBeTruthy();
+  expect(within(restoredNotesRegion).queryByLabelText('Observações')).toBeNull();
+
+  // Re-opening ReadingNotes finds the original saved text, not the discarded draft
+  await user.click(within(restoredNotesRegion).getByRole('button', { name: 'Editar observações' }));
+  expect((within(restoredNotesRegion).getByLabelText('Observações') as HTMLTextAreaElement).value).toBe(
+    'O narrador é advogado e defende a própria causa.',
+  );
+
+  // Late resolution of the pre-hide save request must be ignored without refreshing
+  await act(async () => {
+    resolveNotes({ ok: true, data: null });
+  });
+  expect(router.refresh).not.toHaveBeenCalled();
 });
