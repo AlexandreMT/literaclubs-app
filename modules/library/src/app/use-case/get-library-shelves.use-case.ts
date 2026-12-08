@@ -1,7 +1,8 @@
 import type { FindWorkSummariesQuery, WorkSummaryDTO } from '@literaclubs/catalog';
 import { Result, UseCase } from '@literaclubs/shared';
-import type { LibraryBookCardDTO, LibraryBookCardRowDTO, LibraryShelvesDTO, LibraryShelvesRowsDTO } from '../dto';
+import type { LibraryShelvesDTO, LibraryShelvesRowsDTO } from '../dto';
 import type { FindLibraryShelvesQuery } from '../provider';
+import { LibraryCardSummaries } from './library-card-summaries.service';
 import { LibraryCommandInput } from './library-command-input.service';
 
 export interface GetLibraryShelvesInput {
@@ -38,7 +39,11 @@ export class GetLibraryShelves implements UseCase<GetLibraryShelvesInput, GetLib
   }
 
   private async loadSummaries(shelves: LibraryShelvesRowsDTO): Promise<Result<Map<string, WorkSummaryDTO>>> {
-    const workIds = this.collectUniqueWorkIds(shelves);
+    const workIds = LibraryCardSummaries.uniqueWorkIds([
+      ...shelves.reading,
+      ...shelves.toReadSample,
+      ...shelves.recentFinished,
+    ]);
     if (workIds.length === 0) {
       return Result.ok(new Map());
     }
@@ -48,42 +53,17 @@ export class GetLibraryShelves implements UseCase<GetLibraryShelvesInput, GetLib
       return Result.fail(result.errors!);
     }
 
-    return Result.ok(new Map(result.instance.map((summary) => [summary.workId, summary])));
-  }
-
-  private collectUniqueWorkIds(shelves: LibraryShelvesRowsDTO): string[] {
-    const allCards = [...shelves.reading, ...shelves.toReadSample, ...shelves.recentFinished];
-    return [...new Set(allCards.map((card) => card.workId))];
+    return Result.ok(LibraryCardSummaries.indexByWorkId(result.instance));
   }
 
   private mergeShelves(shelves: LibraryShelvesRowsDTO, summaries: Map<string, WorkSummaryDTO>): LibraryShelvesDTO {
     return {
-      reading: this.attachSummaries(shelves.reading, summaries),
-      toReadSample: this.attachSummaries(shelves.toReadSample, summaries),
-      recentFinished: this.attachSummaries(shelves.recentFinished, summaries),
+      reading: LibraryCardSummaries.attach(shelves.reading, summaries),
+      toReadSample: LibraryCardSummaries.attach(shelves.toReadSample, summaries),
+      recentFinished: LibraryCardSummaries.attach(shelves.recentFinished, summaries),
       counts: { ...shelves.counts },
       finishedThisYear: shelves.finishedThisYear,
       year: shelves.year,
     };
-  }
-
-  private attachSummaries(
-    cards: readonly LibraryBookCardRowDTO[],
-    summaries: Map<string, WorkSummaryDTO>,
-  ): LibraryBookCardDTO[] {
-    return cards.flatMap((card) => {
-      const summary = summaries.get(card.workId);
-      if (summary === undefined) {
-        return [];
-      }
-      return [
-        {
-          ...card,
-          title: summary.title,
-          authors: summary.authors,
-          coverUrl: summary.defaultEdition?.coverUrl,
-        },
-      ];
-    });
   }
 }

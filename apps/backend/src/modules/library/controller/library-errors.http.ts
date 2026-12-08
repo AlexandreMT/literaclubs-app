@@ -14,6 +14,7 @@ import { unexpectedError } from '../../../shared/errors';
 const SHARED_CODES: readonly string[] = [
   'INVALID_ID',
   PartialDateErrors.INVALID_PARTIAL_DATE,
+  'INVALID_POSITIVE_INTEGER',
 ];
 
 const STATUS_OF: Partial<Record<string, HttpStatus>> = {

@@ -6,6 +6,7 @@ import { LibraryReadingsController } from './controller/library-readings.control
 import { LibraryItemPrisma } from './provider/library-item.prisma';
 import {
   FinishedReadingsCountPrisma,
+  LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
 } from './provider/library-read.prisma';
@@ -16,6 +17,7 @@ import {
   providers: [
     LibraryItemPrisma,
     LibraryShelvesPrisma,
+    LibraryBooksPrisma,
     OwnedWorksPrisma,
     FinishedReadingsCountPrisma,
   ],

@@ -6,8 +6,10 @@ import {
 } from '@nestjs/swagger';
 import {
   DisplayedShelf,
+  LIBRARY_BOOKS_PAGE_SIZE,
   type LibraryBookCardDTO,
   type LibraryBookCardReadingDTO,
+  type LibraryBooksDTO,
   type LibraryChangeDTO,
   type LibraryShelvesDTO,
   type LibraryUndoValue,
@@ -231,6 +233,33 @@ export class LibraryShelvesResponse implements LibraryShelvesDTO {
 
   @ApiProperty({ example: 2026 })
   year!: number;
+}
+
+export class LibraryBooksResponse implements LibraryBooksDTO {
+  @ApiProperty({ type: [LibraryBookCardResponse] })
+  items!: LibraryBookCardResponse[];
+
+  @ApiProperty({ example: 1 })
+  page!: number;
+
+  @ApiProperty({ example: LIBRARY_BOOKS_PAGE_SIZE })
+  pageSize!: number;
+
+  @ApiProperty({ example: 3 })
+  total!: number;
+
+  @ApiProperty({ type: ShelfCountsResponse })
+  counts!: ShelfCountsResponse;
+
+  @ApiProperty({ type: [Number], example: [2026, 2025] })
+  years!: number[];
+
+  @ApiPropertyOptional({
+    example: 3,
+    description:
+      'Total finished readings in the requested year; only present when filtering by year',
+  })
+  finishedInYear?: number;
 }
 
 export class OwnedWorkResponse implements OwnedWorkDTO {

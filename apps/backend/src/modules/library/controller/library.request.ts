@@ -4,7 +4,12 @@ import {
   ApiPropertyOptional,
   getSchemaPath,
 } from '@nestjs/swagger';
-import { type AddBookChoice, ReadingStatus, Shelf } from '@literaclubs/library';
+import {
+  type AddBookChoice,
+  DisplayedShelf,
+  ReadingStatus,
+  Shelf,
+} from '@literaclubs/library';
 import {
   RemoveReadingUndoResponse,
   RestoreReadingUndoResponse,
@@ -115,6 +120,30 @@ export class ChangeReadingStatusBody {
       'YYYY-MM-DD or YYYY-MM; required when finishing a reading with a start date',
   })
   finishedOn?: string;
+}
+
+export class ListLibraryBooksQueryParams {
+  @ApiPropertyOptional({
+    enum: DisplayedShelf,
+    enumName: 'DisplayedShelf',
+    example: DisplayedShelf.READING,
+    description: 'Filter by displayed shelf (ignored when year is set)',
+  })
+  shelf?: DisplayedShelf;
+
+  @ApiPropertyOptional({
+    type: Number,
+    example: 2026,
+    description: 'Filter finished readings by completion year (YYYY)',
+  })
+  year?: string | number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    example: 1,
+    description: '1-based page number (defaults to 1)',
+  })
+  page?: string | number;
 }
 
 @ApiExtraModels(

@@ -2,6 +2,7 @@ export * from './library-events.service';
 export * from './add-book-to-library.use-case';
 export * from './remove-book-from-library.use-case';
 export * from './get-library-shelves.use-case';
+export * from './list-library-books.use-case';
 export * from './move-book-to-shelf.use-case';
 export * from './start-reading.use-case';
 export * from './mark-book-read.use-case';

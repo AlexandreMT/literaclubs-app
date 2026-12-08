@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import {
   DisplayedShelf,
+  LIBRARY_BOOKS_PAGE_SIZE,
   LibraryItem,
   RECENT_FINISHED_SIZE,
   Reading,
@@ -11,11 +12,13 @@ import {
   TO_READ_SAMPLE_SIZE,
   Visibility,
 } from '@literaclubs/library';
+import { PartialDateErrors } from '@literaclubs/shared';
 import { DbModule } from '../../../../../db/db.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { LibraryItemPrisma } from '../../library-item.prisma';
 import {
   FinishedReadingsCountPrisma,
+  LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
 } from '../../library-read.prisma';
@@ -26,6 +29,7 @@ describe('Library read queries (e2e)', () => {
   let prisma: PrismaService;
   let repo: LibraryItemPrisma;
   let shelves: LibraryShelvesPrisma;
+  let booksQuery: LibraryBooksPrisma;
   let owned: OwnedWorksPrisma;
   let count: FinishedReadingsCountPrisma;
   const itemIds: string[] = [];
@@ -79,6 +83,7 @@ describe('Library read queries (e2e)', () => {
       providers: [
         LibraryItemPrisma,
         LibraryShelvesPrisma,
+        LibraryBooksPrisma,
         OwnedWorksPrisma,
         FinishedReadingsCountPrisma,
       ],
@@ -87,6 +92,7 @@ describe('Library read queries (e2e)', () => {
     prisma = moduleRef.get(PrismaService);
     repo = moduleRef.get(LibraryItemPrisma);
     shelves = moduleRef.get(LibraryShelvesPrisma);
+    booksQuery = moduleRef.get(LibraryBooksPrisma);
     owned = moduleRef.get(OwnedWorksPrisma);
     count = moduleRef.get(FinishedReadingsCountPrisma);
   });
@@ -745,5 +751,441 @@ describe('Library read queries (e2e)', () => {
         finishedOn: undefined,
       },
     ]);
+  });
+
+  test('library books: paging, shelf filters, reading details on reading/paused, counts, and years', async () => {
+    const emptyAccount = randomUUID();
+    const emptyRes = await booksQuery.execute({
+      accountId: emptyAccount,
+      page: 1,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+    });
+    expect(emptyRes.isOk).toBe(true);
+    expect(emptyRes.instance).toEqual({
+      items: [],
+      page: 1,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+      total: 0,
+      counts: {
+        [DisplayedShelf.READING]: 0,
+        [DisplayedShelf.PAUSED]: 0,
+        [DisplayedShelf.TO_READ]: 0,
+        [DisplayedShelf.WISHLIST]: 0,
+        [DisplayedShelf.FINISHED]: 0,
+        [DisplayedShelf.ABANDONED]: 0,
+      },
+      years: [],
+    });
+    expect('finishedInYear' in emptyRes.instance).toBe(false);
+
+    const account = randomUUID();
+    const otherAccount = randomUUID();
+
+    // Another account's finished book should never leak into counts, items, or years
+    await persist(
+      makeBook({
+        accountId: otherAccount,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2022-05-01',
+          }),
+        ],
+      }),
+    );
+
+    const openReading = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-11-01',
+      totalPages: 300,
+      progress: { kind: 'page', value: 75 },
+      statusChangedAt: new Date('2026-11-02T10:00:00.000Z'),
+    });
+    const readingBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2024-03-10',
+          }),
+          openReading,
+        ],
+        updatedAt: new Date('2026-12-06T12:00:00.000Z'),
+      }),
+    );
+
+    const pausedReading = makeReading({
+      status: ReadingStatus.PAUSED,
+      startedOn: '2026-09-10',
+      totalPages: 448,
+      progress: { kind: 'page', value: 112 },
+      statusChangedAt: new Date('2026-10-01T15:00:00.000Z'),
+    });
+    const pausedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [pausedReading],
+        updatedAt: new Date('2026-12-05T12:00:00.000Z'),
+      }),
+    );
+
+    // to_read with a past finished reading -> must NOT expose finishedOn while on to_read
+    const toReadBook = await persist(
+      makeBook({
+        accountId: account,
+        shelf: Shelf.TO_READ,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2025-07-01',
+          }),
+        ],
+        updatedAt: new Date('2026-12-04T12:00:00.000Z'),
+      }),
+    );
+
+    const wishlistBook = await persist(
+      makeBook({
+        accountId: account,
+        shelf: Shelf.WISHLIST,
+        readings: [],
+        updatedAt: new Date('2026-12-03T12:00:00.000Z'),
+      }),
+    );
+
+    const finishedDatedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2026-08',
+          }),
+        ],
+        updatedAt: new Date('2026-12-02T12:00:00.000Z'),
+      }),
+    );
+
+    const finishedUndatedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+          }),
+        ],
+        updatedAt: new Date('2026-12-01T12:00:00.000Z'),
+      }),
+    );
+
+    const abandonedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.ABANDONED,
+            startedOn: '2026-04-01',
+            progress: { kind: 'percent', value: 30 },
+          }),
+        ],
+        updatedAt: new Date('2026-11-30T12:00:00.000Z'),
+      }),
+    );
+
+    // Fix updatedAt directly on library_item since Prisma @updatedAt overwrites on create/update
+    const datedItems: Array<[LibraryItem, string]> = [
+      [readingBook, '2026-12-06T12:00:00.000Z'],
+      [pausedBook, '2026-12-05T12:00:00.000Z'],
+      [toReadBook, '2026-12-04T12:00:00.000Z'],
+      [wishlistBook, '2026-12-03T12:00:00.000Z'],
+      [finishedDatedBook, '2026-12-02T12:00:00.000Z'],
+      [finishedUndatedBook, '2026-12-01T12:00:00.000Z'],
+      [abandonedBook, '2026-11-30T12:00:00.000Z'],
+    ];
+    for (const [book, timestamp] of datedItems) {
+      await prisma.client
+        .$executeRaw`UPDATE library_item SET updated_at = ${new Date(timestamp)} WHERE id = ${book.id}`;
+    }
+
+    const expectedCounts = {
+      [DisplayedShelf.READING]: 1,
+      [DisplayedShelf.PAUSED]: 1,
+      [DisplayedShelf.TO_READ]: 1,
+      [DisplayedShelf.WISHLIST]: 1,
+      [DisplayedShelf.FINISHED]: 2,
+      [DisplayedShelf.ABANDONED]: 1,
+    };
+
+    // Paging without shelf or year
+    const page1 = await booksQuery.execute({
+      accountId: account,
+      page: 1,
+      pageSize: 3,
+    });
+    expect(page1.isOk).toBe(true);
+    expect(page1.instance.total).toBe(7);
+    expect(page1.instance.page).toBe(1);
+    expect(page1.instance.pageSize).toBe(3);
+    expect(page1.instance.counts).toEqual(expectedCounts);
+    expect(page1.instance.years).toEqual([2026, 2025, 2024]);
+    expect(page1.instance.finishedInYear).toBeUndefined();
+    expect(page1.instance.items).toEqual([
+      {
+        bookId: readingBook.id,
+        workId: readingBook.workId,
+        displayedShelf: DisplayedShelf.READING,
+        reading: {
+          readingId: openReading.id,
+          number: 2,
+          progress: { kind: 'page', value: 75 },
+          totalPages: 300,
+          startedOn: '2026-11-01',
+          statusChangedAt: '2026-11-02T10:00:00.000Z',
+        },
+      },
+      {
+        bookId: pausedBook.id,
+        workId: pausedBook.workId,
+        displayedShelf: DisplayedShelf.PAUSED,
+        reading: {
+          readingId: pausedReading.id,
+          number: 1,
+          progress: { kind: 'page', value: 112 },
+          totalPages: 448,
+          startedOn: '2026-09-10',
+          statusChangedAt: '2026-10-01T15:00:00.000Z',
+        },
+      },
+      {
+        bookId: toReadBook.id,
+        workId: toReadBook.workId,
+        displayedShelf: DisplayedShelf.TO_READ,
+      },
+    ]);
+
+    const page2 = await booksQuery.execute({
+      accountId: account,
+      page: 2,
+      pageSize: 3,
+    });
+    expect(page2.instance.items.map((item) => item.bookId)).toEqual([
+      wishlistBook.id,
+      finishedDatedBook.id,
+      finishedUndatedBook.id,
+    ]);
+    expect(page2.instance.items[1]?.finishedOn).toBe('2026-08');
+    expect(page2.instance.items[2]?.finishedOn).toBeUndefined();
+
+    const page3 = await booksQuery.execute({
+      accountId: account,
+      page: 3,
+      pageSize: 3,
+    });
+    expect(page3.instance.items).toEqual([
+      {
+        bookId: abandonedBook.id,
+        workId: abandonedBook.workId,
+        displayedShelf: DisplayedShelf.ABANDONED,
+      },
+    ]);
+
+    const page4 = await booksQuery.execute({
+      accountId: account,
+      page: 4,
+      pageSize: 3,
+    });
+    expect(page4.instance.items).toEqual([]);
+    expect(page4.instance.total).toBe(7);
+
+    // Filter per every DisplayedShelf keeps full counts and years
+    const expectedByShelf: Record<DisplayedShelf, string[]> = {
+      [DisplayedShelf.READING]: [readingBook.id],
+      [DisplayedShelf.PAUSED]: [pausedBook.id],
+      [DisplayedShelf.TO_READ]: [toReadBook.id],
+      [DisplayedShelf.WISHLIST]: [wishlistBook.id],
+      [DisplayedShelf.FINISHED]: [finishedDatedBook.id, finishedUndatedBook.id],
+      [DisplayedShelf.ABANDONED]: [abandonedBook.id],
+    };
+    for (const shelf of Object.values(DisplayedShelf)) {
+      const shelfRes = await booksQuery.execute({
+        accountId: account,
+        shelf,
+        page: 1,
+        pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+      });
+      expect(shelfRes.isOk).toBe(true);
+      expect(shelfRes.instance.items.map((item) => item.bookId)).toEqual(
+        expectedByShelf[shelf],
+      );
+      expect(shelfRes.instance.total).toBe(expectedByShelf[shelf].length);
+      expect(shelfRes.instance.counts).toEqual(expectedCounts);
+      expect(shelfRes.instance.years).toEqual([2026, 2025, 2024]);
+    }
+  });
+
+  test('library books by year: rereads appear twice, year boundaries hold, and finishedInYear matches CountFinishedReadingsQuery', async () => {
+    const account = randomUUID();
+    const otherAccount = randomUUID();
+
+    // Reread twice in 2026 (reread 2026-11 month precision, first 2026-03-10 day precision)
+    const first2026 = makeReading({
+      status: ReadingStatus.FINISHED,
+      startedOn: '2026-03-01',
+      finishedOn: '2026-03-10',
+      totalPages: 220,
+      progress: { kind: 'page', value: 220 },
+      statusChangedAt: new Date('2026-03-10T10:00:00.000Z'),
+    });
+    const second2026 = makeReading({
+      status: ReadingStatus.FINISHED,
+      finishedOn: '2026-11',
+      progress: { kind: 'percent', value: 100 },
+      statusChangedAt: new Date('2026-11-20T10:00:00.000Z'),
+    });
+    const rereadTwiceBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [first2026, second2026],
+      }),
+    );
+
+    // Finished 2026-01 (month precision boundary) and currently being reread (displayedShelf = READING)
+    const jan2026 = makeReading({
+      status: ReadingStatus.FINISHED,
+      finishedOn: '2026-01',
+      statusChangedAt: new Date('2026-01-31T10:00:00.000Z'),
+    });
+    const currentlyRereadingBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          jan2026,
+          makeReading({
+            status: ReadingStatus.READING,
+            startedOn: '2026-12-01',
+          }),
+        ],
+      }),
+    );
+
+    // 2025-12-31 boundary + undated finished reading + abandoned reading
+    await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2025-12-31',
+          }),
+        ],
+      }),
+    );
+    await persist(
+      makeBook({
+        accountId: account,
+        readings: [makeReading({ status: ReadingStatus.FINISHED })],
+      }),
+    );
+    await persist(
+      makeBook({
+        accountId: account,
+        readings: [
+          makeReading({
+            status: ReadingStatus.ABANDONED,
+            startedOn: '2026-06-01',
+          }),
+        ],
+      }),
+    );
+    await persist(
+      makeBook({
+        accountId: otherAccount,
+        readings: [
+          makeReading({
+            status: ReadingStatus.FINISHED,
+            finishedOn: '2026-07-01',
+          }),
+        ],
+      }),
+    );
+
+    const expectedCount2026 = (await count.execute(account, 2026)).instance;
+    expect(expectedCount2026).toBe(3);
+
+    const yearRes = await booksQuery.execute({
+      accountId: account,
+      year: 2026,
+      page: 1,
+      pageSize: 2,
+    });
+    expect(yearRes.isOk).toBe(true);
+    expect(yearRes.instance.total).toBe(expectedCount2026);
+    expect(yearRes.instance.finishedInYear).toBe(expectedCount2026);
+    expect(yearRes.instance.years).toEqual([2026, 2025]);
+    expect(yearRes.instance.items).toEqual([
+      {
+        bookId: rereadTwiceBook.id,
+        workId: rereadTwiceBook.workId,
+        displayedShelf: DisplayedShelf.FINISHED,
+        finishedOn: '2026-11',
+        reading: {
+          readingId: second2026.id,
+          number: 2,
+          progress: { kind: 'percent', value: 100 },
+          totalPages: undefined,
+          startedOn: undefined,
+          statusChangedAt: '2026-11-20T10:00:00.000Z',
+        },
+      },
+      {
+        bookId: rereadTwiceBook.id,
+        workId: rereadTwiceBook.workId,
+        displayedShelf: DisplayedShelf.FINISHED,
+        finishedOn: '2026-03-10',
+        reading: {
+          readingId: first2026.id,
+          number: 1,
+          progress: { kind: 'page', value: 220 },
+          totalPages: 220,
+          startedOn: '2026-03-01',
+          statusChangedAt: '2026-03-10T10:00:00.000Z',
+        },
+      },
+    ]);
+
+    const yearPage2 = await booksQuery.execute({
+      accountId: account,
+      year: 2026,
+      page: 2,
+      pageSize: 2,
+    });
+    expect(yearPage2.isOk).toBe(true);
+    expect(yearPage2.instance.items).toEqual([
+      {
+        bookId: currentlyRereadingBook.id,
+        workId: currentlyRereadingBook.workId,
+        displayedShelf: DisplayedShelf.READING,
+        finishedOn: '2026-01',
+        reading: {
+          readingId: jan2026.id,
+          number: 1,
+          progress: undefined,
+          totalPages: undefined,
+          startedOn: undefined,
+          statusChangedAt: '2026-01-31T10:00:00.000Z',
+        },
+      },
+    ]);
+
+    // Invalid year returns Result failure without throwing
+    const badYear = await booksQuery.execute({
+      accountId: account,
+      year: 0,
+      page: 1,
+      pageSize: 24,
+    });
+    expect(badYear.isFailure).toBe(true);
+    expect(badYear.errors).toEqual([PartialDateErrors.INVALID_PARTIAL_DATE]);
   });
 });

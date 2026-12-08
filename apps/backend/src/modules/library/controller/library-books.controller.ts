@@ -29,8 +29,10 @@ import {
 } from '@nestjs/swagger';
 import {
   AddBookToLibrary,
+  DisplayedShelf,
   GetLibraryShelves,
   LibraryErrors,
+  ListLibraryBooks,
   MarkBookRead,
   MoveBookToShelf,
   OWNERSHIP_MAX_WORK_IDS,
@@ -38,13 +40,20 @@ import {
   StartReading,
   UndoLibraryChange,
 } from '@literaclubs/library';
-import { Id, Result } from '@literaclubs/shared';
+import {
+  Id,
+  PartialDate,
+  PartialDateErrors,
+  PositiveInteger,
+  Result,
+} from '@literaclubs/shared';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
 import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../catalog';
 import { LibraryItemPrisma } from '../provider/library-item.prisma';
 import {
+  LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
 } from '../provider/library-read.prisma';
@@ -52,10 +61,12 @@ import { libraryExceptionOf, unwrapLibraryResult } from './library-errors.http';
 import {
   AddBookBody,
   CreateReadingBody,
+  ListLibraryBooksQueryParams,
   MoveBookToShelfBody,
   UndoLibraryChangeBody,
 } from './library.request';
 import {
+  LibraryBooksResponse,
   LibraryChangeResponse,
   LibraryShelvesResponse,
   OwnedWorkResponse,
@@ -90,6 +101,86 @@ function parseWorkIdsQuery(raw: unknown): Result<string[]> {
   return Result.ok(parsed.instance.map((id) => id.value));
 }
 
+const DISPLAYED_SHELVES: readonly string[] = Object.values(DisplayedShelf);
+
+function parseShelfQuery(raw: unknown): Result<DisplayedShelf | undefined> {
+  if (raw === undefined || raw === null || raw === '') {
+    return Result.ok(undefined);
+  }
+  if (typeof raw !== 'string' || !DISPLAYED_SHELVES.includes(raw)) {
+    return Result.fail(LibraryErrors.SHELF_INVALID);
+  }
+  return Result.ok(raw as DisplayedShelf);
+}
+
+function parseYearQuery(raw: unknown): Result<number | undefined> {
+  if (raw === undefined || raw === null || raw === '') {
+    return Result.ok(undefined);
+  }
+  if (typeof raw === 'number') {
+    if (Number.isInteger(raw) && raw >= 1000 && raw <= 9999) {
+      return Result.ok(raw);
+    }
+    return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
+  }
+  if (typeof raw !== 'string') {
+    return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
+  }
+  const trimmed = raw.trim();
+  if (!/^\d{4}$/.test(trimmed)) {
+    return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
+  }
+  const parsed = PartialDate.tryCreate(trimmed);
+  if (parsed.isFailure || parsed.instance.precision !== 'year') {
+    return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
+  }
+  return Result.ok(parsed.instance.year);
+}
+
+function parsePageQuery(raw: unknown): Result<number> {
+  if (raw === undefined || raw === null || raw === '') {
+    return Result.ok(1);
+  }
+  let candidate: number;
+  if (typeof raw === 'number') {
+    candidate = raw;
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return Result.fail('INVALID_POSITIVE_INTEGER');
+    }
+    candidate = Number(trimmed);
+  } else {
+    return Result.fail('INVALID_POSITIVE_INTEGER');
+  }
+  if (!Number.isSafeInteger(candidate)) {
+    return Result.fail('INVALID_POSITIVE_INTEGER');
+  }
+  const parsed = PositiveInteger.tryCreate(candidate);
+  return parsed.isFailure ? parsed.withFail : Result.ok(parsed.instance.value);
+}
+
+function parseBooksQuery(
+  params: ListLibraryBooksQueryParams | undefined,
+): Result<{
+  shelf?: DisplayedShelf;
+  year?: number;
+  page: number;
+}> {
+  const shelf = parseShelfQuery(params?.shelf);
+  const year = parseYearQuery(params?.year);
+  const page = parsePageQuery(params?.page);
+  const combined = Result.combine([shelf, year, page]);
+  if (combined.isFailure) {
+    return Result.fail(combined.errors ?? []);
+  }
+  return Result.ok({
+    shelf: shelf.instance ?? undefined,
+    year: year.instance ?? undefined,
+    page: page.instance,
+  });
+}
+
 @ApiTags('library')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({
@@ -113,6 +204,7 @@ export class LibraryBooksController {
   constructor(
     private readonly libraryItems: LibraryItemPrisma,
     private readonly shelvesPrisma: LibraryShelvesPrisma,
+    private readonly booksPrisma: LibraryBooksPrisma,
     private readonly ownedWorks: OwnedWorksPrisma,
     private readonly workSummaries: WorkSummariesPrisma,
     private readonly workEditions: WorkEditionsPrisma,
@@ -138,6 +230,35 @@ export class LibraryBooksController {
     ).execute({
       accountId,
       year: new Date().getUTCFullYear(),
+    });
+    return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Get('books')
+  @ApiOperation({
+    summary:
+      'List the signed-in member books (filtered by shelf or by completion year) with pagination, shelf counts and read years',
+  })
+  @ApiOkResponse({ type: LibraryBooksResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'INVALID_ID, SHELF_INVALID, INVALID_PARTIAL_DATE, INVALID_POSITIVE_INTEGER',
+  })
+  async listBooks(
+    @Query() params: ListLibraryBooksQueryParams,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryBooksResponse> {
+    const parsed = parseBooksQuery(params);
+    if (parsed.isFailure) {
+      throw libraryExceptionOf(this.logger, parsed.errors ?? []);
+    }
+    const result = await new ListLibraryBooks(
+      this.booksPrisma,
+      this.workSummaries,
+    ).execute({
+      accountId,
+      ...parsed.instance,
     });
     return unwrapLibraryResult(this.logger, result);
   }

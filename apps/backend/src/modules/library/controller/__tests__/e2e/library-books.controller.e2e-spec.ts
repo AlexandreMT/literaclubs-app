@@ -6,10 +6,12 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import {
   DisplayedShelf,
+  LIBRARY_BOOKS_PAGE_SIZE,
   LIBRARY_READING_FINISHED_EVENT,
   LibraryErrors,
   type LibraryReadingFinishedEvent,
   OWNERSHIP_MAX_WORK_IDS,
+  ReadingStatus,
 } from '@literaclubs/library';
 import {
   FinishedReadingsCountPrisma,
@@ -65,6 +67,7 @@ describe('LibraryBooksController (e2e)', () => {
   test('without a token answers 401 on every route', async () => {
     const server = app.getHttpServer();
     await request(server).get('/api/v1/library').expect(401);
+    await request(server).get('/api/v1/library/books').expect(401);
     await request(server)
       .post('/api/v1/library/books')
       .send({ workId: randomUUID(), choice: 'to_read' })
@@ -381,6 +384,210 @@ describe('LibraryBooksController (e2e)', () => {
     ]);
   });
 
+  test('GET /library/books paginates, filters by shelf and year (rereads twice), includes paused reading, and validates params', async () => {
+    const pagedAccount = await createTestAccount(
+      app,
+      `library-books-${randomUUID()}`,
+    );
+    try {
+      const server = app.getHttpServer();
+      const auth = bearer(pagedAccount.token);
+
+      // Invalid query params answer 400 with stable codes (never 500)
+      const invalidShelf = await request(server)
+        .get('/api/v1/library/books?shelf=unknown')
+        .set(auth)
+        .expect(400);
+      expect(invalidShelf.body.message).toEqual([LibraryErrors.SHELF_INVALID]);
+
+      for (const badYear of ['abc', '0', '-1', '10000', '2026-01']) {
+        const res = await request(server)
+          .get(`/api/v1/library/books?year=${badYear}`)
+          .set(auth)
+          .expect(400);
+        expect(res.body.message).toEqual(['INVALID_PARTIAL_DATE']);
+      }
+
+      for (const badPage of ['0', '-1', 'abc', '1.5']) {
+        const res = await request(server)
+          .get(`/api/v1/library/books?page=${badPage}`)
+          .set(auth)
+          .expect(400);
+        expect(res.body.message).toEqual(['INVALID_POSITIVE_INTEGER']);
+      }
+
+      // Empty query params default cleanly to unfiltered page 1
+      const emptyParams = await request(server)
+        .get('/api/v1/library/books?shelf=&year=&page=')
+        .set(auth)
+        .expect(200);
+      expect(emptyParams.body).toEqual({
+        items: [],
+        page: 1,
+        pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+        total: 0,
+        counts: {
+          reading: 0,
+          paused: 0,
+          to_read: 0,
+          wishlist: 0,
+          finished: 0,
+          abandoned: 0,
+        },
+        years: [],
+      });
+
+      // Seed 25 books to exercise paging across LIBRARY_BOOKS_PAGE_SIZE (24)
+      const works = [];
+      for (let i = 0; i < LIBRARY_BOOKS_PAGE_SIZE + 1; i += 1) {
+        works.push(
+          await seedWork(app, pagedAccount.token, {
+            title: `Livro Paginado ${String(i + 1).padStart(2, '0')}`,
+          }),
+        );
+      }
+
+      // Book 0: finished twice in 2026 (reread appears twice in ?year=2026)
+      const rereadWork = works[0]!;
+      const addedReread = await request(server)
+        .post('/api/v1/library/books')
+        .set(auth)
+        .send({
+          workId: rereadWork.workId,
+          choice: 'read',
+          finishedOn: '2026-02-10',
+        })
+        .expect(201);
+      await request(server)
+        .post(`/api/v1/library/books/${addedReread.body.bookId}/readings`)
+        .set(auth)
+        .send({ kind: 'read', finishedOn: '2026-09-20' })
+        .expect(201);
+
+      // Book 1: paused with progress (must carry open reading details)
+      const pausedWork = works[1]!;
+      const addedPaused = await request(server)
+        .post('/api/v1/library/books')
+        .set(auth)
+        .send({
+          workId: pausedWork.workId,
+          choice: 'reading',
+          startedOn: '2026-05-01',
+        })
+        .expect(201);
+      const pausedReading = await prisma.client.reading.findFirstOrThrow({
+        where: { libraryItemId: addedPaused.body.bookId },
+      });
+      await prisma.client.reading.update({
+        where: { id: pausedReading.id },
+        data: { progressKind: 'page', progressValue: 92 },
+      });
+      await request(server)
+        .put(`/api/v1/library/readings/${pausedReading.id}/status`)
+        .set(auth)
+        .send({ status: ReadingStatus.PAUSED })
+        .expect(200);
+
+      // Book 2: finished in 2024
+      await request(server)
+        .post('/api/v1/library/books')
+        .set(auth)
+        .send({
+          workId: works[2]!.workId,
+          choice: 'read',
+          finishedOn: '2024-06',
+        })
+        .expect(201);
+
+      // Remaining 22 books on to_read
+      for (const work of works.slice(3)) {
+        await request(server)
+          .post('/api/v1/library/books')
+          .set(auth)
+          .send({ workId: work.workId, choice: 'to_read' })
+          .expect(201);
+      }
+
+      const page1 = await request(server)
+        .get('/api/v1/library/books')
+        .set(auth)
+        .expect(200);
+      expect(page1.body.page).toBe(1);
+      expect(page1.body.pageSize).toBe(LIBRARY_BOOKS_PAGE_SIZE);
+      expect(page1.body.total).toBe(LIBRARY_BOOKS_PAGE_SIZE + 1);
+      expect(page1.body.items).toHaveLength(LIBRARY_BOOKS_PAGE_SIZE);
+      expect(page1.body.years).toEqual([2026, 2024]);
+      expect(page1.body.counts).toEqual({
+        reading: 0,
+        paused: 1,
+        to_read: 22,
+        wishlist: 0,
+        finished: 2,
+        abandoned: 0,
+      });
+      expect(page1.body.finishedInYear).toBeUndefined();
+
+      const page2 = await request(server)
+        .get('/api/v1/library/books?page=2')
+        .set(auth)
+        .expect(200);
+      expect(page2.body.page).toBe(2);
+      expect(page2.body.items).toHaveLength(1);
+      expect(page2.body.items[0]?.bookId).toBe(addedReread.body.bookId);
+
+      // Shelf filter returns paused card with reading details
+      const pausedList = await request(server)
+        .get('/api/v1/library/books?shelf=paused')
+        .set(auth)
+        .expect(200);
+      expect(pausedList.body.total).toBe(1);
+      expect(pausedList.body.items).toEqual([
+        {
+          bookId: addedPaused.body.bookId,
+          workId: pausedWork.workId,
+          title: pausedWork.title,
+          authors: pausedWork.authors,
+          displayedShelf: DisplayedShelf.PAUSED,
+          reading: {
+            readingId: pausedReading.id,
+            number: 1,
+            progress: { kind: 'page', value: 92 },
+            totalPages: pausedWork.defaultEditionId ? 240 : undefined,
+            startedOn: '2026-05-01',
+            statusChangedAt: expect.any(String),
+          },
+        },
+      ]);
+
+      // Year filter shows the reread book twice, ordered newest first, and matches FinishedReadingsCountPrisma
+      const expectedCount2026 = (
+        await app
+          .get(FinishedReadingsCountPrisma)
+          .execute(pagedAccount.id, 2026)
+      ).instance;
+      const yearList = await request(server)
+        .get('/api/v1/library/books?year=2026')
+        .set(auth)
+        .expect(200);
+      expect(yearList.body.total).toBe(expectedCount2026);
+      expect(yearList.body.finishedInYear).toBe(expectedCount2026);
+      expect(yearList.body.items).toHaveLength(2);
+      expect(
+        yearList.body.items.map(
+          (item: { finishedOn?: string; reading?: { number: number } }) => [
+            item.finishedOn,
+            item.reading?.number,
+          ],
+        ),
+      ).toEqual([
+        ['2026-09-20', 2],
+        ['2026-02-10', 1],
+      ]);
+    } finally {
+      await cleanupLibrary(prisma, [pagedAccount.id]);
+    }
+  });
+
   test('Swagger lists all library routes under the library tag and exports module contracts', () => {
     const document = SwaggerModule.createDocument(
       app,
@@ -400,6 +607,7 @@ describe('LibraryBooksController (e2e)', () => {
     expect(libraryOperations.sort()).toEqual([
       'DELETE /api/v1/library/books/{bookId}',
       'GET /api/v1/library',
+      'GET /api/v1/library/books',
       'GET /api/v1/library/works/ownership',
       'POST /api/v1/library/books',
       'POST /api/v1/library/books/{bookId}/readings',
@@ -410,6 +618,7 @@ describe('LibraryBooksController (e2e)', () => {
 
     const schemas = document.components?.schemas ?? {};
     expect(schemas).toHaveProperty('LibraryShelvesResponse');
+    expect(schemas).toHaveProperty('LibraryBooksResponse');
     expect(schemas).toHaveProperty('ShelfCountsResponse');
     expect(schemas).toHaveProperty('LibraryChangeResponse');
     expect(schemas).toHaveProperty('OwnedWorkResponse');

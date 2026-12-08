@@ -8,7 +8,9 @@ import {
 import {
   DisplayedShelf,
   isLibraryErrorCode,
+  LIBRARY_BOOKS_PAGE_SIZE,
   LibraryErrors,
+  type LibraryBooksRowsDTO,
   type LibraryShelvesDTO,
   OWNERSHIP_MAX_WORK_IDS,
   type OwnedWorkDTO,
@@ -19,6 +21,7 @@ import { InProcessEventBus } from '../../../../../shared/events';
 import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../../../catalog';
 import { LibraryItemPrisma } from '../../../provider/library-item.prisma';
 import {
+  LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
 } from '../../../provider/library-read.prisma';
@@ -51,6 +54,7 @@ const emptyShelves = (year: number): LibraryShelvesDTO => ({
 function createController(deps: {
   libraryItems?: Partial<LibraryItemPrisma>;
   shelvesPrisma?: Partial<LibraryShelvesPrisma>;
+  booksPrisma?: Partial<LibraryBooksPrisma>;
   ownedWorks?: Partial<OwnedWorksPrisma>;
   workSummaries?: Partial<WorkSummariesPrisma>;
   workEditions?: Partial<WorkEditionsPrisma>;
@@ -59,6 +63,7 @@ function createController(deps: {
   return new LibraryBooksController(
     (deps.libraryItems ?? {}) as LibraryItemPrisma,
     (deps.shelvesPrisma ?? {}) as LibraryShelvesPrisma,
+    (deps.booksPrisma ?? {}) as LibraryBooksPrisma,
     (deps.ownedWorks ?? {}) as OwnedWorksPrisma,
     (deps.workSummaries ?? {}) as WorkSummariesPrisma,
     (deps.workEditions ?? {}) as WorkEditionsPrisma,
@@ -381,6 +386,79 @@ describe('LibraryBooksController', () => {
         ACCOUNT,
       ),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
+  });
+
+  test('GET /library/books parses query params, defaults page to 1, validates inputs, and maps query failures', async () => {
+    const emptyRows: LibraryBooksRowsDTO = {
+      items: [],
+      page: 1,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+      total: 0,
+      counts: {
+        [DisplayedShelf.READING]: 0,
+        [DisplayedShelf.PAUSED]: 0,
+        [DisplayedShelf.TO_READ]: 0,
+        [DisplayedShelf.WISHLIST]: 0,
+        [DisplayedShelf.FINISHED]: 0,
+        [DisplayedShelf.ABANDONED]: 0,
+      },
+      years: [],
+    };
+    const executeBooks = jest.fn().mockResolvedValue(Result.ok(emptyRows));
+    const controller = createController({
+      booksPrisma: { execute: executeBooks },
+      workSummaries: { execute: jest.fn() },
+    });
+
+    await controller.listBooks({}, ACCOUNT);
+    expect(executeBooks).toHaveBeenCalledWith({
+      accountId: ACCOUNT,
+      shelf: undefined,
+      year: undefined,
+      page: 1,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+    });
+
+    await controller.listBooks(
+      { shelf: DisplayedShelf.PAUSED, year: '2026', page: '3' },
+      ACCOUNT,
+    );
+    expect(executeBooks).toHaveBeenLastCalledWith({
+      accountId: ACCOUNT,
+      shelf: DisplayedShelf.PAUSED,
+      year: 2026,
+      page: 3,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+    });
+
+    await expect(
+      controller.listBooks({ shelf: 'bogus' as DisplayedShelf }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.SHELF_INVALID] },
+    });
+
+    await expect(
+      controller.listBooks({ year: 'not-a-year' }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [PartialDateErrors.INVALID_PARTIAL_DATE] },
+    });
+
+    await expect(
+      controller.listBooks({ page: '0' }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: ['INVALID_POSITIVE_INTEGER'] },
+    });
+
+    executeBooks.mockResolvedValueOnce(Result.fail(RAW_PRISMA_TEXT));
+    await expect(controller.listBooks({}, ACCOUNT)).rejects.toBeInstanceOf(
+      InternalServerErrorException,
+    );
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('connection refused'),
     );
