@@ -479,6 +479,52 @@
         "saving": "Salvando…",
         "cancel": "Cancelar"
       }
+    },
+    "visibility": {
+      "label": "Quem vê",
+      "private": "Só para você",
+      "public": "Público",
+      "publicHint": "Público: vai aparecer no seu perfil e no feed."
+    },
+    "rating": {
+      "title": "Sua nota nesta leitura",
+      "groupLabel": "Nota da {readingName}, de 1 a 5",
+      "emptyHint": "Dê a nota quando quiser, mesmo antes de terminar",
+      "clear": "Limpar nota",
+      "visibilityLabel": "{visibility, select, public {Nota pública: vai aparecer no seu perfil e no feed. Mudar} other {Nota só para você. Mudar}}",
+      "privateBadge": "Só para você",
+      "publicBadge": "Pública"
+    },
+    "quotes": {
+      "title": "Citações",
+      "count": "{count}",
+      "countAllReadings": "{count}, de todas as leituras",
+      "newQuote": "Nova citação",
+      "empty": "Guarde trechos com a página para achar depois.",
+      "page": "Página {page}",
+      "pageWithReading": "Página {page} · {readingName}",
+      "visibility": {
+        "private": "Só para você",
+        "public": "Público"
+      },
+      "form": {
+        "textLabel": "Trecho",
+        "textPlaceholder": "Copie ou digite o trecho que você quer guardar…",
+        "pageLabel": "Página",
+        "cancel": "Cancelar",
+        "saveNew": "Guardar citação",
+        "saveEdit": "Salvar",
+        "savingNew": "Guardando…",
+        "savingEdit": "Salvando…"
+      },
+      "menu": {
+        "triggerLabel": "Mais ações para a citação da página {page}",
+        "edit": "Editar",
+        "makePublic": "Deixar público",
+        "makePrivate": "Deixar só para você",
+        "delete": "Excluir citação"
+      },
+      "deletedToast": "Citação da página {page} excluída."
     }
   },
   "catalog": {

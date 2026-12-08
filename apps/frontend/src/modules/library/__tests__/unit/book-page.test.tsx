@@ -22,7 +22,12 @@ const {
   updateReadingProgressAction,
   updateReadingAction,
   updateReadingNotesAction,
+  rateReadingAction,
   deleteReadingAction,
+  saveQuoteAction,
+  updateQuoteAction,
+  deleteQuoteAction,
+  restoreQuoteAction,
   recordPastReadingAction,
   startReadingAction,
   changeStatusAction,
@@ -36,7 +41,12 @@ const {
   updateReadingProgressAction: vi.fn(),
   updateReadingAction: vi.fn(),
   updateReadingNotesAction: vi.fn(),
+  rateReadingAction: vi.fn(),
   deleteReadingAction: vi.fn(),
+  saveQuoteAction: vi.fn(),
+  updateQuoteAction: vi.fn(),
+  deleteQuoteAction: vi.fn(),
+  restoreQuoteAction: vi.fn(),
   recordPastReadingAction:
     vi.fn<
       (bookId: string, input?: { startedOn?: string; finishedOn?: string }) => Promise<ActionResult<LibraryChangeDTO>>
@@ -61,7 +71,12 @@ vi.mock('@/modules/library/data/library.actions', () => ({
   updateReadingProgressAction,
   updateReadingAction,
   updateReadingNotesAction,
+  rateReadingAction,
   deleteReadingAction,
+  saveQuoteAction,
+  updateQuoteAction,
+  deleteQuoteAction,
+  restoreQuoteAction,
   recordPastReadingAction,
   startReadingAction,
   changeStatusAction,
@@ -140,7 +155,12 @@ beforeEach(() => {
   updateReadingProgressAction.mockReset();
   updateReadingAction.mockReset();
   updateReadingNotesAction.mockReset();
+  rateReadingAction.mockReset();
   deleteReadingAction.mockReset();
+  saveQuoteAction.mockReset();
+  updateQuoteAction.mockReset();
+  deleteQuoteAction.mockReset();
+  restoreQuoteAction.mockReset();
   recordPastReadingAction.mockReset();
   startReadingAction.mockReset();
   changeStatusAction.mockReset();
@@ -449,4 +469,36 @@ test('hiding under <Activity> exits inline edit mode and resets state in Reading
     resolveNotes({ ok: true, data: null });
   });
   expect(router.refresh).not.toHaveBeenCalled();
+});
+
+test('renders default RatingField inside ReadingBlock and default QuotesBlock when slots are omitted', async () => {
+  rateReadingAction.mockResolvedValue({ ok: true, data: null });
+  saveQuoteAction.mockResolvedValue({ ok: true, data: { quoteId: 'q-1' } });
+
+  const { user } = renderBookPage();
+
+  const readingRegion = screen.getByRole('region', { name: '2ª leitura' });
+  expect(within(readingRegion).getByText('Sua nota nesta leitura')).toBeTruthy();
+  await user.click(within(readingRegion).getByRole('radio', { name: '5' }));
+
+  await vi.waitFor(() => {
+    expect(rateReadingAction).toHaveBeenCalledWith('r-2', { rating: 5, visibility: 'public' });
+  });
+
+  const quotesRegion = screen.getByRole('region', { name: 'Citações' });
+  expect(within(quotesRegion).getByText('Guarde trechos com a página para achar depois.')).toBeTruthy();
+  await user.click(within(quotesRegion).getByRole('button', { name: 'Nova citação' }));
+  await user.type(within(quotesRegion).getByLabelText('Trecho'), 'Olhos de ressaca.');
+  await user.type(within(quotesRegion).getByLabelText('Página'), '71');
+  await user.click(within(quotesRegion).getByRole('button', { name: 'Guardar citação' }));
+
+  await vi.waitFor(() => {
+    expect(saveQuoteAction).toHaveBeenCalledWith(BOOK_ID, {
+      readingId: 'r-2',
+      text: 'Olhos de ressaca.',
+      page: 71,
+      visibility: 'private',
+    });
+    expect(router.refresh).toHaveBeenCalledTimes(2);
+  });
 });

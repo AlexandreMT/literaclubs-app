@@ -24,6 +24,8 @@ import { localTodayIsoDate } from '../data/reading-date.util';
 import { BookCover } from './book-cover.component';
 import { BookMenu } from './book-menu.component';
 import { FinishReadingDialog } from './finish-reading-dialog.component';
+import { QuotesBlock } from './quotes-block.component';
+import { RatingField } from './rating-field.component';
 import { ReadingBlock } from './reading-block.component';
 import { type EditionPickerActions } from './reading-form.component';
 import { ReadingNotes } from './reading-notes.component';
@@ -86,8 +88,8 @@ const STATUS_OPTIONS_BY_SHELF: Record<`${DisplayedShelf}`, readonly StatusOption
 
 /**
  * `/library/books/[bookId]` screen (`reading/a-livro.html` + states 1, 2, 6, 7, 8, 9 of `reading/a-estados.html`):
- * displays the book hero, shelf status menu, primary shelf action, `ReadingBlock` (with `rating` slot),
- * `ReadingsList`, `ReadingNotes`, and the `quotes` slot (unaffected when swapping `?reading=N`).
+ * displays the book hero, shelf status menu, primary shelf action, `ReadingBlock` (with `RatingField` default),
+ * `ReadingsList`, `ReadingNotes`, and `QuotesBlock` default (unaffected when swapping `?reading=N`).
  */
 export function BookPage({ page, editionPicker, clubField, quotes, rating }: BookPageProps) {
   const t = useTranslations('library.book');
@@ -342,7 +344,18 @@ export function BookPage({ page, editionPicker, clubField, quotes, rating }: Boo
               currentYear={currentYear}
               editionPicker={editionPicker}
               clubField={clubField}
-              rating={rating}
+              rating={
+                rating !== undefined ? (
+                  rating
+                ) : (
+                  <RatingField
+                    readingId={page.selected.readingId}
+                    readingNumber={page.selected.number}
+                    rating={page.selected.rating}
+                    ratingVisibility={page.selected.ratingVisibility}
+                  />
+                )
+              }
               onReadingDeleted={() => {
                 router.replace(bookPageHref(page.bookId));
                 router.refresh();
@@ -366,7 +379,16 @@ export function BookPage({ page, editionPicker, clubField, quotes, rating }: Boo
               notes={page.selected.notes}
             />
           ) : null}
-          {quotes ?? null}
+          {quotes !== undefined ? (
+            quotes
+          ) : (
+            <QuotesBlock
+              bookId={page.bookId}
+              quotes={page.quotes}
+              readings={page.readings}
+              selectedReading={page.selected}
+            />
+          )}
         </div>
       </div>
     </div>

@@ -4,19 +4,28 @@ import type { LibraryChangeDTO, LibraryUndoValue, ProgressValue, Shelf } from '@
 import type { ApiResult } from '@/shared/api/authenticated-api.client';
 import {
   deleteBook,
+  deleteQuote,
   deleteReading,
+  patchQuote,
   patchReading,
+  postBookQuote,
   postBookReading,
   postBookUndo,
+  postRestoreQuote,
   putBookShelf,
   putReadingNotes,
   putReadingProgress,
+  putReadingRating,
   putReadingStatus,
   type ChangeReadingStatusRequest,
+  type RateReadingRequest,
+  type SaveQuoteRequest,
+  type SavedQuoteDTO,
+  type UpdateQuoteRequest,
   type UpdateReadingRequest,
 } from './library-api.client';
 
-export type { UpdateReadingRequest };
+export type { RateReadingRequest, SavedQuoteDTO, SaveQuoteRequest, UpdateQuoteRequest, UpdateReadingRequest };
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; errors: string[] };
 
 export async function removeBookAction(bookId: string): Promise<ActionResult<null>> {
@@ -97,6 +106,33 @@ export async function updateReadingNotesAction(readingId: string, notes: string 
 
 export async function deleteReadingAction(readingId: string): Promise<ActionResult<LibraryChangeDTO>> {
   return actionResultOf(await deleteReading(readingId));
+}
+
+export async function rateReadingAction(readingId: string, input: RateReadingRequest): Promise<ActionResult<null>> {
+  return actionResultOf(await putReadingRating(readingId, { rating: input.rating, visibility: input.visibility }));
+}
+
+export async function saveQuoteAction(bookId: string, input: SaveQuoteRequest): Promise<ActionResult<SavedQuoteDTO>> {
+  return actionResultOf(
+    await postBookQuote(bookId, {
+      ...(input.readingId !== undefined ? { readingId: input.readingId } : {}),
+      text: input.text,
+      page: input.page,
+      visibility: input.visibility,
+    }),
+  );
+}
+
+export async function updateQuoteAction(quoteId: string, patch: UpdateQuoteRequest): Promise<ActionResult<null>> {
+  return actionResultOf(await patchQuote(quoteId, patch));
+}
+
+export async function deleteQuoteAction(quoteId: string): Promise<ActionResult<null>> {
+  return actionResultOf(await deleteQuote(quoteId));
+}
+
+export async function restoreQuoteAction(quoteId: string): Promise<ActionResult<null>> {
+  return actionResultOf(await postRestoreQuote(quoteId));
 }
 
 export async function undoAction(bookId: string, undo: LibraryUndoValue): Promise<ActionResult<LibraryChangeDTO>> {

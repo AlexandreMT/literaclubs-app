@@ -66,6 +66,28 @@ export type UpdateReadingNotesRequest = {
   notes: string | null;
 };
 
+export type RateReadingRequest = {
+  rating: number | null;
+  visibility: `${Visibility}`;
+};
+
+export type SaveQuoteRequest = {
+  readingId?: string;
+  text: string;
+  page: number;
+  visibility: `${Visibility}`;
+};
+
+export type UpdateQuoteRequest = {
+  text?: string;
+  page?: number;
+  visibility?: `${Visibility}`;
+};
+
+export type SavedQuoteDTO = {
+  quoteId: string;
+};
+
 export type UndoLibraryChangeRequest = {
   undo: LibraryUndoValue;
 };
@@ -176,6 +198,50 @@ export async function putReadingNotes(readingId: string, body: UpdateReadingNote
 
 export function deleteReading(readingId: string): Promise<ApiResult<LibraryChangeDTO>> {
   return authenticatedJson(`/library/readings/${encodeURIComponent(readingId)}`, { method: 'DELETE' }, isLibraryChange);
+}
+
+export async function putReadingRating(readingId: string, body: RateReadingRequest): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(
+    `/library/readings/${encodeURIComponent(readingId)}/rating`,
+    jsonRequest('PUT', body),
+    isEmpty,
+  );
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export function postBookQuote(bookId: string, body: SaveQuoteRequest): Promise<ApiResult<SavedQuoteDTO>> {
+  return authenticatedJson(
+    `/library/books/${encodeURIComponent(bookId)}/quotes`,
+    jsonRequest('POST', body),
+    isSavedQuote,
+  );
+}
+
+export async function patchQuote(quoteId: string, body: UpdateQuoteRequest): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(
+    `/library/quotes/${encodeURIComponent(quoteId)}`,
+    jsonRequest('PATCH', body),
+    isEmpty,
+  );
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export async function deleteQuote(quoteId: string): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(
+    `/library/quotes/${encodeURIComponent(quoteId)}`,
+    { method: 'DELETE' },
+    isEmpty,
+  );
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export async function postRestoreQuote(quoteId: string): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(
+    `/library/quotes/${encodeURIComponent(quoteId)}/restore`,
+    { method: 'POST' },
+    isEmpty,
+  );
+  return result.ok ? { ok: true, data: null } : result;
 }
 
 export function postBookUndo(bookId: string, body: UndoLibraryChangeRequest): Promise<ApiResult<LibraryChangeDTO>> {
@@ -410,4 +476,8 @@ function isOwnedWork(value: unknown): value is OwnedWorkDTO {
     isDisplayedShelf(value.displayedShelf) &&
     typeof value.hasFinishedReading === 'boolean'
   );
+}
+
+function isSavedQuote(value: unknown): value is SavedQuoteDTO {
+  return isRecord(value) && isString(value.quoteId);
 }

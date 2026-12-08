@@ -3,29 +3,39 @@ import { DisplayedShelf, LibraryErrors, ReadingStatus, Shelf, Visibility } from 
 import ptBR from '../../../../../messages/pt-BR.json';
 import {
   deleteBook,
+  deleteQuote,
   deleteReading,
   fetchBookPage,
   fetchBooks,
   fetchOwnership,
   fetchShelves,
+  patchQuote,
   patchReading,
   postBook,
+  postBookQuote,
   postBookReading,
   postBookUndo,
+  postRestoreQuote,
   putBookShelf,
   putReadingNotes,
   putReadingProgress,
+  putReadingRating,
   putReadingStatus,
 } from '../../data/library-api.client';
 import {
   changeStatusAction,
+  deleteQuoteAction,
   deleteReadingAction,
   markReadAction,
   moveToShelfAction,
+  rateReadingAction,
   recordPastReadingAction,
   removeBookAction,
+  restoreQuoteAction,
+  saveQuoteAction,
   startReadingAction,
   undoAction,
+  updateQuoteAction,
   updateReadingAction,
   updateReadingNotesAction,
   updateReadingProgressAction,
@@ -621,6 +631,112 @@ describe('book page reading commands and actions', () => {
       startedOn: '2009-03',
       finishedOn: '2009-04',
     });
+  });
+
+  test('putReadingRating and rateReadingAction call PUT /library/readings/:id/rating expecting 204', async () => {
+    respondEmpty(204);
+
+    expect(await putReadingRating('r/1', { rating: 4, visibility: Visibility.PUBLIC })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1/rating`);
+    expect(lastRequest().init.method).toBe('PUT');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ rating: 4, visibility: 'public' });
+
+    respondEmpty(204);
+    expect(await rateReadingAction('r-1', { rating: null, visibility: 'private' })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ rating: null, visibility: 'private' });
+
+    respond(400, { message: ['RATING_INVALID'] });
+    expect(await rateReadingAction('r-1', { rating: 6, visibility: 'private' })).toEqual({
+      ok: false,
+      errors: ['RATING_INVALID'],
+    });
+  });
+
+  test('postBookQuote and saveQuoteAction call POST /library/books/:id/quotes expecting 201 { quoteId }', async () => {
+    respond(201, { quoteId: 'q-1' });
+
+    expect(
+      await postBookQuote('book/1', {
+        readingId: 'r-1',
+        text: 'Capitu tinha olhos de ressaca.',
+        page: 64,
+        visibility: Visibility.PRIVATE,
+      }),
+    ).toEqual({ ok: true, data: { quoteId: 'q-1' } });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book%2F1/quotes`);
+    expect(lastRequest().init.method).toBe('POST');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({
+      readingId: 'r-1',
+      text: 'Capitu tinha olhos de ressaca.',
+      page: 64,
+      visibility: 'private',
+    });
+
+    respond(201, { unexpected: true });
+    expect(await postBookQuote('book-1', { text: 'Trecho', page: 10, visibility: 'private' })).toEqual({
+      ok: false,
+      status: 201,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+
+    respond(400, { message: ['QUOTE_PAGE_OVER_TOTAL'] });
+    expect(
+      await saveQuoteAction('book-1', { readingId: 'r-1', text: 'Trecho', page: 999, visibility: 'private' }),
+    ).toEqual({
+      ok: false,
+      errors: ['QUOTE_PAGE_OVER_TOTAL'],
+    });
+  });
+
+  test('patchQuote and updateQuoteAction call PATCH /library/quotes/:id expecting 204', async () => {
+    respondEmpty(204);
+
+    expect(await patchQuote('q/1', { text: 'Novo trecho', page: 12, visibility: Visibility.PUBLIC })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(lastRequest().url).toBe(`${API_URL}/library/quotes/q%2F1`);
+    expect(lastRequest().init.method).toBe('PATCH');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({
+      text: 'Novo trecho',
+      page: 12,
+      visibility: 'public',
+    });
+
+    respond(404, { message: ['QUOTE_NOT_FOUND'] });
+    expect(await updateQuoteAction('q-1', { visibility: 'private' })).toEqual({
+      ok: false,
+      errors: ['QUOTE_NOT_FOUND'],
+    });
+  });
+
+  test('deleteQuote and deleteQuoteAction call DELETE /library/quotes/:id expecting 204', async () => {
+    respondEmpty(204);
+
+    expect(await deleteQuote('q/1')).toEqual({ ok: true, data: null });
+    expect(lastRequest().url).toBe(`${API_URL}/library/quotes/q%2F1`);
+    expect(lastRequest().init.method).toBe('DELETE');
+
+    respond(404, { message: ['QUOTE_NOT_FOUND'] });
+    expect(await deleteQuoteAction('q-1')).toEqual({ ok: false, errors: ['QUOTE_NOT_FOUND'] });
+  });
+
+  test('postRestoreQuote and restoreQuoteAction call POST /library/quotes/:id/restore expecting 204', async () => {
+    respondEmpty(204);
+
+    expect(await postRestoreQuote('q/1')).toEqual({ ok: true, data: null });
+    expect(lastRequest().url).toBe(`${API_URL}/library/quotes/q%2F1/restore`);
+    expect(lastRequest().init.method).toBe('POST');
+
+    respond(404, { message: ['QUOTE_NOT_FOUND'] });
+    expect(await restoreQuoteAction('q-1')).toEqual({ ok: false, errors: ['QUOTE_NOT_FOUND'] });
   });
 });
 
