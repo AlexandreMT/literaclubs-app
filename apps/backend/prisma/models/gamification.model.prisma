@@ -1,2 +1,20 @@
 // Prisma models for module: gamification
-// Add concrete models for this module below.
+model ReadingGoal {
+  id          String   @id
+  accountId   String   @map("account_id")
+  year        Int
+  targetBooks Int      @map("target_books")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([accountId, year])
+  @@map("reading_goal")
+}
+
+model GoalSettings {
+  accountId    String   @id @map("account_id")
+  goalsEnabled Boolean  @default(true) @map("goals_enabled")
+  updatedAt    DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("goal_settings")
+}
