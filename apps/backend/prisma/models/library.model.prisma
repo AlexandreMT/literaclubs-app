@@ -1,2 +1,63 @@
 // Prisma models for module: library
-// Add concrete models for this module below.
+model LibraryItem {
+  id                 String    @id
+  accountId          String    @map("account_id")
+  workId             String    @map("work_id")
+  shelf              String?
+  preferredEditionId String?   @map("preferred_edition_id")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  readings           Reading[]
+  quotes             Quote[]
+
+  @@unique([accountId, workId])
+  @@index([accountId])
+  @@map("library_item")
+}
+
+model Reading {
+  id                  String      @id
+  libraryItemId       String      @map("library_item_id")
+  status              String
+  editionId           String?     @map("edition_id")
+  totalPages          Int?        @map("total_pages")
+  startedOn           DateTime?   @map("started_on") @db.Date
+  startedOnPrecision  String?     @map("started_on_precision")
+  finishedOn          DateTime?   @map("finished_on") @db.Date
+  finishedOnPrecision String?     @map("finished_on_precision")
+  progressKind        String?     @map("progress_kind")
+  progressValue       Int?        @map("progress_value")
+  rating              Int?
+  ratingVisibility    String      @default("private") @map("rating_visibility")
+  notes               String?
+  clubId              String?     @map("club_id")
+  clubReadingId       String?     @map("club_reading_id")
+  statusChangedAt     DateTime    @map("status_changed_at") @db.Timestamptz(3)
+  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  libraryItem         LibraryItem @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
+  quotes              Quote[]
+
+  @@index([libraryItemId])
+  @@index([clubReadingId, status])
+  @@index([finishedOn])
+  @@map("reading")
+}
+
+model Quote {
+  id            String      @id
+  accountId     String      @map("account_id")
+  libraryItemId String      @map("library_item_id")
+  readingId     String?     @map("reading_id")
+  text          String
+  page          Int
+  visibility    String      @default("private")
+  deletedAt     DateTime?   @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  libraryItem   LibraryItem @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
+  reading       Reading?    @relation(fields: [readingId], references: [id], onDelete: SetNull)
+
+  @@index([libraryItemId, deletedAt])
+  @@map("quote")
+}

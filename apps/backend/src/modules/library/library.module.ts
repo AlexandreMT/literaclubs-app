@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { DbModule } from '../../db/db.module';
 import { LibraryController } from './controller/library.controller';
-import { LibraryPrisma } from './provider/library.prisma';
+import { LibraryItemPrisma } from './provider/library-item.prisma';
 
 @Module({
   imports: [DbModule],
   controllers: [LibraryController],
-  providers: [LibraryPrisma],
-  exports: [LibraryPrisma],
+  providers: [LibraryItemPrisma],
+  exports: [LibraryItemPrisma],
 })
 export class LibraryModule {}
