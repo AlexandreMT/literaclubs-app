@@ -7,10 +7,15 @@ import {
 import {
   type AddBookChoice,
   DisplayedShelf,
+  NOTES_MAX_LENGTH,
+  type ProgressValue,
   ReadingStatus,
   Shelf,
+  TOTAL_PAGES_MAX,
 } from '@literaclubs/library';
 import {
+  PROGRESS_KINDS,
+  ProgressValueResponse,
   RemoveReadingUndoResponse,
   RestoreReadingUndoResponse,
   RestoreShelfUndoResponse,
@@ -23,11 +28,12 @@ const ADD_BOOK_CHOICES = [
   'wishlist',
 ] as const satisfies readonly AddBookChoice[];
 
-export type CreateReadingKind = 'start' | 'read';
+export type CreateReadingKind = 'start' | 'read' | 'past';
 
 const CREATE_READING_KINDS = [
   'start',
   'read',
+  'past',
 ] as const satisfies readonly CreateReadingKind[];
 
 export class AddBookBody {
@@ -89,13 +95,15 @@ export class CreateReadingBody {
 
   @ApiPropertyOptional({
     example: '2026-12-07',
-    description: 'YYYY-MM-DD or YYYY-MM; required when kind is start',
+    description:
+      'YYYY-MM-DD or YYYY-MM; required when kind is start, optional when kind is past',
   })
   startedOn?: string;
 
   @ApiPropertyOptional({
     example: '2026-12-07',
-    description: 'YYYY-MM-DD or YYYY-MM; optional when kind is read',
+    description:
+      'YYYY-MM-DD or YYYY-MM; optional when kind is read or past (required when startedOn is set)',
   })
   finishedOn?: string;
 
@@ -144,6 +152,63 @@ export class ListLibraryBooksQueryParams {
     description: '1-based page number (defaults to 1)',
   })
   page?: string | number;
+}
+
+export class UpdateReadingProgressBody implements ProgressValue {
+  @ApiProperty({
+    enum: PROGRESS_KINDS,
+    enumName: 'ProgressKind',
+    example: 'page',
+  })
+  kind!: ProgressValue['kind'];
+
+  @ApiProperty({ example: 112 })
+  value!: number;
+}
+
+export class UpdateReadingBody {
+  @ApiPropertyOptional({
+    example: '5a1b7c10-0000-4000-8000-000000000011',
+    format: 'uuid',
+    nullable: true,
+  })
+  editionId?: string | null;
+
+  @ApiPropertyOptional({
+    example: 320,
+    maximum: TOTAL_PAGES_MAX,
+    nullable: true,
+  })
+  totalPages?: number | null;
+
+  @ApiPropertyOptional({
+    example: '2026-11-15',
+    description: 'YYYY-MM-DD or YYYY-MM',
+    nullable: true,
+  })
+  startedOn?: string | null;
+
+  @ApiPropertyOptional({
+    example: '2026-11-28',
+    description: 'YYYY-MM-DD or YYYY-MM',
+    nullable: true,
+  })
+  finishedOn?: string | null;
+
+  @ApiPropertyOptional({
+    type: ProgressValueResponse,
+    nullable: true,
+  })
+  progress?: ProgressValueResponse | null;
+}
+
+export class UpdateReadingNotesBody {
+  @ApiProperty({
+    example: 'Favorite passage about Capitu in chapter 32.',
+    maxLength: NOTES_MAX_LENGTH,
+    nullable: true,
+  })
+  notes!: string | null;
 }
 
 @ApiExtraModels(

@@ -596,7 +596,7 @@ describe('LibraryBooksController (e2e)', () => {
 
     const libraryOperations = Object.entries(document.paths).flatMap(
       ([path, item]) =>
-        (['get', 'post', 'put', 'delete'] as const)
+        (['get', 'post', 'put', 'patch', 'delete'] as const)
           .filter((method) => {
             const op = item[method];
             return op !== undefined && op.tags?.includes('library');
@@ -606,13 +606,17 @@ describe('LibraryBooksController (e2e)', () => {
 
     expect(libraryOperations.sort()).toEqual([
       'DELETE /api/v1/library/books/{bookId}',
+      'DELETE /api/v1/library/readings/{readingId}',
       'GET /api/v1/library',
       'GET /api/v1/library/books',
       'GET /api/v1/library/works/ownership',
+      'PATCH /api/v1/library/readings/{readingId}',
       'POST /api/v1/library/books',
       'POST /api/v1/library/books/{bookId}/readings',
       'POST /api/v1/library/books/{bookId}/undo',
       'PUT /api/v1/library/books/{bookId}/shelf',
+      'PUT /api/v1/library/readings/{readingId}/notes',
+      'PUT /api/v1/library/readings/{readingId}/progress',
       'PUT /api/v1/library/readings/{readingId}/status',
     ]);
 

@@ -1,6 +1,6 @@
 import { Id, Result } from '@literaclubs/shared';
 import { LibraryErrors } from '../../library.errors';
-import { type LibraryItem, type LibraryUndoValue, ReadingDate } from '../../library-item';
+import { type LibraryItem, type LibraryItemRepository, type LibraryUndoValue, ReadingDate } from '../../library-item';
 import type { LibraryChangeDTO } from '../dto';
 
 /** Pure input-parsing, ownership, and output helpers shared across library command use cases. */
@@ -61,6 +61,24 @@ export class LibraryCommandInput {
       return Result.fail(notFoundCode);
     }
     return Result.ok(found.instance);
+  }
+
+  static async loadOwnedBook(
+    items: LibraryItemRepository,
+    bookId: string,
+    accountId: string,
+  ): Promise<Result<LibraryItem>> {
+    const found = await items.findById(bookId);
+    return LibraryCommandInput.ensureOwned(found, accountId, LibraryErrors.BOOK_NOT_FOUND);
+  }
+
+  static async loadOwnedByReadingId(
+    items: LibraryItemRepository,
+    readingId: string,
+    accountId: string,
+  ): Promise<Result<LibraryItem>> {
+    const found = await items.findByReadingId(readingId);
+    return LibraryCommandInput.ensureOwned(found, accountId, LibraryErrors.READING_NOT_FOUND);
   }
 
   static toChangeDTO(book: LibraryItem, undo: LibraryUndoValue | null): LibraryChangeDTO {

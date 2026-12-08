@@ -1,3 +1,4 @@
+import { FakeEventPublisher } from '../mock/fake-event-publisher.provider';
 import {
   LIBRARY_PUBLIC_QUOTE_SAVED_EVENT,
   LIBRARY_PUBLIC_RATING_SET_EVENT,
@@ -105,5 +106,27 @@ describe('LibraryEvents', () => {
         NOW,
       ),
     ).toBeNull();
+  });
+
+  test('publishBestEffort publishes non-empty batches, skips empty batches, and swallows errors', async () => {
+    const publisher = new FakeEventPublisher();
+    const event = LibraryEvents.publicQuoteSavedEvent(
+      {
+        accountId: DEFAULT_ACCOUNT_ID,
+        workId: DEFAULT_WORK_ID,
+        quoteId: QUOTE_1,
+        visibility: Visibility.PUBLIC,
+      },
+      NOW,
+    )!;
+
+    await LibraryEvents.publishBestEffort(publisher, []);
+    expect(publisher.published).toEqual([]);
+
+    await LibraryEvents.publishBestEffort(publisher, [event]);
+    expect(publisher.published).toEqual([event]);
+
+    publisher.shouldThrow = true;
+    await expect(LibraryEvents.publishBestEffort(publisher, [event])).resolves.toBeUndefined();
   });
 });

@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   HttpCode,
   HttpStatus,
   Logger,
   Param,
+  Patch,
   Put,
 } from '@nestjs/common';
 import {
@@ -12,6 +14,7 @@ import {
   ApiBearerAuth,
   ApiConflictResponse,
   ApiInternalServerErrorResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -19,13 +22,25 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ChangeReadingStatus } from '@literaclubs/library';
+import {
+  ChangeReadingStatus,
+  DeleteReading,
+  UpdateReading,
+  UpdateReadingNotes,
+  UpdateReadingProgress,
+} from '@literaclubs/library';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
+import { WorkEditionsPrisma } from '../../catalog';
 import { LibraryItemPrisma } from '../provider/library-item.prisma';
 import { unwrapLibraryResult } from './library-errors.http';
-import { ChangeReadingStatusBody } from './library.request';
+import {
+  ChangeReadingStatusBody,
+  UpdateReadingBody,
+  UpdateReadingNotesBody,
+  UpdateReadingProgressBody,
+} from './library.request';
 import { LibraryChangeResponse } from './library.response';
 
 @ApiTags('library')
@@ -45,6 +60,7 @@ export class LibraryReadingsController {
 
   constructor(
     private readonly libraryItems: LibraryItemPrisma,
+    private readonly workEditions: WorkEditionsPrisma,
     private readonly eventBus: InProcessEventBus,
   ) {}
 
@@ -83,6 +99,145 @@ export class LibraryReadingsController {
       readingId,
       status: body?.status,
       finishedOn: body?.finishedOn,
+    });
+    return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Put(':readingId/progress')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Update the progress of a reading in the signed-in member library',
+  })
+  @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiOkResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'INVALID_ID, PROGRESS_INVALID, PROGRESS_PAGE_NEEDS_TOTAL, PROGRESS_PAGE_OVER_TOTAL',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'READING_NOT_FOUND (also for a reading belonging to another account)',
+  })
+  async updateProgress(
+    @Param('readingId') readingId: string,
+    @Body() body: UpdateReadingProgressBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    const result = await new UpdateReadingProgress(
+      this.libraryItems,
+      () => new Date(),
+    ).execute({
+      accountId,
+      readingId,
+      progress: {
+        kind: body?.kind,
+        value: body?.value,
+      },
+    });
+    return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Patch(':readingId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Edit details of a reading (edition, total pages, dates, progress) in the signed-in member library',
+  })
+  @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiOkResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'INVALID_ID, EDITION_NOT_OF_WORK, TOTAL_PAGES_INVALID, PROGRESS_INVALID, PROGRESS_PAGE_NEEDS_TOTAL, PROGRESS_PAGE_OVER_TOTAL, READING_DATE_PRECISION_INVALID, READING_DATE_IN_FUTURE, READING_DATES_OUT_OF_ORDER, READING_START_REQUIRED, READING_FINISH_DATE_REQUIRED, READING_OVERLAP, INVALID_PARTIAL_DATE',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'READING_NOT_FOUND (also for a reading belonging to another account), WORK_NOT_FOUND',
+  })
+  async updateReading(
+    @Param('readingId') readingId: string,
+    @Body() body: UpdateReadingBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    const result = await new UpdateReading(
+      this.libraryItems,
+      this.workEditions,
+      () => new Date(),
+    ).execute({
+      accountId,
+      readingId,
+      editionId: body?.editionId,
+      totalPages: body?.totalPages,
+      startedOn: body?.startedOn,
+      finishedOn: body?.finishedOn,
+      progress: body?.progress,
+    });
+    return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Put(':readingId/notes')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Update or clear personal notes on a reading in the signed-in member library',
+  })
+  @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiNoContentResponse({ description: 'Notes updated, empty body' })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID, NOTES_TOO_LONG',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'READING_NOT_FOUND (also for a reading belonging to another account)',
+  })
+  async updateNotes(
+    @Param('readingId') readingId: string,
+    @Body() body: UpdateReadingNotesBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<void> {
+    const result = await new UpdateReadingNotes(
+      this.libraryItems,
+      () => new Date(),
+    ).execute({
+      accountId,
+      readingId,
+      notes: body?.notes ?? null,
+    });
+    unwrapLibraryResult(this.logger, result);
+  }
+
+  @Delete(':readingId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Delete a reading from the signed-in member library (moving the book to to_read if it was the only reading)',
+  })
+  @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiOkResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'READING_NOT_FOUND (also for a reading belonging to another account)',
+  })
+  async deleteReading(
+    @Param('readingId') readingId: string,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    const result = await new DeleteReading(
+      this.libraryItems,
+      () => new Date(),
+    ).execute({
+      accountId,
+      readingId,
     });
     return unwrapLibraryResult(this.logger, result);
   }

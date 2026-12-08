@@ -9,7 +9,9 @@ import {
   DisplayedShelf,
   isLibraryErrorCode,
   LIBRARY_BOOKS_PAGE_SIZE,
+  LIBRARY_READING_FINISHED_EVENT,
   LibraryErrors,
+  LibraryItem,
   type LibraryBooksRowsDTO,
   type LibraryShelvesDTO,
   OWNERSHIP_MAX_WORK_IDS,
@@ -363,6 +365,69 @@ describe('LibraryBooksController', () => {
       status: 404,
       response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
     });
+
+    await expect(
+      controller.createReading(
+        BOOK_ID,
+        { kind: 'past', finishedOn: '2019-05' },
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+
+    await expect(
+      controller.createReading(
+        BOOK_ID,
+        { kind: 'past', finishedOn: '2019' },
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+
+    const shelvedBook = LibraryItem.create({
+      id: BOOK_ID,
+      accountId: ACCOUNT,
+      workId: WORK_ID,
+      shelf: Shelf.TO_READ,
+      readings: [],
+      createdAt: new Date('2026-11-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-11-01T00:00:00.000Z'),
+    });
+    const save = jest.fn().mockResolvedValue(Result.ok());
+    const publishAll = jest.fn().mockResolvedValue(undefined);
+    const pastController = createController({
+      libraryItems: {
+        findById: jest.fn().mockResolvedValue(Result.ok(shelvedBook)),
+        save,
+      },
+      eventBus: { publishAll },
+    });
+
+    const pastOut = await pastController.createReading(
+      BOOK_ID,
+      { kind: 'past', finishedOn: '2019-05' },
+      ACCOUNT,
+    );
+    expect(pastOut).toEqual({
+      bookId: BOOK_ID,
+      displayedShelf: DisplayedShelf.TO_READ,
+      undo: null,
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(publishAll).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: LIBRARY_READING_FINISHED_EVENT,
+        payload: expect.objectContaining({
+          accountId: ACCOUNT,
+          workId: WORK_ID,
+          finishedOn: '2019-05',
+        }),
+      }),
+    ]);
   });
 
   test('POST /library/books/:bookId/undo rejects invalid undo and turns raw failures into logged 500', async () => {

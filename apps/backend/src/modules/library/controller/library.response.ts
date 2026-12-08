@@ -19,7 +19,7 @@ import {
   Shelf,
 } from '@literaclubs/library';
 
-const PROGRESS_KINDS = [
+export const PROGRESS_KINDS = [
   'page',
   'percent',
 ] as const satisfies readonly ProgressValue['kind'][];

@@ -8,3 +8,8 @@ export * from './start-reading.use-case';
 export * from './mark-book-read.use-case';
 export * from './change-reading-status.use-case';
 export * from './undo-library-change.use-case';
+export * from './update-reading-progress.use-case';
+export * from './update-reading.use-case';
+export * from './update-reading-notes.use-case';
+export * from './delete-reading.use-case';
+export * from './record-past-reading.use-case';

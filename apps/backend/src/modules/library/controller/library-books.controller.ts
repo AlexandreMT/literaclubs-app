@@ -36,6 +36,7 @@ import {
   MarkBookRead,
   MoveBookToShelf,
   OWNERSHIP_MAX_WORK_IDS,
+  RecordPastReading,
   RemoveBookFromLibrary,
   StartReading,
   UndoLibraryChange,
@@ -400,14 +401,14 @@ export class LibraryBooksController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary:
-      'Start a reading or mark a book read in the signed-in member library',
+      'Start a reading, mark a book read, or record a past reading in the signed-in member library',
   })
   @ApiParam({ name: 'bookId', format: 'uuid' })
   @ApiCreatedResponse({ type: LibraryChangeResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
     description:
-      'INVALID_ID, ADD_CHOICE_INVALID, EDITION_NOT_OF_WORK, READING_START_REQUIRED, READING_DATE_PRECISION_INVALID, READING_DATE_IN_FUTURE, INVALID_PARTIAL_DATE, READING_OVERLAP',
+      'INVALID_ID, ADD_CHOICE_INVALID, EDITION_NOT_OF_WORK, READING_START_REQUIRED, READING_FINISH_DATE_REQUIRED, READING_DATES_OUT_OF_ORDER, READING_DATE_PRECISION_INVALID, READING_DATE_IN_FUTURE, INVALID_PARTIAL_DATE, READING_OVERLAP',
   })
   @ApiNotFoundResponse({
     type: ApiErrorResponse,
@@ -444,6 +445,20 @@ export class LibraryBooksController {
       ).execute({
         accountId,
         bookId,
+        finishedOn: body.finishedOn,
+      });
+      return unwrapLibraryResult(this.logger, result);
+    }
+
+    if (body?.kind === 'past') {
+      const result = await new RecordPastReading(
+        this.libraryItems,
+        this.eventBus,
+        () => new Date(),
+      ).execute({
+        accountId,
+        bookId,
+        startedOn: body.startedOn,
         finishedOn: body.finishedOn,
       });
       return unwrapLibraryResult(this.logger, result);

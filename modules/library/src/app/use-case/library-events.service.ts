@@ -1,3 +1,4 @@
+import type { DomainEvent, DomainEventPublisher } from '@literaclubs/shared';
 import { LibraryItem, Reading, ReadingStatus, Visibility } from '../../library-item';
 import {
   LIBRARY_PUBLIC_QUOTE_SAVED_EVENT,
@@ -15,8 +16,19 @@ export interface PublicQuoteEventSource {
   visibility: Visibility;
 }
 
-/** Pure builder of domain events emitted by library commands after persistence. */
+/** Domain event builders and best-effort publishing helper for library commands. */
 export class LibraryEvents {
+  static async publishBestEffort(publisher: DomainEventPublisher, events: readonly DomainEvent[]): Promise<void> {
+    if (events.length === 0) {
+      return;
+    }
+    try {
+      await publisher.publishAll(events);
+    } catch {
+      // Publishing is best-effort after persistence and must never fail the command.
+    }
+  }
+
   static readingFinishedEvents(
     item: LibraryItem,
     previous: LibraryItem | null,
