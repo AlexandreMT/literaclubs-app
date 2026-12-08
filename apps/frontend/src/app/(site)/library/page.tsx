@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
+import { ReadingGoalSummary } from '@/modules/gamification';
+import { fetchGoalProgress } from '@/modules/gamification/data/goals-api.client';
 import { LibraryShelves } from '@/modules/library';
 import { fetchShelves } from '@/modules/library/data/library-api.client';
 import { AddBookDialog } from './_compose/add-book-dialog.component';
@@ -22,8 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** `/library`: signed-in only (the proxy sends visitors to /sign-in); the three reading shelves. */
 export default async function LibraryRoute() {
-  const result = await fetchShelves();
-  if (!result.ok) throw new LibraryUnavailableError(result.status);
+  // Reading the clock for the goal year requires request time under Cache Components.
+  await connection();
+  const currentUtcYear = new Date().getUTCFullYear();
+  const [shelvesResult, goalResult] = await Promise.all([fetchShelves(), fetchGoalProgress(currentUtcYear)]);
+  if (!shelvesResult.ok) throw new LibraryUnavailableError(shelvesResult.status);
 
-  return <LibraryShelves shelves={result.data} addBook={<AddBookDialog />} />;
+  const yearSummary = goalResult.ok ? <ReadingGoalSummary progress={goalResult.data} variant="shelves" /> : undefined;
+
+  return <LibraryShelves shelves={shelvesResult.data} addBook={<AddBookDialog />} yearSummary={yearSummary} />;
 }

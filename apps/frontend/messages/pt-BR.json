@@ -557,6 +557,40 @@
       "submitting": "Adicionando…"
     }
   },
+  "goals": {
+    "shelves": {
+      "count": "{count, plural, =1 {1 livro lido em {year}} other {# livros lidos em {year}}}",
+      "setGoal": "Definir meta",
+      "editGoal": "Editar meta",
+      "progress": "{target, plural, =1 {Em {year}: <strong>{finished} de 1</strong> livro} other {Em {year}: <strong>{finished} de #</strong> livros}}",
+      "reached": "{target, plural, =1 {Em {year}: <strong>{finished} de 1</strong> livro. Meta cumprida.} other {Em {year}: <strong>{finished} de #</strong> livros. Meta cumprida.}}"
+    },
+    "books": {
+      "progress": "Meta: <strong>{finished} de {target}</strong>",
+      "reached": "Meta: <strong>{finished} de {target}</strong>. Meta cumprida."
+    },
+    "progressBarLabel": "Meta do ano",
+    "dialog": {
+      "title": "Meta pessoal",
+      "description": "Acompanhe quantos livros quer ler no ano.",
+      "targetLabel": "Livros",
+      "targetPlaceholder": "24",
+      "yearLabel": "Ano",
+      "hint": "Conta cada leitura concluída com data no ano escolhido, inclusive releituras.",
+      "hintCount": "{count, plural, =1 {Já é 1 em {year}.} other {Já são # em {year}.}}",
+      "remove": "Remover meta",
+      "removing": "Removendo…",
+      "cancel": "Cancelar",
+      "save": "Salvar meta",
+      "saving": "Salvando…",
+      "disable": "Não quero acompanhar metas",
+      "disabling": "Desativando…"
+    },
+    "settings": {
+      "title": "Metas de leitura",
+      "description": "Mostra sua meta anual na estante e em Todos os livros. Quando desligada, aparece só a contagem de livros lidos no ano."
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "description": "Visão geral da aplicação.",
@@ -1184,6 +1218,8 @@
     "EXTERNAL_ID_INVALID": "Identificador externo inválido.",
     "EXTERNAL_PROVIDER_INVALID": "Fonte externa inválida.",
     "FORBIDDEN": "Você não tem permissão para fazer isto.",
+    "GOAL_TARGET_INVALID": "A meta deve ser um número entre 1 e 1.000 livros.",
+    "GOAL_YEAR_INVALID": "O ano escolhido para a meta é inválido.",
     "HEXCOLOR_INVALID": "Cor hexadecimal inválida.",
     "ID_INVALID": "ID inválido. Verifique os dados e tente novamente.",
     "INVALID_ALIAS": "Alias inválido.",

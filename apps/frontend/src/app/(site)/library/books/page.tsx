@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { DisplayedShelf } from '@literaclubs/library';
+import { ReadingGoalSummary } from '@/modules/gamification';
+import { fetchGoalProgress } from '@/modules/gamification/data/goals-api.client';
 import { LibraryBooks } from '@/modules/library';
 import { fetchBooks } from '@/modules/library/data/library-api.client';
 import { AddBookDialog } from '../_compose/add-book-dialog.component';
@@ -72,8 +74,25 @@ export default async function LibraryBooksRoute({ searchParams }: LibraryBooksRo
   const page = parsePage(params.page);
   const view = parseView(params.view);
 
-  const result = await fetchBooks({ shelf, year, page });
+  const [result, goalResult] = await Promise.all([
+    fetchBooks({ shelf, year, page }),
+    year !== undefined ? fetchGoalProgress(year) : Promise.resolve(null),
+  ]);
   if (!result.ok) throw new LibraryBooksUnavailableError(result.status);
 
-  return <LibraryBooks books={result.data} view={view} shelf={shelf} year={year} addBook={<AddBookDialog />} />;
+  const yearSummary =
+    goalResult !== null && goalResult.ok ? (
+      <ReadingGoalSummary progress={goalResult.data} variant="books" />
+    ) : undefined;
+
+  return (
+    <LibraryBooks
+      books={result.data}
+      view={view}
+      shelf={shelf}
+      year={year}
+      addBook={<AddBookDialog />}
+      yearSummary={yearSummary}
+    />
+  );
 }
