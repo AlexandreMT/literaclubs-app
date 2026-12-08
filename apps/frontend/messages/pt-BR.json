@@ -331,6 +331,154 @@
         "pageOutOfRange": "Nenhum livro nesta página.",
         "backToFirstPage": "Voltar para a primeira página"
       }
+    },
+    "book": {
+      "metadata": {
+        "title": "Livro"
+      },
+      "backToLibrary": "Minha biblioteca",
+      "status": {
+        "reading": "Lendo",
+        "paused": "Em pausa",
+        "to_read": "A ler",
+        "wishlist": "Desejados",
+        "finished": "Lido",
+        "abandoned": "Abandonado"
+      },
+      "statusButtonLabel": "Estante: {shelf}. Mudar",
+      "rereadCount": "{count, plural, =1 {Relido 1 vez} other {Relido # vezes}}",
+      "individualReading": "leitura individual",
+      "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+      "actions": {
+        "finish": "Terminei",
+        "resume": "Retomar",
+        "startReading": "Começar a ler",
+        "reread": "Ler de novo"
+      },
+      "readingName": "{number, plural, =1 {primeira leitura} =2 {segunda leitura} =3 {terceira leitura} =4 {quarta leitura} =5 {quinta leitura} other {leitura #}}",
+      "reading": {
+        "currentOverline": "Esta leitura",
+        "previousOverline": "Leitura anterior",
+        "title": "{number}ª leitura",
+        "edit": "Editar",
+        "editing": "Editando",
+        "progressLabel": "Progresso",
+        "pageOfTotal": "Página {page} de {total}",
+        "pageOnly": "Página {page}",
+        "startedOn": "Comecei",
+        "finishedOn": "Terminei",
+        "duration": "Duração",
+        "days": "{count, plural, =0 {No mesmo dia} =1 {1 dia} other {# dias}}",
+        "pagesPerDay": "{count, plural, =1 {1 página/dia} other {# páginas/dia}}",
+        "undated": "Sem data",
+        "withClub": "Com o clube",
+        "individual": "Leitura individual",
+        "backToLatest": "Voltar para a leitura mais recente",
+        "noReadings": "Nenhuma leitura iniciada ainda."
+      },
+      "form": {
+        "trackByLabel": "Acompanhar por",
+        "modePage": "Página",
+        "modePercent": "Porcentagem",
+        "currentPage": "Página atual",
+        "percent": "Porcentagem",
+        "percentHint": "De 0 a 100",
+        "totalPages": "Total de páginas",
+        "edition": "Edição",
+        "editionEmpty": "Não especificada",
+        "editionLoading": "Carregando edições…",
+        "editionLoadError": "Não foi possível carregar as edições.",
+        "editionPages": "{count} p.",
+        "otherEdition": "Outra edição…",
+        "isbnLabel": "Buscar por ISBN",
+        "isbnPlaceholder": "978-85-01-01207-4",
+        "isbnSearch": "Buscar",
+        "isbnSearching": "Buscando…",
+        "isbnSelectHint": "Busque uma edição pelo ISBN ou escolha uma da lista.",
+        "startedOn": "Comecei em",
+        "finishedOn": "Terminei em",
+        "datePlaceholder": "dd/mm/aaaa",
+        "deleteReading": "Excluir esta leitura",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "saved": "Leitura atualizada.",
+        "deleteConfirm": {
+          "title": "Excluir a {number}ª leitura?",
+          "description": "A {readingName}, suas observações e sua nota saem da biblioteca. As citações guardadas no livro continuam. Isso não tem volta.",
+          "cancel": "Cancelar",
+          "submit": "Excluir leitura",
+          "submitting": "Excluindo…",
+          "deleted": "Leitura excluída."
+        }
+      },
+      "list": {
+        "title": "Leituras deste livro",
+        "empty": "Nenhuma leitura registrada para este livro ainda.",
+        "ordinalShort": "{number}ª",
+        "view": "Ver",
+        "undated": "Sem data",
+        "dateRange": "{start} – {end}",
+        "startedSince": "Desde {date}",
+        "reread": "Releitura",
+        "individual": "Leitura individual",
+        "withClub": "com o clube",
+        "rating": "nota {rating}",
+        "status": {
+          "reading": "Lendo",
+          "paused": "Em pausa",
+          "abandoned": "Abandonada"
+        },
+        "recordPast": "Registrar uma leitura antiga"
+      },
+      "notes": {
+        "title": "Observações da {number}ª leitura",
+        "private": "Só para você",
+        "empty": "Registre suas impressões sobre a {readingName}. Só você vê.",
+        "add": "Escrever observações",
+        "edit": "Editar observações",
+        "fieldLabel": "Observações",
+        "placeholder": "O que chamou sua atenção nesta leitura?",
+        "count": "{count} / {max}",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "saved": "Observações salvas."
+      },
+      "reread": {
+        "overline": "Releitura",
+        "title": "Começar a {number}ª leitura de <em>{title}</em>",
+        "description": "Informe quando você está começando a {readingName} de {title}.",
+        "startedOn": "Comecei em",
+        "startedOnPlaceholder": "dd/mm/aaaa",
+        "hint": "O livro volta para Lendo, na página 1.",
+        "cancel": "Cancelar",
+        "submit": "Começar",
+        "submitting": "Começando…"
+      },
+      "past": {
+        "title": "Leitura antiga",
+        "description": "Registre uma leitura concluída no passado. Mês e ano bastam.",
+        "startedOn": "Comecei",
+        "finishedOn": "Terminei",
+        "datePlaceholder": "mm/aaaa",
+        "dateHint": "Aceita dia, mês e ano ou apenas mês e ano.",
+        "undated": "Não lembro as datas",
+        "cancel": "Cancelar",
+        "submit": "Registrar",
+        "submitting": "Registrando…",
+        "recorded": "Leitura antiga registrada."
+      },
+      "progress": {
+        "trigger": "Atualizar página",
+        "pageLabel": "Página",
+        "percentLabel": "Porcentagem",
+        "ofTotal": "de {total}",
+        "percentSymbol": "%",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "cancel": "Cancelar"
+      }
     }
   },
   "catalog": {

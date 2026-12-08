@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { localTodayBrDate, localTodayIsoDate, parseFinishedDateInput } from '../../data/reading-date.util';
+import {
+  formatReadingInputDate,
+  localTodayBrDate,
+  localTodayIsoDate,
+  parseFinishedDateInput,
+  parseReadingDateInput,
+} from '../../data/reading-date.util';
 
 test('localTodayIsoDate and localTodayBrDate use local calendar getters rather than UTC toISOString', () => {
   // Simulate 23:30 in UTC-3 where local date is Dec 7 while toISOString() is Dec 8.
@@ -33,4 +39,17 @@ test('parseFinishedDateInput handles blank, required blank, Brazilian dates, ISO
   expect(parseFinishedDateInput('2026', now)).toEqual({ ok: false, code: 'READING_DATE_PRECISION_INVALID' });
   expect(parseFinishedDateInput('31/02/2026', now)).toEqual({ ok: false, code: 'INVALID_PARTIAL_DATE' });
   expect(parseFinishedDateInput('2099-01-01', now)).toEqual({ ok: false, code: 'READING_DATE_IN_FUTURE' });
+});
+
+test('parseReadingDateInput supports custom requiredCode and formatReadingInputDate formats ISO partial dates to BR', () => {
+  const now = new Date(Date.UTC(2026, 11, 8, 12, 0, 0));
+
+  expect(parseReadingDateInput('', now, { requiredCode: 'READING_START_REQUIRED' })).toEqual({
+    ok: false,
+    code: 'READING_START_REQUIRED',
+  });
+  expect(parseReadingDateInput('03/2009', now)).toEqual({ ok: true, value: '2009-03' });
+  expect(formatReadingInputDate('2026-11-15')).toBe('15/11/2026');
+  expect(formatReadingInputDate('2009-03')).toBe('03/2009');
+  expect(formatReadingInputDate(undefined)).toBe('');
 });

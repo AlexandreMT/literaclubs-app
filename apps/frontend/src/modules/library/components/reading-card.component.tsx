@@ -2,9 +2,12 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { LibraryBookCardDTO } from '@literaclubs/library';
+import { Button } from '@/shared/components/ui/button';
 import { FOCUS_CLASS } from '@/shared/template';
 import { bookPageHref, formatReadingDate, progressPercentOf } from '../data/library-display.util';
 import { BookCover } from './book-cover.component';
+import { FinishReadingDialog } from './finish-reading-dialog.component';
+import { ProgressPopover } from './progress-popover.component';
 
 export type ReadingCardProps = {
   card: LibraryBookCardDTO;
@@ -16,12 +19,35 @@ export type ReadingCardProps = {
 /** Currently-reading card (`.a-now` in `a-prateleiras.html`) with progress bar and link to `/library/books/[bookId]`. */
 export function ReadingCard({ card, currentYear, menu, actions }: ReadingCardProps) {
   const t = useTranslations('library.shelves.reading');
+  const tActions = useTranslations('library.book.actions');
   const format = useFormatter();
   const href = bookPageHref(card.bookId);
   const reading = card.reading;
   const progress = reading?.progress;
   const totalPages = reading?.totalPages;
   const percent = progressPercentOf(progress, totalPages);
+  const resolvedActions =
+    actions ??
+    (reading ? (
+      <>
+        <ProgressPopover
+          readingId={reading.readingId}
+          progress={reading.progress}
+          totalPages={reading.totalPages}
+          align="start"
+        />
+        <FinishReadingDialog
+          bookId={card.bookId}
+          title={card.title}
+          openReadingId={reading.readingId}
+          trigger={
+            <Button type="button" size="sm">
+              {tActions('finish')}
+            </Button>
+          }
+        />
+      </>
+    ) : null);
 
   return (
     <article className="surface-paper flex gap-4 rounded-sm p-5">
@@ -68,7 +94,7 @@ export function ReadingCard({ card, currentYear, menu, actions }: ReadingCardPro
           </div>
         </div>
 
-        {actions ? <div className="mt-3.5 flex flex-wrap gap-2">{actions}</div> : null}
+        {resolvedActions ? <div className="mt-3.5 flex flex-wrap gap-2">{resolvedActions}</div> : null}
       </div>
     </article>
   );

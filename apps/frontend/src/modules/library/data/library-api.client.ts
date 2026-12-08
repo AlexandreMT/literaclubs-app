@@ -2,6 +2,9 @@ import 'server-only';
 
 import type {
   AddBookChoice,
+  BookPageDTO,
+  BookPageQuoteDTO,
+  BookPageReadingDTO,
   DisplayedShelf,
   LibraryBookCardDTO,
   LibraryBookCardReadingDTO,
@@ -13,6 +16,7 @@ import type {
   ProgressValue,
   ReadingStatus,
   Shelf,
+  Visibility,
 } from '@literaclubs/library';
 import { authenticatedJson, type ApiResult } from '@/shared/api/authenticated-api.client';
 
@@ -38,11 +42,28 @@ export type CreateReadingRequest =
   | {
       kind: 'read';
       finishedOn?: string;
+    }
+  | {
+      kind: 'past';
+      startedOn?: string;
+      finishedOn?: string;
     };
 
 export type ChangeReadingStatusRequest = {
   status: `${ReadingStatus}`;
   finishedOn?: string;
+};
+
+export type UpdateReadingRequest = {
+  editionId?: string | null;
+  totalPages?: number | null;
+  startedOn?: string | null;
+  finishedOn?: string | null;
+  progress?: ProgressValue | null;
+};
+
+export type UpdateReadingNotesRequest = {
+  notes: string | null;
 };
 
 export type UndoLibraryChangeRequest = {
@@ -67,6 +88,8 @@ const READING_STATUSES: readonly string[] = [
   'finished',
 ] satisfies readonly `${ReadingStatus}`[];
 
+const VISIBILITIES: readonly string[] = ['private', 'public'] satisfies readonly `${Visibility}`[];
+
 export function fetchShelves(): Promise<ApiResult<LibraryShelvesDTO>> {
   return authenticatedJson('/library', undefined, isLibraryShelves);
 }
@@ -82,6 +105,12 @@ export function fetchBooks(params?: {
   if (params?.page !== undefined) query.set('page', String(params.page));
   const suffix = query.toString();
   return authenticatedJson(suffix ? `/library/books?${suffix}` : '/library/books', undefined, isLibraryBooks);
+}
+
+export function fetchBookPage(bookId: string, readingNumber?: number): Promise<ApiResult<BookPageDTO>> {
+  const base = `/library/books/${encodeURIComponent(bookId)}`;
+  const path = readingNumber !== undefined ? `${base}?reading=${encodeURIComponent(String(readingNumber))}` : base;
+  return authenticatedJson(path, undefined, isBookPage);
 }
 
 export function postBook(body: AddBookRequest): Promise<ApiResult<LibraryChangeDTO>> {
@@ -120,6 +149,35 @@ export function putReadingStatus(
   );
 }
 
+export function putReadingProgress(readingId: string, body: ProgressValue): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/readings/${encodeURIComponent(readingId)}/progress`,
+    jsonRequest('PUT', body),
+    isLibraryChange,
+  );
+}
+
+export function patchReading(readingId: string, body: UpdateReadingRequest): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/readings/${encodeURIComponent(readingId)}`,
+    jsonRequest('PATCH', body),
+    isLibraryChange,
+  );
+}
+
+export async function putReadingNotes(readingId: string, body: UpdateReadingNotesRequest): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(
+    `/library/readings/${encodeURIComponent(readingId)}/notes`,
+    jsonRequest('PUT', body),
+    isEmpty,
+  );
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export function deleteReading(readingId: string): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(`/library/readings/${encodeURIComponent(readingId)}`, { method: 'DELETE' }, isLibraryChange);
+}
+
 export function postBookUndo(bookId: string, body: UndoLibraryChangeRequest): Promise<ApiResult<LibraryChangeDTO>> {
   return authenticatedJson(
     `/library/books/${encodeURIComponent(bookId)}/undo`,
@@ -139,7 +197,7 @@ export async function fetchOwnership(workIds: string[]): Promise<ApiResult<Owned
   );
 }
 
-function jsonRequest(method: 'POST' | 'PUT', body: object): RequestInit {
+function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: object): RequestInit {
   return {
     method,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -163,6 +221,7 @@ function isListOf<T>(isItem: Guard<T>): Guard<T[]> {
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown): value is number => typeof value === 'number';
+const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 const isOptionalString = (value: unknown): value is string | undefined => value === undefined || isString(value);
 const isOptionalNumber = (value: unknown): value is number | undefined => value === undefined || isNumber(value);
 const isStringList = isListOf(isString);
@@ -178,6 +237,10 @@ function isShelf(value: unknown): value is Shelf {
 
 function isReadingStatus(value: unknown): value is ReadingStatus {
   return isString(value) && READING_STATUSES.includes(value);
+}
+
+function isVisibility(value: unknown): value is Visibility {
+  return isString(value) && VISIBILITIES.includes(value);
 }
 
 function isProgressValue(value: unknown): value is ProgressValue {
@@ -236,6 +299,77 @@ function isLibraryBooks(value: unknown): value is LibraryBooksDTO {
     isShelfCounts(value.counts) &&
     isNumberList(value.years) &&
     isOptionalNumber(value.finishedInYear)
+  );
+}
+
+function isWorkSummaryDefaultEdition(value: unknown): value is NonNullable<BookPageDTO['work']['defaultEdition']> {
+  return (
+    isRecord(value) &&
+    isString(value.editionId) &&
+    isOptionalString(value.coverUrl) &&
+    isOptionalNumber(value.pageCount) &&
+    isOptionalNumber(value.publishedYear)
+  );
+}
+
+function isWorkSummary(value: unknown): value is BookPageDTO['work'] {
+  return (
+    isRecord(value) &&
+    isString(value.workId) &&
+    isString(value.title) &&
+    isStringList(value.authors) &&
+    isBoolean(value.unreviewed) &&
+    (value.defaultEdition === null || isWorkSummaryDefaultEdition(value.defaultEdition))
+  );
+}
+
+function isBookPageReading(value: unknown): value is BookPageReadingDTO {
+  return (
+    isRecord(value) &&
+    isString(value.readingId) &&
+    isNumber(value.number) &&
+    isReadingStatus(value.status) &&
+    isOptionalString(value.editionId) &&
+    isOptionalNumber(value.totalPages) &&
+    isOptionalString(value.startedOn) &&
+    isOptionalString(value.finishedOn) &&
+    (value.progress === undefined || isProgressValue(value.progress)) &&
+    isOptionalNumber(value.rating) &&
+    isVisibility(value.ratingVisibility) &&
+    isOptionalString(value.clubId) &&
+    isOptionalString(value.clubReadingId) &&
+    isBoolean(value.isUndated)
+  );
+}
+
+function isBookPageSelectedReading(value: unknown): value is NonNullable<BookPageDTO['selected']> {
+  return isBookPageReading(value) && isOptionalString((value as Record<string, unknown>).notes);
+}
+
+function isBookPageQuote(value: unknown): value is BookPageQuoteDTO {
+  return (
+    isRecord(value) &&
+    isString(value.quoteId) &&
+    isOptionalString(value.readingId) &&
+    isOptionalNumber(value.readingNumber) &&
+    isString(value.text) &&
+    isNumber(value.page) &&
+    isVisibility(value.visibility) &&
+    isString(value.createdAt)
+  );
+}
+
+function isBookPage(value: unknown): value is BookPageDTO {
+  return (
+    isRecord(value) &&
+    isString(value.bookId) &&
+    isWorkSummary(value.work) &&
+    isDisplayedShelf(value.displayedShelf) &&
+    isOptionalString(value.preferredEditionId) &&
+    isNumber(value.rereadCount) &&
+    isListOf(isBookPageReading)(value.readings) &&
+    (value.selected === null || isBookPageSelectedReading(value.selected)) &&
+    isListOf(isBookPageQuote)(value.quotes)
   );
 }
 

@@ -16,20 +16,32 @@ export function localTodayBrDate(now: Date = new Date()): string {
   return `${day}/${month}/${year}`;
 }
 
+/** Formats a stored `YYYY-MM-DD` or `YYYY-MM` reading date as `dd/mm/yyyy` or `mm/yyyy` for editing inputs. */
+export function formatReadingInputDate(isoDate?: string): string {
+  if (!isoDate) return '';
+  const dayMatch = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dayMatch) {
+    return `${dayMatch[3]}/${dayMatch[2]}/${dayMatch[1]}`;
+  }
+  const monthMatch = isoDate.match(/^(\d{4})-(\d{2})$/);
+  if (monthMatch) {
+    return `${monthMatch[2]}/${monthMatch[1]}`;
+  }
+  return isoDate;
+}
+
 /**
- * Parses a finished-reading date (`dd/mm/yyyy`, `mm/yyyy`, `YYYY-MM-DD`, or `YYYY-MM`).
- * Blank input resolves to `undefined` unless `options.required` is true.
+ * Parses a reading date (`dd/mm/yyyy`, `mm/yyyy`, `YYYY-MM-DD`, or `YYYY-MM`).
+ * Blank input resolves to `undefined` unless `options.requiredCode` is provided.
  */
-export function parseFinishedDateInput(
+export function parseReadingDateInput(
   raw: string,
   now: Date = new Date(),
-  options?: { required?: boolean },
+  options?: { requiredCode?: string },
 ): { ok: true; value?: string } | { ok: false; code: string } {
   const trimmed = raw.trim();
   if (trimmed === '') {
-    return options?.required
-      ? { ok: false, code: LibraryErrors.READING_FINISH_DATE_REQUIRED }
-      : { ok: true, value: undefined };
+    return options?.requiredCode ? { ok: false, code: options.requiredCode } : { ok: true, value: undefined };
   }
 
   const brMonthMatch = trimmed.match(/^(\d{1,2})\/(\d{4})$/);
@@ -50,4 +62,20 @@ export function parseFinishedDateInput(
   }
 
   return { ok: true, value: parsed.instance.value };
+}
+
+/**
+ * Parses a finished-reading date (`dd/mm/yyyy`, `mm/yyyy`, `YYYY-MM-DD`, or `YYYY-MM`).
+ * Blank input resolves to `undefined` unless `options.required` is true.
+ */
+export function parseFinishedDateInput(
+  raw: string,
+  now: Date = new Date(),
+  options?: { required?: boolean },
+): { ok: true; value?: string } | { ok: false; code: string } {
+  return parseReadingDateInput(
+    raw,
+    now,
+    options?.required ? { requiredCode: LibraryErrors.READING_FINISH_DATE_REQUIRED } : undefined,
+  );
 }

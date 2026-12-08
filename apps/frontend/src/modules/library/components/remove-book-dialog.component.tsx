@@ -19,6 +19,7 @@ export type RemoveBookDialogProps = {
   trigger?: ReactNode;
   readingsCount?: number;
   quotesCount?: number;
+  onRemoved?: () => void;
 };
 
 /**
@@ -33,6 +34,7 @@ export function RemoveBookDialog({
   trigger,
   readingsCount,
   quotesCount,
+  onRemoved,
 }: RemoveBookDialogProps) {
   const t = useTranslations('library.remove');
   const router = useRouter();
@@ -107,7 +109,11 @@ export function RemoveBookDialog({
     toast(t('removed', { title }));
     setOpen(false);
     reset();
-    router.refresh();
+    if (onRemoved) {
+      onRemoved();
+    } else {
+      router.refresh();
+    }
   };
 
   return (

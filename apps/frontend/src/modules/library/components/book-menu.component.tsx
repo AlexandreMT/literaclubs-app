@@ -29,6 +29,7 @@ export type BookMenuProps = {
   title: string;
   readingsCount?: number;
   quotesCount?: number;
+  onRemoved?: () => void;
 };
 
 type MenuActionItem =
@@ -78,7 +79,15 @@ const MENU_ITEMS_BY_SHELF: Record<`${DisplayedShelf}`, readonly MenuActionItem[]
  * offers shelf/status transitions for `displayedShelf`, opens "Terminei" or removal confirmation,
  * and shows an undoable toast on every transition.
  */
-export function BookMenu({ bookId, displayedShelf, openReadingId, title, readingsCount, quotesCount }: BookMenuProps) {
+export function BookMenu({
+  bookId,
+  displayedShelf,
+  openReadingId,
+  title,
+  readingsCount,
+  quotesCount,
+  onRemoved,
+}: BookMenuProps) {
   const t = useTranslations('library.menu');
   const tShelves = useTranslations('library.shelves.names');
   const tToast = useTranslations('library.toast');
@@ -198,6 +207,7 @@ export function BookMenu({ bookId, displayedShelf, openReadingId, title, reading
         onOpenChange={setRemoveOpen}
         readingsCount={readingsCount}
         quotesCount={quotesCount}
+        onRemoved={onRemoved}
       />
     </>
   );

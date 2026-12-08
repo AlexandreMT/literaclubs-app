@@ -1,24 +1,34 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { DisplayedShelf, LibraryErrors, ReadingStatus, Shelf } from '@literaclubs/library';
+import { DisplayedShelf, LibraryErrors, ReadingStatus, Shelf, Visibility } from '@literaclubs/library';
 import ptBR from '../../../../../messages/pt-BR.json';
 import {
   deleteBook,
+  deleteReading,
+  fetchBookPage,
   fetchBooks,
   fetchOwnership,
   fetchShelves,
+  patchReading,
   postBook,
   postBookReading,
   postBookUndo,
   putBookShelf,
+  putReadingNotes,
+  putReadingProgress,
   putReadingStatus,
 } from '../../data/library-api.client';
 import {
   changeStatusAction,
+  deleteReadingAction,
   markReadAction,
   moveToShelfAction,
+  recordPastReadingAction,
   removeBookAction,
   startReadingAction,
   undoAction,
+  updateReadingAction,
+  updateReadingNotesAction,
+  updateReadingProgressAction,
 } from '../../data/library.actions';
 
 vi.mock('@/shared/session/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
@@ -467,6 +477,150 @@ describe('postBookUndo and undoAction', () => {
 
     respond(400, { message: ['UNDO_INVALID'] });
     expect(await undoAction('book-1', undo)).toEqual({ ok: false, errors: ['UNDO_INVALID'] });
+  });
+});
+
+describe('fetchBookPage', () => {
+  const sampleBookPage = {
+    bookId: 'book-1',
+    work: {
+      workId: 'work-1',
+      title: 'Dom Casmurro',
+      authors: ['Machado de Assis'],
+      unreviewed: false,
+      defaultEdition: { editionId: 'ed-1', pageCount: 256, publishedYear: 2019 },
+    },
+    displayedShelf: DisplayedShelf.FINISHED,
+    preferredEditionId: 'ed-1',
+    rereadCount: 1,
+    readings: [
+      {
+        readingId: 'r-1',
+        number: 1,
+        status: ReadingStatus.FINISHED,
+        startedOn: '2009-03',
+        finishedOn: '2009-04',
+        rating: 3,
+        ratingVisibility: Visibility.PRIVATE,
+        isUndated: false,
+      },
+    ],
+    selected: {
+      readingId: 'r-1',
+      number: 1,
+      status: ReadingStatus.FINISHED,
+      startedOn: '2009-03',
+      finishedOn: '2009-04',
+      rating: 3,
+      ratingVisibility: Visibility.PRIVATE,
+      isUndated: false,
+      notes: 'Notas da leitura',
+    },
+    quotes: [
+      {
+        quoteId: 'q-1',
+        readingId: 'r-1',
+        readingNumber: 1,
+        text: 'Uma noite destas...',
+        page: 9,
+        visibility: Visibility.PUBLIC,
+        createdAt: '2026-12-01T10:00:00.000Z',
+      },
+    ],
+  };
+
+  test('calls GET /library/books/:bookId with optional ?reading=N and validates payload', async () => {
+    respond(200, sampleBookPage);
+    expect(await fetchBookPage('book/1')).toEqual({ ok: true, data: sampleBookPage });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book%2F1`);
+
+    respond(200, sampleBookPage);
+    expect(await fetchBookPage('book-1', 2)).toEqual({ ok: true, data: sampleBookPage });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book-1?reading=2`);
+
+    respond(200, { ...sampleBookPage, readings: [{ readingId: 'r-1' }] });
+    expect(await fetchBookPage('book-1')).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+});
+
+describe('book page reading commands and actions', () => {
+  test('putReadingProgress and updateReadingProgressAction call PUT /library/readings/:id/progress', async () => {
+    const change = { bookId: 'book-1', displayedShelf: DisplayedShelf.READING, undo: null };
+    respond(200, change);
+
+    expect(await putReadingProgress('r/1', { kind: 'page', value: 206 })).toEqual({ ok: true, data: change });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1/progress`);
+    expect(lastRequest().init.method).toBe('PUT');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ kind: 'page', value: 206 });
+
+    respond(400, { message: ['PROGRESS_PAGE_OVER_TOTAL'] });
+    expect(await updateReadingProgressAction('r-1', { kind: 'page', value: 999 })).toEqual({
+      ok: false,
+      errors: ['PROGRESS_PAGE_OVER_TOTAL'],
+    });
+  });
+
+  test('patchReading and updateReadingAction call PATCH /library/readings/:id', async () => {
+    const change = { bookId: 'book-1', displayedShelf: DisplayedShelf.READING, undo: null };
+    respond(200, change);
+
+    expect(await patchReading('r/1', { totalPages: 448, startedOn: '2026-11-12' })).toEqual({
+      ok: true,
+      data: change,
+    });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1`);
+    expect(lastRequest().init.method).toBe('PATCH');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ totalPages: 448, startedOn: '2026-11-12' });
+
+    respond(200, change);
+    expect(await updateReadingAction('r-1', { editionId: null })).toEqual({ ok: true, data: change });
+  });
+
+  test('putReadingNotes and updateReadingNotesAction call PUT /library/readings/:id/notes expecting 204', async () => {
+    respondEmpty(204);
+
+    expect(await putReadingNotes('r/1', { notes: 'Notas' })).toEqual({ ok: true, data: null });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1/notes`);
+    expect(lastRequest().init.method).toBe('PUT');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ notes: 'Notas' });
+
+    respondEmpty(204);
+    expect(await updateReadingNotesAction('r-1', null)).toEqual({ ok: true, data: null });
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ notes: null });
+  });
+
+  test('deleteReading and deleteReadingAction call DELETE /library/readings/:id expecting LibraryChangeDTO', async () => {
+    const change = { bookId: 'book-1', displayedShelf: DisplayedShelf.TO_READ, undo: null };
+    respond(200, change);
+
+    expect(await deleteReading('r/1')).toEqual({ ok: true, data: change });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1`);
+    expect(lastRequest().init.method).toBe('DELETE');
+
+    respond(404, { message: ['READING_NOT_FOUND'] });
+    expect(await deleteReadingAction('r-1')).toEqual({ ok: false, errors: ['READING_NOT_FOUND'] });
+  });
+
+  test('recordPastReadingAction calls POST /library/books/:id/readings with kind past', async () => {
+    const change = { bookId: 'book-1', displayedShelf: DisplayedShelf.FINISHED, undo: null };
+    respond(201, change);
+
+    expect(await recordPastReadingAction('book-1', { startedOn: '2009-03', finishedOn: '2009-04' })).toEqual({
+      ok: true,
+      data: change,
+    });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book-1/readings`);
+    expect(lastRequest().init.method).toBe('POST');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({
+      kind: 'past',
+      startedOn: '2009-03',
+      finishedOn: '2009-04',
+    });
   });
 });
 
