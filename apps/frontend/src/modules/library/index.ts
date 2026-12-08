@@ -1,2 +1,7 @@
 // `data/library-api.client.ts` is server-only: import it by path, never from this barrel.
 export * from './data/library.actions';
+export * from './components/book-cover.component';
+export * from './components/reading-card.component';
+export * from './components/shelf-row.component';
+export * from './components/remove-book-dialog.component';
+export * from './components/library-shelves.component';

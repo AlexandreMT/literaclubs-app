@@ -154,6 +154,62 @@
       "changingPassword": "Alterando senha"
     }
   },
+  "library": {
+    "shelves": {
+      "metadata": {
+        "title": "Minha biblioteca"
+      },
+      "overline": "Minha biblioteca",
+      "title": "Sua <em>estante</em>",
+      "yearFinished": "{count, plural, =1 {1 livro lido em {year}} other {# livros lidos em {year}}}",
+      "links": {
+        "allBooks": "Ver todos",
+        "wishlist": "Desejados ({count})",
+        "paused": "Em pausa ({count})"
+      },
+      "empty": {
+        "title": "Sua estante ainda está vazia",
+        "description": "Adicione um livro que está lendo, que quer ler ou que já terminou para montar sua biblioteca."
+      },
+      "reading": {
+        "title": "Lendo agora",
+        "emptySuggestion": "Nenhum livro aberto agora. O próximo da estante A ler é <strong>{title}</strong>.",
+        "emptySuggestionAction": "Abrir livro",
+        "empty": "Nenhum livro aberto agora. Escolha um título da estante A ler para começar.",
+        "startedSince": "Desde {date}",
+        "progressLabel": "Progresso",
+        "pageOfTotal": "Página <b>{page}</b> de {total}",
+        "pageOnly": "Página <b>{page}</b>",
+        "progressPercent": "Progresso"
+      },
+      "toRead": {
+        "title": "A ler",
+        "count": "{count, plural, =0 {0} =1 {1 na estante} other {# na estante}}",
+        "seeAll": "{count, plural, =1 {Ver 1 livro da estante} other {Ver os # livros da estante}}",
+        "empty": "Nenhum livro na estante A ler. Guarde aqui o que você pretende ler em seguida."
+      },
+      "finished": {
+        "title": "Lidos",
+        "recentLabel": "Mais recentes",
+        "seeAll": "{count, plural, =1 {Ver 1 lido} other {Ver os # lidos}}",
+        "undated": "Sem data",
+        "empty": "Nenhum livro terminado ainda. Quando você concluir uma leitura, ele aparece aqui."
+      },
+      "moreActions": "Mais ações para {title}",
+      "removeFromLibrary": "Remover da biblioteca"
+    },
+    "remove": {
+      "title": "Remover {title}?",
+      "description": "Saem junto todas as leituras, com as notas e as observações de cada uma, e as citações. Isso não tem volta.",
+      "descriptionWithCounts": "{shape, select, both {Saem junto {readings}, com as notas e as observações de cada uma, e {quotes}. Isso não tem volta.} readings {Saem junto {readings}, com as notas e as observações de cada uma. Isso não tem volta.} quotes {Saem junto {quotes} e o histórico deste livro. Isso não tem volta.} other {O livro sai da sua estante. Isso não tem volta.}}",
+      "readings": "{count, plural, =0 {nenhuma leitura} =1 {a leitura} other {as # leituras}}",
+      "quotes": "{count, plural, =0 {nenhuma citação} =1 {a citação} other {as # citações}}",
+      "cancel": "Cancelar",
+      "submit": "Remover",
+      "submitting": "Removendo…",
+      "removed": "{title} saiu da sua biblioteca."
+    }
+  },
   "dashboard": {
     "title": "Dashboard",
     "description": "Visão geral da aplicação.",

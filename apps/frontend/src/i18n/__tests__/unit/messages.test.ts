@@ -16,3 +16,7 @@ test('the site header messages reach client components, the landing and footer s
 test('profile messages reach client components', () => {
   expect('profile' in pickClientMessages(ptBR)).toBe(true);
 });
+
+test('library messages reach client components', () => {
+  expect('library' in pickClientMessages(ptBR)).toBe(true);
+});
