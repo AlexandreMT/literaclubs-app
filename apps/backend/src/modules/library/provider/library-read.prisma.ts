@@ -1,0 +1,497 @@
+import { Injectable } from '@nestjs/common';
+import {
+  type CountFinishedReadingsQuery,
+  DisplayedShelf,
+  type FindLibraryShelvesQuery,
+  type FindOwnedWorksQuery,
+  type LibraryBookCardRowDTO,
+  LibraryErrors,
+  type LibraryShelvesRowsDTO,
+  type OwnedWorkDTO,
+  type ProgressValue,
+  RECENT_FINISHED_SIZE,
+  ReadingStatus,
+  TO_READ_SAMPLE_SIZE,
+} from '@literaclubs/library';
+import {
+  PartialDate,
+  PartialDateErrors,
+  type PartialDatePrecision,
+  Result,
+} from '@literaclubs/shared';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../../../db/prisma.service';
+
+const DISPLAYED_SHELVES: ReadonlySet<string> = new Set(
+  Object.values(DisplayedShelf),
+);
+
+const DATE_PRECISIONS: ReadonlySet<string> = new Set(['year', 'month', 'day']);
+
+interface ShelfCountRow {
+  displayedShelf: string | null;
+  count: number;
+}
+
+interface ReadingCardRow {
+  bookId: string;
+  workId: string;
+  displayedShelf: string | null;
+  readingId: string;
+  readingNumber: number;
+  progressKind: string | null;
+  progressValue: number | null;
+  totalPages: number | null;
+  startedOn: string | null;
+  startedOnPrecision: string | null;
+  statusChangedAt: Date | string;
+}
+
+interface BaseCardRow {
+  bookId: string;
+  workId: string;
+  displayedShelf: string | null;
+}
+
+interface FinishedCardRow {
+  bookId: string;
+  workId: string;
+  displayedShelf: string | null;
+  finishedOn: string | null;
+  finishedOnPrecision: string | null;
+}
+
+interface OwnedWorkRow {
+  bookId: string;
+  workId: string;
+  displayedShelf: string | null;
+  hasFinishedReading: boolean;
+}
+
+function emptyCounts(): Record<DisplayedShelf, number> {
+  return {
+    [DisplayedShelf.READING]: 0,
+    [DisplayedShelf.PAUSED]: 0,
+    [DisplayedShelf.TO_READ]: 0,
+    [DisplayedShelf.WISHLIST]: 0,
+    [DisplayedShelf.FINISHED]: 0,
+    [DisplayedShelf.ABANDONED]: 0,
+  };
+}
+
+function itemsWhereSql(
+  accountId: string,
+  workIds?: readonly string[],
+): Prisma.Sql {
+  if (workIds === undefined) {
+    return Prisma.sql`li.account_id = ${accountId}`;
+  }
+  return Prisma.sql`li.account_id = ${accountId} AND li.work_id IN (${Prisma.join(workIds)})`;
+}
+
+/**
+ * Shared CTE computing each book's `displayed_shelf` and reading numbers with the exact same
+ * ordering and precedence rules as `LibraryItem.displayedShelf` and `LibraryItem.orderedReadings`.
+ */
+function bookShelvesCte(
+  accountId: string,
+  workIds?: readonly string[],
+): Prisma.Sql {
+  return Prisma.sql`
+    WITH target_items AS (
+      SELECT id, work_id, shelf, updated_at
+      FROM library_item li
+      WHERE ${itemsWhereSql(accountId, workIds)}
+    ),
+    ranked_readings AS (
+      SELECT
+        r.id,
+        r.library_item_id,
+        r.status,
+        r.total_pages,
+        r.started_on,
+        r.started_on_precision,
+        r.finished_on,
+        r.finished_on_precision,
+        r.progress_kind,
+        r.progress_value,
+        r.status_changed_at,
+        ROW_NUMBER() OVER (
+          PARTITION BY r.library_item_id
+          ORDER BY
+            (r.started_on IS NULL AND r.finished_on IS NULL) DESC,
+            COALESCE(r.started_on, r.finished_on) ASC NULLS FIRST,
+            r.created_at ASC,
+            r.id ASC
+        )::int AS reading_number,
+        ROW_NUMBER() OVER (
+          PARTITION BY r.library_item_id
+          ORDER BY
+            (r.started_on IS NULL AND r.finished_on IS NULL) ASC,
+            COALESCE(r.started_on, r.finished_on) DESC NULLS LAST,
+            r.created_at DESC,
+            r.id DESC
+        )::int AS latest_rank
+      FROM reading r
+      JOIN target_items ti ON ti.id = r.library_item_id
+    ),
+    book_shelves AS (
+      SELECT
+        ti.id AS book_id,
+        ti.work_id,
+        ti.updated_at,
+        CASE
+          WHEN open_r.id IS NOT NULL THEN open_r.status
+          WHEN ti.shelf IS NOT NULL THEN ti.shelf
+          ELSE latest_r.status
+        END AS displayed_shelf,
+        open_r.id AS open_reading_id,
+        open_r.reading_number AS open_reading_number,
+        open_r.progress_kind AS open_progress_kind,
+        open_r.progress_value AS open_progress_value,
+        open_r.total_pages AS open_total_pages,
+        open_r.started_on AS open_started_on,
+        open_r.started_on_precision AS open_started_on_precision,
+        open_r.status_changed_at AS open_status_changed_at,
+        latest_r.finished_on AS latest_finished_on,
+        latest_r.finished_on_precision AS latest_finished_on_precision,
+        latest_r.status_changed_at AS latest_status_changed_at
+      FROM target_items ti
+      LEFT JOIN ranked_readings open_r
+        ON open_r.library_item_id = ti.id
+        AND open_r.status IN (${ReadingStatus.READING}, ${ReadingStatus.PAUSED})
+      LEFT JOIN ranked_readings latest_r
+        ON latest_r.library_item_id = ti.id
+        AND latest_r.latest_rank = 1
+    )
+  `;
+}
+
+function parseDisplayedShelf(raw: string | null): Result<DisplayedShelf> {
+  if (raw === null || !DISPLAYED_SHELVES.has(raw)) {
+    return Result.fail(LibraryErrors.SHELF_INVALID);
+  }
+  return Result.ok(raw as DisplayedShelf);
+}
+
+function readingDateFromStorage(
+  firstDay: string | null,
+  precision: string | null,
+): Result<string | null> {
+  if (firstDay === null && precision === null) {
+    return Result.ok(null);
+  }
+  if (
+    firstDay === null ||
+    precision === null ||
+    !DATE_PRECISIONS.has(precision)
+  ) {
+    return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
+  }
+
+  const parsed = PartialDate.fromStorage(
+    firstDay,
+    precision as PartialDatePrecision,
+  );
+  return parsed.isFailure
+    ? Result.fail(parsed.errors)
+    : Result.ok(parsed.instance.value);
+}
+
+function progressFromStorage(
+  kind: string | null,
+  value: number | null,
+): Result<ProgressValue | null> {
+  if (kind === null && value === null) {
+    return Result.ok(null);
+  }
+  if (kind === null || value === null) {
+    return Result.fail(LibraryErrors.PROGRESS_INVALID);
+  }
+  if (kind !== 'page' && kind !== 'percent') {
+    return Result.fail(LibraryErrors.PROGRESS_INVALID);
+  }
+  return Result.ok({ kind, value });
+}
+
+function formatInstant(value: Date | string): string {
+  return value instanceof Date
+    ? value.toISOString()
+    : new Date(value).toISOString();
+}
+
+function toCountsDTO(
+  rows: readonly ShelfCountRow[],
+): Result<Record<DisplayedShelf, number>> {
+  const counts = emptyCounts();
+  for (const row of rows) {
+    const shelf = parseDisplayedShelf(row.displayedShelf);
+    if (shelf.isFailure) {
+      return Result.fail(shelf.errors);
+    }
+    counts[shelf.instance] = row.count;
+  }
+  return Result.ok(counts);
+}
+
+function toReadingCardDTO(row: ReadingCardRow): Result<LibraryBookCardRowDTO> {
+  const displayedShelf = parseDisplayedShelf(row.displayedShelf);
+  const progress = progressFromStorage(row.progressKind, row.progressValue);
+  const startedOn = readingDateFromStorage(
+    row.startedOn,
+    row.startedOnPrecision,
+  );
+  const combined = Result.combine([displayedShelf, progress, startedOn]);
+  if (combined.isFailure) {
+    return Result.fail(combined.errors);
+  }
+
+  return Result.ok({
+    bookId: row.bookId,
+    workId: row.workId,
+    displayedShelf: displayedShelf.instance,
+    reading: {
+      readingId: row.readingId,
+      number: row.readingNumber,
+      progress: progress.instance ?? undefined,
+      totalPages: row.totalPages ?? undefined,
+      startedOn: startedOn.instance ?? undefined,
+      statusChangedAt: formatInstant(row.statusChangedAt),
+    },
+  });
+}
+
+function toToReadCardDTO(row: BaseCardRow): Result<LibraryBookCardRowDTO> {
+  const displayedShelf = parseDisplayedShelf(row.displayedShelf);
+  if (displayedShelf.isFailure) {
+    return Result.fail(displayedShelf.errors);
+  }
+
+  return Result.ok({
+    bookId: row.bookId,
+    workId: row.workId,
+    displayedShelf: displayedShelf.instance,
+  });
+}
+
+function toFinishedCardDTO(
+  row: FinishedCardRow,
+): Result<LibraryBookCardRowDTO> {
+  const displayedShelf = parseDisplayedShelf(row.displayedShelf);
+  const finishedOn = readingDateFromStorage(
+    row.finishedOn,
+    row.finishedOnPrecision,
+  );
+  const combined = Result.combine([displayedShelf, finishedOn]);
+  if (combined.isFailure) {
+    return Result.fail(combined.errors);
+  }
+
+  return Result.ok({
+    bookId: row.bookId,
+    workId: row.workId,
+    displayedShelf: displayedShelf.instance,
+    finishedOn: finishedOn.instance ?? undefined,
+  });
+}
+
+function toOwnedWorkDTO(row: OwnedWorkRow): Result<OwnedWorkDTO> {
+  const displayedShelf = parseDisplayedShelf(row.displayedShelf);
+  if (displayedShelf.isFailure) {
+    return Result.fail(displayedShelf.errors);
+  }
+
+  return Result.ok({
+    workId: row.workId,
+    bookId: row.bookId,
+    displayedShelf: displayedShelf.instance,
+    hasFinishedReading: row.hasFinishedReading,
+  });
+}
+
+async function countFinishedReadingsForYear(
+  client: PrismaService['client'],
+  accountId: string,
+  year: number,
+): Promise<number> {
+  if (!Number.isInteger(year) || year < 1 || year > 9999) {
+    throw new Error('INVALID_YEAR');
+  }
+  const startDay = `${String(year).padStart(4, '0')}-01-01`;
+  const endDay = `${String(year + 1).padStart(4, '0')}-01-01`;
+  const rows = await client.$queryRaw<{ count: number }[]>(Prisma.sql`
+    SELECT COUNT(*)::int AS count
+    FROM reading r
+    JOIN library_item li ON li.id = r.library_item_id
+    WHERE li.account_id = ${accountId}
+      AND r.status = ${ReadingStatus.FINISHED}
+      AND r.finished_on IS NOT NULL
+      AND r.finished_on >= ${startDay}::date
+      AND r.finished_on < ${endDay}::date
+  `);
+  return rows[0]?.count ?? 0;
+}
+
+/** Prisma query reading a member's shelves, sample cards, counts, and yearly finished count. */
+@Injectable()
+export class LibraryShelvesPrisma implements FindLibraryShelvesQuery {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async execute(
+    accountId: string,
+    year: number,
+  ): Promise<Result<LibraryShelvesRowsDTO>> {
+    return Result.tryAsync(async () => {
+      const [
+        countRows,
+        readingRows,
+        toReadRows,
+        finishedRows,
+        finishedThisYear,
+      ] = await Promise.all([
+        this.findCounts(accountId),
+        this.findReadingCards(accountId),
+        this.findToReadSample(accountId),
+        this.findRecentFinished(accountId),
+        countFinishedReadingsForYear(this.prisma.client, accountId, year),
+      ]);
+
+      const counts = toCountsDTO(countRows);
+      const reading = Result.combine(readingRows.map(toReadingCardDTO));
+      const toReadSample = Result.combine(toReadRows.map(toToReadCardDTO));
+      const recentFinished = Result.combine(
+        finishedRows.map(toFinishedCardDTO),
+      );
+      const combined = Result.combine([
+        counts,
+        reading,
+        toReadSample,
+        recentFinished,
+      ]);
+      if (combined.isFailure) {
+        return Result.fail(combined.errors);
+      }
+
+      return Result.ok({
+        reading: [...reading.instance],
+        toReadSample: [...toReadSample.instance],
+        recentFinished: [...recentFinished.instance],
+        counts: counts.instance,
+        finishedThisYear,
+        year,
+      });
+    });
+  }
+
+  private findCounts(accountId: string): Promise<ShelfCountRow[]> {
+    return this.prisma.client.$queryRaw<ShelfCountRow[]>(Prisma.sql`
+      ${bookShelvesCte(accountId)}
+      SELECT displayed_shelf AS "displayedShelf", COUNT(*)::int AS count
+      FROM book_shelves
+      GROUP BY displayed_shelf
+    `);
+  }
+
+  private findReadingCards(accountId: string): Promise<ReadingCardRow[]> {
+    return this.prisma.client.$queryRaw<ReadingCardRow[]>(Prisma.sql`
+      ${bookShelvesCte(accountId)}
+      SELECT
+        book_id AS "bookId",
+        work_id AS "workId",
+        displayed_shelf AS "displayedShelf",
+        open_reading_id AS "readingId",
+        open_reading_number AS "readingNumber",
+        open_progress_kind AS "progressKind",
+        open_progress_value AS "progressValue",
+        open_total_pages AS "totalPages",
+        open_started_on::text AS "startedOn",
+        open_started_on_precision AS "startedOnPrecision",
+        open_status_changed_at AS "statusChangedAt"
+      FROM book_shelves
+      WHERE displayed_shelf = ${DisplayedShelf.READING}
+      ORDER BY open_status_changed_at DESC, book_id DESC
+    `);
+  }
+
+  private findToReadSample(accountId: string): Promise<BaseCardRow[]> {
+    return this.prisma.client.$queryRaw<BaseCardRow[]>(Prisma.sql`
+      ${bookShelvesCte(accountId)}
+      SELECT
+        book_id AS "bookId",
+        work_id AS "workId",
+        displayed_shelf AS "displayedShelf"
+      FROM book_shelves
+      WHERE displayed_shelf = ${DisplayedShelf.TO_READ}
+      ORDER BY updated_at DESC, book_id DESC
+      LIMIT ${TO_READ_SAMPLE_SIZE}
+    `);
+  }
+
+  private findRecentFinished(accountId: string): Promise<FinishedCardRow[]> {
+    return this.prisma.client.$queryRaw<FinishedCardRow[]>(Prisma.sql`
+      ${bookShelvesCte(accountId)}
+      SELECT
+        book_id AS "bookId",
+        work_id AS "workId",
+        displayed_shelf AS "displayedShelf",
+        latest_finished_on::text AS "finishedOn",
+        latest_finished_on_precision AS "finishedOnPrecision"
+      FROM book_shelves
+      WHERE displayed_shelf = ${DisplayedShelf.FINISHED}
+      ORDER BY latest_finished_on DESC NULLS LAST, latest_status_changed_at DESC, book_id DESC
+      LIMIT ${RECENT_FINISHED_SIZE}
+    `);
+  }
+}
+
+/** Prisma query checking which requested catalog works belong to a member's library. */
+@Injectable()
+export class OwnedWorksPrisma implements FindOwnedWorksQuery {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async execute(
+    accountId: string,
+    workIds: string[],
+  ): Promise<Result<OwnedWorkDTO[]>> {
+    return Result.tryAsync(async () => {
+      const uniqueIds = [...new Set(workIds)];
+      if (uniqueIds.length === 0) {
+        return Result.ok([]);
+      }
+
+      const rows = await this.prisma.client.$queryRaw<
+        OwnedWorkRow[]
+      >(Prisma.sql`
+        ${bookShelvesCte(accountId, uniqueIds)}
+        SELECT
+          bs.book_id AS "bookId",
+          bs.work_id AS "workId",
+          bs.displayed_shelf AS "displayedShelf",
+          EXISTS (
+            SELECT 1
+            FROM reading fr
+            WHERE fr.library_item_id = bs.book_id
+              AND fr.status = ${ReadingStatus.FINISHED}
+          ) AS "hasFinishedReading"
+        FROM book_shelves bs
+      `);
+
+      const mapped = Result.combine(rows.map(toOwnedWorkDTO));
+      return mapped.isFailure
+        ? Result.fail<OwnedWorkDTO[]>(mapped.errors)
+        : Result.ok([...mapped.instance]);
+    });
+  }
+}
+
+/** Prisma query counting a member's finished readings (rereads included) in a calendar year. */
+@Injectable()
+export class FinishedReadingsCountPrisma implements CountFinishedReadingsQuery {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async execute(accountId: string, year: number): Promise<Result<number>> {
+    return Result.tryAsync(() =>
+      countFinishedReadingsForYear(this.prisma.client, accountId, year),
+    );
+  }
+}
