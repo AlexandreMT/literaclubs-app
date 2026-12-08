@@ -5,6 +5,7 @@ import {
   LibraryErrors,
   LibraryItem,
   Reading,
+  ReadingProgressSource,
   ReadingStatus,
   Shelf,
   Visibility,
@@ -118,6 +119,7 @@ describe('LibraryItemPrisma repository (e2e)', () => {
       readingId,
       { kind: 'page', value: 120 },
       new Date('2026-04-03T10:00:00.000Z'),
+      '2026-04-03',
     ).instance;
     expect((await repo.save(withProgress)).errors).toBeFalsy();
 
@@ -143,12 +145,14 @@ describe('LibraryItemPrisma repository (e2e)', () => {
       readingId,
       { status: ReadingStatus.FINISHED, finishedOn: '2026-04-15' },
       finishedAt,
+      '2026-04-15',
     ).instance.book;
     const newEditionId = randomUUID();
     const editedEdition = finished.editReading(
       readingId,
       { editionId: newEditionId },
       finishedAt,
+      '2026-04-15',
     ).instance;
     const rated = editedEdition
       .rate(readingId, 5, Visibility.PUBLIC, finishedAt)
@@ -445,5 +449,92 @@ describe('LibraryItemPrisma repository (e2e)', () => {
 
     const persisted = (await repo.findById(existing.id)).instance;
     expect(persisted?.shelf).toBe(Shelf.TO_READ);
+  });
+
+  test('save persists pendingProgressEntries in the same transaction, reloads cleanly, and cascades on reading/book delete', async () => {
+    const reading = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-04-01',
+      totalPages: 300,
+    });
+    const book = track(makeBook({ shelf: undefined, readings: [reading] }));
+    expect((await repo.create(book)).isOk).toBe(true);
+
+    const t1 = new Date('2026-04-02T01:30:00.000Z');
+    const updated = book.updateProgress(
+      reading.id,
+      { kind: 'page', value: 90 },
+      t1,
+      '2026-04-01',
+    ).instance;
+    expect((await repo.save(updated)).errors).toBeFalsy();
+
+    // Reloaded aggregate carries no pending entries
+    const reloaded = (await repo.findById(book.id)).instance!;
+    expect(reloaded.pendingProgressEntries).toEqual([]);
+
+    const rowsAfterUpdate = await prisma.client.readingProgressEntry.findMany({
+      where: { readingId: reading.id },
+      orderBy: { recordedAt: 'asc' },
+    });
+    expect(rowsAfterUpdate).toHaveLength(1);
+    expect(rowsAfterUpdate[0]).toMatchObject({
+      readingId: reading.id,
+      accountId: book.accountId,
+      progressKind: 'page',
+      progressValue: 90,
+      totalPages: 300,
+      source: ReadingProgressSource.UPDATE,
+      recordedAt: t1,
+    });
+    expect(rowsAfterUpdate[0]!.localDate.toISOString().slice(0, 10)).toBe(
+      '2026-04-01',
+    );
+
+    // Deleting the reading cascades and deletes its progress history
+    const withoutReading = reloaded.deleteReading(
+      reading.id,
+      new Date('2026-04-03T10:00:00.000Z'),
+    ).instance;
+    expect((await repo.save(withoutReading)).errors).toBeFalsy();
+    expect(
+      await prisma.client.readingProgressEntry.count({
+        where: { readingId: reading.id },
+      }),
+    ).toBe(0);
+  });
+
+  test('pendingProgressEntries roll back with the reading when the transaction fails', async () => {
+    const reading = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-04-01',
+      totalPages: 240,
+    });
+    const book = track(makeBook({ shelf: undefined, readings: [reading] }));
+    expect((await repo.create(book)).isOk).toBe(true);
+
+    const updated = book.updateProgress(
+      reading.id,
+      { kind: 'page', value: 60 },
+      new Date('2026-04-02T12:00:00.000Z'),
+      '2026-04-02',
+    ).instance;
+
+    await expect(
+      prisma.runInTransaction(async (tx) => {
+        expect((await repo.save(updated, tx)).isOk).toBe(true);
+        throw new Error('boom-progress');
+      }),
+    ).rejects.toThrow('boom-progress');
+
+    expect(
+      await prisma.client.readingProgressEntry.count({
+        where: { readingId: reading.id },
+      }),
+    ).toBe(0);
+    expect(
+      (await repo.findById(book.id)).instance?.readingById(reading.id)
+        ?.progress,
+    ).toBeUndefined();
   });
 });

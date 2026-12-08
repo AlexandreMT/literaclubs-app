@@ -13,6 +13,7 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
+  ApiHeader,
   ApiInternalServerErrorResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -30,7 +31,7 @@ import {
   UpdateReadingNotes,
   UpdateReadingProgress,
 } from '@literaclubs/library';
-import { CurrentUser } from '../../../shared/decorators';
+import { ClientTimeZone, CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
 import { WorkEditionsPrisma } from '../../catalog';
@@ -72,6 +73,12 @@ export class LibraryReadingsController {
     summary: 'Change the status of a reading in the signed-in member library',
   })
   @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiHeader({
+    name: 'X-Time-Zone',
+    required: false,
+    description:
+      'Client IANA time zone used to compute local_date (defaults to America/Sao_Paulo)',
+  })
   @ApiOkResponse({ type: LibraryChangeResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -91,6 +98,7 @@ export class LibraryReadingsController {
     @Param('readingId') readingId: string,
     @Body() body: ChangeReadingStatusBody,
     @CurrentUser('id') accountId: string,
+    @ClientTimeZone() timeZone?: string,
   ): Promise<LibraryChangeResponse> {
     const result = await new ChangeReadingStatus(
       this.libraryItems,
@@ -101,6 +109,7 @@ export class LibraryReadingsController {
       readingId,
       status: body?.status,
       finishedOn: body?.finishedOn,
+      timeZone,
     });
     return unwrapLibraryResult(this.logger, result);
   }
@@ -111,6 +120,12 @@ export class LibraryReadingsController {
     summary: 'Update the progress of a reading in the signed-in member library',
   })
   @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiHeader({
+    name: 'X-Time-Zone',
+    required: false,
+    description:
+      'Client IANA time zone used to compute local_date (defaults to America/Sao_Paulo)',
+  })
   @ApiOkResponse({ type: LibraryChangeResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -126,6 +141,7 @@ export class LibraryReadingsController {
     @Param('readingId') readingId: string,
     @Body() body: UpdateReadingProgressBody,
     @CurrentUser('id') accountId: string,
+    @ClientTimeZone() timeZone?: string,
   ): Promise<LibraryChangeResponse> {
     const result = await new UpdateReadingProgress(
       this.libraryItems,
@@ -137,6 +153,7 @@ export class LibraryReadingsController {
         kind: body?.kind,
         value: body?.value,
       },
+      timeZone,
     });
     return unwrapLibraryResult(this.logger, result);
   }
@@ -148,6 +165,12 @@ export class LibraryReadingsController {
       'Edit details of a reading (edition, total pages, dates, progress) in the signed-in member library',
   })
   @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiHeader({
+    name: 'X-Time-Zone',
+    required: false,
+    description:
+      'Client IANA time zone used to compute local_date (defaults to America/Sao_Paulo)',
+  })
   @ApiOkResponse({ type: LibraryChangeResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -163,6 +186,7 @@ export class LibraryReadingsController {
     @Param('readingId') readingId: string,
     @Body() body: UpdateReadingBody,
     @CurrentUser('id') accountId: string,
+    @ClientTimeZone() timeZone?: string,
   ): Promise<LibraryChangeResponse> {
     const result = await new UpdateReading(
       this.libraryItems,
@@ -176,6 +200,7 @@ export class LibraryReadingsController {
       startedOn: body?.startedOn,
       finishedOn: body?.finishedOn,
       progress: body?.progress,
+      timeZone,
     });
     return unwrapLibraryResult(this.logger, result);
   }

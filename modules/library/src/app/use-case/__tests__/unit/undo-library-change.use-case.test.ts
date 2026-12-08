@@ -1,4 +1,12 @@
-import { DisplayedShelf, LibraryErrors, LibraryItem, ReadingStatus, Shelf, UndoLibraryChange } from '../../../../index';
+import {
+  DisplayedShelf,
+  LibraryErrors,
+  LibraryItem,
+  ReadingProgressSource,
+  ReadingStatus,
+  Shelf,
+  UndoLibraryChange,
+} from '../../../../index';
 import { aBook, aReading } from '../../../../library-item/model/__tests__/mock/library-item.mock';
 import { InMemoryLibraryItemRepository } from '../mock/in-memory-library-item.repository';
 
@@ -81,7 +89,7 @@ describe('UndoLibraryChange', () => {
         ],
       }),
     );
-    const paused = readingBook.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW).instance;
+    const paused = readingBook.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW, '2026-12-07').instance;
     await repo.create(paused.book);
 
     const out = await useCase.execute({
@@ -209,5 +217,54 @@ describe('UndoLibraryChange', () => {
     });
 
     expect(out.errors).toEqual([LibraryErrors.READING_NOT_FOUND]);
+  });
+
+  test('records an undo progress entry using the provided timeZone or America/Sao_Paulo fallback', async () => {
+    const lateUtc = new Date('2026-12-08T01:30:00.000Z');
+    const timedUseCase = new UndoLibraryChange(repo, () => lateUtc);
+    const open = LibraryItem.create(
+      aBook({
+        accountId: OWNER_ID,
+        readings: [
+          aReading({
+            id: READING_1,
+            status: ReadingStatus.READING,
+            startedOn: '2026-11-01',
+            totalPages: 250,
+            progress: { kind: 'page', value: 80 },
+          }),
+        ],
+      }),
+    );
+    const finished = open.changeStatus(
+      READING_1,
+      { status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' },
+      NOW,
+      '2026-12-07',
+    ).instance;
+    // Store a reloaded aggregate without prior pending entries
+    await repo.create(
+      LibraryItem.create({
+        ...finished.book.props,
+        pendingProgressEntries: [],
+      }),
+    );
+
+    const out = await timedUseCase.execute({
+      accountId: OWNER_ID,
+      bookId: open.id,
+      undo: finished.undo,
+      timeZone: 'Asia/Tokyo',
+    });
+
+    expect(out.isOk).toBe(true);
+    expect(repo.only().pendingProgressEntries).toHaveLength(1);
+    expect(repo.only().pendingProgressEntries[0]).toMatchObject({
+      readingId: READING_1,
+      progress: { kind: 'page', value: 80 },
+      source: ReadingProgressSource.UNDO,
+      recordedAt: lateUtc,
+      localDate: '2026-12-08',
+    });
   });
 });

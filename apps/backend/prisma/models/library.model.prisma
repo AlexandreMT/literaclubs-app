@@ -16,27 +16,28 @@ model LibraryItem {
 }
 
 model Reading {
-  id                  String      @id
-  libraryItemId       String      @map("library_item_id")
+  id                  String                 @id
+  libraryItemId       String                 @map("library_item_id")
   status              String
-  editionId           String?     @map("edition_id")
-  totalPages          Int?        @map("total_pages")
-  startedOn           DateTime?   @map("started_on") @db.Date
-  startedOnPrecision  String?     @map("started_on_precision")
-  finishedOn          DateTime?   @map("finished_on") @db.Date
-  finishedOnPrecision String?     @map("finished_on_precision")
-  progressKind        String?     @map("progress_kind")
-  progressValue       Int?        @map("progress_value")
+  editionId           String?                @map("edition_id")
+  totalPages          Int?                   @map("total_pages")
+  startedOn           DateTime?              @map("started_on") @db.Date
+  startedOnPrecision  String?                @map("started_on_precision")
+  finishedOn          DateTime?              @map("finished_on") @db.Date
+  finishedOnPrecision String?                @map("finished_on_precision")
+  progressKind        String?                @map("progress_kind")
+  progressValue       Int?                   @map("progress_value")
   rating              Int?
-  ratingVisibility    String      @default("private") @map("rating_visibility")
+  ratingVisibility    String                 @default("private") @map("rating_visibility")
   notes               String?
-  clubId              String?     @map("club_id")
-  clubReadingId       String?     @map("club_reading_id")
-  statusChangedAt     DateTime    @map("status_changed_at") @db.Timestamptz(3)
-  createdAt           DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  libraryItem         LibraryItem @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
+  clubId              String?                @map("club_id")
+  clubReadingId       String?                @map("club_reading_id")
+  statusChangedAt     DateTime               @map("status_changed_at") @db.Timestamptz(3)
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  libraryItem         LibraryItem            @relation(fields: [libraryItemId], references: [id], onDelete: Cascade)
   quotes              Quote[]
+  progressEntries     ReadingProgressEntry[]
 
   @@index([libraryItemId])
   @@index([clubReadingId, status])
@@ -60,4 +61,21 @@ model Quote {
 
   @@index([libraryItemId, deletedAt])
   @@map("quote")
+}
+
+model ReadingProgressEntry {
+  id            String   @id
+  readingId     String   @map("reading_id")
+  accountId     String   @map("account_id")
+  progressKind  String   @map("progress_kind")
+  progressValue Int      @map("progress_value")
+  totalPages    Int?     @map("total_pages")
+  source        String
+  recordedAt    DateTime @map("recorded_at") @db.Timestamptz(3)
+  localDate     DateTime @map("local_date") @db.Date
+  reading       Reading  @relation(fields: [readingId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, localDate])
+  @@index([readingId, recordedAt])
+  @@map("reading_progress_entry")
 }

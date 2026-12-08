@@ -1,4 +1,4 @@
-import { Result, UseCase } from '@literaclubs/shared';
+import { Result, TimeZone, UseCase } from '@literaclubs/shared';
 import { type LibraryItem, type LibraryItemRepository, type ProgressValue, ReadingProgress } from '../../library-item';
 import type { LibraryChangeDTO } from '../dto';
 import { LibraryCommandInput } from './library-command-input.service';
@@ -7,6 +7,7 @@ export interface UpdateReadingProgressInput {
   accountId: string;
   readingId: string;
   progress: ProgressValue;
+  timeZone?: string;
 }
 
 export type UpdateReadingProgressOutput = LibraryChangeDTO;
@@ -39,7 +40,12 @@ export class UpdateReadingProgress implements UseCase<UpdateReadingProgressInput
       return Result.fail(owned.errors!);
     }
 
-    const updated = this.applyProgress(owned.instance, validated.instance.readingId, validated.instance.progress);
+    const updated = this.applyProgress(
+      owned.instance,
+      validated.instance.readingId,
+      validated.instance.progress,
+      input.timeZone,
+    );
     if (updated.isFailure) {
       return Result.fail(updated.errors!);
     }
@@ -67,7 +73,14 @@ export class UpdateReadingProgress implements UseCase<UpdateReadingProgressInput
     });
   }
 
-  private applyProgress(book: LibraryItem, readingId: string, progress: ProgressValue): Result<LibraryItem> {
-    return book.updateProgress(readingId, progress, this.clock());
+  private applyProgress(
+    book: LibraryItem,
+    readingId: string,
+    progress: ProgressValue,
+    timeZone?: string,
+  ): Result<LibraryItem> {
+    const now = this.clock();
+    const localDate = TimeZone.resolveOrDefault(timeZone).localDateOf(now);
+    return book.updateProgress(readingId, progress, now, localDate);
   }
 }

@@ -379,4 +379,61 @@ describe('LibraryReadingsController', () => {
       expect.stringContaining('connection refused'),
     );
   });
+
+  test('forwards X-Time-Zone to updateProgress, changeStatus, and updateReading', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-08T01:30:00.000Z'));
+    try {
+      const save = jest.fn().mockResolvedValue(Result.ok());
+      const controller = createController({
+        libraryItems: {
+          findByReadingId: jest
+            .fn()
+            .mockImplementation(() => Promise.resolve(Result.ok(ownedBook()))),
+          save,
+        },
+      });
+
+      await controller.updateProgress(
+        READING_ID,
+        { kind: 'page', value: 80 },
+        ACCOUNT,
+        'Asia/Tokyo',
+      );
+      expect(save.mock.calls[0]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-08',
+      );
+
+      await controller.changeStatus(
+        READING_ID,
+        { status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' },
+        ACCOUNT,
+        'Asia/Tokyo',
+      );
+      expect(save.mock.calls[1]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-08',
+      );
+
+      await controller.changeStatus(
+        READING_ID,
+        { status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' },
+        ACCOUNT,
+        undefined,
+      );
+      expect(save.mock.calls[2]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-07',
+      );
+
+      await controller.updateReading(
+        READING_ID,
+        { progress: { kind: 'page', value: 60 } },
+        ACCOUNT,
+        'Asia/Tokyo',
+      );
+      expect(save.mock.calls[3]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-08',
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

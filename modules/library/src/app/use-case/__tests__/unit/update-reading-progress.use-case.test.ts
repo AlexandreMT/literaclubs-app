@@ -3,6 +3,7 @@ import {
   LibraryErrors,
   LibraryItem,
   type ProgressValue,
+  ReadingProgressSource,
   ReadingStatus,
   UpdateReadingProgress,
 } from '../../../../index';
@@ -192,5 +193,44 @@ describe('UpdateReadingProgress', () => {
       (await useCase.execute({ accountId: OWNER_ID, readingId: READING_1, progress: { kind: 'page', value: 20 } }))
         .errors,
     ).toEqual(['DB_ERROR']);
+  });
+
+  test('computes localDate from timeZone and falls back to America/Sao_Paulo when missing or invalid', async () => {
+    const lateUtc = new Date('2026-12-08T01:30:00.000Z');
+    const timedUseCase = new UpdateReadingProgress(repo, () => lateUtc);
+    const book = LibraryItem.create(
+      aBook({
+        accountId: OWNER_ID,
+        readings: [
+          aReading({ id: READING_1, status: ReadingStatus.READING, startedOn: '2026-11-01', totalPages: 300 }),
+        ],
+      }),
+    );
+    await repo.create(book);
+
+    await timedUseCase.execute({
+      accountId: OWNER_ID,
+      readingId: READING_1,
+      progress: { kind: 'page', value: 50 },
+      timeZone: 'Asia/Tokyo',
+    });
+    expect(repo.only().pendingProgressEntries.at(-1)).toMatchObject({
+      source: ReadingProgressSource.UPDATE,
+      progress: { kind: 'page', value: 50 },
+      recordedAt: lateUtc,
+      localDate: '2026-12-08',
+    });
+
+    await timedUseCase.execute({
+      accountId: OWNER_ID,
+      readingId: READING_1,
+      progress: { kind: 'page', value: 75 },
+      timeZone: 'Invalid/Zone',
+    });
+    expect(repo.only().pendingProgressEntries.at(-1)).toMatchObject({
+      source: ReadingProgressSource.UPDATE,
+      progress: { kind: 'page', value: 75 },
+      localDate: '2026-12-07',
+    });
   });
 });

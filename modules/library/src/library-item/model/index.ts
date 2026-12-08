@@ -5,6 +5,8 @@ export * from './rating.vo';
 export * from './reading-date.vo';
 export * from './reading-notes.vo';
 export { ReadingPeriod, type ReadingPeriodEndpoint } from './reading-period.service';
+export { ReadingProgressEntry, type ReadingProgressEntryProps } from './reading-progress-entry.entity';
+export * from './reading-progress-source.enum';
 export * from './reading-progress.vo';
 export * from './reading-status.enum';
 export { Reading, type ReadingProps } from './reading.entity';

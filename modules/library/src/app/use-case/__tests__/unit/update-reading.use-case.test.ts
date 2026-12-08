@@ -1,5 +1,12 @@
 import type { EditionSummaryDTO } from '@literaclubs/catalog';
-import { DisplayedShelf, LibraryErrors, LibraryItem, ReadingStatus, UpdateReading } from '../../../../index';
+import {
+  DisplayedShelf,
+  LibraryErrors,
+  LibraryItem,
+  ReadingProgressSource,
+  ReadingStatus,
+  UpdateReading,
+} from '../../../../index';
 import { aBook, aReading } from '../../../../library-item/model/__tests__/mock/library-item.mock';
 import { FakeWorkEditionsQuery } from '../mock/fake-work-editions.query';
 import { InMemoryLibraryItemRepository } from '../mock/in-memory-library-item.repository';
@@ -307,5 +314,43 @@ describe('UpdateReading', () => {
     expect((await useCase.execute({ accountId: OWNER_ID, readingId: READING_1, totalPages: 250 })).errors).toEqual([
       'DB_ERROR',
     ]);
+  });
+
+  test('editing progress on an open reading records an edit entry with America/Sao_Paulo fallback', async () => {
+    const lateUtc = new Date('2026-12-08T01:30:00.000Z');
+    const timedUseCase = new UpdateReading(repo, editions, () => lateUtc);
+    const book = LibraryItem.create(
+      aBook({
+        accountId: OWNER_ID,
+        workId: WORK_ID,
+        readings: [
+          aReading({
+            id: READING_1,
+            status: ReadingStatus.READING,
+            startedOn: '2026-11-01',
+            totalPages: 320,
+            progress: { kind: 'page', value: 40 },
+          }),
+        ],
+      }),
+    );
+    await repo.create(book);
+
+    const out = await timedUseCase.execute({
+      accountId: OWNER_ID,
+      readingId: READING_1,
+      progress: { kind: 'page', value: 95 },
+    });
+
+    expect(out.isOk).toBe(true);
+    expect(repo.only().pendingProgressEntries).toHaveLength(1);
+    expect(repo.only().pendingProgressEntries[0]).toMatchObject({
+      readingId: READING_1,
+      progress: { kind: 'page', value: 95 },
+      totalPages: 320,
+      source: ReadingProgressSource.EDIT,
+      recordedAt: lateUtc,
+      localDate: '2026-12-07',
+    });
   });
 });

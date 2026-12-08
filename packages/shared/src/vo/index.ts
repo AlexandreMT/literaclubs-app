@@ -16,4 +16,5 @@ export * from './positive-integer.vo';
 export * from './short-description.vo';
 export * from './strong-password.vo';
 export * from './text.vo';
+export * from './time-zone.vo';
 export * from './url.vo';
