@@ -1,9 +1,10 @@
 import 'server-only';
 
+import { cookies } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from '../routes.constant';
 import { getSessionToken } from '../session/session';
-import { DEFAULT_API_ERROR } from './api.constant';
+import { DEFAULT_API_ERROR, TIME_ZONE_COOKIE, TIME_ZONE_HEADER } from './api.constant';
 import { apiUrl } from './api-url';
 
 export type ApiFailure = { ok: false; status: number; errors: string[]; details: unknown[] };
@@ -24,6 +25,7 @@ export async function authenticatedFetch(path: string, init?: RequestInit): Prom
 
   const headers = new Headers(init?.headers);
   headers.set('Authorization', `Bearer ${token}`);
+  await attachTimeZoneHeader(headers);
 
   const response = await fetch(apiUrl(path), { ...init, headers });
   if (response.status === UNAUTHORIZED_STATUS) redirect(SIGN_OUT_ROUTE);
@@ -58,11 +60,13 @@ export async function postPublicJson<T>(
   body: object,
   isData: (value: unknown) => value is T,
 ): Promise<ApiResult<T>> {
+  const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
+  await attachTimeZoneHeader(headers);
   let response: Response;
   try {
     response = await fetch(apiUrl(path), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers,
       body: JSON.stringify(body),
     });
   } catch {
@@ -113,4 +117,32 @@ function failure(status: number, errors: string[], details: unknown[] = []): Api
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function decodeCookieValue(raw: string): string {
+  try {
+    return decodeURIComponent(raw).trim();
+  } catch {
+    return raw.trim();
+  }
+}
+
+async function readTimeZoneCookie(): Promise<string | undefined> {
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(TIME_ZONE_COOKIE)?.value;
+    if (!raw) return undefined;
+    const decoded = decodeCookieValue(raw);
+    return decoded.length > 0 ? decoded : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function attachTimeZoneHeader(headers: Headers): Promise<void> {
+  if (headers.has(TIME_ZONE_HEADER)) return;
+  const timeZone = await readTimeZoneCookie();
+  if (timeZone !== undefined) {
+    headers.set(TIME_ZONE_HEADER, timeZone);
+  }
 }

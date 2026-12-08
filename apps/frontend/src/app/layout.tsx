@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { themeClassName } from '@/app/theme';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { pickClientMessages } from '@/i18n/messages';
+import { TimeZoneSync } from '@/shared/components/time-zone-sync.component';
 import { Toaster } from '@/shared/components/ui/toaster';
 import { SessionUserProvider } from '@/shared/session';
 import { getSessionUser } from '@/shared/session/session';
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={await getLocale()} className={themeClassName}>
       <body className="antialiased">
         <NextIntlClientProvider messages={messages} timeZone={DISPLAY_TIME_ZONE}>
+          <TimeZoneSync />
           <SessionUserProvider user={user}>{children}</SessionUserProvider>
           <Toaster />
         </NextIntlClientProvider>
