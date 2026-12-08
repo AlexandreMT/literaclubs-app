@@ -16,6 +16,7 @@ import {
 } from '../mock/library-item.mock';
 
 const NOW = new Date('2026-12-07T12:00:00.000Z');
+const LOCAL_DATE = '2026-12-07';
 const EARLIER = new Date('2026-01-01T00:00:00.000Z');
 const READING_1 = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const READING_2 = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -155,6 +156,7 @@ describe('LibraryItem changeStatus transitions', () => {
       READING_1,
       { status: ReadingStatus.FINISHED, finishedOn: '2026-12-01' },
       NOW,
+      LOCAL_DATE,
     ).instance;
 
     expect(done.readingById(READING_1)!.progress).toEqual({ kind: 'percent', value: 100 });
@@ -189,6 +191,7 @@ describe('LibraryItem changeStatus transitions', () => {
       READING_1,
       { status: ReadingStatus.FINISHED, finishedOn: '2026-12-01' },
       NOW,
+      LOCAL_DATE,
     ).instance;
 
     expect(done.readingById(READING_1)!.progress).toEqual({ kind: 'page', value: 320 });
@@ -217,7 +220,7 @@ describe('LibraryItem changeStatus transitions', () => {
       }),
     );
 
-    const paused = book.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW).instance;
+    const paused = book.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW, LOCAL_DATE).instance;
     expect(paused.book.displayedShelf).toBe(DisplayedShelf.PAUSED);
     expect(paused.book.readingById(READING_1)!.progress).toEqual({ kind: 'page', value: 80 });
     expect(paused.book.readingById(READING_1)!.statusChangedAt).toEqual(NOW);
@@ -226,8 +229,9 @@ describe('LibraryItem changeStatus transitions', () => {
       READING_1,
       { status: ReadingStatus.FINISHED, finishedOn: '2026-12-01' },
       NOW,
+      LOCAL_DATE,
     ).instance;
-    const reopened = finished.book.changeStatus(READING_1, { status: ReadingStatus.READING }, NOW).instance;
+    const reopened = finished.book.changeStatus(READING_1, { status: ReadingStatus.READING }, NOW, LOCAL_DATE).instance;
     expect(reopened.book.readingById(READING_1)!.status).toBe(ReadingStatus.READING);
     expect(reopened.book.readingById(READING_1)!.finishedOn).toBeUndefined();
     expect(reopened.undo).toEqual({
@@ -238,7 +242,12 @@ describe('LibraryItem changeStatus transitions', () => {
       finishedOn: '2026-12-01',
     });
 
-    const abandoned = reopened.book.changeStatus(READING_1, { status: ReadingStatus.ABANDONED }, NOW).instance;
+    const abandoned = reopened.book.changeStatus(
+      READING_1,
+      { status: ReadingStatus.ABANDONED },
+      NOW,
+      LOCAL_DATE,
+    ).instance;
     expect(abandoned.book.displayedShelf).toBe(DisplayedShelf.ABANDONED);
     expect(abandoned.book.readingById(READING_1)!.finishedOn).toBeUndefined();
   });
@@ -262,22 +271,23 @@ describe('LibraryItem changeStatus transitions', () => {
       }),
     );
 
-    expect(book.changeStatus(READING_9, { status: ReadingStatus.PAUSED }, NOW).errors).toEqual([
+    expect(book.changeStatus(READING_9, { status: ReadingStatus.PAUSED }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_NOT_FOUND,
     ]);
-    expect(book.changeStatus(READING_2, { status: 'invalid' as ReadingStatus }, NOW).errors).toEqual([
+    expect(book.changeStatus(READING_2, { status: 'invalid' as ReadingStatus }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_STATUS_INVALID,
     ]);
-    expect(book.changeStatus(READING_2, { status: ReadingStatus.FINISHED }, NOW).errors).toEqual([
+    expect(book.changeStatus(READING_2, { status: ReadingStatus.FINISHED }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_FINISH_DATE_REQUIRED,
     ]);
     expect(
-      book.changeStatus(READING_2, { status: ReadingStatus.FINISHED, finishedOn: '2026-12-09' }, NOW).errors,
+      book.changeStatus(READING_2, { status: ReadingStatus.FINISHED, finishedOn: '2026-12-09' }, NOW, LOCAL_DATE)
+        .errors,
     ).toEqual([LibraryErrors.READING_DATE_IN_FUTURE]);
-    expect(book.changeStatus(READING_1, { status: ReadingStatus.READING }, NOW).errors).toEqual([
+    expect(book.changeStatus(READING_1, { status: ReadingStatus.READING }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_REOPEN_NOT_ALLOWED,
     ]);
-    expect(book.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW).errors).toEqual([
+    expect(book.changeStatus(READING_1, { status: ReadingStatus.PAUSED }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_REOPEN_NOT_ALLOWED,
     ]);
   });
@@ -300,19 +310,19 @@ describe('LibraryItem reading edits, notes, ratings, deletion, and past readings
       }),
     );
 
-    const updated = book.updateProgress(READING_1, { kind: 'page', value: 120 }, NOW);
+    const updated = book.updateProgress(READING_1, { kind: 'page', value: 120 }, NOW, LOCAL_DATE);
     expect(updated.isOk).toBe(true);
     expect(updated.instance.updatedAt).toEqual(NOW);
     expect(updated.instance.readingById(READING_1)!.progress).toEqual({ kind: 'page', value: 120 });
     expect(updated.instance.readingById(READING_1)!.statusChangedAt).toEqual(EARLIER);
 
-    expect(book.updateProgress(READING_9, { kind: 'percent', value: 50 }, NOW).errors).toEqual([
+    expect(book.updateProgress(READING_9, { kind: 'percent', value: 50 }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_NOT_FOUND,
     ]);
-    expect(book.updateProgress(READING_1, { kind: 'page', value: 301 }, NOW).errors).toEqual([
+    expect(book.updateProgress(READING_1, { kind: 'page', value: 301 }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.PROGRESS_PAGE_OVER_TOTAL,
     ]);
-    expect(book.updateProgress(READING_1, { kind: 'percent', value: 101 }, NOW).errors).toEqual([
+    expect(book.updateProgress(READING_1, { kind: 'percent', value: 101 }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.PROGRESS_INVALID,
     ]);
   });
@@ -335,7 +345,12 @@ describe('LibraryItem reading edits, notes, ratings, deletion, and past readings
       }),
     );
 
-    const changedEdition = book.editReading(READING_1, { editionId: EDITION_B, totalPages: 350 }, NOW).instance;
+    const changedEdition = book.editReading(
+      READING_1,
+      { editionId: EDITION_B, totalPages: 350 },
+      NOW,
+      LOCAL_DATE,
+    ).instance;
     expect(changedEdition.preferredEditionId).toBe(EDITION_B);
     expect(changedEdition.readingById(READING_1)!.editionId).toBe(EDITION_B);
     expect(changedEdition.readingById(READING_1)!.totalPages).toBe(350);
@@ -345,6 +360,7 @@ describe('LibraryItem reading edits, notes, ratings, deletion, and past readings
       READING_1,
       { editionId: null, totalPages: null, progress: null, startedOn: null, finishedOn: null },
       NOW,
+      LOCAL_DATE,
     ).instance;
     expect(cleared.preferredEditionId).toBe(EDITION_B);
     const reading = cleared.readingById(READING_1)!;
@@ -362,7 +378,7 @@ describe('LibraryItem reading edits, notes, ratings, deletion, and past readings
       }),
     );
 
-    expect(book.editReading(READING_1, { totalPages: 200 }, NOW).errors).toEqual([
+    expect(book.editReading(READING_1, { totalPages: 200 }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.PROGRESS_PAGE_OVER_TOTAL,
     ]);
   });
@@ -387,14 +403,16 @@ describe('LibraryItem reading edits, notes, ratings, deletion, and past readings
       }),
     );
 
-    expect(book.editReading(READING_9, { totalPages: 100 }, NOW).errors).toEqual([LibraryErrors.READING_NOT_FOUND]);
-    expect(book.editReading(READING_2, { finishedOn: '2026-12-09' }, NOW).errors).toEqual([
+    expect(book.editReading(READING_9, { totalPages: 100 }, NOW, LOCAL_DATE).errors).toEqual([
+      LibraryErrors.READING_NOT_FOUND,
+    ]);
+    expect(book.editReading(READING_2, { finishedOn: '2026-12-09' }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_DATE_IN_FUTURE,
     ]);
-    expect(book.editReading(READING_2, { startedOn: '2026-02-20' }, NOW).errors).toEqual([
+    expect(book.editReading(READING_2, { startedOn: '2026-02-20' }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_DATES_OUT_OF_ORDER,
     ]);
-    expect(book.editReading(READING_2, { startedOn: '2026-01-10' }, NOW).errors).toEqual([
+    expect(book.editReading(READING_2, { startedOn: '2026-01-10' }, NOW, LOCAL_DATE).errors).toEqual([
       LibraryErrors.READING_OVERLAP,
     ]);
   });
@@ -495,7 +513,7 @@ describe('LibraryItem applyUndo', () => {
       NOW,
     ).instance;
 
-    const undone = book.applyUndo(LibraryUndo.create(undo!), NOW).instance;
+    const undone = book.applyUndo(LibraryUndo.create(undo!), NOW, LOCAL_DATE).instance;
     expect(undone.readings).toHaveLength(0);
     expect(undone.displayedShelf).toBe(DisplayedShelf.WISHLIST);
   });
@@ -507,34 +525,35 @@ describe('LibraryItem applyUndo', () => {
     ).instance;
 
     const parsedUndo = LibraryUndo.create(undo!);
-    const first = book.applyUndo(parsedUndo, NOW);
+    const first = book.applyUndo(parsedUndo, NOW, LOCAL_DATE);
     expect(first.isOk).toBe(true);
-    expect(first.instance.applyUndo(parsedUndo, NOW).errors).toEqual([LibraryErrors.READING_NOT_FOUND]);
+    expect(first.instance.applyUndo(parsedUndo, NOW, LOCAL_DATE).errors).toEqual([LibraryErrors.READING_NOT_FOUND]);
   });
 
   test('undo of remove_reading with null shelf fails BOOK_EMPTY when no readings remain', () => {
     const book = LibraryItem.create(aBook({ readings: [aReading({ id: READING_1 })] }));
     const undo = LibraryUndo.create({ kind: 'remove_reading', readingId: READING_1, shelf: null });
 
-    expect(book.applyUndo(undo, NOW).errors).toEqual([LibraryErrors.BOOK_EMPTY]);
+    expect(book.applyUndo(undo, NOW, LOCAL_DATE).errors).toEqual([LibraryErrors.BOOK_EMPTY]);
   });
 
   test('undo of restore_shelf restores previous shelf or rejects invariant violations', () => {
     const book = LibraryItem.create(aBook({ shelf: Shelf.TO_READ, readings: [] }));
     const { book: moved, undo } = book.moveToShelf(Shelf.WISHLIST, NOW).instance;
 
-    const restored = moved.applyUndo(LibraryUndo.create(undo!), NOW).instance;
+    const restored = moved.applyUndo(LibraryUndo.create(undo!), NOW, LOCAL_DATE).instance;
     expect(restored.displayedShelf).toBe(DisplayedShelf.TO_READ);
 
     const withOpen = LibraryItem.create(aBook({ readings: [aReading({ status: ReadingStatus.READING })] }));
-    expect(withOpen.applyUndo(LibraryUndo.create({ kind: 'restore_shelf', shelf: Shelf.TO_READ }), NOW).errors).toEqual(
-      [LibraryErrors.SHELF_WITH_OPEN_READING],
-    );
+    expect(
+      withOpen.applyUndo(LibraryUndo.create({ kind: 'restore_shelf', shelf: Shelf.TO_READ }), NOW, LOCAL_DATE).errors,
+    ).toEqual([LibraryErrors.SHELF_WITH_OPEN_READING]);
 
     const withFinished = LibraryItem.create(aBook({ shelf: Shelf.TO_READ, readings: [aReading({ id: READING_1 })] }));
     const backToFinished = withFinished.applyUndo(
       LibraryUndo.create({ kind: 'restore_shelf', shelf: null }),
       NOW,
+      LOCAL_DATE,
     ).instance;
     expect(backToFinished.shelf).toBeUndefined();
     expect(backToFinished.displayedShelf).toBe(DisplayedShelf.FINISHED);
@@ -560,10 +579,11 @@ describe('LibraryItem applyUndo', () => {
       READING_1,
       { status: ReadingStatus.FINISHED, finishedOn: '2026-12-01' },
       NOW,
+      LOCAL_DATE,
     ).instance;
 
     const later = new Date('2026-12-08T00:00:00.000Z');
-    const restored = finished.applyUndo(LibraryUndo.create(undo!), later).instance;
+    const restored = finished.applyUndo(LibraryUndo.create(undo!), later, '2026-12-08').instance;
     const reading = restored.readingById(READING_1)!;
     expect(reading.status).toBe(ReadingStatus.READING);
     expect(reading.progress).toEqual({ kind: 'page', value: 75 });
@@ -595,6 +615,7 @@ describe('LibraryItem applyUndo', () => {
           finishedOn: null,
         }),
         NOW,
+        LOCAL_DATE,
       ).errors,
     ).toEqual([LibraryErrors.READING_REOPEN_NOT_ALLOWED]);
 
@@ -622,6 +643,7 @@ describe('LibraryItem applyUndo', () => {
           finishedOn: null,
         }),
         NOW,
+        LOCAL_DATE,
       ).errors,
     ).toEqual([LibraryErrors.SHELF_WITH_OPEN_READING]);
 
@@ -636,6 +658,7 @@ describe('LibraryItem applyUndo', () => {
           finishedOn: null,
         }),
         NOW,
+        LOCAL_DATE,
       ).errors,
     ).toEqual([LibraryErrors.READING_NOT_FOUND]);
 
@@ -650,6 +673,7 @@ describe('LibraryItem applyUndo', () => {
           finishedOn: '2026-12-09',
         }),
         NOW,
+        LOCAL_DATE,
       ).errors,
     ).toEqual([LibraryErrors.READING_DATE_IN_FUTURE]);
   });

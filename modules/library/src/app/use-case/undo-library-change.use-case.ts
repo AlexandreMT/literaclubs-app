@@ -1,4 +1,4 @@
-import { Result, UseCase } from '@literaclubs/shared';
+import { Result, TimeZone, UseCase } from '@literaclubs/shared';
 import { LibraryErrors } from '../../library.errors';
 import { type LibraryItem, type LibraryItemRepository, LibraryUndo } from '../../library-item';
 import type { LibraryChangeDTO } from '../dto';
@@ -8,6 +8,7 @@ export interface UndoLibraryChangeInput {
   accountId: string;
   bookId: string;
   undo: unknown;
+  timeZone?: string;
 }
 
 export type UndoLibraryChangeOutput = LibraryChangeDTO;
@@ -36,7 +37,7 @@ export class UndoLibraryChange implements UseCase<UndoLibraryChangeInput, UndoLi
       return Result.fail(owned.errors!);
     }
 
-    const restored = this.applyUndo(owned.instance, validated.instance.undo);
+    const restored = this.applyUndo(owned.instance, validated.instance.undo, input.timeZone);
     if (restored.isFailure) {
       return Result.fail(restored.errors!);
     }
@@ -69,7 +70,9 @@ export class UndoLibraryChange implements UseCase<UndoLibraryChangeInput, UndoLi
     return LibraryCommandInput.ensureOwned(found, accountId, LibraryErrors.BOOK_NOT_FOUND);
   }
 
-  private applyUndo(book: LibraryItem, undo: LibraryUndo): Result<LibraryItem> {
-    return book.applyUndo(undo, this.clock());
+  private applyUndo(book: LibraryItem, undo: LibraryUndo, timeZone?: string): Result<LibraryItem> {
+    const now = this.clock();
+    const localDate = TimeZone.resolveOrDefault(timeZone).localDateOf(now);
+    return book.applyUndo(undo, now, localDate);
   }
 }

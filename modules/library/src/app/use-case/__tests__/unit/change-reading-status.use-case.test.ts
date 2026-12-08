@@ -4,6 +4,7 @@ import {
   LIBRARY_READING_FINISHED_EVENT,
   LibraryErrors,
   LibraryItem,
+  ReadingProgressSource,
   ReadingStatus,
   Shelf,
 } from '../../../../index';
@@ -292,5 +293,44 @@ describe('ChangeReadingStatus', () => {
     });
     expect(ok.isOk).toBe(true);
     expect(repo.only().readingById(READING_1)!.status).toBe(ReadingStatus.FINISHED);
+  });
+
+  test('finishing an open reading records a finish entry using the provided timeZone', async () => {
+    const lateUtc = new Date('2026-12-08T01:30:00.000Z');
+    const timedUseCase = new ChangeReadingStatus(repo, events, () => lateUtc);
+    const book = LibraryItem.create(
+      aBook({
+        accountId: OWNER_ID,
+        readings: [
+          aReading({
+            id: READING_1,
+            status: ReadingStatus.READING,
+            startedOn: '2026-11-01',
+            totalPages: 300,
+            progress: { kind: 'page', value: 120 },
+          }),
+        ],
+      }),
+    );
+    await repo.create(book);
+
+    const out = await timedUseCase.execute({
+      accountId: OWNER_ID,
+      readingId: READING_1,
+      status: ReadingStatus.FINISHED,
+      finishedOn: '2026-12-07',
+      timeZone: 'Asia/Tokyo',
+    });
+
+    expect(out.isOk).toBe(true);
+    expect(repo.only().pendingProgressEntries).toHaveLength(1);
+    expect(repo.only().pendingProgressEntries[0]).toMatchObject({
+      readingId: READING_1,
+      progress: { kind: 'page', value: 300 },
+      totalPages: 300,
+      source: ReadingProgressSource.FINISH,
+      recordedAt: lateUtc,
+      localDate: '2026-12-08',
+    });
   });
 });

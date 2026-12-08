@@ -1,4 +1,4 @@
-import { type DomainEvent, type DomainEventPublisher, Result, UseCase } from '@literaclubs/shared';
+import { type DomainEvent, type DomainEventPublisher, Result, TimeZone, UseCase } from '@literaclubs/shared';
 import { LibraryErrors } from '../../library.errors';
 import { type LibraryItem, type LibraryItemRepository, ReadingStatus, type Transition } from '../../library-item';
 import type { LibraryChangeDTO } from '../dto';
@@ -10,6 +10,7 @@ export interface ChangeReadingStatusInput {
   readingId: string;
   status: ReadingStatus;
   finishedOn?: string;
+  timeZone?: string;
 }
 
 export type ChangeReadingStatusOutput = LibraryChangeDTO;
@@ -40,12 +41,14 @@ export class ChangeReadingStatus implements UseCase<ChangeReadingStatusInput, Ch
     }
 
     const now = this.clock();
+    const localDate = TimeZone.resolveOrDefault(input.timeZone).localDateOf(now);
     const changed = this.applyStatusChange(
       owned.instance,
       validated.instance.readingId,
       validated.instance.status,
       input.finishedOn,
       now,
+      localDate,
     );
     if (changed.isFailure) {
       return Result.fail(changed.errors!);
@@ -86,8 +89,9 @@ export class ChangeReadingStatus implements UseCase<ChangeReadingStatusInput, Ch
     status: ReadingStatus,
     finishedOn: string | undefined,
     now: Date,
+    localDate: string,
   ): Transition {
-    return book.changeStatus(readingId, { status, finishedOn }, now);
+    return book.changeStatus(readingId, { status, finishedOn }, now, localDate);
   }
 
   private async publishEvents(events: readonly DomainEvent[]): Promise<void> {

@@ -4,6 +4,8 @@ import { DisplayedShelf } from './displayed-shelf.enum';
 import { LibraryUndo, LibraryUndoValue } from './library-undo.vo';
 import { ReadingDate } from './reading-date.vo';
 import { ReadingPeriod } from './reading-period.service';
+import { ReadingProgressEntry, ReadingProgressEntryProps } from './reading-progress-entry.entity';
+import { ReadingProgressSource } from './reading-progress-source.enum';
 import { ProgressValue, ReadingProgress } from './reading-progress.vo';
 import { ReadingStatus, isOpenStatus } from './reading-status.enum';
 import { Reading, ReadingProps, optionalId, parseEnum, requiredId } from './reading.entity';
@@ -16,6 +18,7 @@ export interface LibraryItemProps extends EntityProps {
   shelf?: Shelf;
   preferredEditionId?: string;
   readings: Reading[];
+  pendingProgressEntries?: ReadingProgressEntry[];
 }
 
 export type Transition = Result<{ book: LibraryItem; undo: LibraryUndoValue | null }>;
@@ -110,6 +113,16 @@ function endProgressOf(reading: Reading): ProgressValue {
     : { kind: 'percent', value: PERCENT_COMPLETE };
 }
 
+function sameProgress(left: ProgressValue | undefined, right: ProgressValue | undefined): boolean {
+  if (left === undefined && right === undefined) {
+    return true;
+  }
+  if (left === undefined || right === undefined) {
+    return false;
+  }
+  return left.kind === right.kind && left.value === right.value;
+}
+
 /** A member's book on their library shelf and all of its reading attempts. */
 export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
   private constructor(props: LibraryItemProps) {
@@ -138,7 +151,15 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
     );
     const readings = Result.combine(readingResults);
 
-    const fields = Result.combine([id, accountId, workId, shelf, preferredEditionId, readings]);
+    const rawPendingEntries = Array.isArray(props.pendingProgressEntries) ? props.pendingProgressEntries : [];
+    const pendingEntryResults = rawPendingEntries.map((entry) =>
+      ReadingProgressEntry.tryCreate(
+        entry instanceof ReadingProgressEntry ? entry.props : (entry as unknown as ReadingProgressEntryProps),
+      ),
+    );
+    const pendingEntries = Result.combine(pendingEntryResults);
+
+    const fields = Result.combine([id, accountId, workId, shelf, preferredEditionId, readings, pendingEntries]);
     if (fields.isFailure) {
       return Result.fail(fields.errors!);
     }
@@ -177,6 +198,7 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
         shelf: validatedShelf,
         preferredEditionId: preferredEditionId.instance?.value,
         readings: validatedReadings,
+        pendingProgressEntries: pendingEntries.instance,
       }),
     );
   }
@@ -199,6 +221,10 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
 
   get readings(): Reading[] {
     return [...this.props.readings];
+  }
+
+  get pendingProgressEntries(): ReadingProgressEntry[] {
+    return [...(this.props.pendingProgressEntries ?? [])];
   }
 
   get openReading(): Reading | undefined {
@@ -312,7 +338,12 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
     return this.addExclusiveReading(reading, now);
   }
 
-  changeStatus(readingId: string, input: { status: ReadingStatus; finishedOn?: string }, now: Date): Transition {
+  changeStatus(
+    readingId: string,
+    input: { status: ReadingStatus; finishedOn?: string },
+    now: Date,
+    localDate: string,
+  ): Transition {
     const target = this.readingById(readingId);
     if (target === undefined) {
       return Result.fail(LibraryErrors.READING_NOT_FOUND);
@@ -346,18 +377,40 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
       finishedOn: target.finishedOn ?? null,
     };
 
-    const updated = this.replaceReading(
-      readingId,
-      (reading) =>
-        reading.cloneWith({
-          status: nextStatus,
-          progress: nextProgress,
-          finishedOn: nextFinishedOn,
-          updatedAt: now,
-          statusChangedAt,
-        }),
-      now,
-    );
+    const nextReading = target.cloneWith({
+      status: nextStatus,
+      progress: nextProgress,
+      finishedOn: nextFinishedOn,
+      updatedAt: now,
+      statusChangedAt,
+    });
+    if (nextReading.isFailure) {
+      return nextReading.withFail;
+    }
+
+    let pendingProgressEntries = this.pendingProgressEntries;
+    if (
+      target.isOpen &&
+      nextStatus === ReadingStatus.FINISHED &&
+      nextReading.instance.progress !== undefined &&
+      !sameProgress(target.progress, nextReading.instance.progress)
+    ) {
+      const entry = this.buildProgressEntry(
+        target.id,
+        nextReading.instance.progress,
+        nextReading.instance.totalPages,
+        ReadingProgressSource.FINISH,
+        now,
+        localDate,
+      );
+      if (entry.isFailure) {
+        return entry.withFail;
+      }
+      pendingProgressEntries = [...pendingProgressEntries, entry.instance];
+    }
+
+    const readings = this.props.readings.map((reading) => (reading.id === readingId ? nextReading.instance : reading));
+    const updated = this.cloneWith({ readings, pendingProgressEntries, updatedAt: now });
     if (updated.isFailure) {
       return updated.withFail;
     }
@@ -365,17 +418,44 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
     return Result.ok({ book: updated.instance, undo });
   }
 
-  updateProgress(readingId: string, progress: ProgressValue, now: Date): Result<LibraryItem> {
+  updateProgress(readingId: string, progress: ProgressValue, now: Date, localDate: string): Result<LibraryItem> {
     const parsedProgress = ReadingProgress.tryCreate(progress);
     if (parsedProgress.isFailure) {
       return parsedProgress.withFail;
     }
 
-    return this.replaceReading(
-      readingId,
-      (reading) => reading.cloneWith({ progress: parsedProgress.instance.value, updatedAt: now }),
-      now,
-    );
+    const target = this.readingById(readingId);
+    if (target === undefined) {
+      return Result.fail(LibraryErrors.READING_NOT_FOUND);
+    }
+
+    const nextReading = target.cloneWith({ progress: parsedProgress.instance.value, updatedAt: now });
+    if (nextReading.isFailure) {
+      return nextReading.withFail;
+    }
+
+    let pendingProgressEntries = this.pendingProgressEntries;
+    if (
+      target.isOpen &&
+      nextReading.instance.progress !== undefined &&
+      !sameProgress(target.progress, nextReading.instance.progress)
+    ) {
+      const entry = this.buildProgressEntry(
+        target.id,
+        nextReading.instance.progress,
+        nextReading.instance.totalPages,
+        ReadingProgressSource.UPDATE,
+        now,
+        localDate,
+      );
+      if (entry.isFailure) {
+        return entry.withFail;
+      }
+      pendingProgressEntries = [...pendingProgressEntries, entry.instance];
+    }
+
+    const readings = this.props.readings.map((reading) => (reading.id === readingId ? nextReading.instance : reading));
+    return this.cloneWith({ readings, pendingProgressEntries, updatedAt: now });
   }
 
   editReading(
@@ -388,6 +468,7 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
       progress?: ProgressValue | null;
     },
     now: Date,
+    localDate: string,
   ): Result<LibraryItem> {
     const target = this.readingById(readingId);
     if (target === undefined) {
@@ -417,13 +498,38 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
       return nextReading.withFail;
     }
 
+    let pendingProgressEntries = this.pendingProgressEntries;
+    if (target.isOpen && !sameProgress(target.progress, nextReading.instance.progress)) {
+      const recordedProgress: ProgressValue = nextReading.instance.progress ?? {
+        kind: target.progress!.kind,
+        value: 0,
+      };
+      const entry = this.buildProgressEntry(
+        target.id,
+        recordedProgress,
+        nextReading.instance.totalPages,
+        ReadingProgressSource.EDIT,
+        now,
+        localDate,
+      );
+      if (entry.isFailure) {
+        return entry.withFail;
+      }
+      pendingProgressEntries = [...pendingProgressEntries, entry.instance];
+    }
+
     const nextPreferredEditionId =
       patch.editionId !== undefined && patch.editionId !== null && nextReading.instance.editionId !== undefined
         ? nextReading.instance.editionId
         : this.props.preferredEditionId;
 
     const readings = this.props.readings.map((reading) => (reading.id === readingId ? nextReading.instance : reading));
-    return this.cloneWith({ readings, preferredEditionId: nextPreferredEditionId, updatedAt: now });
+    return this.cloneWith({
+      readings,
+      preferredEditionId: nextPreferredEditionId,
+      pendingProgressEntries,
+      updatedAt: now,
+    });
   }
 
   updateNotes(readingId: string, notes: string | null, now: Date): Result<LibraryItem> {
@@ -446,8 +552,9 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
     }
 
     const readings = this.props.readings.filter((reading) => reading.id !== readingId);
+    const pendingProgressEntries = this.pendingProgressEntries.filter((entry) => entry.readingId !== readingId);
     const shelf = readings.length === 0 && this.props.shelf === undefined ? Shelf.TO_READ : this.props.shelf;
-    return this.cloneWith({ readings, shelf, updatedAt: now });
+    return this.cloneWith({ readings, pendingProgressEntries, shelf, updatedAt: now });
   }
 
   recordPastReading(
@@ -477,7 +584,7 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
     return this.cloneWith({ readings: [...this.props.readings, reading.instance], updatedAt: now });
   }
 
-  applyUndo(undo: LibraryUndo, now: Date): Result<LibraryItem> {
+  applyUndo(undo: LibraryUndo, now: Date, localDate: string): Result<LibraryItem> {
     const payload = undo.value;
 
     switch (payload.kind) {
@@ -489,7 +596,10 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
           return Result.fail(LibraryErrors.READING_NOT_FOUND);
         }
         const readings = this.props.readings.filter((reading) => reading.id !== payload.readingId);
-        return this.cloneWith({ readings, shelf: payload.shelf ?? undefined, updatedAt: now });
+        const pendingProgressEntries = this.pendingProgressEntries.filter(
+          (entry) => entry.readingId !== payload.readingId,
+        );
+        return this.cloneWith({ readings, pendingProgressEntries, shelf: payload.shelf ?? undefined, updatedAt: now });
       }
 
       case 'restore_reading': {
@@ -509,20 +619,65 @@ export class LibraryItem extends Entity<LibraryItem, LibraryItemProps> {
           return finishedOn.withFail;
         }
 
-        return this.replaceReading(
-          payload.readingId,
-          (reading) =>
-            reading.cloneWith({
-              status: payload.status,
-              progress: payload.progress ?? undefined,
-              finishedOn: finishedOn.instance,
-              updatedAt: now,
-              statusChangedAt: reading.status !== payload.status ? now : reading.statusChangedAt,
-            }),
-          now,
+        const nextReading = target.cloneWith({
+          status: payload.status,
+          progress: payload.progress ?? undefined,
+          finishedOn: finishedOn.instance,
+          updatedAt: now,
+          statusChangedAt: target.status !== payload.status ? now : target.statusChangedAt,
+        });
+        if (nextReading.isFailure) {
+          return nextReading.withFail;
+        }
+
+        let pendingProgressEntries = this.pendingProgressEntries;
+        if (
+          (target.isOpen || nextReading.instance.isOpen) &&
+          !sameProgress(target.progress, nextReading.instance.progress)
+        ) {
+          const recordedProgress: ProgressValue = nextReading.instance.progress ?? {
+            kind: target.progress!.kind,
+            value: 0,
+          };
+          const entry = this.buildProgressEntry(
+            target.id,
+            recordedProgress,
+            nextReading.instance.totalPages,
+            ReadingProgressSource.UNDO,
+            now,
+            localDate,
+          );
+          if (entry.isFailure) {
+            return entry.withFail;
+          }
+          pendingProgressEntries = [...pendingProgressEntries, entry.instance];
+        }
+
+        const readings = this.props.readings.map((reading) =>
+          reading.id === payload.readingId ? nextReading.instance : reading,
         );
+        return this.cloneWith({ readings, pendingProgressEntries, updatedAt: now });
       }
     }
+  }
+
+  private buildProgressEntry(
+    readingId: string,
+    progress: ProgressValue,
+    totalPages: number | undefined,
+    source: ReadingProgressSource,
+    recordedAt: Date,
+    localDate: string,
+  ): Result<ReadingProgressEntry> {
+    return ReadingProgressEntry.tryCreate({
+      readingId,
+      accountId: this.props.accountId,
+      progress,
+      totalPages,
+      source,
+      recordedAt,
+      localDate,
+    });
   }
 
   private hasOtherOpenReading(readingId: string): boolean {

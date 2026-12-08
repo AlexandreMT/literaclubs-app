@@ -1,5 +1,5 @@
 import type { FindWorkEditionsQuery } from '@literaclubs/catalog';
-import { Result, UseCase } from '@literaclubs/shared';
+import { Result, TimeZone, UseCase } from '@literaclubs/shared';
 import { LibraryErrors } from '../../library.errors';
 import {
   type LibraryItem,
@@ -19,6 +19,7 @@ export interface UpdateReadingInput {
   startedOn?: string | null;
   finishedOn?: string | null;
   progress?: ProgressValue | null;
+  timeZone?: string;
 }
 
 export type UpdateReadingOutput = LibraryChangeDTO;
@@ -69,7 +70,7 @@ export class UpdateReading implements UseCase<UpdateReadingInput, UpdateReadingO
       return Result.fail(totalPages.errors!);
     }
 
-    const edited = this.applyEdit(owned.instance, validated.instance, totalPages.instance.value);
+    const edited = this.applyEdit(owned.instance, validated.instance, totalPages.instance.value, input.timeZone);
     if (edited.isFailure) {
       return Result.fail(edited.errors!);
     }
@@ -157,7 +158,10 @@ export class UpdateReading implements UseCase<UpdateReadingInput, UpdateReadingO
     book: LibraryItem,
     patch: ValidatedUpdateInput,
     totalPages: number | null | undefined,
+    timeZone?: string,
   ): Result<LibraryItem> {
+    const now = this.clock();
+    const localDate = TimeZone.resolveOrDefault(timeZone).localDateOf(now);
     return book.editReading(
       patch.readingId,
       {
@@ -167,7 +171,8 @@ export class UpdateReading implements UseCase<UpdateReadingInput, UpdateReadingO
         finishedOn: patch.finishedOn,
         progress: patch.progress,
       },
-      this.clock(),
+      now,
+      localDate,
     );
   }
 }
