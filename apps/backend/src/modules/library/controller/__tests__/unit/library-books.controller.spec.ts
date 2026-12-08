@@ -16,7 +16,10 @@ import {
   type LibraryShelvesDTO,
   OWNERSHIP_MAX_WORK_IDS,
   type OwnedWorkDTO,
+  Reading,
+  ReadingStatus,
   Shelf,
+  Visibility,
 } from '@literaclubs/library';
 import { PartialDateErrors, Result } from '@literaclubs/shared';
 import { InProcessEventBus } from '../../../../../shared/events';
@@ -457,6 +460,59 @@ describe('LibraryBooksController', () => {
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('connection refused'),
     );
+  });
+
+  test('POST /library/books/:bookId/undo forwards X-Time-Zone when restoring progress', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-08T01:30:00.000Z'));
+    try {
+      const readingId = '00000000-0000-4000-8000-000000000009';
+      const finishedBook = LibraryItem.create({
+        id: BOOK_ID,
+        accountId: ACCOUNT,
+        workId: WORK_ID,
+        readings: [
+          Reading.create({
+            id: readingId,
+            status: ReadingStatus.FINISHED,
+            totalPages: 250,
+            startedOn: '2026-11-01',
+            finishedOn: '2026-12-07',
+            progress: { kind: 'page', value: 250 },
+            ratingVisibility: Visibility.PRIVATE,
+          }),
+        ],
+        createdAt: new Date('2026-11-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-12-07T00:00:00.000Z'),
+      });
+      const save = jest.fn().mockResolvedValue(Result.ok());
+      const controller = createController({
+        libraryItems: {
+          findById: jest.fn().mockResolvedValue(Result.ok(finishedBook)),
+          save,
+        },
+      });
+
+      await controller.undoChange(
+        BOOK_ID,
+        {
+          undo: {
+            kind: 'restore_reading',
+            readingId,
+            status: ReadingStatus.READING,
+            progress: { kind: 'page', value: 90 },
+            finishedOn: null,
+          },
+        },
+        ACCOUNT,
+        'Asia/Tokyo',
+      );
+
+      expect(save.mock.calls[0]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-08',
+      );
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('GET /library/books parses query params, defaults page to 1, validates inputs, and maps query failures', async () => {

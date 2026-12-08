@@ -17,6 +17,7 @@ import {
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiExtraModels,
+  ApiHeader,
   ApiInternalServerErrorResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -49,7 +50,7 @@ import {
   PositiveInteger,
   Result,
 } from '@literaclubs/shared';
-import { CurrentUser } from '../../../shared/decorators';
+import { ClientTimeZone, CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
 import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../catalog';
@@ -542,6 +543,12 @@ export class LibraryBooksController {
       'Undo a previous shelf move, reading creation, or status change on a library book',
   })
   @ApiParam({ name: 'bookId', format: 'uuid' })
+  @ApiHeader({
+    name: 'X-Time-Zone',
+    required: false,
+    description:
+      'Client IANA time zone used to compute local_date (defaults to America/Sao_Paulo)',
+  })
   @ApiOkResponse({ type: LibraryChangeResponse })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -560,6 +567,7 @@ export class LibraryBooksController {
     @Param('bookId') bookId: string,
     @Body() body: UndoLibraryChangeBody,
     @CurrentUser('id') accountId: string,
+    @ClientTimeZone() timeZone?: string,
   ): Promise<LibraryChangeResponse> {
     const result = await new UndoLibraryChange(
       this.libraryItems,
@@ -568,6 +576,7 @@ export class LibraryBooksController {
       accountId,
       bookId,
       undo: body?.undo,
+      timeZone,
     });
     return unwrapLibraryResult(this.logger, result);
   }

@@ -9,9 +9,11 @@ import {
   LIBRARY_READING_FINISHED_EVENT,
   LibraryErrors,
   type LibraryReadingFinishedEvent,
+  ReadingProgressSource,
   ReadingStatus,
   Shelf,
 } from '@literaclubs/library';
+import { TimeZone } from '@literaclubs/shared';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { InProcessEventBus } from '../../../../../shared/events';
 import {
@@ -444,6 +446,125 @@ describe('Library transitions (e2e)', () => {
         'POST /api/v1/library/books/{bookId}/undo',
         'PUT /api/v1/library/readings/{readingId}/status',
       ]),
+    );
+  });
+
+  test('progress history: update → finish → undo appends three entries; edit with progress appends edit; non-progress edit appends nothing', async () => {
+    const work = await seedWork(app, account.token, { defaultPageCount: 300 });
+    const added = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: work.workId,
+        editionId: work.defaultEditionId,
+        choice: 'reading',
+        startedOn: '2026-11-01',
+      })
+      .expect(201);
+    const bookId = String(added.body.bookId);
+    const reading = await prisma.client.reading.findFirstOrThrow({
+      where: { libraryItemId: bookId },
+    });
+
+    // Starting a reading without progress records nothing
+    expect(
+      await prisma.client.readingProgressEntry.count({
+        where: { readingId: reading.id },
+      }),
+    ).toBe(0);
+
+    // 1. Update progress with explicit X-Time-Zone
+    await request(app.getHttpServer())
+      .put(`/api/v1/library/readings/${reading.id}/progress`)
+      .set({ ...bearer(), 'X-Time-Zone': 'Asia/Tokyo' })
+      .send({ kind: 'page', value: 120 })
+      .expect(200);
+
+    // 2. Finish reading -> records finish entry (300 pages) and returns undo
+    const finished = await request(app.getHttpServer())
+      .put(`/api/v1/library/readings/${reading.id}/status`)
+      .set({ ...bearer(), 'X-Time-Zone': 'America/Sao_Paulo' })
+      .send({ status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' })
+      .expect(200);
+
+    // 3. Undo finish -> restores page 120 and appends undo entry (does not delete finish entry)
+    await request(app.getHttpServer())
+      .post(`/api/v1/library/books/${bookId}/undo`)
+      .set({ ...bearer(), 'X-Time-Zone': 'Invalid/Zone' })
+      .send({ undo: finished.body.undo })
+      .expect(200);
+
+    // 4. PATCH reading without progress (only startedOn) -> appends nothing
+    await request(app.getHttpServer())
+      .patch(`/api/v1/library/readings/${reading.id}`)
+      .set(bearer())
+      .send({ startedOn: '2026-11-02' })
+      .expect(200);
+
+    // 5. PATCH reading with new progress -> appends edit entry
+    await request(app.getHttpServer())
+      .patch(`/api/v1/library/readings/${reading.id}`)
+      .set({ ...bearer(), 'X-Time-Zone': 'UTC' })
+      .send({ progress: { kind: 'page', value: 140 } })
+      .expect(200);
+
+    const entries = await prisma.client.readingProgressEntry.findMany({
+      where: { readingId: reading.id },
+      orderBy: { recordedAt: 'asc' },
+    });
+
+    expect(entries).toHaveLength(4);
+    expect(
+      entries.map((entry) => ({
+        accountId: entry.accountId,
+        progressKind: entry.progressKind,
+        progressValue: entry.progressValue,
+        totalPages: entry.totalPages,
+        source: entry.source,
+      })),
+    ).toEqual([
+      {
+        accountId: account.id,
+        progressKind: 'page',
+        progressValue: 120,
+        totalPages: 300,
+        source: ReadingProgressSource.UPDATE,
+      },
+      {
+        accountId: account.id,
+        progressKind: 'page',
+        progressValue: 300,
+        totalPages: 300,
+        source: ReadingProgressSource.FINISH,
+      },
+      {
+        accountId: account.id,
+        progressKind: 'page',
+        progressValue: 120,
+        totalPages: 300,
+        source: ReadingProgressSource.UNDO,
+      },
+      {
+        accountId: account.id,
+        progressKind: 'page',
+        progressValue: 140,
+        totalPages: 300,
+        source: ReadingProgressSource.EDIT,
+      },
+    ]);
+
+    expect(entries[0]!.localDate.toISOString().slice(0, 10)).toBe(
+      TimeZone.create('Asia/Tokyo').localDateOf(entries[0]!.recordedAt),
+    );
+    expect(entries[1]!.localDate.toISOString().slice(0, 10)).toBe(
+      TimeZone.create('America/Sao_Paulo').localDateOf(entries[1]!.recordedAt),
+    );
+    // Invalid header fell back to America/Sao_Paulo
+    expect(entries[2]!.localDate.toISOString().slice(0, 10)).toBe(
+      TimeZone.create('America/Sao_Paulo').localDateOf(entries[2]!.recordedAt),
+    );
+    expect(entries[3]!.localDate.toISOString().slice(0, 10)).toBe(
+      TimeZone.create('UTC').localDateOf(entries[3]!.recordedAt),
     );
   });
 });
