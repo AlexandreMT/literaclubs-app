@@ -276,6 +276,61 @@
     "toast": {
       "moved": "{title} foi para {shelf}.",
       "undo": "Desfazer"
+    },
+    "books": {
+      "metadata": {
+        "title": "Todos os livros"
+      },
+      "backToLibrary": "Minha biblioteca",
+      "overline": "Minha biblioteca",
+      "title": "Todos os <em>livros</em>",
+      "toolbar": {
+        "yearLabel": "Ano de conclusão",
+        "allYears": "Todos os anos",
+        "yearOption": "Lidos em {year}",
+        "viewLabel": "Exibição",
+        "grid": "Grade",
+        "list": "Lista"
+      },
+      "chips": {
+        "navLabel": "Estantes",
+        "all": "Todos"
+      },
+      "yearHeading": "{count, plural, =1 {1 livro lido em {year}} other {# livros lidos em {year}}}",
+      "undated": "Sem data",
+      "rereadTag": "releitura",
+      "rereadCount": "{count, plural, =1 {Relido 1 vez} other {Relido # vezes}}",
+      "pagination": {
+        "booksLabel": "{count, plural, =1 {livro} other {livros}}"
+      },
+      "row": {
+        "finished": "Lido",
+        "finishedRange": "{start} a {end}",
+        "reading": "Lendo",
+        "readingSince": "Desde {date}",
+        "pageOfTotal": "Página {page} de {total}",
+        "pageOnly": "Página {page}",
+        "paused": "Em pausa",
+        "pausedSince": "Em pausa desde {date}",
+        "stoppedPageOfTotal": "parou na página {page} de {total}",
+        "stoppedPageOnly": "parou na página {page}",
+        "stoppedPercent": "parou em {percent}",
+        "resume": "Retomar",
+        "abandoned": "Abandonado",
+        "abandonedSince": "Abandonado desde {date}"
+      },
+      "empty": {
+        "all": "Sua biblioteca ainda não tem nenhum livro. Adicione um título para começar sua estante.",
+        "reading": "Nenhum livro em leitura agora. Escolha um título da estante A ler para começar.",
+        "paused": "Nenhum livro em pausa. Quando você precisar dar um tempo numa leitura, ela fica aqui na página em que parou.",
+        "to_read": "Nenhum livro na estante A ler. Guarde aqui os títulos que você pretende ler em seguida.",
+        "wishlist": "Nenhum livro nos desejados. Anote aqui os títulos que você quer encontrar ou comprar depois.",
+        "finished": "Nenhum livro lido ainda. Quando você terminar uma leitura, ela aparece aqui.",
+        "abandoned": "Nenhum livro abandonado. Quando você desistir de um, ele fica aqui com a página em que parou.",
+        "year": "Nenhum livro terminado em {year}. Leituras sem data não entram na contagem do ano.",
+        "pageOutOfRange": "Nenhum livro nesta página.",
+        "backToFirstPage": "Voltar para a primeira página"
+      }
     }
   },
   "catalog": {

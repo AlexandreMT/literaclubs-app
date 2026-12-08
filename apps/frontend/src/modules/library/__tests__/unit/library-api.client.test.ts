@@ -3,6 +3,7 @@ import { DisplayedShelf, LibraryErrors, ReadingStatus, Shelf } from '@literaclub
 import ptBR from '../../../../../messages/pt-BR.json';
 import {
   deleteBook,
+  fetchBooks,
   fetchOwnership,
   fetchShelves,
   postBook,
@@ -116,6 +117,84 @@ describe('fetchShelves', () => {
       ok: false,
       status: 200,
       errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+});
+
+describe('fetchBooks', () => {
+  const sampleBooks = {
+    items: [
+      {
+        bookId: 'b-1',
+        workId: 'w-1',
+        title: 'Cem Anos de Solidão',
+        authors: ['Gabriel García Márquez'],
+        coverUrl: 'https://covers.example/cem-anos.jpg',
+        displayedShelf: 'paused' as const,
+        reading: {
+          readingId: 'r-1',
+          number: 1,
+          progress: { kind: 'page' as const, value: 112 },
+          totalPages: 448,
+          startedOn: '2026-10-01',
+          statusChangedAt: '2026-11-12T12:00:00.000Z',
+        },
+      },
+    ],
+    page: 2,
+    pageSize: 24,
+    total: 25,
+    counts: {
+      reading: 1,
+      paused: 1,
+      to_read: 20,
+      wishlist: 2,
+      finished: 1,
+      abandoned: 0,
+    },
+    years: [2026, 2025],
+    finishedInYear: 1,
+  };
+
+  test('calls GET /library/books without query params when none are provided', async () => {
+    respond(200, sampleBooks);
+
+    expect(await fetchBooks()).toEqual({ ok: true, data: sampleBooks });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library/books`);
+    expect(init.method).toBeUndefined();
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer session-token');
+  });
+
+  test('encodes shelf, year, and page query parameters when defined', async () => {
+    respond(200, sampleBooks);
+
+    await fetchBooks({ shelf: DisplayedShelf.PAUSED, year: 2026, page: 2 });
+
+    expect(lastRequest().url).toBe(`${API_URL}/library/books?shelf=paused&year=2026&page=2`);
+  });
+
+  test('maps invalid books payload to DEFAULT_API_ERROR and preserves backend error codes', async () => {
+    respond(200, {
+      ...sampleBooks,
+      years: ['2026'],
+    });
+
+    expect(await fetchBooks()).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+
+    respond(400, { message: ['SHELF_INVALID'] });
+
+    expect(await fetchBooks({ shelf: 'bogus' as DisplayedShelf })).toEqual({
+      ok: false,
+      status: 400,
+      errors: ['SHELF_INVALID'],
       details: [],
     });
   });

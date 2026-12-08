@@ -7,8 +7,37 @@ export function bookPageHref(bookId: string): string {
   return `/library/books/${encodeURIComponent(bookId)}`;
 }
 
+export function bookReadingHref(bookId: string, readingNumber?: number): string {
+  const base = bookPageHref(bookId);
+  return readingNumber !== undefined ? `${base}?reading=${readingNumber}` : base;
+}
+
 export function shelfBooksHref(shelf?: `${DisplayedShelf}`): string {
   return shelf ? `/library/books?shelf=${encodeURIComponent(shelf)}` : '/library/books';
+}
+
+export function libraryBooksHref(
+  params: {
+    shelf?: `${DisplayedShelf}`;
+    year?: number;
+    view?: 'grid' | 'list';
+    page?: number;
+  } = {},
+): string {
+  const query = new URLSearchParams();
+  if (params.year !== undefined) {
+    query.set('year', String(params.year));
+  } else if (params.shelf !== undefined) {
+    query.set('shelf', params.shelf);
+  }
+  if (params.view === 'list') {
+    query.set('view', 'list');
+  }
+  if (params.page !== undefined && params.page > 1) {
+    query.set('page', String(params.page));
+  }
+  const suffix = query.toString();
+  return suffix ? `/library/books?${suffix}` : '/library/books';
 }
 
 export function totalBooksCount(counts: Record<DisplayedShelf, number>): number {

@@ -12,3 +12,6 @@ export * from './components/read-date-form.component';
 export * from './components/book-menu.component';
 export * from './components/finish-reading-dialog.component';
 export * from './components/undo-toast';
+export * from './components/shelf-chips.component';
+export * from './components/book-list-row.component';
+export * from './components/library-books.component';

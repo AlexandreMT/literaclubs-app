@@ -5,6 +5,7 @@ import type {
   DisplayedShelf,
   LibraryBookCardDTO,
   LibraryBookCardReadingDTO,
+  LibraryBooksDTO,
   LibraryChangeDTO,
   LibraryShelvesDTO,
   LibraryUndoValue,
@@ -68,6 +69,19 @@ const READING_STATUSES: readonly string[] = [
 
 export function fetchShelves(): Promise<ApiResult<LibraryShelvesDTO>> {
   return authenticatedJson('/library', undefined, isLibraryShelves);
+}
+
+export function fetchBooks(params?: {
+  shelf?: `${DisplayedShelf}`;
+  year?: number;
+  page?: number;
+}): Promise<ApiResult<LibraryBooksDTO>> {
+  const query = new URLSearchParams();
+  if (params?.shelf !== undefined) query.set('shelf', params.shelf);
+  if (params?.year !== undefined) query.set('year', String(params.year));
+  if (params?.page !== undefined) query.set('page', String(params.page));
+  const suffix = query.toString();
+  return authenticatedJson(suffix ? `/library/books?${suffix}` : '/library/books', undefined, isLibraryBooks);
 }
 
 export function postBook(body: AddBookRequest): Promise<ApiResult<LibraryChangeDTO>> {
@@ -148,10 +162,11 @@ function isListOf<T>(isItem: Guard<T>): Guard<T[]> {
 }
 
 const isString = (value: unknown): value is string => typeof value === 'string';
+const isNumber = (value: unknown): value is number => typeof value === 'number';
 const isOptionalString = (value: unknown): value is string | undefined => value === undefined || isString(value);
-const isOptionalNumber = (value: unknown): value is number | undefined =>
-  value === undefined || typeof value === 'number';
+const isOptionalNumber = (value: unknown): value is number | undefined => value === undefined || isNumber(value);
 const isStringList = isListOf(isString);
+const isNumberList = isListOf(isNumber);
 
 function isDisplayedShelf(value: unknown): value is DisplayedShelf {
   return isString(value) && DISPLAYED_SHELVES.includes(value);
@@ -208,6 +223,19 @@ function isLibraryShelves(value: unknown): value is LibraryShelvesDTO {
     isShelfCounts(value.counts) &&
     typeof value.finishedThisYear === 'number' &&
     typeof value.year === 'number'
+  );
+}
+
+function isLibraryBooks(value: unknown): value is LibraryBooksDTO {
+  return (
+    isRecord(value) &&
+    isListOf(isLibraryBookCard)(value.items) &&
+    isNumber(value.page) &&
+    isNumber(value.pageSize) &&
+    isNumber(value.total) &&
+    isShelfCounts(value.counts) &&
+    isNumberList(value.years) &&
+    isOptionalNumber(value.finishedInYear)
   );
 }
 

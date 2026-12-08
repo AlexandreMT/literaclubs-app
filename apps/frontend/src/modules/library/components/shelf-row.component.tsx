@@ -8,15 +8,16 @@ import { BookCover } from './book-cover.component';
 
 export type ShelfRowProps = {
   card: LibraryBookCardDTO;
+  href?: string;
   meta?: ReactNode;
   actions?: ReactNode;
   menu?: ReactNode;
 };
 
 /** Compact book row (`.ex-row` in `a-prateleiras.html`) for shelf lists. */
-export function ShelfRow({ card, meta, actions, menu }: ShelfRowProps) {
+export function ShelfRow({ card, href: customHref, meta, actions, menu }: ShelfRowProps) {
   const format = useFormatter();
-  const href = bookPageHref(card.bookId);
+  const href = customHref ?? bookPageHref(card.bookId);
 
   return (
     <div className="flex items-center gap-3.5 border-b border-border py-3.5">
@@ -33,7 +34,7 @@ export function ShelfRow({ card, meta, actions, menu }: ShelfRowProps) {
           <p className="mt-0.5 text-sm text-muted-foreground">{format.list(card.authors)}</p>
         ) : null}
         {meta ? (
-          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{meta}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{meta}</div>
         ) : null}
       </div>
       {actions || menu ? (
