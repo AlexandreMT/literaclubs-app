@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
+  type BookPageData,
   type CountFinishedReadingsQuery,
   DisplayedShelf,
+  type FindBookPageQuery,
   type FindLibraryBooksFilter,
   type FindLibraryBooksQuery,
   type FindLibraryShelvesQuery,
@@ -25,6 +27,7 @@ import {
 } from '@literaclubs/shared';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../db/prisma.service';
+import { LibraryItemPrisma } from './library-item.prisma';
 
 type RawQueryClient = Pick<PrismaService['client'], '$queryRaw'>;
 
@@ -845,5 +848,26 @@ export class FinishedReadingsCountPrisma implements CountFinishedReadingsQuery {
     return Result.tryAsync(() =>
       countFinishedReadingsForYear(this.prisma.client, accountId, year),
     );
+  }
+}
+
+/** Prisma query reading a single owned library item and its readings for the book page. */
+@Injectable()
+export class BookPagePrisma implements FindBookPageQuery {
+  constructor(private readonly libraryItems: LibraryItemPrisma) {}
+
+  async execute(
+    accountId: string,
+    bookId: string,
+  ): Promise<Result<BookPageData | null>> {
+    const found = await this.libraryItems.findById(bookId);
+    if (found.isFailure) {
+      return Result.fail(found.errors);
+    }
+    const item = found.instance;
+    if (item === null || item.accountId !== accountId) {
+      return Result.ok(null);
+    }
+    return Result.ok({ item, quotes: [] });
   }
 }

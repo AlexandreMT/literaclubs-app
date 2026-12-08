@@ -23,6 +23,7 @@ import { InProcessEventBus } from '../../../../../shared/events';
 import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../../../catalog';
 import { LibraryItemPrisma } from '../../../provider/library-item.prisma';
 import {
+  BookPagePrisma,
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
@@ -57,6 +58,7 @@ function createController(deps: {
   libraryItems?: Partial<LibraryItemPrisma>;
   shelvesPrisma?: Partial<LibraryShelvesPrisma>;
   booksPrisma?: Partial<LibraryBooksPrisma>;
+  bookPagePrisma?: Partial<BookPagePrisma>;
   ownedWorks?: Partial<OwnedWorksPrisma>;
   workSummaries?: Partial<WorkSummariesPrisma>;
   workEditions?: Partial<WorkEditionsPrisma>;
@@ -66,6 +68,7 @@ function createController(deps: {
     (deps.libraryItems ?? {}) as LibraryItemPrisma,
     (deps.shelvesPrisma ?? {}) as LibraryShelvesPrisma,
     (deps.booksPrisma ?? {}) as LibraryBooksPrisma,
+    (deps.bookPagePrisma ?? {}) as BookPagePrisma,
     (deps.ownedWorks ?? {}) as OwnedWorksPrisma,
     (deps.workSummaries ?? {}) as WorkSummariesPrisma,
     (deps.workEditions ?? {}) as WorkEditionsPrisma,
@@ -524,6 +527,46 @@ describe('LibraryBooksController', () => {
     await expect(controller.listBooks({}, ACCOUNT)).rejects.toBeInstanceOf(
       InternalServerErrorException,
     );
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
+  });
+
+  test('GET /library/books/:bookId parses reading query param, maps 404/400, and turns raw failures into logged 500', async () => {
+    const executeBookPage = jest.fn().mockResolvedValue(Result.ok(null));
+    const controller = createController({
+      bookPagePrisma: { execute: executeBookPage },
+      workSummaries: { execute: jest.fn() },
+    });
+
+    await expect(
+      controller.getBookPage(BOOK_ID, {}, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+    expect(executeBookPage).toHaveBeenCalledWith(ACCOUNT, BOOK_ID);
+
+    await expect(
+      controller.getBookPage(BOOK_ID, { reading: '  ' }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+
+    for (const bad of ['0', '-2', 'abc', '1.5', '1e2']) {
+      await expect(
+        controller.getBookPage(BOOK_ID, { reading: bad }, ACCOUNT),
+      ).rejects.toMatchObject({
+        status: 400,
+        response: { message: [LibraryErrors.READING_NUMBER_INVALID] },
+      });
+    }
+
+    executeBookPage.mockResolvedValueOnce(Result.fail(RAW_PRISMA_TEXT));
+    await expect(
+      controller.getBookPage(BOOK_ID, { reading: '1' }, ACCOUNT),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
     expect(logError).toHaveBeenCalledWith(
       expect.stringContaining('connection refused'),
     );

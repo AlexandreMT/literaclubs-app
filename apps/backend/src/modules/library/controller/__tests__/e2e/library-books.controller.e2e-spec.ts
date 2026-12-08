@@ -609,6 +609,7 @@ describe('LibraryBooksController (e2e)', () => {
       'DELETE /api/v1/library/readings/{readingId}',
       'GET /api/v1/library',
       'GET /api/v1/library/books',
+      'GET /api/v1/library/books/{bookId}',
       'GET /api/v1/library/works/ownership',
       'PATCH /api/v1/library/readings/{readingId}',
       'POST /api/v1/library/books',
@@ -623,6 +624,11 @@ describe('LibraryBooksController (e2e)', () => {
     const schemas = document.components?.schemas ?? {};
     expect(schemas).toHaveProperty('LibraryShelvesResponse');
     expect(schemas).toHaveProperty('LibraryBooksResponse');
+    expect(schemas).toHaveProperty('BookPageResponse');
+    expect(schemas).toHaveProperty('BookPageReadingResponse');
+    expect(schemas).toHaveProperty('BookPageSelectedReadingResponse');
+    expect(schemas).toHaveProperty('BookPageQuoteResponse');
+    expect(schemas).toHaveProperty('WorkSummaryResponse');
     expect(schemas).toHaveProperty('ShelfCountsResponse');
     expect(schemas).toHaveProperty('LibraryChangeResponse');
     expect(schemas).toHaveProperty('OwnedWorkResponse');

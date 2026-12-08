@@ -1,3 +1,4 @@
+export * from './book-page.dto';
 export * from './library-change.dto';
 export * from './library-book-card.dto';
 export * from './library-books.dto';

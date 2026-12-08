@@ -30,6 +30,7 @@ import {
 import {
   AddBookToLibrary,
   DisplayedShelf,
+  GetBookPage,
   GetLibraryShelves,
   LibraryErrors,
   ListLibraryBooks,
@@ -54,6 +55,7 @@ import { InProcessEventBus } from '../../../shared/events';
 import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../catalog';
 import { LibraryItemPrisma } from '../provider/library-item.prisma';
 import {
+  BookPagePrisma,
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
@@ -61,12 +63,14 @@ import {
 import { libraryExceptionOf, unwrapLibraryResult } from './library-errors.http';
 import {
   AddBookBody,
+  BookPageQueryParams,
   CreateReadingBody,
   ListLibraryBooksQueryParams,
   MoveBookToShelfBody,
   UndoLibraryChangeBody,
 } from './library.request';
 import {
+  BookPageResponse,
   LibraryBooksResponse,
   LibraryChangeResponse,
   LibraryShelvesResponse,
@@ -182,6 +186,33 @@ function parseBooksQuery(
   });
 }
 
+function parseReadingNumberQuery(raw: unknown): Result<number | undefined> {
+  if (raw === undefined || raw === null || raw === '') {
+    return Result.ok(undefined);
+  }
+  if (typeof raw === 'number') {
+    if (Number.isSafeInteger(raw) && raw >= 1) {
+      return Result.ok(raw);
+    }
+    return Result.fail(LibraryErrors.READING_NUMBER_INVALID);
+  }
+  if (typeof raw !== 'string') {
+    return Result.fail(LibraryErrors.READING_NUMBER_INVALID);
+  }
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return Result.ok(undefined);
+  }
+  if (!/^\d+$/.test(trimmed)) {
+    return Result.fail(LibraryErrors.READING_NUMBER_INVALID);
+  }
+  const candidate = Number(trimmed);
+  if (!Number.isSafeInteger(candidate) || candidate < 1) {
+    return Result.fail(LibraryErrors.READING_NUMBER_INVALID);
+  }
+  return Result.ok(candidate);
+}
+
 @ApiTags('library')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({
@@ -206,6 +237,7 @@ export class LibraryBooksController {
     private readonly libraryItems: LibraryItemPrisma,
     private readonly shelvesPrisma: LibraryShelvesPrisma,
     private readonly booksPrisma: LibraryBooksPrisma,
+    private readonly bookPagePrisma: BookPagePrisma,
     private readonly ownedWorks: OwnedWorksPrisma,
     private readonly workSummaries: WorkSummariesPrisma,
     private readonly workEditions: WorkEditionsPrisma,
@@ -331,6 +363,42 @@ export class LibraryBooksController {
     }
 
     return result.instance;
+  }
+
+  @Get('books/:bookId')
+  @ApiOperation({
+    summary:
+      'Read a library book page with its work summary, ordered readings, selected reading, and quotes',
+  })
+  @ApiParam({ name: 'bookId', format: 'uuid' })
+  @ApiOkResponse({ type: BookPageResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID, READING_NUMBER_INVALID',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'BOOK_NOT_FOUND (also for a book belonging to another account), WORK_NOT_FOUND',
+  })
+  async getBookPage(
+    @Param('bookId') bookId: string,
+    @Query() params: BookPageQueryParams,
+    @CurrentUser('id') accountId: string,
+  ): Promise<BookPageResponse> {
+    const readingNumber = parseReadingNumberQuery(params?.reading);
+    if (readingNumber.isFailure) {
+      throw libraryExceptionOf(this.logger, readingNumber.errors ?? []);
+    }
+    const result = await new GetBookPage(
+      this.bookPagePrisma,
+      this.workSummaries,
+    ).execute({
+      accountId,
+      bookId,
+      readingNumber: readingNumber.instance ?? undefined,
+    });
+    return unwrapLibraryResult(this.logger, result);
   }
 
   @Delete('books/:bookId')

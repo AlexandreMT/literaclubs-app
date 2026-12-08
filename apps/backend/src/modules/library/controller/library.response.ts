@@ -5,6 +5,9 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import {
+  type BookPageDTO,
+  type BookPageQuoteDTO,
+  type BookPageReadingDTO,
   DisplayedShelf,
   LIBRARY_BOOKS_PAGE_SIZE,
   type LibraryBookCardDTO,
@@ -13,11 +16,18 @@ import {
   type LibraryChangeDTO,
   type LibraryShelvesDTO,
   type LibraryUndoValue,
+  NOTES_MAX_LENGTH,
   type OwnedWorkDTO,
   type ProgressValue,
+  QUOTE_TEXT_MAX_LENGTH,
+  RATING_MAX,
+  RATING_MIN,
   ReadingStatus,
   Shelf,
+  TOTAL_PAGES_MAX,
+  Visibility,
 } from '@literaclubs/library';
+import type { WorkSummaryDTO } from '@literaclubs/catalog';
 
 export const PROGRESS_KINDS = [
   'page',
@@ -284,4 +294,195 @@ export class OwnedWorkResponse implements OwnedWorkDTO {
 
   @ApiProperty({ example: false })
   hasFinishedReading!: boolean;
+}
+
+export class WorkSummaryDefaultEditionResponse {
+  @ApiProperty({
+    example: '5a1b7c10-0000-4000-8000-000000000011',
+    format: 'uuid',
+  })
+  editionId!: string;
+
+  @ApiPropertyOptional({ example: 'https://covers.example/dom-casmurro.jpg' })
+  coverUrl?: string;
+
+  @ApiPropertyOptional({ example: 256 })
+  pageCount?: number;
+
+  @ApiPropertyOptional({ example: 2019 })
+  publishedYear?: number;
+}
+
+export class WorkSummaryResponse implements WorkSummaryDTO {
+  @ApiProperty({
+    example: '5a1b7c10-0000-4000-8000-000000000001',
+    format: 'uuid',
+  })
+  workId!: string;
+
+  @ApiProperty({ example: 'Dom Casmurro' })
+  title!: string;
+
+  @ApiProperty({ type: [String], example: ['Machado de Assis'] })
+  authors!: string[];
+
+  @ApiProperty({ example: false })
+  unreviewed!: boolean;
+
+  @ApiProperty({ type: WorkSummaryDefaultEditionResponse, nullable: true })
+  defaultEdition!: WorkSummaryDefaultEditionResponse | null;
+}
+
+export class BookPageReadingResponse implements BookPageReadingDTO {
+  @ApiProperty({
+    example: '6b2c8d20-0000-4000-8000-000000000101',
+    format: 'uuid',
+  })
+  readingId!: string;
+
+  @ApiProperty({ example: 1 })
+  number!: number;
+
+  @ApiProperty({
+    enum: ReadingStatus,
+    enumName: 'ReadingStatus',
+    example: ReadingStatus.READING,
+  })
+  status!: ReadingStatus;
+
+  @ApiPropertyOptional({
+    example: '5a1b7c10-0000-4000-8000-000000000011',
+    format: 'uuid',
+  })
+  editionId?: string;
+
+  @ApiPropertyOptional({ example: 256, maximum: TOTAL_PAGES_MAX })
+  totalPages?: number;
+
+  @ApiPropertyOptional({
+    example: '2026-11-15',
+    description: 'YYYY-MM-DD or YYYY-MM',
+  })
+  startedOn?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-11-28',
+    description: 'YYYY-MM-DD or YYYY-MM',
+  })
+  finishedOn?: string;
+
+  @ApiPropertyOptional({ type: ProgressValueResponse })
+  progress?: ProgressValueResponse;
+
+  @ApiPropertyOptional({
+    example: 5,
+    minimum: RATING_MIN,
+    maximum: RATING_MAX,
+  })
+  rating?: number;
+
+  @ApiProperty({
+    enum: Visibility,
+    enumName: 'Visibility',
+    example: Visibility.PRIVATE,
+  })
+  ratingVisibility!: Visibility;
+
+  @ApiPropertyOptional({
+    example: '7c3d9e30-0000-4000-8000-000000000201',
+    format: 'uuid',
+  })
+  clubId?: string;
+
+  @ApiPropertyOptional({
+    example: '7c3d9e30-0000-4000-8000-000000000202',
+    format: 'uuid',
+  })
+  clubReadingId?: string;
+
+  @ApiProperty({ example: false })
+  isUndated!: boolean;
+}
+
+export class BookPageSelectedReadingResponse extends BookPageReadingResponse {
+  @ApiPropertyOptional({
+    example: 'Favorite passage about Capitu in chapter 32.',
+    maxLength: NOTES_MAX_LENGTH,
+  })
+  notes?: string;
+}
+
+export class BookPageQuoteResponse implements BookPageQuoteDTO {
+  @ApiProperty({
+    example: '8d4eaf40-0000-4000-8000-000000000301',
+    format: 'uuid',
+  })
+  quoteId!: string;
+
+  @ApiPropertyOptional({
+    example: '6b2c8d20-0000-4000-8000-000000000101',
+    format: 'uuid',
+  })
+  readingId?: string;
+
+  @ApiPropertyOptional({ example: 1 })
+  readingNumber?: number;
+
+  @ApiProperty({
+    example: 'Capitu tinha olhos de ressaca.',
+    maxLength: QUOTE_TEXT_MAX_LENGTH,
+  })
+  text!: string;
+
+  @ApiProperty({ example: 64 })
+  page!: number;
+
+  @ApiProperty({
+    enum: Visibility,
+    enumName: 'Visibility',
+    example: Visibility.PRIVATE,
+  })
+  visibility!: Visibility;
+
+  @ApiProperty({
+    example: '2026-11-20T14:30:00.000Z',
+    format: 'date-time',
+  })
+  createdAt!: string;
+}
+
+export class BookPageResponse implements BookPageDTO {
+  @ApiProperty({
+    example: '6b2c8d20-0000-4000-8000-000000000001',
+    format: 'uuid',
+  })
+  bookId!: string;
+
+  @ApiProperty({ type: WorkSummaryResponse })
+  work!: WorkSummaryResponse;
+
+  @ApiProperty({
+    enum: DisplayedShelf,
+    enumName: 'DisplayedShelf',
+    example: DisplayedShelf.READING,
+  })
+  displayedShelf!: DisplayedShelf;
+
+  @ApiPropertyOptional({
+    example: '5a1b7c10-0000-4000-8000-000000000011',
+    format: 'uuid',
+  })
+  preferredEditionId?: string;
+
+  @ApiProperty({ example: 0 })
+  rereadCount!: number;
+
+  @ApiProperty({ type: [BookPageReadingResponse] })
+  readings!: BookPageReadingResponse[];
+
+  @ApiProperty({ type: BookPageSelectedReadingResponse, nullable: true })
+  selected!: BookPageSelectedReadingResponse | null;
+
+  @ApiProperty({ type: [BookPageQuoteResponse] })
+  quotes!: BookPageQuoteResponse[];
 }

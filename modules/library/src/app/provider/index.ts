@@ -1,3 +1,4 @@
+export * from './find-book-page.query';
 export * from './find-library-books.query';
 export * from './find-library-shelves.query';
 export * from './find-owned-works.query';

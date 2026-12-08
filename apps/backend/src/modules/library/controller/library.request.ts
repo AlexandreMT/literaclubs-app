@@ -154,6 +154,16 @@ export class ListLibraryBooksQueryParams {
   page?: string | number;
 }
 
+export class BookPageQueryParams {
+  @ApiPropertyOptional({
+    type: Number,
+    example: 1,
+    description:
+      '1-based reading number to select (defaults to open reading or latest)',
+  })
+  reading?: string | number;
+}
+
 export class UpdateReadingProgressBody implements ProgressValue {
   @ApiProperty({
     enum: PROGRESS_KINDS,

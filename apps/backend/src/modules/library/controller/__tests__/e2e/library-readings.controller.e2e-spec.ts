@@ -64,8 +64,11 @@ describe('LibraryReadingsController (e2e)', () => {
     await app.close();
   });
 
-  test('without a token answers 401 on every reading edit/delete route', async () => {
+  test('without a token answers 401 on every reading edit/delete route and book page route', async () => {
     const server = app.getHttpServer();
+    await request(server)
+      .get(`/api/v1/library/books/${randomUUID()}`)
+      .expect(401);
     await request(server)
       .put(`/api/v1/library/readings/${randomUUID()}/progress`)
       .send({ kind: 'page', value: 10 })
@@ -573,5 +576,197 @@ describe('LibraryReadingsController (e2e)', () => {
         'DELETE /api/v1/library/readings/{readingId}',
       ]),
     );
+  });
+
+  test('GET /library/books/:bookId: default selection, ?reading=1, ?reading=9 -> 400, other account -> 404, numbering matches orderedReadings', async () => {
+    const work = await seedWork(app, account.token, {
+      defaultPageCount: 250,
+      secondPageCount: 320,
+      coverUrl: 'https://covers.example/book-page.jpg',
+    });
+
+    // Add book as finished (creates undated #1)
+    const added = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: work.workId,
+        editionId: work.defaultEditionId,
+        choice: 'read',
+      })
+      .expect(201);
+    const bookId = String(added.body.bookId);
+
+    // Add a dated past reading (#2) and start an open reading (#3) with second edition and notes
+    await request(app.getHttpServer())
+      .post(`/api/v1/library/books/${bookId}/readings`)
+      .set(bearer())
+      .send({ kind: 'past', startedOn: '2024-02-01', finishedOn: '2024-02-15' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/library/books/${bookId}/readings`)
+      .set(bearer())
+      .send({
+        kind: 'start',
+        startedOn: '2026-11-01',
+        editionId: work.secondEditionId,
+      })
+      .expect(201);
+
+    const readingsInDb = await prisma.client.reading.findMany({
+      where: { libraryItemId: bookId },
+    });
+    const undatedReading = readingsInDb.find(
+      (r) => r.startedOn === null && r.finishedOn === null,
+    )!;
+    const pastReading = readingsInDb.find(
+      (r) => r.status === ReadingStatus.FINISHED && r.finishedOn !== null,
+    )!;
+    const openReading = readingsInDb.find(
+      (r) => r.status === ReadingStatus.READING,
+    )!;
+
+    // Save notes on #1 and #3 to confirm only selected carries notes
+    await request(app.getHttpServer())
+      .put(`/api/v1/library/readings/${undatedReading.id}/notes`)
+      .set(bearer())
+      .send({ notes: 'Notes for reading 1' })
+      .expect(204);
+    await request(app.getHttpServer())
+      .put(`/api/v1/library/readings/${openReading.id}/notes`)
+      .set(bearer())
+      .send({ notes: 'Notes for reading 3' })
+      .expect(204);
+
+    // Default selection picks the open reading (#3)
+    const defaultPage = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${bookId}`)
+      .set(bearer())
+      .expect(200);
+
+    expect(defaultPage.body).toEqual({
+      bookId,
+      work: {
+        workId: work.workId,
+        title: work.title,
+        authors: work.authors,
+        unreviewed: true,
+        defaultEdition: {
+          editionId: work.defaultEditionId,
+          coverUrl: 'https://covers.example/book-page.jpg',
+          pageCount: 250,
+        },
+      },
+      displayedShelf: DisplayedShelf.READING,
+      preferredEditionId: work.defaultEditionId,
+      rereadCount: 1,
+      readings: [
+        {
+          readingId: undatedReading.id,
+          number: 1,
+          status: ReadingStatus.FINISHED,
+          editionId: work.defaultEditionId,
+          totalPages: 250,
+          progress: { kind: 'page', value: 250 },
+          ratingVisibility: 'private',
+          isUndated: true,
+        },
+        {
+          readingId: pastReading.id,
+          number: 2,
+          status: ReadingStatus.FINISHED,
+          startedOn: '2024-02-01',
+          finishedOn: '2024-02-15',
+          ratingVisibility: 'private',
+          isUndated: false,
+        },
+        {
+          readingId: openReading.id,
+          number: 3,
+          status: ReadingStatus.READING,
+          editionId: work.secondEditionId,
+          totalPages: 320,
+          startedOn: '2026-11-01',
+          ratingVisibility: 'private',
+          isUndated: false,
+        },
+      ],
+      selected: {
+        readingId: openReading.id,
+        number: 3,
+        status: ReadingStatus.READING,
+        editionId: work.secondEditionId,
+        totalPages: 320,
+        startedOn: '2026-11-01',
+        ratingVisibility: 'private',
+        isUndated: false,
+        notes: 'Notes for reading 3',
+      },
+      quotes: [],
+    });
+
+    // ?reading=1 selects the first reading and includes its notes
+    const firstSelected = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${bookId}?reading=1`)
+      .set(bearer())
+      .expect(200);
+    expect(firstSelected.body.selected).toEqual({
+      readingId: undatedReading.id,
+      number: 1,
+      status: ReadingStatus.FINISHED,
+      editionId: work.defaultEditionId,
+      totalPages: 250,
+      progress: { kind: 'page', value: 250 },
+      ratingVisibility: 'private',
+      isUndated: true,
+      notes: 'Notes for reading 1',
+    });
+
+    // Empty ?reading= falls back to default selection
+    const emptyReadingParam = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${bookId}?reading=`)
+      .set(bearer())
+      .expect(200);
+    expect(emptyReadingParam.body.selected.readingId).toBe(openReading.id);
+
+    // Out-of-range ?reading=9 and malformed ?reading= values -> 400 READING_NUMBER_INVALID
+    for (const bad of ['9', '0', '-1', 'abc', '1.5']) {
+      const invalidReading = await request(app.getHttpServer())
+        .get(`/api/v1/library/books/${bookId}?reading=${bad}`)
+        .set(bearer())
+        .expect(400);
+      expect(invalidReading.body.message).toEqual([
+        LibraryErrors.READING_NUMBER_INVALID,
+      ]);
+    }
+
+    // Another account's book -> 404 BOOK_NOT_FOUND
+    const otherBookRes = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${bookId}`)
+      .set(bearer(otherAccount.token))
+      .expect(404);
+    expect(otherBookRes.body.message).toEqual([LibraryErrors.BOOK_NOT_FOUND]);
+
+    const otherBookWithReadingRes = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${bookId}?reading=9`)
+      .set(bearer(otherAccount.token))
+      .expect(404);
+    expect(otherBookWithReadingRes.body.message).toEqual([
+      LibraryErrors.BOOK_NOT_FOUND,
+    ]);
+
+    // Missing book -> 404 BOOK_NOT_FOUND; invalid bookId -> 400 INVALID_ID
+    const missingBook = await request(app.getHttpServer())
+      .get(`/api/v1/library/books/${randomUUID()}`)
+      .set(bearer())
+      .expect(404);
+    expect(missingBook.body.message).toEqual([LibraryErrors.BOOK_NOT_FOUND]);
+
+    const invalidBookId = await request(app.getHttpServer())
+      .get('/api/v1/library/books/not-a-uuid')
+      .set(bearer())
+      .expect(400);
+    expect(invalidBookId.body.message).toEqual(['INVALID_ID']);
   });
 });

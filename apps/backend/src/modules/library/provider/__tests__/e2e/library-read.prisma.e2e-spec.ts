@@ -17,6 +17,7 @@ import { DbModule } from '../../../../../db/db.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { LibraryItemPrisma } from '../../library-item.prisma';
 import {
+  BookPagePrisma,
   FinishedReadingsCountPrisma,
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
@@ -32,6 +33,7 @@ describe('Library read queries (e2e)', () => {
   let booksQuery: LibraryBooksPrisma;
   let owned: OwnedWorksPrisma;
   let count: FinishedReadingsCountPrisma;
+  let bookPage: BookPagePrisma;
   const itemIds: string[] = [];
 
   const track = (item: LibraryItem): LibraryItem => {
@@ -86,6 +88,7 @@ describe('Library read queries (e2e)', () => {
         LibraryBooksPrisma,
         OwnedWorksPrisma,
         FinishedReadingsCountPrisma,
+        BookPagePrisma,
       ],
     }).compile();
     await moduleRef.init();
@@ -95,6 +98,7 @@ describe('Library read queries (e2e)', () => {
     booksQuery = moduleRef.get(LibraryBooksPrisma);
     owned = moduleRef.get(OwnedWorksPrisma);
     count = moduleRef.get(FinishedReadingsCountPrisma);
+    bookPage = moduleRef.get(BookPagePrisma);
   });
 
   afterAll(async () => {
@@ -1187,5 +1191,64 @@ describe('Library read queries (e2e)', () => {
     });
     expect(badYear.isFailure).toBe(true);
     expect(badYear.errors).toEqual([PartialDateErrors.INVALID_PARTIAL_DATE]);
+  });
+
+  test('book page query loads owned item with ordered readings and returns null for missing or other account', async () => {
+    const account = randomUUID();
+    const otherAccount = randomUUID();
+
+    const undated = makeReading({
+      status: ReadingStatus.FINISHED,
+      notes: 'Undated first reading',
+    });
+    const past = makeReading({
+      status: ReadingStatus.FINISHED,
+      startedOn: '2024-01-05',
+      finishedOn: '2024-01-20',
+      rating: 5,
+      ratingVisibility: Visibility.PUBLIC,
+    });
+    const current = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-11-01',
+      totalPages: 320,
+      progress: { kind: 'page', value: 110 },
+      notes: 'Current notes',
+    });
+    const book = await persist(
+      makeBook({
+        accountId: account,
+        preferredEditionId: randomUUID(),
+        readings: [current, past, undated],
+      }),
+    );
+
+    const otherBook = await persist(
+      makeBook({
+        accountId: otherAccount,
+        shelf: Shelf.TO_READ,
+        readings: [],
+      }),
+    );
+
+    const ownedResult = await bookPage.execute(account, book.id);
+    expect(ownedResult.isOk).toBe(true);
+    expect(ownedResult.instance).not.toBeNull();
+    expect(ownedResult.instance!.quotes).toEqual([]);
+    expect(ownedResult.instance!.item.id).toBe(book.id);
+    expect(ownedResult.instance!.item.preferredEditionId).toBe(
+      book.preferredEditionId,
+    );
+    expect(ownedResult.instance!.item.orderedReadings.map((r) => r.id)).toEqual(
+      book.orderedReadings.map((r) => r.id),
+    );
+
+    const otherOwnerResult = await bookPage.execute(account, otherBook.id);
+    expect(otherOwnerResult.isOk).toBe(true);
+    expect(otherOwnerResult.instance).toBeNull();
+
+    const missingResult = await bookPage.execute(account, randomUUID());
+    expect(missingResult.isOk).toBe(true);
+    expect(missingResult.instance).toBeNull();
   });
 });

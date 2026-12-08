@@ -1,6 +1,7 @@
 export * from './library-events.service';
 export * from './add-book-to-library.use-case';
 export * from './remove-book-from-library.use-case';
+export * from './get-book-page.use-case';
 export * from './get-library-shelves.use-case';
 export * from './list-library-books.use-case';
 export * from './move-book-to-shelf.use-case';
