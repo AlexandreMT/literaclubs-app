@@ -33,7 +33,7 @@
   </div>
 
   <div>
-    <p class="ex-state__cap"><b>2 · Editar a leitura</b> — o bloco da leitura vira formulário: progresso por página ou porcentagem (e-book e audiolivro), datas e, se quiser, o clube com que você lê. Começar pela página do clube já preenche o clube.</p>
+    <p class="ex-state__cap"><b>2 · Editar a leitura</b> — o bloco da leitura vira formulário: progresso por página ou porcentagem (e-book e audiolivro), edição (ou busca de outra por ISBN), total de páginas, datas e, se quiser, o clube com que você lê. Começar pela página do clube já preenche o clube.</p>
     <div class="ex-state__frame">
       <section class="surface-paper rd-block section-open" style="max-width:24rem">
         <div class="rd-block__head"><h2>1ª leitura</h2><span class="lc-meta">Editando</span></div>
@@ -44,7 +44,12 @@
           </div>
           <div class="rd-form__row">
             <label class="lc-field"><span class="overline">Página atual</span><input class="lc-input is-focus" value="112" inputmode="numeric"></label>
-            <span class="rd-of">de 448</span>
+            <label class="lc-field"><span class="overline">Total de páginas</span><input class="lc-input" value="448" inputmode="numeric"></label>
+          </div>
+          <label class="lc-field"><span class="overline">Edição</span><select class="lc-input"><option>Record · 2021 · 448 p.</option><option>Record · 2019 · 400 p.</option><option>Outra edição…</option></select></label>
+          <div class="rd-form__row">
+            <label class="lc-field"><span class="overline">Buscar por ISBN (se “Outra edição…”)</span><input class="lc-input" placeholder="978-85-01-01207-4" inputmode="numeric"></label>
+            <button type="button" class="lc-btn lc-btn--outline lc-btn--sm">Buscar</button>
           </div>
           <div class="rd-form__row">
             <label class="lc-field"><span class="overline">Comecei em</span><input class="lc-input" value="12/11/2026"></label>
@@ -52,6 +57,7 @@
           </div>
           <label class="lc-field"><span class="overline">Clube (opcional)</span><select class="lc-input"><option>Nenhum, leitura individual</option><option>Sertões e Veredas</option><option>Clássicos de Domingo</option></select></label>
           <div class="rd-form__actions">
+            <button type="button" class="lc-link--action" style="color:var(--destructive);margin-right:auto">Excluir esta leitura</button>
             <button class="lc-btn lc-btn--outline lc-btn--sm">Cancelar</button>
             <button class="lc-btn lc-btn--primary lc-btn--sm">Salvar</button>
           </div>
@@ -71,9 +77,6 @@
           <button class="ex-menu__item is-hover" role="menuitemradio" aria-checked="false">Em pausa</button>
           <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Abandonei</button>
           <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Lido…</button>
-          <hr>
-          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">A ler</button>
-          <button class="ex-menu__item" role="menuitemradio" aria-checked="false">Desejados</button>
         </div>
       </div>
       <div class="ex-toast" role="status" style="flex:1;min-width:16rem;align-self:flex-end"><span>Cem Anos de Solidão está em pausa na página 112.</span><button>Desfazer</button></div>
