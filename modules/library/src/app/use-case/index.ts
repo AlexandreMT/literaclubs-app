@@ -14,3 +14,8 @@ export * from './update-reading.use-case';
 export * from './update-reading-notes.use-case';
 export * from './delete-reading.use-case';
 export * from './record-past-reading.use-case';
+export * from './rate-reading.use-case';
+export * from './save-quote.use-case';
+export * from './update-quote.use-case';
+export * from './delete-quote.use-case';
+export * from './restore-quote.use-case';

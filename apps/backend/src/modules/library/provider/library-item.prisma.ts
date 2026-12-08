@@ -311,18 +311,28 @@ export class LibraryItemPrisma implements LibraryItemRepository {
 
   private findOne(
     where: Prisma.LibraryItemWhereInput,
+    tx?: unknown,
   ): Promise<Result<LibraryItem | null>> {
     return Result.tryAsync(async () => {
-      const row = await this.prisma.client.libraryItem.findFirst({
-        where,
-        include: withReadings,
-      });
+      const query = (client: Client) =>
+        client.libraryItem.findFirst({
+          where,
+          include: withReadings,
+        });
+      const row = isPrismaTransactionContext(tx)
+        ? await query(tx.client)
+        : await this.prisma.client.$transaction(query, {
+            isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+          });
       return row ? toDomain(row) : Result.ok(null);
     });
   }
 
-  async findById(id: string): Promise<Result<LibraryItem | null>> {
-    return this.findOne({ id });
+  async findById(
+    id: string,
+    tx?: unknown,
+  ): Promise<Result<LibraryItem | null>> {
+    return this.findOne({ id }, tx);
   }
 
   async findByReadingId(

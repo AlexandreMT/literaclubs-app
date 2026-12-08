@@ -1251,4 +1251,104 @@ describe('Library read queries (e2e)', () => {
     expect(missingResult.isOk).toBe(true);
     expect(missingResult.instance).toBeNull();
   });
+
+  test('book page query loads non-deleted quotes newest first (tie-breaking by id desc) and hides deleted quotes', async () => {
+    const account = randomUUID();
+    const reading = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-11-01',
+    });
+    const book = await persist(
+      makeBook({
+        accountId: account,
+        readings: [reading],
+      }),
+    );
+
+    const olderTime = new Date('2026-11-01T10:00:00.000Z');
+    const tieTime = new Date('2026-11-05T10:00:00.000Z');
+    const deletedTime = new Date('2026-11-06T10:00:00.000Z');
+    const lowId = '00000000-0000-4000-8000-000000000010';
+    const highId = '00000000-0000-4000-8000-000000000020';
+    const olderId = '00000000-0000-4000-8000-000000000030';
+    const deletedId = '00000000-0000-4000-8000-000000000040';
+
+    await prisma.client.quote.createMany({
+      data: [
+        {
+          id: olderId,
+          accountId: account,
+          libraryItemId: book.id,
+          readingId: reading.id,
+          text: 'Older quote',
+          page: 10,
+          visibility: Visibility.PRIVATE,
+          createdAt: olderTime,
+          updatedAt: olderTime,
+        },
+        {
+          id: lowId,
+          accountId: account,
+          libraryItemId: book.id,
+          readingId: null,
+          text: 'Tie lower id',
+          page: 20,
+          visibility: Visibility.PUBLIC,
+          createdAt: tieTime,
+          updatedAt: tieTime,
+        },
+        {
+          id: highId,
+          accountId: account,
+          libraryItemId: book.id,
+          readingId: reading.id,
+          text: 'Tie higher id',
+          page: 30,
+          visibility: Visibility.PUBLIC,
+          createdAt: tieTime,
+          updatedAt: tieTime,
+        },
+        {
+          id: deletedId,
+          accountId: account,
+          libraryItemId: book.id,
+          readingId: reading.id,
+          text: 'Soft deleted quote',
+          page: 40,
+          visibility: Visibility.PRIVATE,
+          deletedAt: deletedTime,
+          createdAt: deletedTime,
+          updatedAt: deletedTime,
+        },
+      ],
+    });
+
+    const res = await bookPage.execute(account, book.id);
+    expect(res.isOk).toBe(true);
+    expect(res.instance!.quotes).toEqual([
+      {
+        quoteId: highId,
+        readingId: reading.id,
+        text: 'Tie higher id',
+        page: 30,
+        visibility: Visibility.PUBLIC,
+        createdAt: tieTime,
+      },
+      {
+        quoteId: lowId,
+        text: 'Tie lower id',
+        page: 20,
+        visibility: Visibility.PUBLIC,
+        createdAt: tieTime,
+      },
+      {
+        quoteId: olderId,
+        readingId: reading.id,
+        text: 'Older quote',
+        page: 10,
+        visibility: Visibility.PRIVATE,
+        createdAt: olderTime,
+      },
+    ]);
+  });
 });

@@ -486,3 +486,11 @@ export class BookPageResponse implements BookPageDTO {
   @ApiProperty({ type: [BookPageQuoteResponse] })
   quotes!: BookPageQuoteResponse[];
 }
+
+export class SavedQuoteResponse {
+  @ApiProperty({
+    example: '8d4eaf40-0000-4000-8000-000000000301',
+    format: 'uuid',
+  })
+  quoteId!: string;
+}

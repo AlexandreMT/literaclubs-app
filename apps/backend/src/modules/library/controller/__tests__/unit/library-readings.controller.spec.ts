@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   DisplayedShelf,
+  LIBRARY_PUBLIC_RATING_SET_EVENT,
   LibraryErrors,
   LibraryItem,
   NOTES_MAX_LENGTH,
@@ -316,5 +317,66 @@ describe('LibraryReadingsController', () => {
       status: 404,
       response: { message: [LibraryErrors.READING_NOT_FOUND] },
     });
+  });
+
+  test('PUT /library/readings/:readingId/rating saves rating, publishes public event, and maps errors', async () => {
+    const save = jest.fn().mockResolvedValue(Result.ok());
+    const publishAll = jest.fn().mockResolvedValue(undefined);
+    const controller = createController({
+      libraryItems: {
+        findByReadingId: jest.fn().mockResolvedValue(Result.ok(ownedBook())),
+        save,
+      },
+      eventBus: { publishAll },
+    });
+
+    await expect(
+      controller.rateReading(
+        READING_ID,
+        { rating: 5, visibility: Visibility.PUBLIC },
+        ACCOUNT,
+      ),
+    ).resolves.toBeUndefined();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(publishAll).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: LIBRARY_PUBLIC_RATING_SET_EVENT,
+        payload: {
+          accountId: ACCOUNT,
+          workId: WORK_ID,
+          readingId: READING_ID,
+          rating: 5,
+        },
+      }),
+    ]);
+
+    await expect(
+      controller.rateReading(
+        READING_ID,
+        { rating: 6, visibility: Visibility.PRIVATE },
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.RATING_INVALID] },
+    });
+
+    const failingController = createController({
+      libraryItems: {
+        findByReadingId: jest
+          .fn()
+          .mockResolvedValue(Result.fail(RAW_PRISMA_TEXT)),
+      },
+    });
+    await expect(
+      failingController.rateReading(
+        READING_ID,
+        { rating: 4, visibility: Visibility.PRIVATE },
+        ACCOUNT,
+      ),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
   });
 });

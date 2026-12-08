@@ -25,6 +25,7 @@ import {
 import {
   ChangeReadingStatus,
   DeleteReading,
+  RateReading,
   UpdateReading,
   UpdateReadingNotes,
   UpdateReadingProgress,
@@ -37,6 +38,7 @@ import { LibraryItemPrisma } from '../provider/library-item.prisma';
 import { unwrapLibraryResult } from './library-errors.http';
 import {
   ChangeReadingStatusBody,
+  RateReadingBody,
   UpdateReadingBody,
   UpdateReadingNotesBody,
   UpdateReadingProgressBody,
@@ -207,6 +209,41 @@ export class LibraryReadingsController {
       accountId,
       readingId,
       notes: body?.notes ?? null,
+    });
+    unwrapLibraryResult(this.logger, result);
+  }
+
+  @Put(':readingId/rating')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary:
+      'Set or clear the rating and rating visibility of a reading in the signed-in member library',
+  })
+  @ApiParam({ name: 'readingId', format: 'uuid' })
+  @ApiNoContentResponse({ description: 'Rating updated, empty body' })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID, RATING_INVALID, VISIBILITY_INVALID',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'READING_NOT_FOUND (also for a reading belonging to another account)',
+  })
+  async rateReading(
+    @Param('readingId') readingId: string,
+    @Body() body: RateReadingBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<void> {
+    const result = await new RateReading(
+      this.libraryItems,
+      this.eventBus,
+      () => new Date(),
+    ).execute({
+      accountId,
+      readingId,
+      rating: body?.rating,
+      visibility: body?.visibility,
     });
     unwrapLibraryResult(this.logger, result);
   }

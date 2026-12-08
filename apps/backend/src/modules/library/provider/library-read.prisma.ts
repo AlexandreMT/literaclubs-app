@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   type BookPageData,
+  type BookPageQuoteRow,
   type CountFinishedReadingsQuery,
   DisplayedShelf,
   type FindBookPageQuery,
@@ -18,6 +19,7 @@ import {
   RECENT_FINISHED_SIZE,
   ReadingStatus,
   TO_READ_SAMPLE_SIZE,
+  Visibility,
 } from '@literaclubs/library';
 import {
   PartialDate,
@@ -851,23 +853,65 @@ export class FinishedReadingsCountPrisma implements CountFinishedReadingsQuery {
   }
 }
 
-/** Prisma query reading a single owned library item and its readings for the book page. */
+const VISIBILITIES: ReadonlySet<string> = new Set(Object.values(Visibility));
+
+function toBookPageQuoteRow(
+  row: Prisma.QuoteGetPayload<object>,
+): Result<BookPageQuoteRow> {
+  if (!VISIBILITIES.has(row.visibility)) {
+    return Result.fail(LibraryErrors.VISIBILITY_INVALID);
+  }
+  return Result.ok({
+    quoteId: row.id,
+    ...(row.readingId !== null ? { readingId: row.readingId } : {}),
+    text: row.text,
+    page: row.page,
+    visibility: row.visibility as Visibility,
+    createdAt: row.createdAt,
+  });
+}
+
+/** Prisma query reading a single owned library item, its readings, and its non-deleted quotes for the book page. */
 @Injectable()
 export class BookPagePrisma implements FindBookPageQuery {
-  constructor(private readonly libraryItems: LibraryItemPrisma) {}
+  constructor(
+    private readonly libraryItems: LibraryItemPrisma,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async execute(
     accountId: string,
     bookId: string,
   ): Promise<Result<BookPageData | null>> {
-    const found = await this.libraryItems.findById(bookId);
-    if (found.isFailure) {
-      return Result.fail(found.errors);
-    }
-    const item = found.instance;
-    if (item === null || item.accountId !== accountId) {
-      return Result.ok(null);
-    }
-    return Result.ok({ item, quotes: [] });
+    return Result.tryAsync(() =>
+      this.prisma.client.$transaction(
+        async (tx) => {
+          const found = await this.libraryItems.findById(bookId, {
+            client: tx,
+          });
+          if (found.isFailure) {
+            return Result.fail<BookPageData | null>(found.errors);
+          }
+          const item = found.instance;
+          if (item === null || item.accountId !== accountId) {
+            return Result.ok<BookPageData | null>(null);
+          }
+
+          const rows = await tx.quote.findMany({
+            where: { libraryItemId: item.id, deletedAt: null },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          });
+          const quotes = Result.combine(rows.map(toBookPageQuoteRow));
+          if (quotes.isFailure) {
+            return Result.fail<BookPageData | null>(quotes.errors);
+          }
+          return Result.ok<BookPageData | null>({
+            item,
+            quotes: [...quotes.instance],
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+      ),
+    );
   }
 }

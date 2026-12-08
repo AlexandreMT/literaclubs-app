@@ -9,9 +9,13 @@ import {
   DisplayedShelf,
   NOTES_MAX_LENGTH,
   type ProgressValue,
+  QUOTE_TEXT_MAX_LENGTH,
+  RATING_MAX,
+  RATING_MIN,
   ReadingStatus,
   Shelf,
   TOTAL_PAGES_MAX,
+  Visibility,
 } from '@literaclubs/library';
 import {
   PROGRESS_KINDS,
@@ -219,6 +223,65 @@ export class UpdateReadingNotesBody {
     nullable: true,
   })
   notes!: string | null;
+}
+
+export class RateReadingBody {
+  @ApiProperty({
+    example: 5,
+    minimum: RATING_MIN,
+    maximum: RATING_MAX,
+    nullable: true,
+  })
+  rating!: number | null;
+
+  @ApiProperty({
+    enum: Visibility,
+    enumName: 'Visibility',
+    example: Visibility.PRIVATE,
+  })
+  visibility!: Visibility;
+}
+
+export class SaveQuoteBody {
+  @ApiPropertyOptional({
+    example: '6b2c8d20-0000-4000-8000-000000000101',
+    format: 'uuid',
+  })
+  readingId?: string;
+
+  @ApiProperty({
+    example: 'Capitu tinha olhos de ressaca.',
+    maxLength: QUOTE_TEXT_MAX_LENGTH,
+  })
+  text!: string;
+
+  @ApiProperty({ example: 64 })
+  page!: number;
+
+  @ApiProperty({
+    enum: Visibility,
+    enumName: 'Visibility',
+    example: Visibility.PRIVATE,
+  })
+  visibility!: Visibility;
+}
+
+export class UpdateQuoteBody {
+  @ApiPropertyOptional({
+    example: 'Capitu tinha olhos de ressaca.',
+    maxLength: QUOTE_TEXT_MAX_LENGTH,
+  })
+  text?: string;
+
+  @ApiPropertyOptional({ example: 64 })
+  page?: number;
+
+  @ApiPropertyOptional({
+    enum: Visibility,
+    enumName: 'Visibility',
+    example: Visibility.PUBLIC,
+  })
+  visibility?: Visibility;
 }
 
 @ApiExtraModels(

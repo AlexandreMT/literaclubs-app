@@ -606,18 +606,23 @@ describe('LibraryBooksController (e2e)', () => {
 
     expect(libraryOperations.sort()).toEqual([
       'DELETE /api/v1/library/books/{bookId}',
+      'DELETE /api/v1/library/quotes/{quoteId}',
       'DELETE /api/v1/library/readings/{readingId}',
       'GET /api/v1/library',
       'GET /api/v1/library/books',
       'GET /api/v1/library/books/{bookId}',
       'GET /api/v1/library/works/ownership',
+      'PATCH /api/v1/library/quotes/{quoteId}',
       'PATCH /api/v1/library/readings/{readingId}',
       'POST /api/v1/library/books',
+      'POST /api/v1/library/books/{bookId}/quotes',
       'POST /api/v1/library/books/{bookId}/readings',
       'POST /api/v1/library/books/{bookId}/undo',
+      'POST /api/v1/library/quotes/{quoteId}/restore',
       'PUT /api/v1/library/books/{bookId}/shelf',
       'PUT /api/v1/library/readings/{readingId}/notes',
       'PUT /api/v1/library/readings/{readingId}/progress',
+      'PUT /api/v1/library/readings/{readingId}/rating',
       'PUT /api/v1/library/readings/{readingId}/status',
     ]);
 
