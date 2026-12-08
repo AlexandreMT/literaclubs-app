@@ -1,0 +1,263 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { LibraryErrors } from '@literaclubs/library';
+import ptBR from '../../../../../messages/pt-BR.json';
+import { deleteBook, fetchOwnership, fetchShelves, postBook } from '../../data/library-api.client';
+import { removeBookAction } from '../../data/library.actions';
+
+vi.mock('@/shared/session/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
+
+const API_URL = 'http://api.test/api/v1';
+const fetchMock = vi.fn<typeof fetch>();
+
+function respond(status: number, body: unknown): void {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status }));
+}
+
+function respondEmpty(status: number): void {
+  fetchMock.mockResolvedValue(new Response(null, { status }));
+}
+
+function lastRequest(): { url: string; init: RequestInit } {
+  const [url, init] = fetchMock.mock.lastCall ?? [];
+  return { url: String(url), init: init ?? {} };
+}
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  vi.stubEnv('API_URL', API_URL);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('fetchShelves', () => {
+  test('calls GET /library and returns valid shelves data', async () => {
+    const shelves = {
+      reading: [
+        {
+          bookId: 'b-1',
+          workId: 'w-1',
+          title: 'Dom Casmurro',
+          authors: ['Machado de Assis'],
+          coverUrl: 'https://covers.example/dom.jpg',
+          displayedShelf: 'reading' as const,
+          reading: {
+            readingId: 'r-1',
+            number: 1,
+            progress: { kind: 'page' as const, value: 112 },
+            totalPages: 256,
+            startedOn: '2026-11-15',
+            statusChangedAt: '2026-11-15T12:00:00.000Z',
+          },
+        },
+      ],
+      toReadSample: [],
+      recentFinished: [
+        {
+          bookId: 'b-2',
+          workId: 'w-2',
+          title: 'A Hora da Estrela',
+          authors: ['Clarice Lispector'],
+          displayedShelf: 'finished' as const,
+          finishedOn: '2026-09-12',
+        },
+      ],
+      counts: {
+        reading: 1,
+        paused: 0,
+        to_read: 0,
+        wishlist: 0,
+        finished: 1,
+        abandoned: 0,
+      },
+      finishedThisYear: 1,
+      year: 2026,
+    };
+    respond(200, shelves);
+
+    expect(await fetchShelves()).toEqual({ ok: true, data: shelves });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library`);
+    expect(init.method).toBeUndefined();
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer session-token');
+  });
+
+  test('maps an invalid shelves body to DEFAULT_API_ERROR', async () => {
+    respond(200, {
+      reading: [],
+      toReadSample: [],
+      recentFinished: [],
+      counts: { reading: 0 },
+      finishedThisYear: 0,
+      year: 2026,
+    });
+
+    expect(await fetchShelves()).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+});
+
+describe('postBook', () => {
+  test('posts a book choice and returns the library change', async () => {
+    const change = {
+      bookId: 'b-1',
+      displayedShelf: 'reading' as const,
+      undo: { kind: 'remove_reading' as const, readingId: 'r-1', shelf: null },
+    };
+    respond(201, change);
+
+    const body = {
+      workId: 'w-1',
+      editionId: 'e-1',
+      choice: 'reading' as const,
+      startedOn: '2026-12-01',
+    };
+    expect(await postBook(body)).toEqual({ ok: true, data: change });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library/books`);
+    expect(init.method).toBe('POST');
+    expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
+    expect(JSON.parse(String(init.body))).toEqual(body);
+  });
+
+  test('preserves conflict details when the book is already in library', async () => {
+    respond(409, { message: ['BOOK_ALREADY_IN_LIBRARY'], details: [{ bookId: 'b-9' }] });
+
+    expect(await postBook({ workId: 'w-1', choice: 'to_read' })).toEqual({
+      ok: false,
+      status: 409,
+      errors: ['BOOK_ALREADY_IN_LIBRARY'],
+      details: [{ bookId: 'b-9' }],
+    });
+  });
+
+  test('maps an invalid change body to DEFAULT_API_ERROR', async () => {
+    respond(201, {
+      bookId: 'b-1',
+      displayedShelf: 'reading',
+      undo: { kind: 'unknown_undo' },
+    });
+
+    expect(await postBook({ workId: 'w-1', choice: 'reading' })).toEqual({
+      ok: false,
+      status: 201,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+});
+
+describe('deleteBook', () => {
+  test('calls DELETE /library/books/:bookId and returns null on 204', async () => {
+    respondEmpty(204);
+
+    expect(await deleteBook('book/1 2')).toEqual({ ok: true, data: null });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library/books/book%2F1%202`);
+    expect(init.method).toBe('DELETE');
+  });
+
+  test('fails with DEFAULT_API_ERROR when a 204/200 unexpectedly returns JSON', async () => {
+    respond(200, { deleted: true });
+
+    expect(await deleteBook('book-1')).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+
+  test('preserves backend error codes on failure', async () => {
+    respond(404, { message: ['BOOK_NOT_FOUND'] });
+
+    expect(await deleteBook('book-1')).toEqual({
+      ok: false,
+      status: 404,
+      errors: ['BOOK_NOT_FOUND'],
+      details: [],
+    });
+  });
+});
+
+describe('fetchOwnership', () => {
+  test('returns empty list without calling fetch when workIds is empty', async () => {
+    expect(await fetchOwnership([])).toEqual({ ok: true, data: [] });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test('encodes workIds in the query string and returns owned works', async () => {
+    const owned = [
+      {
+        workId: 'w-1',
+        bookId: 'b-1',
+        displayedShelf: 'reading' as const,
+        hasFinishedReading: false,
+      },
+    ];
+    respond(200, owned);
+
+    expect(await fetchOwnership(['w-1', 'w-2'])).toEqual({ ok: true, data: owned });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library/works/ownership?workIds=w-1%2Cw-2`);
+    expect(init.method).toBeUndefined();
+  });
+
+  test('maps an invalid ownership body to DEFAULT_API_ERROR', async () => {
+    respond(200, [{ workId: 'w-1', bookId: 'b-1', displayedShelf: 'reading', hasFinishedReading: 'no' }]);
+
+    expect(await fetchOwnership(['w-1'])).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+  });
+});
+
+describe('removeBookAction', () => {
+  test('returns ActionResult ok null when deleteBook succeeds', async () => {
+    respondEmpty(204);
+
+    expect(await removeBookAction('book-1')).toEqual({ ok: true, data: null });
+  });
+
+  test('returns ActionResult errors when deleteBook fails', async () => {
+    respond(404, { message: ['BOOK_NOT_FOUND'] });
+
+    expect(await removeBookAction('book-1')).toEqual({ ok: false, errors: ['BOOK_NOT_FOUND'] });
+  });
+});
+
+describe('library and catalog error translations in pt-BR', () => {
+  const catalogCodes = [
+    'INVALID_ISBN',
+    'ISBN_NOT_FOUND',
+    'CATALOG_SOURCE_UNAVAILABLE',
+    'SEARCH_QUERY_TOO_SHORT',
+    'WORK_TITLE_TOO_SHORT',
+    'WORK_AUTHOR_REQUIRED',
+    'EXTERNAL_BOOK_NOT_FOUND',
+    'EXTERNAL_BOOK_INCOMPLETE',
+  ] as const;
+
+  test.each([...Object.values(LibraryErrors), ...catalogCodes, 'INVALID_PARTIAL_DATE'])(
+    'errors.%s is translated',
+    (code) => {
+      const message = (ptBR.errors as Record<string, unknown>)[code];
+      expect(typeof message).toBe('string');
+      expect((message as string).length).toBeGreaterThan(0);
+    },
+  );
+});

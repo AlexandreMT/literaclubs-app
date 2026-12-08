@@ -12,6 +12,8 @@
   "dependencies": {
     "@literaclubs/access": "*",
     "@literaclubs/account": "*",
+    "@literaclubs/catalog": "*",
+    "@literaclubs/library": "*",
     "@literaclubs/shared": "*",
     "@radix-ui/react-checkbox": "^1.4.1",
     "@radix-ui/react-dialog": "^1.3.1",
@@ -36,8 +38,7 @@
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.2",
-    "@literaclubs/library": "*"
+    "tailwind-merge": "^3.7.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

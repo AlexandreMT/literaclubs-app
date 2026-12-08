@@ -1,0 +1,192 @@
+import 'server-only';
+
+import type {
+  AddBookChoice,
+  DisplayedShelf,
+  LibraryBookCardDTO,
+  LibraryBookCardReadingDTO,
+  LibraryChangeDTO,
+  LibraryShelvesDTO,
+  LibraryUndoValue,
+  OwnedWorkDTO,
+  ProgressValue,
+  ReadingStatus,
+  Shelf,
+} from '@literaclubs/library';
+import { authenticatedJson, type ApiResult } from '@/shared/api/authenticated-api.client';
+
+export type AddBookRequest = {
+  workId: string;
+  editionId?: string;
+  choice: AddBookChoice;
+  startedOn?: string;
+  finishedOn?: string;
+  readMoreThanOnce?: boolean;
+};
+
+const DISPLAYED_SHELVES: readonly string[] = [
+  'reading',
+  'paused',
+  'to_read',
+  'wishlist',
+  'finished',
+  'abandoned',
+] satisfies readonly `${DisplayedShelf}`[];
+
+const SHELVES: readonly string[] = ['to_read', 'wishlist'] satisfies readonly `${Shelf}`[];
+
+const READING_STATUSES: readonly string[] = [
+  'reading',
+  'paused',
+  'abandoned',
+  'finished',
+] satisfies readonly `${ReadingStatus}`[];
+
+export function fetchShelves(): Promise<ApiResult<LibraryShelvesDTO>> {
+  return authenticatedJson('/library', undefined, isLibraryShelves);
+}
+
+export function postBook(body: AddBookRequest): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson('/library/books', jsonRequest('POST', body), isLibraryChange);
+}
+
+export async function deleteBook(bookId: string): Promise<ApiResult<null>> {
+  const result = await authenticatedJson(`/library/books/${encodeURIComponent(bookId)}`, { method: 'DELETE' }, isEmpty);
+  return result.ok ? { ok: true, data: null } : result;
+}
+
+export async function fetchOwnership(workIds: string[]): Promise<ApiResult<OwnedWorkDTO[]>> {
+  if (workIds.length === 0) {
+    return { ok: true, data: [] };
+  }
+  return authenticatedJson(
+    `/library/works/ownership?workIds=${encodeURIComponent(workIds.join(','))}`,
+    undefined,
+    isListOf(isOwnedWork),
+  );
+}
+
+function jsonRequest(method: 'POST', body: object): RequestInit {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  };
+}
+
+type Guard<T> = (value: unknown) => value is T;
+
+function isEmpty(value: unknown): value is undefined {
+  return value === undefined;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isListOf<T>(isItem: Guard<T>): Guard<T[]> {
+  return (value: unknown): value is T[] => Array.isArray(value) && value.every(isItem);
+}
+
+const isString = (value: unknown): value is string => typeof value === 'string';
+const isOptionalString = (value: unknown): value is string | undefined => value === undefined || isString(value);
+const isOptionalNumber = (value: unknown): value is number | undefined =>
+  value === undefined || typeof value === 'number';
+const isStringList = isListOf(isString);
+
+function isDisplayedShelf(value: unknown): value is DisplayedShelf {
+  return isString(value) && DISPLAYED_SHELVES.includes(value);
+}
+
+function isShelf(value: unknown): value is Shelf {
+  return isString(value) && SHELVES.includes(value);
+}
+
+function isReadingStatus(value: unknown): value is ReadingStatus {
+  return isString(value) && READING_STATUSES.includes(value);
+}
+
+function isProgressValue(value: unknown): value is ProgressValue {
+  return isRecord(value) && (value.kind === 'page' || value.kind === 'percent') && typeof value.value === 'number';
+}
+
+function isLibraryBookCardReading(value: unknown): value is LibraryBookCardReadingDTO {
+  return (
+    isRecord(value) &&
+    isString(value.readingId) &&
+    typeof value.number === 'number' &&
+    (value.progress === undefined || isProgressValue(value.progress)) &&
+    isOptionalNumber(value.totalPages) &&
+    isOptionalString(value.startedOn) &&
+    isString(value.statusChangedAt)
+  );
+}
+
+function isLibraryBookCard(value: unknown): value is LibraryBookCardDTO {
+  return (
+    isRecord(value) &&
+    isString(value.bookId) &&
+    isString(value.workId) &&
+    isString(value.title) &&
+    isStringList(value.authors) &&
+    isOptionalString(value.coverUrl) &&
+    isDisplayedShelf(value.displayedShelf) &&
+    (value.reading === undefined || isLibraryBookCardReading(value.reading)) &&
+    isOptionalString(value.finishedOn)
+  );
+}
+
+function isShelfCounts(value: unknown): value is Record<DisplayedShelf, number> {
+  return isRecord(value) && DISPLAYED_SHELVES.every((shelf) => typeof value[shelf] === 'number');
+}
+
+function isLibraryShelves(value: unknown): value is LibraryShelvesDTO {
+  return (
+    isRecord(value) &&
+    isListOf(isLibraryBookCard)(value.reading) &&
+    isListOf(isLibraryBookCard)(value.toReadSample) &&
+    isListOf(isLibraryBookCard)(value.recentFinished) &&
+    isShelfCounts(value.counts) &&
+    typeof value.finishedThisYear === 'number' &&
+    typeof value.year === 'number'
+  );
+}
+
+function isLibraryUndoValue(value: unknown): value is LibraryUndoValue {
+  if (!isRecord(value)) return false;
+
+  switch (value.kind) {
+    case 'restore_reading':
+      return (
+        isString(value.readingId) &&
+        isReadingStatus(value.status) &&
+        (value.progress === null || isProgressValue(value.progress)) &&
+        (value.finishedOn === null || isString(value.finishedOn))
+      );
+    case 'remove_reading':
+      return isString(value.readingId) && (value.shelf === null || isShelf(value.shelf));
+    case 'restore_shelf':
+      return value.shelf === null || isShelf(value.shelf);
+    default:
+      return false;
+  }
+}
+
+function isLibraryChange(value: unknown): value is LibraryChangeDTO {
+  return (
+    isRecord(value) &&
+    isString(value.bookId) &&
+    isDisplayedShelf(value.displayedShelf) &&
+    (value.undo === null || isLibraryUndoValue(value.undo))
+  );
+}
+
+function isOwnedWork(value: unknown): value is OwnedWorkDTO {
+  return (
+    isRecord(value) &&
+    isString(value.workId) &&
+    isString(value.bookId) &&
+    isDisplayedShelf(value.displayedShelf) &&
+    typeof value.hasFinishedReading === 'boolean'
+  );
+}
