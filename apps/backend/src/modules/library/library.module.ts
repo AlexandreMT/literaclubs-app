@@ -1,12 +1,23 @@
 import { Module } from '@nestjs/common';
 import { DbModule } from '../../db/db.module';
-import { LibraryController } from './controller/library.controller';
+import { CatalogModule } from '../catalog';
+import { LibraryBooksController } from './controller/library-books.controller';
 import { LibraryItemPrisma } from './provider/library-item.prisma';
+import {
+  FinishedReadingsCountPrisma,
+  LibraryShelvesPrisma,
+  OwnedWorksPrisma,
+} from './provider/library-read.prisma';
 
 @Module({
-  imports: [DbModule],
-  controllers: [LibraryController],
-  providers: [LibraryItemPrisma],
-  exports: [LibraryItemPrisma],
+  imports: [DbModule, CatalogModule],
+  controllers: [LibraryBooksController],
+  providers: [
+    LibraryItemPrisma,
+    LibraryShelvesPrisma,
+    OwnedWorksPrisma,
+    FinishedReadingsCountPrisma,
+  ],
+  exports: [OwnedWorksPrisma, FinishedReadingsCountPrisma],
 })
 export class LibraryModule {}

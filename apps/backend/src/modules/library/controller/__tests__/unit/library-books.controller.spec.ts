@@ -1,0 +1,302 @@
+import {
+  BadRequestException,
+  ConflictException,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  DisplayedShelf,
+  isLibraryErrorCode,
+  LibraryErrors,
+  type LibraryShelvesDTO,
+  OWNERSHIP_MAX_WORK_IDS,
+  type OwnedWorkDTO,
+} from '@literaclubs/library';
+import { PartialDateErrors, Result } from '@literaclubs/shared';
+import { InProcessEventBus } from '../../../../../shared/events';
+import { WorkEditionsPrisma, WorkSummariesPrisma } from '../../../../catalog';
+import { LibraryItemPrisma } from '../../../provider/library-item.prisma';
+import {
+  LibraryShelvesPrisma,
+  OwnedWorksPrisma,
+} from '../../../provider/library-read.prisma';
+import { LibraryBooksController } from '../../library-books.controller';
+import { libraryExceptionOf } from '../../library-errors.http';
+import type { AddBookBody } from '../../library.request';
+
+const ACCOUNT = '00000000-0000-4000-8000-000000000001';
+const WORK_ID = '00000000-0000-4000-8000-000000000002';
+const BOOK_ID = '00000000-0000-4000-8000-000000000003';
+const RAW_PRISMA_TEXT =
+  '\nInvalid `prisma.libraryItem.findFirst()` invocation: connection refused';
+
+const emptyShelves = (year: number): LibraryShelvesDTO => ({
+  reading: [],
+  toReadSample: [],
+  recentFinished: [],
+  counts: {
+    [DisplayedShelf.READING]: 0,
+    [DisplayedShelf.PAUSED]: 0,
+    [DisplayedShelf.TO_READ]: 0,
+    [DisplayedShelf.WISHLIST]: 0,
+    [DisplayedShelf.FINISHED]: 0,
+    [DisplayedShelf.ABANDONED]: 0,
+  },
+  finishedThisYear: 0,
+  year,
+});
+
+function createController(deps: {
+  libraryItems?: Partial<LibraryItemPrisma>;
+  shelvesPrisma?: Partial<LibraryShelvesPrisma>;
+  ownedWorks?: Partial<OwnedWorksPrisma>;
+  workSummaries?: Partial<WorkSummariesPrisma>;
+  workEditions?: Partial<WorkEditionsPrisma>;
+  eventBus?: Partial<InProcessEventBus>;
+}) {
+  return new LibraryBooksController(
+    (deps.libraryItems ?? {}) as LibraryItemPrisma,
+    (deps.shelvesPrisma ?? {}) as LibraryShelvesPrisma,
+    (deps.ownedWorks ?? {}) as OwnedWorksPrisma,
+    (deps.workSummaries ?? {}) as WorkSummariesPrisma,
+    (deps.workEditions ?? {}) as WorkEditionsPrisma,
+    (deps.eventBus ?? { publishAll: jest.fn() }) as InProcessEventBus,
+  );
+}
+
+describe('libraryExceptionOf', () => {
+  let logError: jest.SpyInstance;
+  const logger = new Logger('LibraryBooksControllerTest');
+
+  beforeEach(() => {
+    logError = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test.each([
+    [LibraryErrors.BOOK_NOT_FOUND, NotFoundException],
+    [LibraryErrors.READING_NOT_FOUND, NotFoundException],
+    [LibraryErrors.QUOTE_NOT_FOUND, NotFoundException],
+    [LibraryErrors.WORK_NOT_FOUND, NotFoundException],
+    [LibraryErrors.BOOK_ALREADY_IN_LIBRARY, ConflictException],
+    [LibraryErrors.OPEN_READING_EXISTS, ConflictException],
+    [LibraryErrors.READING_REOPEN_NOT_ALLOWED, ConflictException],
+    [LibraryErrors.SHELF_WITH_OPEN_READING, ConflictException],
+    [LibraryErrors.CLUB_LINK_INVALID, BadRequestException],
+    [LibraryErrors.EDITION_NOT_OF_WORK, BadRequestException],
+    [LibraryErrors.ADD_CHOICE_INVALID, BadRequestException],
+    [LibraryErrors.OWNERSHIP_TOO_MANY_WORKS, BadRequestException],
+    ['INVALID_ID', BadRequestException],
+    [PartialDateErrors.INVALID_PARTIAL_DATE, BadRequestException],
+  ])('maps %s to its expected HTTP status', (code, expectedClass) => {
+    const exception = libraryExceptionOf(logger, [code]);
+
+    expect(exception).toBeInstanceOf(expectedClass);
+    expect(exception.getResponse()).toEqual({ message: [code] });
+    expect(logError).not.toHaveBeenCalled();
+  });
+
+  test('every LibraryErrors code maps to a 4xx exception, never 500', () => {
+    for (const code of Object.values(LibraryErrors)) {
+      expect(isLibraryErrorCode(code)).toBe(true);
+      const exception = libraryExceptionOf(logger, [code]);
+      expect(exception).not.toBeInstanceOf(InternalServerErrorException);
+    }
+  });
+
+  test('includes optional details when provided', () => {
+    const exception = libraryExceptionOf(
+      logger,
+      [LibraryErrors.BOOK_ALREADY_IN_LIBRARY],
+      [{ bookId: BOOK_ID }],
+    );
+
+    expect(exception).toBeInstanceOf(ConflictException);
+    expect(exception.getResponse()).toEqual({
+      message: [LibraryErrors.BOOK_ALREADY_IN_LIBRARY],
+      details: [{ bookId: BOOK_ID }],
+    });
+  });
+
+  test('unknown error, mixed raw text, or empty errors map to logged 500 UNEXPECTED_ERROR', () => {
+    for (const errors of [
+      [RAW_PRISMA_TEXT],
+      [LibraryErrors.BOOK_NOT_FOUND, RAW_PRISMA_TEXT],
+      [],
+    ]) {
+      const exception = libraryExceptionOf(logger, errors);
+      expect(exception).toBeInstanceOf(InternalServerErrorException);
+      expect(exception.getResponse()).toEqual({
+        message: ['UNEXPECTED_ERROR'],
+      });
+    }
+    expect(logError).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('LibraryBooksController', () => {
+  let logError: jest.SpyInstance;
+
+  beforeEach(() => {
+    logError = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  test('GET /library passes current UTC year to GetLibraryShelves', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2027-01-01T01:00:00.000Z'));
+    const executeShelves = jest
+      .fn<Promise<Result<LibraryShelvesDTO>>, [string, number]>()
+      .mockResolvedValue(Result.ok(emptyShelves(2027)));
+    const executeSummaries = jest.fn();
+    const controller = createController({
+      shelvesPrisma: { execute: executeShelves },
+      workSummaries: { execute: executeSummaries },
+    });
+
+    const response = await controller.getShelves(ACCOUNT);
+
+    expect(executeShelves).toHaveBeenCalledWith(ACCOUNT, 2027);
+    expect(response.year).toBe(2027);
+  });
+
+  test('POST /library/books maps BOOK_ALREADY_IN_LIBRARY to 409 with details: [{ bookId }]', async () => {
+    const findByAccountAndWork = jest
+      .fn()
+      .mockResolvedValue(Result.ok({ id: BOOK_ID }));
+    const executeOwned = jest
+      .fn<Promise<Result<OwnedWorkDTO[]>>, [string, string[]]>()
+      .mockResolvedValue(
+        Result.ok([
+          {
+            workId: WORK_ID,
+            bookId: BOOK_ID,
+            displayedShelf: DisplayedShelf.TO_READ,
+            hasFinishedReading: false,
+          },
+        ]),
+      );
+    const controller = createController({
+      libraryItems: { findByAccountAndWork },
+      ownedWorks: { execute: executeOwned },
+    });
+
+    const attempt = controller.addBook(
+      { workId: WORK_ID.toUpperCase(), choice: 'to_read' } as AddBookBody,
+      ACCOUNT,
+    );
+
+    await expect(attempt).rejects.toBeInstanceOf(ConflictException);
+    await expect(attempt).rejects.toMatchObject({
+      response: {
+        message: [LibraryErrors.BOOK_ALREADY_IN_LIBRARY],
+        details: [{ bookId: BOOK_ID }],
+      },
+    });
+    expect(executeOwned).toHaveBeenCalledWith(ACCOUNT, [WORK_ID]);
+  });
+
+  test('POST /library/books turns a failed ownership lookup on duplicate into logged 500', async () => {
+    const controller = createController({
+      libraryItems: {
+        findByAccountAndWork: jest
+          .fn()
+          .mockResolvedValue(Result.ok({ id: BOOK_ID })),
+      },
+      ownedWorks: {
+        execute: jest.fn().mockResolvedValue(Result.fail(RAW_PRISMA_TEXT)),
+      },
+    });
+
+    const attempt = controller.addBook(
+      { workId: WORK_ID, choice: 'to_read' },
+      ACCOUNT,
+    );
+
+    await expect(attempt).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
+  });
+
+  test('DELETE /library/books/:bookId maps missing or unowned book to 404 BOOK_NOT_FOUND', async () => {
+    const controller = createController({
+      libraryItems: {
+        findById: jest.fn().mockResolvedValue(Result.ok(null)),
+      },
+    });
+
+    const attempt = controller.removeBook(BOOK_ID, ACCOUNT);
+
+    await expect(attempt).rejects.toBeInstanceOf(NotFoundException);
+    await expect(attempt).rejects.toMatchObject({
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+  });
+
+  test('GET /library/works/ownership handles empty, deduplication, >50 limit, and INVALID_ID', async () => {
+    const executeOwned = jest
+      .fn<Promise<Result<OwnedWorkDTO[]>>, [string, string[]]>()
+      .mockResolvedValue(Result.ok([]));
+    const controller = createController({
+      ownedWorks: { execute: executeOwned },
+    });
+
+    expect(await controller.getWorksOwnership(undefined, ACCOUNT)).toEqual([]);
+    expect(await controller.getWorksOwnership('  ,  ', ACCOUNT)).toEqual([]);
+    expect(executeOwned).not.toHaveBeenCalled();
+
+    await controller.getWorksOwnership(
+      ` ${WORK_ID.toUpperCase()} , ${WORK_ID} , ${BOOK_ID} `,
+      ACCOUNT,
+    );
+    expect(executeOwned).toHaveBeenCalledWith(ACCOUNT, [WORK_ID, BOOK_ID]);
+
+    const fiftyIds = Array.from(
+      { length: OWNERSHIP_MAX_WORK_IDS },
+      (_, index) =>
+        `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    );
+    await controller.getWorksOwnership(
+      [...fiftyIds, fiftyIds[0]].join(','),
+      ACCOUNT,
+    );
+    expect(executeOwned).toHaveBeenLastCalledWith(ACCOUNT, fiftyIds);
+
+    const tooMany = [...fiftyIds, '00000000-0000-4000-8000-000000000099'].join(
+      ',',
+    );
+    await expect(
+      controller.getWorksOwnership(tooMany, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.OWNERSHIP_TOO_MANY_WORKS] },
+    });
+
+    await expect(
+      controller.getWorksOwnership(`${WORK_ID},not-a-uuid`, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: ['INVALID_ID'] },
+    });
+
+    await expect(
+      controller.getWorksOwnership(
+        { bad: 'object' } as unknown as string,
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: ['INVALID_ID'] },
+    });
+  });
+});

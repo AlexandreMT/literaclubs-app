@@ -1,0 +1,82 @@
+[
+  {
+    "id": "6b2c8d20-0000-4000-8000-000000000001",
+    "accountId": "1feee13b-066c-483e-a98b-7fc99c5fbe79",
+    "workId": "5a1b7c10-0000-4000-8000-000000000001",
+    "preferredEditionId": "5a1b7c10-0000-4000-8000-000000000011",
+    "createdAt": "2026-11-15T12:00:00.000Z",
+    "updatedAt": "2026-11-20T18:00:00.000Z",
+    "readings": [
+      {
+        "id": "6b2c8d20-0000-4000-8000-000000000101",
+        "status": "reading",
+        "editionId": "5a1b7c10-0000-4000-8000-000000000011",
+        "totalPages": 256,
+        "startedOn": "2026-11-15",
+        "progress": {
+          "kind": "page",
+          "value": 112
+        },
+        "ratingVisibility": "private",
+        "statusChangedAt": "2026-11-15T12:00:00.000Z",
+        "createdAt": "2026-11-15T12:00:00.000Z",
+        "updatedAt": "2026-11-20T18:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "id": "6b2c8d20-0000-4000-8000-000000000002",
+    "accountId": "1feee13b-066c-483e-a98b-7fc99c5fbe79",
+    "workId": "5a1b7c10-0000-4000-8000-000000000002",
+    "shelf": "to_read",
+    "preferredEditionId": "5a1b7c10-0000-4000-8000-000000000012",
+    "createdAt": "2026-11-10T10:00:00.000Z",
+    "updatedAt": "2026-11-10T10:00:00.000Z",
+    "readings": []
+  },
+  {
+    "id": "6b2c8d20-0000-4000-8000-000000000003",
+    "accountId": "1feee13b-066c-483e-a98b-7fc99c5fbe79",
+    "workId": "5a1b7c10-0000-4000-8000-000000000003",
+    "preferredEditionId": "5a1b7c10-0000-4000-8000-000000000013",
+    "createdAt": "2024-03-01T12:00:00.000Z",
+    "updatedAt": "2026-09-12T20:00:00.000Z",
+    "readings": [
+      {
+        "id": "6b2c8d20-0000-4000-8000-000000000102",
+        "status": "finished",
+        "editionId": "5a1b7c10-0000-4000-8000-000000000013",
+        "totalPages": 580,
+        "startedOn": "2024-03-01",
+        "finishedOn": "2024-04-10",
+        "progress": {
+          "kind": "page",
+          "value": 580
+        },
+        "rating": 5,
+        "ratingVisibility": "private",
+        "statusChangedAt": "2024-04-10T19:00:00.000Z",
+        "createdAt": "2024-03-01T12:00:00.000Z",
+        "updatedAt": "2024-04-10T19:00:00.000Z"
+      },
+      {
+        "id": "6b2c8d20-0000-4000-8000-000000000103",
+        "status": "finished",
+        "editionId": "5a1b7c10-0000-4000-8000-000000000013",
+        "totalPages": 580,
+        "startedOn": "2026-08-01",
+        "finishedOn": "2026-09-12",
+        "progress": {
+          "kind": "page",
+          "value": 580
+        },
+        "rating": 5,
+        "ratingVisibility": "public",
+        "notes": "Segunda leitura em preparação para o encontro do clube.",
+        "statusChangedAt": "2026-09-12T20:00:00.000Z",
+        "createdAt": "2026-08-01T12:00:00.000Z",
+        "updatedAt": "2026-09-12T20:00:00.000Z"
+      }
+    ]
+  }
+]

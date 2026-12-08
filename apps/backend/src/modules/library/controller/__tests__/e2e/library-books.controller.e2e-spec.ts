@@ -1,0 +1,421 @@
+import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
+import { INestApplication } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import request from 'supertest';
+import { App } from 'supertest/types';
+import {
+  DisplayedShelf,
+  LIBRARY_READING_FINISHED_EVENT,
+  LibraryErrors,
+  type LibraryReadingFinishedEvent,
+  OWNERSHIP_MAX_WORK_IDS,
+} from '@literaclubs/library';
+import {
+  FinishedReadingsCountPrisma,
+  LibraryModule,
+  OwnedWorksPrisma,
+} from '../../../index';
+import { PrismaService } from '../../../../../db/prisma.service';
+import { InProcessEventBus } from '../../../../../shared/events';
+import {
+  createTestAccount,
+  type TestAccount,
+} from '../../../../access/controller/__tests__/mock/access-e2e.mock';
+import {
+  cleanupLibrary,
+  createLibraryE2eApp,
+  seedWork,
+} from '../mock/library-e2e.mock';
+
+// Needs Postgres with the migrations applied and JWT_SECRET in .env.
+describe('LibraryBooksController (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+  let account: TestAccount;
+  let otherAccount: TestAccount;
+  const publishedFinished: LibraryReadingFinishedEvent[] = [];
+
+  const bearer = (token = account.token) => ({
+    Authorization: `Bearer ${token}`,
+  });
+
+  beforeAll(async () => {
+    app = await createLibraryE2eApp();
+    prisma = app.get(PrismaService);
+    app
+      .get(InProcessEventBus)
+      .subscribe<LibraryReadingFinishedEvent>(LIBRARY_READING_FINISHED_EVENT, {
+        handle: (event) => {
+          publishedFinished.push(event);
+        },
+      });
+    account = await createTestAccount(app, `library-${randomUUID()}`);
+    otherAccount = await createTestAccount(
+      app,
+      `library-other-${randomUUID()}`,
+    );
+  });
+
+  afterAll(async () => {
+    await cleanupLibrary(prisma, [account.id, otherAccount.id]);
+    await app.close();
+  });
+
+  test('without a token answers 401 on every route', async () => {
+    const server = app.getHttpServer();
+    await request(server).get('/api/v1/library').expect(401);
+    await request(server)
+      .post('/api/v1/library/books')
+      .send({ workId: randomUUID(), choice: 'to_read' })
+      .expect(401);
+    await request(server)
+      .delete(`/api/v1/library/books/${randomUUID()}`)
+      .expect(401);
+    await request(server)
+      .get(`/api/v1/library/works/ownership?workIds=${randomUUID()}`)
+      .expect(401);
+  });
+
+  test('adds to A ler and lists it in the sample with catalog summary', async () => {
+    const work = await seedWork(app, account.token, {
+      coverUrl: 'https://covers.example/a-ler.jpg',
+    });
+
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: work.workId, choice: 'to_read' })
+      .expect(201);
+
+    expect(created.body).toEqual({
+      bookId: expect.any(String),
+      displayedShelf: DisplayedShelf.TO_READ,
+      undo: null,
+    });
+
+    const shelves = await request(app.getHttpServer())
+      .get('/api/v1/library')
+      .set(bearer())
+      .expect(200);
+
+    expect(shelves.body.year).toBe(new Date().getUTCFullYear());
+    expect(shelves.body.counts.to_read).toBeGreaterThanOrEqual(1);
+    expect(shelves.body.toReadSample).toEqual(
+      expect.arrayContaining([
+        {
+          bookId: created.body.bookId,
+          workId: work.workId,
+          title: work.title,
+          authors: work.authors,
+          coverUrl: 'https://covers.example/a-ler.jpg',
+          displayedShelf: DisplayedShelf.TO_READ,
+        },
+      ]),
+    );
+  });
+
+  test('adds reading with second edition, wishlist, and read twice with events', async () => {
+    const readingWork = await seedWork(app, account.token, {
+      defaultPageCount: 200,
+      secondPageCount: 410,
+    });
+    const finishedWork = await seedWork(app, account.token, {
+      defaultPageCount: 180,
+    });
+    const year = new Date().getUTCFullYear();
+    const finishedDate = `${year}-01-10`;
+    const beforeCount = publishedFinished.length;
+
+    const readingAdded = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: readingWork.workId,
+        editionId: readingWork.secondEditionId,
+        choice: 'reading',
+        startedOn: `${year}-01-05`,
+      })
+      .expect(201);
+
+    const finishedAdded = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: finishedWork.workId,
+        choice: 'read',
+        finishedOn: finishedDate,
+        readMoreThanOnce: true,
+      })
+      .expect(201);
+
+    expect(readingAdded.body.displayedShelf).toBe(DisplayedShelf.READING);
+    expect(finishedAdded.body.displayedShelf).toBe(DisplayedShelf.FINISHED);
+
+    const shelves = await request(app.getHttpServer())
+      .get('/api/v1/library')
+      .set(bearer())
+      .expect(200);
+
+    expect(shelves.body.reading).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          bookId: readingAdded.body.bookId,
+          workId: readingWork.workId,
+          displayedShelf: DisplayedShelf.READING,
+          reading: expect.objectContaining({
+            number: 1,
+            totalPages: 410,
+            startedOn: `${year}-01-05`,
+          }),
+        }),
+      ]),
+    );
+    expect(shelves.body.recentFinished).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          bookId: finishedAdded.body.bookId,
+          workId: finishedWork.workId,
+          displayedShelf: DisplayedShelf.FINISHED,
+          finishedOn: finishedDate,
+        }),
+      ]),
+    );
+    expect(shelves.body.finishedThisYear).toBeGreaterThanOrEqual(1);
+
+    const newEvents = publishedFinished.slice(beforeCount);
+    expect(
+      newEvents.filter((event) => event.payload.workId === finishedWork.workId),
+    ).toHaveLength(2);
+  });
+
+  test('adds the same work twice: 409 with the bookId; another account can add it', async () => {
+    const work = await seedWork(app, account.token);
+    const body = { workId: work.workId, choice: 'wishlist' };
+
+    const first = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send(body)
+      .expect(201);
+
+    const second = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send(body);
+
+    expect(second.status).toBe(409);
+    expect(second.body).toMatchObject({
+      message: [LibraryErrors.BOOK_ALREADY_IN_LIBRARY],
+      details: [{ bookId: first.body.bookId }],
+    });
+
+    const otherUserAdd = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer(otherAccount.token))
+      .send(body)
+      .expect(201);
+
+    expect(otherUserAdd.body.bookId).not.toBe(first.body.bookId);
+  });
+
+  test('invalid add payloads answer 404 or 400 with the domain code', async () => {
+    const work = await seedWork(app, account.token);
+    const otherWork = await seedWork(app, account.token);
+
+    const missingWork = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: randomUUID(), choice: 'to_read' })
+      .expect(404);
+    expect(missingWork.body.message).toEqual([LibraryErrors.WORK_NOT_FOUND]);
+
+    const wrongEdition = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: work.workId,
+        editionId: otherWork.defaultEditionId,
+        choice: 'to_read',
+      })
+      .expect(400);
+    expect(wrongEdition.body.message).toEqual([
+      LibraryErrors.EDITION_NOT_OF_WORK,
+    ]);
+
+    const missingStart = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: work.workId, choice: 'reading' })
+      .expect(400);
+    expect(missingStart.body.message).toEqual([
+      LibraryErrors.READING_START_REQUIRED,
+    ]);
+  });
+
+  test("removing own book answers 204; removing another account's book answers 404 and keeps it", async () => {
+    const ownWork = await seedWork(app, account.token);
+    const otherWork = await seedWork(app, otherAccount.token);
+
+    const ownBook = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: ownWork.workId, choice: 'to_read' })
+      .expect(201);
+
+    const otherBook = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer(otherAccount.token))
+      .send({ workId: otherWork.workId, choice: 'to_read' })
+      .expect(201);
+
+    const forbiddenAttempt = await request(app.getHttpServer())
+      .delete(`/api/v1/library/books/${otherBook.body.bookId}`)
+      .set(bearer())
+      .expect(404);
+    expect(forbiddenAttempt.body.message).toEqual([
+      LibraryErrors.BOOK_NOT_FOUND,
+    ]);
+
+    expect(
+      await prisma.client.libraryItem.findUnique({
+        where: { id: otherBook.body.bookId },
+      }),
+    ).not.toBeNull();
+
+    await request(app.getHttpServer())
+      .delete(`/api/v1/library/books/${ownBook.body.bookId}`)
+      .set(bearer())
+      .expect(204);
+
+    expect(
+      await prisma.client.libraryItem.findUnique({
+        where: { id: ownBook.body.bookId },
+      }),
+    ).toBeNull();
+
+    const secondDelete = await request(app.getHttpServer())
+      .delete(`/api/v1/library/books/${ownBook.body.bookId}`)
+      .set(bearer())
+      .expect(404);
+    expect(secondDelete.body.message).toEqual([LibraryErrors.BOOK_NOT_FOUND]);
+
+    const invalidDelete = await request(app.getHttpServer())
+      .delete('/api/v1/library/books/not-a-uuid')
+      .set(bearer())
+      .expect(400);
+    expect(invalidDelete.body.message).toEqual(['INVALID_ID']);
+  });
+
+  test('ownership marks only the caller’s books and validates workIds query', async () => {
+    const ownedToRead = await seedWork(app, account.token);
+    const ownedFinished = await seedWork(app, account.token);
+    const otherOnly = await seedWork(app, otherAccount.token);
+    const unowned = randomUUID();
+
+    const toReadRes = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: ownedToRead.workId, choice: 'to_read' })
+      .expect(201);
+
+    const finishedRes = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: ownedFinished.workId, choice: 'read' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer(otherAccount.token))
+      .send({ workId: otherOnly.workId, choice: 'to_read' })
+      .expect(201);
+
+    const query = ` ${ownedToRead.workId} , ${ownedFinished.workId} , ${ownedToRead.workId} , ${otherOnly.workId} , ${unowned} `;
+    const ownership = await request(app.getHttpServer())
+      .get('/api/v1/library/works/ownership')
+      .query({ workIds: query })
+      .set(bearer())
+      .expect(200);
+
+    expect(ownership.body).toHaveLength(2);
+    expect(ownership.body).toEqual(
+      expect.arrayContaining([
+        {
+          workId: ownedToRead.workId,
+          bookId: toReadRes.body.bookId,
+          displayedShelf: DisplayedShelf.TO_READ,
+          hasFinishedReading: false,
+        },
+        {
+          workId: ownedFinished.workId,
+          bookId: finishedRes.body.bookId,
+          displayedShelf: DisplayedShelf.FINISHED,
+          hasFinishedReading: true,
+        },
+      ]),
+    );
+
+    const emptyRes = await request(app.getHttpServer())
+      .get('/api/v1/library/works/ownership')
+      .set(bearer())
+      .expect(200);
+    expect(emptyRes.body).toEqual([]);
+
+    const invalidRes = await request(app.getHttpServer())
+      .get('/api/v1/library/works/ownership?workIds=not-a-uuid')
+      .set(bearer())
+      .expect(400);
+    expect(invalidRes.body.message).toEqual(['INVALID_ID']);
+
+    const tooManyIds = Array.from({ length: OWNERSHIP_MAX_WORK_IDS + 1 }, () =>
+      randomUUID(),
+    ).join(',');
+    const tooManyRes = await request(app.getHttpServer())
+      .get('/api/v1/library/works/ownership')
+      .query({ workIds: tooManyIds })
+      .set(bearer())
+      .expect(400);
+    expect(tooManyRes.body.message).toEqual([
+      LibraryErrors.OWNERSHIP_TOO_MANY_WORKS,
+    ]);
+  });
+
+  test('Swagger lists the four library routes under the library tag and exports module contracts', () => {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().addBearerAuth().build(),
+    );
+
+    const libraryOperations = Object.entries(document.paths).flatMap(
+      ([path, item]) =>
+        (['get', 'post', 'delete'] as const)
+          .filter((method) => {
+            const op = item[method];
+            return op !== undefined && op.tags?.includes('library');
+          })
+          .map((method) => `${method.toUpperCase()} ${path}`),
+    );
+
+    expect(libraryOperations.sort()).toEqual([
+      'DELETE /api/v1/library/books/{bookId}',
+      'GET /api/v1/library',
+      'GET /api/v1/library/works/ownership',
+      'POST /api/v1/library/books',
+    ]);
+
+    const schemas = document.components?.schemas ?? {};
+    expect(schemas).toHaveProperty('LibraryShelvesResponse');
+    expect(schemas).toHaveProperty('ShelfCountsResponse');
+    expect(schemas).toHaveProperty('LibraryChangeResponse');
+    expect(schemas).toHaveProperty('OwnedWorkResponse');
+    expect(schemas).toHaveProperty('RestoreReadingUndoResponse');
+    expect(schemas).toHaveProperty('RemoveReadingUndoResponse');
+    expect(schemas).toHaveProperty('RestoreShelfUndoResponse');
+    expect(app.get(LibraryModule)).toBeInstanceOf(LibraryModule);
+    expect(app.get(OwnedWorksPrisma)).toBeInstanceOf(OwnedWorksPrisma);
+    expect(app.get(FinishedReadingsCountPrisma)).toBeInstanceOf(
+      FinishedReadingsCountPrisma,
+    );
+  });
+});
