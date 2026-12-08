@@ -564,3 +564,41 @@ test('manual form supports Lendo (local today), Lidos (date + reread), Voltar à
   });
   expect(toast).toHaveBeenCalledWith('Livro Raro foi para Lidos.', expect.anything());
 });
+
+test('disables search input, retry, and manual switch controls while an add request is pending', async () => {
+  let resolveAdd!: (value: ActionResult<LibraryChangeDTO>) => void;
+  addSearchResultAction.mockReturnValue(
+    new Promise((resolve) => {
+      resolveAdd = resolve;
+    }),
+  );
+
+  const user = await openAndSearch('sertanejo', {
+    rows: [oSertanejoRow],
+    externalUnavailable: true,
+  });
+
+  await user.click(within(dialog()).getByRole('button', { name: 'Adicionar' }));
+  await user.click(within(dialog()).getByRole('button', { name: 'A ler' }));
+
+  const searchInput = within(dialog()).getByRole('textbox', { name: 'Buscar livro' });
+  const retryButton = within(dialog()).getByRole('button', { name: 'Tentar de novo' });
+  const manualButtons = within(dialog()).getAllByRole('button', { name: 'Cadastrar manualmente' });
+
+  expect(searchInput.hasAttribute('disabled')).toBe(true);
+  expect(retryButton.hasAttribute('disabled')).toBe(true);
+  expect(manualButtons).toHaveLength(2);
+  for (const button of manualButtons) {
+    expect(button.hasAttribute('disabled')).toBe(true);
+  }
+
+  await act(async () => {
+    resolveAdd({ ok: false, errors: ['DEFAULT_API_ERROR'] });
+  });
+
+  expect(searchInput.hasAttribute('disabled')).toBe(false);
+  expect(retryButton.hasAttribute('disabled')).toBe(false);
+  for (const button of manualButtons) {
+    expect(button.hasAttribute('disabled')).toBe(false);
+  }
+});

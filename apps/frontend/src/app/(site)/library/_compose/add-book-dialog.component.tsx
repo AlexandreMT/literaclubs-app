@@ -348,6 +348,7 @@ export function AddBookDialog({ trigger }: AddBookDialogProps) {
                 aria-label={tCatalog('search.ariaLabel')}
                 className="h-11 pl-9"
                 value={query}
+                disabled={isAdding}
                 onChange={(event) => handleQueryChange(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
               />
@@ -365,6 +366,7 @@ export function AddBookDialog({ trigger }: AddBookDialogProps) {
 
             {searchState.status === 'error' ? (
               <CatalogUnavailableNotice
+                disabled={isAdding}
                 onRetry={() => void runSearch(searchState.query)}
                 onManual={() => openManualWithQuery(searchState.query)}
               />
@@ -527,7 +529,9 @@ function SearchResultsSection({
 
   return (
     <>
-      {searchState.externalUnavailable ? <CatalogUnavailableNotice onRetry={onRetry} onManual={onOpenManual} /> : null}
+      {searchState.externalUnavailable ? (
+        <CatalogUnavailableNotice disabled={isAdding} onRetry={onRetry} onManual={onOpenManual} />
+      ) : null}
 
       {addError ? <AddErrorNotice error={addError} onNavigate={onNavigateExisting} /> : null}
 
@@ -587,8 +591,9 @@ function SearchResultsSection({
             {tCatalog('notFoundPrompt')}{' '}
             <button
               type="button"
+              disabled={isAdding}
               onClick={onOpenManual}
-              className={`cursor-pointer underline underline-offset-2 transition-colors duration-150 hover:text-foreground ${FOCUS_CLASS}`}
+              className={`cursor-pointer underline underline-offset-2 transition-colors duration-150 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_CLASS}`}
             >
               {tCatalog('manualAction')}
             </button>
@@ -597,7 +602,7 @@ function SearchResultsSection({
       ) : !searchState.externalUnavailable ? (
         <div className="pt-6 pb-2">
           <p className="text-sm text-muted-foreground">{tCatalog('empty', { query: searchState.query })}</p>
-          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onOpenManual}>
+          <Button type="button" variant="outline" size="sm" className="mt-3" disabled={isAdding} onClick={onOpenManual}>
             {tCatalog('manualAction')}
           </Button>
         </div>
@@ -606,7 +611,15 @@ function SearchResultsSection({
   );
 }
 
-function CatalogUnavailableNotice({ onRetry, onManual }: { onRetry: () => void; onManual: () => void }) {
+function CatalogUnavailableNotice({
+  disabled,
+  onRetry,
+  onManual,
+}: {
+  disabled?: boolean;
+  onRetry: () => void;
+  onManual: () => void;
+}) {
   const t = useTranslations('catalog.search');
 
   return (
@@ -615,15 +628,17 @@ function CatalogUnavailableNotice({ onRetry, onManual }: { onRetry: () => void; 
       <p className="mt-2 flex flex-wrap gap-4">
         <button
           type="button"
+          disabled={disabled}
           onClick={onRetry}
-          className={`cursor-pointer text-sm text-foreground underline underline-offset-2 transition-colors duration-150 hover:text-primary ${FOCUS_CLASS}`}
+          className={`cursor-pointer text-sm text-foreground underline underline-offset-2 transition-colors duration-150 hover:text-primary disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_CLASS}`}
         >
           {t('retry')}
         </button>
         <button
           type="button"
+          disabled={disabled}
           onClick={onManual}
-          className={`cursor-pointer text-sm text-foreground underline underline-offset-2 transition-colors duration-150 hover:text-primary ${FOCUS_CLASS}`}
+          className={`cursor-pointer text-sm text-foreground underline underline-offset-2 transition-colors duration-150 hover:text-primary disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_CLASS}`}
         >
           {t('manualAction')}
         </button>
