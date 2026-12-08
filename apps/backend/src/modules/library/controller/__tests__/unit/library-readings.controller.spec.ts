@@ -407,9 +407,19 @@ describe('LibraryReadingsController', () => {
         READING_ID,
         { status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' },
         ACCOUNT,
-        undefined,
+        'Asia/Tokyo',
       );
       expect(save.mock.calls[1]![0].pendingProgressEntries[0]?.localDate).toBe(
+        '2026-12-08',
+      );
+
+      await controller.changeStatus(
+        READING_ID,
+        { status: ReadingStatus.FINISHED, finishedOn: '2026-12-07' },
+        ACCOUNT,
+        undefined,
+      );
+      expect(save.mock.calls[2]![0].pendingProgressEntries[0]?.localDate).toBe(
         '2026-12-07',
       );
 
@@ -419,7 +429,7 @@ describe('LibraryReadingsController', () => {
         ACCOUNT,
         'Asia/Tokyo',
       );
-      expect(save.mock.calls[2]![0].pendingProgressEntries[0]?.localDate).toBe(
+      expect(save.mock.calls[3]![0].pendingProgressEntries[0]?.localDate).toBe(
         '2026-12-08',
       );
     } finally {
