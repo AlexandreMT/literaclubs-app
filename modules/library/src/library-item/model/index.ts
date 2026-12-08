@@ -1,5 +1,6 @@
 export * from './displayed-shelf.enum';
-export { LibraryItem, type LibraryItemProps } from './library-item.entity';
+export { LibraryItem, type LibraryItemProps, type Transition } from './library-item.entity';
+export { LibraryUndo, type LibraryUndoValue } from './library-undo.vo';
 export * from './rating.vo';
 export * from './reading-date.vo';
 export * from './reading-notes.vo';
