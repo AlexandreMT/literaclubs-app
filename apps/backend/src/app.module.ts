@@ -7,9 +7,11 @@ import { AccountModule } from './modules/account';
 import { AccessModule } from './modules/access';
 import { NotificationModule } from './modules/notification';
 import { CatalogModule } from './modules/catalog/catalog.module';
+import { LibraryModule } from './modules/library/library.module';
 
 @Module({
   imports: [
+    LibraryModule,
     CatalogModule,
     AccessModule,
     AccountModule,

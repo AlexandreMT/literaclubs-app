@@ -1,0 +1,9 @@
+export const NOTES_MAX_LENGTH = 10000;
+export const QUOTE_TEXT_MAX_LENGTH = 2000;
+export const RATING_MIN = 1;
+export const RATING_MAX = 5;
+export const TOTAL_PAGES_MAX = 20000;
+export const LIBRARY_BOOKS_PAGE_SIZE = 24;
+export const TO_READ_SAMPLE_SIZE = 6;
+export const RECENT_FINISHED_SIZE = 6;
+export const OWNERSHIP_MAX_WORK_IDS = 50;
