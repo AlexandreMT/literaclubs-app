@@ -2,7 +2,7 @@ import { Activity, type ReactNode } from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type {
   DisplayedShelf,
   LibraryBookCardDTO,
@@ -88,6 +88,12 @@ beforeEach(() => {
   router.refresh.mockReset();
   toast.mockReset();
   toastError.mockReset();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-07T15:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const baseCounts: Record<DisplayedShelf, number> = {
@@ -588,6 +594,15 @@ test('list view renders reading, to_read, wishlist, abandoned, undated finished,
   expect(screen.getByText('Lido · Sem data')).toBeTruthy();
   expect(screen.getByText('Em pausa desde 31 de dezembro de 2025 · parou na página 42')).toBeTruthy();
   unmount();
+
+  vi.setSystemTime(new Date('2027-03-01T15:00:00Z'));
+  const { unmount: unmountNextYear } = render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <LibraryBooks books={makeBooks({ items: [tortoArado], total: 1 })} view="list" addBook={null} />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('Lendo · Desde 3 de outubro de 2026 · Página 182 de 264')).toBeTruthy();
+  unmountNextYear();
 
   renderBooks(makeBooks({ items: [], page: 4, total: 30 }), {
     view: 'list',
