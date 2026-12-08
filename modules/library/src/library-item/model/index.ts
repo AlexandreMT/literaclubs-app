@@ -1,9 +1,12 @@
 export * from './displayed-shelf.enum';
+export { LibraryItem, type LibraryItemProps } from './library-item.entity';
 export * from './rating.vo';
 export * from './reading-date.vo';
 export * from './reading-notes.vo';
+export { ReadingPeriod, type ReadingPeriodEndpoint } from './reading-period.service';
 export * from './reading-progress.vo';
 export * from './reading-status.enum';
+export { Reading, type ReadingProps } from './reading.entity';
 export * from './shelf.enum';
 export * from './total-pages.vo';
 export * from './visibility.enum';
