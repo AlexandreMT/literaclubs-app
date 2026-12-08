@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LibraryShelves } from '@/modules/library';
 import { fetchShelves } from '@/modules/library/data/library-api.client';
+import { AddBookDialog } from './_compose/add-book-dialog.component';
 
 // Personal library data, read per request and never cached: navigations here are not instant.
 export const instant = false;
@@ -24,5 +25,5 @@ export default async function LibraryRoute() {
   const result = await fetchShelves();
   if (!result.ok) throw new LibraryUnavailableError(result.status);
 
-  return <LibraryShelves shelves={result.data} addBook={null} />;
+  return <LibraryShelves shelves={result.data} addBook={<AddBookDialog />} />;
 }

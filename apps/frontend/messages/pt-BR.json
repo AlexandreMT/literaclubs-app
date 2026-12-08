@@ -196,7 +196,46 @@
         "empty": "Nenhum livro terminado ainda. Quando você concluir uma leitura, ele aparece aqui."
       },
       "moreActions": "Mais ações para {title}",
-      "removeFromLibrary": "Remover da biblioteca"
+      "removeFromLibrary": "Remover da biblioteca",
+      "names": {
+        "reading": "Lendo",
+        "paused": "Em pausa",
+        "to_read": "A ler",
+        "wishlist": "Desejados",
+        "finished": "Lidos",
+        "abandoned": "Abandonados"
+      }
+    },
+    "add": {
+      "trigger": "Adicionar livro",
+      "title": "Adicionar livro",
+      "description": "Busque por título, autoria ou ISBN para guardar o livro na sua biblioteca.",
+      "addAction": "Adicionar",
+      "inLibrary": "Na sua estante: {shelf}",
+      "shelfLabel": "Guardar em",
+      "shelfGroupLabel": "Escolher estante para {title}",
+      "choices": {
+        "to_read": "A ler",
+        "reading": "Lendo",
+        "read": "Já li…",
+        "readShelf": "Lidos",
+        "wishlist": "Desejados"
+      },
+      "readDate": {
+        "heading": "{title} · Lidos",
+        "finishedOn": "Terminei em",
+        "finishedOnPlaceholder": "dd/mm/aaaa",
+        "finishedOnHint": "Deixe em branco para guardar sem data. Aceita mês e ano.",
+        "readMoreThanOnce": "Já li mais de uma vez",
+        "back": "Voltar",
+        "submit": "Guardar em Lidos",
+        "submitting": "Guardando…"
+      },
+      "toast": {
+        "added": "{title} foi para {shelf}.",
+        "open": "Abrir"
+      },
+      "alreadyInLibraryOpen": "Abrir livro"
     },
     "remove": {
       "title": "Remover {title}?",
@@ -208,6 +247,36 @@
       "submit": "Remover",
       "submitting": "Removendo…",
       "removed": "{title} saiu da sua biblioteca."
+    }
+  },
+  "catalog": {
+    "search": {
+      "placeholder": "Título, autoria ou ISBN",
+      "ariaLabel": "Buscar livro",
+      "hint": "O ISBN fica no verso do livro, perto do código de barras.",
+      "loading": "Procurando nas estantes…",
+      "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+      "empty": "Nenhum livro com “{query}” no catálogo.",
+      "unavailable": "Não conseguimos buscar no catálogo agora.",
+      "retry": "Tentar de novo",
+      "notFoundPrompt": "Não achou?",
+      "manualAction": "Cadastrar manualmente"
+    },
+    "manual": {
+      "title": "Cadastrar livro",
+      "description": "Informe título e autoria para cadastrar o livro na sua biblioteca.",
+      "fields": {
+        "title": "Título",
+        "authors": "Autoria",
+        "authorsHint": "Para mais de uma pessoa autora, separe por vírgula.",
+        "pageCount": "Páginas",
+        "pageCountPlaceholder": "Opcional",
+        "isbn": "ISBN",
+        "isbnPlaceholder": "Opcional"
+      },
+      "back": "Voltar à busca",
+      "submit": "Adicionar",
+      "submitting": "Adicionando…"
     }
   },
   "dashboard": {
@@ -801,6 +870,8 @@
     "ADD_CHOICE_INVALID": "Escolha inválida para adicionar o livro à estante.",
     "ALIAS_INVALID": "Alias inválido.",
     "ASSIGNMENT_NOT_FOUND": "Esta pessoa já não tem este papel.",
+    "AUTHOR_NAME_TOO_LONG": "O nome da pessoa autora passa de 200 caracteres.",
+    "AUTHOR_NAME_TOO_SHORT": "Escreva o nome da pessoa autora.",
     "BIO_TOO_LONG": "A apresentação passa de 300 caracteres.",
     "BIO_TOO_SHORT": "Escreva a apresentação com texto.",
     "BOOK_ALREADY_IN_LIBRARY": "Este livro já está na sua biblioteca.",
@@ -822,6 +893,7 @@
     "DESCRIPTION_TOO_SHORT": "A descrição está muito curta.",
     "DURATION_NEGATIVE": "A duração não pode ser negativa.",
     "EDITION_NOT_OF_WORK": "Esta edição não pertence à obra selecionada.",
+    "EDITION_PAGE_COUNT_INVALID": "O total de páginas deve ser um número entre 1 e 20.000.",
     "EMAIL_CHANGE_LINK_INVALID": "Este link não vale mais.",
     "EMAIL_UNCHANGED": "Esse já é o e-mail da sua conta.",
     "EMAIL_ALREADY_IN_USE": "Este e-mail já tem uma conta.",
@@ -831,6 +903,8 @@
     "ENTITY_CLONE_ERROR": "Não foi possível clonar a entidade.",
     "EXTERNAL_BOOK_INCOMPLETE": "O livro encontrado na fonte externa não tem título ou autoria completos.",
     "EXTERNAL_BOOK_NOT_FOUND": "Não encontramos este livro na fonte externa.",
+    "EXTERNAL_ID_INVALID": "Identificador externo inválido.",
+    "EXTERNAL_PROVIDER_INVALID": "Fonte externa inválida.",
     "FORBIDDEN": "Você não tem permissão para fazer isto.",
     "HEXCOLOR_INVALID": "Cor hexadecimal inválida.",
     "ID_INVALID": "ID inválido. Verifique os dados e tente novamente.",
@@ -931,8 +1005,11 @@
     "USER_ROLE_LOCKED": "Este é o papel base de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
     "VISIBILITY_INVALID": "A visibilidade escolhida é inválida.",
     "WEAK_PASSWORD": "A senha é muito fraca.",
+    "WORK_ALREADY_EXISTS": "Esta obra já existe no catálogo.",
+    "WORK_AUTHORS_TOO_MANY": "Informe até 20 pessoas autoras.",
     "WORK_AUTHOR_REQUIRED": "Informe pelo menos uma pessoa autora.",
     "WORK_NOT_FOUND": "Não encontramos esta obra no catálogo.",
+    "WORK_TITLE_TOO_LONG": "O título passa de 500 caracteres.",
     "WORK_TITLE_TOO_SHORT": "Informe o título do livro."
   },
   "siteHeader": {

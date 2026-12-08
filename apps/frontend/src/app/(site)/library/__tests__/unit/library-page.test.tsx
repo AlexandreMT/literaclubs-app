@@ -16,6 +16,11 @@ const { router, toast } = vi.hoisted(() => ({
 
 vi.mock('@/modules/library/data/library-api.client', () => ({ fetchShelves: vi.fn() }));
 vi.mock('@/modules/library/data/library.actions', () => ({ removeBookAction: vi.fn() }));
+vi.mock('@/app/(site)/library/_compose/add-book.actions', () => ({
+  searchBooksAction: vi.fn(),
+  addSearchResultAction: vi.fn(),
+  addManualBookAction: vi.fn(),
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -43,6 +48,7 @@ test('fetches shelves and renders LibraryShelves', async () => {
   );
 
   expect(screen.getByRole('heading', { level: 1, name: 'Sua estante' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Adicionar livro' })).toBeTruthy();
   expect(screen.getByText('14 livros lidos em 2026')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Torto Arado' })).toBeTruthy();
 });

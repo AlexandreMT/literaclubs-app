@@ -20,3 +20,7 @@ test('profile messages reach client components', () => {
 test('library messages reach client components', () => {
   expect('library' in pickClientMessages(ptBR)).toBe(true);
 });
+
+test('catalog messages reach client components', () => {
+  expect('catalog' in pickClientMessages(ptBR)).toBe(true);
+});

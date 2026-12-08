@@ -24,6 +24,7 @@ export const CLIENT_MESSAGE_GROUPS = [
   'profile',
   'confirmEmail',
   'library',
+  'catalog',
 ] as const;
 
 export function pickClientMessages<T extends Record<string, unknown>>(messages: T): Partial<T> {
