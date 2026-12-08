@@ -14,6 +14,7 @@ import {
   bookReadingHref,
   formatReadingDate,
   libraryBooksHref,
+  openReadingIdOf,
   type LibraryFormatter,
 } from '../data/library-display.util';
 import { BookCover } from './book-cover.component';
@@ -323,7 +324,7 @@ function BookGridCard({
 
   const href = bookReadingHref(card.bookId, yearView ? card.reading?.number : undefined);
   const isPaused = !yearView && card.displayedShelf === 'paused';
-  const readingId = card.reading?.readingId;
+  const openReadingId = openReadingIdOf(card, yearView);
   const subtitle = gridSubtitle({ card, currentYear, shelfFilter, yearView, tBooks, tRow, tShelves, format });
 
   return (
@@ -349,14 +350,14 @@ function BookGridCard({
           <BookMenu
             bookId={card.bookId}
             displayedShelf={card.displayedShelf}
-            openReadingId={!yearView ? readingId : undefined}
+            openReadingId={openReadingId}
             title={card.title}
           />
         </div>
       </div>
-      {isPaused && readingId ? (
+      {isPaused && openReadingId ? (
         <div className="mt-2">
-          <ResumeReadingButton readingId={readingId} title={card.title} />
+          <ResumeReadingButton readingId={openReadingId} title={card.title} />
         </div>
       ) : null}
     </article>

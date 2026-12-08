@@ -11,6 +11,7 @@ import {
   type LibraryPublicQuoteSavedEvent,
   type LibraryPublicRatingSetEvent,
   QUOTE_TEXT_MAX_LENGTH,
+  TOTAL_PAGES_MAX,
   Visibility,
 } from '@literaclubs/library';
 import { PrismaService } from '../../../../../db/prisma.service';
@@ -264,6 +265,84 @@ describe('LibraryQuotesController & rating (e2e)', () => {
       where: { id: quoteId },
     });
     expect(stored.page).toBe(200);
+  });
+
+  test('page above TOTAL_PAGES_MAX (including Postgres INT4 overflow) returns 400 QUOTE_PAGE_INVALID when totalPages is unknown', async () => {
+    const work = await seedWork(app, account.token, { defaultPageCount: 200 });
+    const added = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({
+        workId: work.workId,
+        choice: 'reading',
+        startedOn: '2026-11-01',
+      })
+      .expect(201);
+    const bookId = String(added.body.bookId);
+    const reading = await prisma.client.reading.findFirstOrThrow({
+      where: { libraryItemId: bookId },
+    });
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/library/readings/${reading.id}`)
+      .set(bearer())
+      .send({ totalPages: null })
+      .expect(200);
+
+    for (const badPage of [TOTAL_PAGES_MAX + 1, 2_147_483_648]) {
+      const linkedCreate = await request(app.getHttpServer())
+        .post(`/api/v1/library/books/${bookId}/quotes`)
+        .set(bearer())
+        .send({
+          readingId: reading.id,
+          text: 'Página fora do limite.',
+          page: badPage,
+          visibility: Visibility.PRIVATE,
+        })
+        .expect(400);
+      expect(linkedCreate.body.message).toEqual([
+        LibraryErrors.QUOTE_PAGE_INVALID,
+      ]);
+
+      const unlinkedCreate = await request(app.getHttpServer())
+        .post(`/api/v1/library/books/${bookId}/quotes`)
+        .set(bearer())
+        .send({
+          text: 'Sem leitura vinculada.',
+          page: badPage,
+          visibility: Visibility.PRIVATE,
+        })
+        .expect(400);
+      expect(unlinkedCreate.body.message).toEqual([
+        LibraryErrors.QUOTE_PAGE_INVALID,
+      ]);
+    }
+
+    const validAtMax = await request(app.getHttpServer())
+      .post(`/api/v1/library/books/${bookId}/quotes`)
+      .set(bearer())
+      .send({
+        readingId: reading.id,
+        text: 'No limite máximo permitido.',
+        page: TOTAL_PAGES_MAX,
+        visibility: Visibility.PRIVATE,
+      })
+      .expect(201);
+    const quoteId = String(validAtMax.body.quoteId);
+
+    for (const badPage of [TOTAL_PAGES_MAX + 1, 2_147_483_648]) {
+      const patchRes = await request(app.getHttpServer())
+        .patch(`/api/v1/library/quotes/${quoteId}`)
+        .set(bearer())
+        .send({ page: badPage })
+        .expect(400);
+      expect(patchRes.body.message).toEqual([LibraryErrors.QUOTE_PAGE_INVALID]);
+    }
+
+    const stored = await prisma.client.quote.findUniqueOrThrow({
+      where: { id: quoteId },
+    });
+    expect(stored.page).toBe(TOTAL_PAGES_MAX);
   });
 
   test('a quote of another account: 404 QUOTE_NOT_FOUND on edit, delete and restore', async () => {

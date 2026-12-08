@@ -179,7 +179,8 @@ describe('ListLibraryBooks', () => {
     const firstRead: LibraryBookCardRowDTO = {
       bookId: BOOK_1,
       workId: WORK_A,
-      displayedShelf: DisplayedShelf.FINISHED,
+      displayedShelf: DisplayedShelf.READING,
+      openReadingId: '44444444-4444-4444-8444-444444444443',
       finishedOn: '2026-10-15',
       reading: {
         readingId: READING_2,
@@ -244,6 +245,8 @@ describe('ListLibraryBooks', () => {
     expect(works.calls).toEqual([[WORK_A, WORK_MISSING]]);
     expect(out.instance.items).toHaveLength(2);
     expect(out.instance.items.map((item) => item.reading?.readingId)).toEqual([READING_2, READING_1]);
+    expect(out.instance.items[0]?.openReadingId).toBe('44444444-4444-4444-8444-444444444443');
+    expect(out.instance.items[1]?.openReadingId).toBeUndefined();
     expect(out.instance.finishedInYear).toBe(3);
   });
 

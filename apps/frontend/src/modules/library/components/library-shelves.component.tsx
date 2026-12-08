@@ -6,7 +6,13 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { LibraryBookCardDTO, LibraryShelvesDTO } from '@literaclubs/library';
 import { Button } from '@/shared/components/ui/button';
 import { FOCUS_CLASS } from '@/shared/template';
-import { bookPageHref, formatReadingDate, shelfBooksHref, totalBooksCount } from '../data/library-display.util';
+import {
+  bookPageHref,
+  formatReadingDate,
+  openReadingIdOf,
+  shelfBooksHref,
+  totalBooksCount,
+} from '../data/library-display.util';
 import { BookCover } from './book-cover.component';
 import { BookMenu } from './book-menu.component';
 import { ReadingCard } from './reading-card.component';
@@ -35,7 +41,7 @@ export function LibraryShelves({ shelves, addBook, yearSummary, renderMenu }: Li
       <BookMenu
         bookId={card.bookId}
         displayedShelf={card.displayedShelf}
-        openReadingId={card.reading?.readingId}
+        openReadingId={openReadingIdOf(card)}
         title={card.title}
       />
     ));

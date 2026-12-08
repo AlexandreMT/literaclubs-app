@@ -655,6 +655,7 @@ describe('Library read queries (e2e)', () => {
         bookId: bookReading2.id,
         workId: bookReading2.workId,
         displayedShelf: DisplayedShelf.READING,
+        openReadingId: newerChangedReading.id,
         reading: {
           readingId: newerChangedReading.id,
           number: bookReading2.numberOf(newerChangedReading.id),
@@ -668,6 +669,7 @@ describe('Library read queries (e2e)', () => {
         bookId: bookReading3.id,
         workId: bookReading3.workId,
         displayedShelf: DisplayedShelf.READING,
+        openReadingId: midChangedReading.id,
         reading: {
           readingId: midChangedReading.id,
           number: bookReading3.numberOf(midChangedReading.id),
@@ -681,6 +683,7 @@ describe('Library read queries (e2e)', () => {
         bookId: bookReading1.id,
         workId: bookReading1.workId,
         displayedShelf: DisplayedShelf.READING,
+        openReadingId: olderChangedReading.id,
         reading: {
           readingId: olderChangedReading.id,
           number: bookReading1.numberOf(olderChangedReading.id),
@@ -939,6 +942,7 @@ describe('Library read queries (e2e)', () => {
         bookId: readingBook.id,
         workId: readingBook.workId,
         displayedShelf: DisplayedShelf.READING,
+        openReadingId: openReading.id,
         reading: {
           readingId: openReading.id,
           number: 2,
@@ -952,6 +956,7 @@ describe('Library read queries (e2e)', () => {
         bookId: pausedBook.id,
         workId: pausedBook.workId,
         displayedShelf: DisplayedShelf.PAUSED,
+        openReadingId: pausedReading.id,
         reading: {
           readingId: pausedReading.id,
           number: 1,
@@ -1060,16 +1065,14 @@ describe('Library read queries (e2e)', () => {
       finishedOn: '2026-01',
       statusChangedAt: new Date('2026-01-31T10:00:00.000Z'),
     });
+    const activeReread = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-12-01',
+    });
     const currentlyRereadingBook = await persist(
       makeBook({
         accountId: account,
-        readings: [
-          jan2026,
-          makeReading({
-            status: ReadingStatus.READING,
-            startedOn: '2026-12-01',
-          }),
-        ],
+        readings: [jan2026, activeReread],
       }),
     );
 
@@ -1170,6 +1173,7 @@ describe('Library read queries (e2e)', () => {
         bookId: currentlyRereadingBook.id,
         workId: currentlyRereadingBook.workId,
         displayedShelf: DisplayedShelf.READING,
+        openReadingId: activeReread.id,
         finishedOn: '2026-01',
         reading: {
           readingId: jan2026.id,
@@ -1191,6 +1195,87 @@ describe('Library read queries (e2e)', () => {
     });
     expect(badYear.isFailure).toBe(true);
     expect(badYear.errors).toEqual([PartialDateErrors.INVALID_PARTIAL_DATE]);
+  });
+
+  test('year view populates openReadingId for books finished in 2026 with an active or paused reread and omits it otherwise', async () => {
+    const account = randomUUID();
+
+    const finishedBeforeReading = makeReading({
+      status: ReadingStatus.FINISHED,
+      startedOn: '2026-02-01',
+      finishedOn: '2026-02-14',
+      statusChangedAt: new Date('2026-02-14T10:00:00.000Z'),
+    });
+    const activeReading = makeReading({
+      status: ReadingStatus.READING,
+      startedOn: '2026-11-20',
+    });
+    const readingBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [finishedBeforeReading, activeReading],
+      }),
+    );
+
+    const finishedBeforePaused = makeReading({
+      status: ReadingStatus.FINISHED,
+      finishedOn: '2026-04-05',
+      statusChangedAt: new Date('2026-04-05T10:00:00.000Z'),
+    });
+    const pausedReading = makeReading({
+      status: ReadingStatus.PAUSED,
+      startedOn: '2026-10-01',
+    });
+    const pausedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [finishedBeforePaused, pausedReading],
+      }),
+    );
+
+    const finishedOnly = makeReading({
+      status: ReadingStatus.FINISHED,
+      finishedOn: '2026-06-10',
+      statusChangedAt: new Date('2026-06-10T10:00:00.000Z'),
+    });
+    const finishedBook = await persist(
+      makeBook({
+        accountId: account,
+        readings: [finishedOnly],
+      }),
+    );
+
+    const res = await booksQuery.execute({
+      accountId: account,
+      year: 2026,
+      page: 1,
+      pageSize: LIBRARY_BOOKS_PAGE_SIZE,
+    });
+    expect(res.isOk).toBe(true);
+    expect(res.instance.items).toEqual([
+      expect.objectContaining({
+        bookId: finishedBook.id,
+        displayedShelf: DisplayedShelf.FINISHED,
+        reading: expect.objectContaining({ readingId: finishedOnly.id }),
+      }),
+      expect.objectContaining({
+        bookId: pausedBook.id,
+        displayedShelf: DisplayedShelf.PAUSED,
+        openReadingId: pausedReading.id,
+        reading: expect.objectContaining({
+          readingId: finishedBeforePaused.id,
+        }),
+      }),
+      expect.objectContaining({
+        bookId: readingBook.id,
+        displayedShelf: DisplayedShelf.READING,
+        openReadingId: activeReading.id,
+        reading: expect.objectContaining({
+          readingId: finishedBeforeReading.id,
+        }),
+      }),
+    ]);
+    expect(res.instance.items[0]).not.toHaveProperty('openReadingId');
   });
 
   test('book page query loads owned item with ordered readings and returns null for missing or other account', async () => {

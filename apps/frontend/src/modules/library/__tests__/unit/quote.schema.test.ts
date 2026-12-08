@@ -1,5 +1,12 @@
 import { describe, expect, test, vi } from 'vitest';
-import { LibraryErrors, QUOTE_TEXT_MAX_LENGTH, QuoteText, RATING_MAX, RATING_MIN } from '@literaclubs/library';
+import {
+  LibraryErrors,
+  QUOTE_TEXT_MAX_LENGTH,
+  QuoteText,
+  RATING_MAX,
+  RATING_MIN,
+  TOTAL_PAGES_MAX,
+} from '@literaclubs/library';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
 import {
@@ -31,9 +38,12 @@ describe('quoteSchema constants and parseQuotePage', () => {
     expect(RATING_VALUES).toEqual(Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RATING_MIN + i));
   });
 
-  test('parseQuotePage accepts positive integers and rejects 0, negatives, decimals, and garbage', () => {
+  test('parseQuotePage accepts 1..TOTAL_PAGES_MAX and rejects 0, negatives, decimals, over-limit, and garbage', () => {
     expect(parseQuotePage('1')).toBe(1);
     expect(parseQuotePage('  71 ')).toBe(71);
+    expect(parseQuotePage(String(TOTAL_PAGES_MAX))).toBe(TOTAL_PAGES_MAX);
+    expect(parseQuotePage(String(TOTAL_PAGES_MAX + 1))).toBeUndefined();
+    expect(parseQuotePage('2147483648')).toBeUndefined();
     expect(parseQuotePage('')).toBeUndefined();
     expect(parseQuotePage('0')).toBeUndefined();
     expect(parseQuotePage('-3')).toBeUndefined();
@@ -44,11 +54,15 @@ describe('quoteSchema constants and parseQuotePage', () => {
 });
 
 describe('createQuoteFormSchema', () => {
-  test('page is required and refuses invalid integers', async () => {
-    for (const badPage of ['', '   ', '0', '-5', '12.5', 'abc']) {
+  test('page is required and refuses invalid integers including values above TOTAL_PAGES_MAX', async () => {
+    for (const badPage of ['', '   ', '0', '-5', '12.5', 'abc', String(TOTAL_PAGES_MAX + 1), '2147483648']) {
       const result = await runQuoteResolver({ page: badPage });
       expect(result.errors.page?.message).toBe(ptBR.errors.QUOTE_PAGE_INVALID);
     }
+
+    const atMax = await runQuoteResolver({ page: String(TOTAL_PAGES_MAX) });
+    expect(atMax.errors).toEqual({});
+    expect(atMax.values).toMatchObject({ page: String(TOTAL_PAGES_MAX) });
   });
 
   test('page above the reading totalPages is refused before sending', async () => {

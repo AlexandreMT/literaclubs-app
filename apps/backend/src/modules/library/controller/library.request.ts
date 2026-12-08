@@ -255,7 +255,7 @@ export class SaveQuoteBody {
   })
   text!: string;
 
-  @ApiProperty({ example: 64 })
+  @ApiProperty({ example: 64, maximum: TOTAL_PAGES_MAX })
   page!: number;
 
   @ApiProperty({
@@ -273,7 +273,7 @@ export class UpdateQuoteBody {
   })
   text?: string;
 
-  @ApiPropertyOptional({ example: 64 })
+  @ApiPropertyOptional({ example: 64, maximum: TOTAL_PAGES_MAX })
   page?: number;
 
   @ApiPropertyOptional({

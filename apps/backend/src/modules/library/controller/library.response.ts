@@ -195,6 +195,14 @@ export class LibraryBookCardResponse implements LibraryBookCardDTO {
   })
   displayedShelf!: DisplayedShelf;
 
+  @ApiPropertyOptional({
+    example: '6b2c8d20-0000-4000-8000-000000000101',
+    format: 'uuid',
+    description:
+      'Active reading id when displayedShelf is reading or paused (useful in year view where reading holds the year finished reading)',
+  })
+  openReadingId?: string;
+
   @ApiPropertyOptional({ type: LibraryBookCardReadingResponse })
   reading?: LibraryBookCardReadingResponse;
 
@@ -434,7 +442,7 @@ export class BookPageQuoteResponse implements BookPageQuoteDTO {
   })
   text!: string;
 
-  @ApiProperty({ example: 64 })
+  @ApiProperty({ example: 64, maximum: TOTAL_PAGES_MAX })
   page!: number;
 
   @ApiProperty({

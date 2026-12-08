@@ -334,6 +334,7 @@ function isLibraryBookCard(value: unknown): value is LibraryBookCardDTO {
     isStringList(value.authors) &&
     isOptionalString(value.coverUrl) &&
     isDisplayedShelf(value.displayedShelf) &&
+    isOptionalString(value.openReadingId) &&
     (value.reading === undefined || isLibraryBookCardReading(value.reading)) &&
     isOptionalString(value.finishedOn)
   );

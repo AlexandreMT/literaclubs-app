@@ -548,6 +548,7 @@ describe('LibraryBooksController (e2e)', () => {
           title: pausedWork.title,
           authors: pausedWork.authors,
           displayedShelf: DisplayedShelf.PAUSED,
+          openReadingId: pausedReading.id,
           reading: {
             readingId: pausedReading.id,
             number: 1,

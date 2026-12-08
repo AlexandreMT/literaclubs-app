@@ -613,3 +613,120 @@ test('list view renders reading, to_read, wishlist, abandoned, undated finished,
     '/library/books?shelf=to_read&view=list',
   );
 });
+
+test('yearView BookMenu passes openReadingId for books finished in 2026 and currently being reread (grid and list)', async () => {
+  const rereadInProgress: LibraryBookCardDTO = {
+    bookId: 'book-reread-open',
+    workId: 'work-reread-open',
+    title: 'Grande Sertão: Veredas',
+    authors: ['João Guimarães Rosa'],
+    displayedShelf: 'reading' as DisplayedShelf,
+    openReadingId: 'reading-active-2',
+    finishedOn: '2026-02-10',
+    reading: {
+      readingId: 'reading-finished-1',
+      number: 1,
+      startedOn: '2026-01-05',
+      statusChangedAt: '2026-02-10T12:00:00.000Z',
+    },
+  };
+
+  changeStatusAction.mockResolvedValue({
+    ok: true,
+    data: {
+      bookId: 'book-reread-open',
+      displayedShelf: 'paused' as DisplayedShelf,
+      undo: null,
+    },
+  });
+
+  const books = makeBooks({ items: [rereadInProgress], total: 1, finishedInYear: 1 });
+
+  // Grid view
+  const { unmount: unmountGrid } = render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <LibraryBooks books={books} view="grid" year={2026} addBook={null} />
+    </NextIntlClientProvider>,
+  );
+  const user = userEvent.setup();
+
+  await user.click(screen.getByRole('button', { name: 'Mais ações para Grande Sertão: Veredas' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Em pausa' }));
+
+  await vi.waitFor(() => {
+    expect(changeStatusAction).toHaveBeenCalledWith('reading-active-2', { status: 'paused' });
+  });
+  expect(toastError).not.toHaveBeenCalled();
+  unmountGrid();
+
+  // List view
+  changeStatusAction.mockClear();
+  const { unmount: unmountList } = render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <LibraryBooks books={books} view="list" year={2026} addBook={null} />
+    </NextIntlClientProvider>,
+  );
+
+  await user.click(screen.getByRole('button', { name: 'Mais ações para Grande Sertão: Veredas' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Em pausa' }));
+
+  await vi.waitFor(() => {
+    expect(changeStatusAction).toHaveBeenCalledWith('reading-active-2', { status: 'paused' });
+  });
+  expect(toastError).not.toHaveBeenCalled();
+
+  // "Lido…" in yearView targets openReadingId via changeStatusAction rather than calling markReadAction
+  changeStatusAction.mockResolvedValue({
+    ok: true,
+    data: {
+      bookId: 'book-reread-open',
+      displayedShelf: 'finished' as DisplayedShelf,
+      undo: null,
+    },
+  });
+  await user.click(screen.getByRole('button', { name: 'Mais ações para Grande Sertão: Veredas' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Lido…' }));
+  const dlg = await screen.findByRole('dialog');
+  await user.click(within(dlg).getByRole('button', { name: 'Mover para Lidos' }));
+
+  await vi.waitFor(() => {
+    expect(changeStatusAction).toHaveBeenCalledWith('reading-active-2', {
+      status: 'finished',
+      finishedOn: '2026-12-07',
+    });
+  });
+  expect(markReadAction).not.toHaveBeenCalled();
+  unmountList();
+
+  // Non-open shelf outside yearView does not pass openReadingId even if card.reading is present
+  markReadAction.mockResolvedValue({
+    ok: true,
+    data: {
+      bookId: 'book-to-read-past',
+      displayedShelf: 'finished' as DisplayedShelf,
+      undo: null,
+    },
+  });
+  const toReadWithPast: LibraryBookCardDTO = {
+    bookId: 'book-to-read-past',
+    workId: 'work-to-read-past',
+    title: 'Dom Casmurro',
+    authors: ['Machado de Assis'],
+    displayedShelf: 'to_read' as DisplayedShelf,
+    reading: {
+      readingId: 'reading-past-1',
+      number: 1,
+      statusChangedAt: '2025-05-01T12:00:00.000Z',
+    },
+  };
+  renderBooks(makeBooks({ items: [toReadWithPast], total: 1 }), { view: 'grid' });
+
+  await user.click(screen.getByRole('button', { name: 'Mais ações para Dom Casmurro' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Lido…' }));
+  const toReadDlg = await screen.findByRole('dialog');
+  await user.click(within(toReadDlg).getByRole('button', { name: 'Mover para Lidos' }));
+
+  await vi.waitFor(() => {
+    expect(markReadAction).toHaveBeenCalledWith('book-to-read-past', { finishedOn: '2026-12-07' });
+  });
+});

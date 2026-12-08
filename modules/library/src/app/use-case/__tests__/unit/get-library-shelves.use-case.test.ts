@@ -73,6 +73,7 @@ describe('GetLibraryShelves', () => {
       bookId: BOOK_1,
       workId: WORK_A,
       displayedShelf: DisplayedShelf.READING,
+      openReadingId: READING_1,
       reading: {
         readingId: READING_1,
         number: 2,

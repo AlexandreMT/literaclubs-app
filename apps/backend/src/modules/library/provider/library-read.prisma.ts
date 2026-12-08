@@ -64,6 +64,7 @@ interface ReadingCardRow extends ReadingSummaryFields {
 }
 
 interface YearReadingCardRow extends ReadingCardRow {
+  openReadingId: string | null;
   finishedOn: string | null;
   finishedOnPrecision: string | null;
 }
@@ -309,6 +310,7 @@ function toReadingCardDTO(row: ReadingCardRow): Result<LibraryBookCardRowDTO> {
     bookId: row.bookId,
     workId: row.workId,
     displayedShelf: displayedShelf.instance,
+    openReadingId: reading.instance.readingId,
     reading: reading.instance,
   });
 }
@@ -383,6 +385,7 @@ function toBookListCardDTO(
       bookId: row.bookId,
       workId: row.workId,
       displayedShelf: displayedShelf.instance,
+      openReadingId: reading.instance.readingId,
       reading: reading.instance,
     });
   }
@@ -426,11 +429,20 @@ function toYearReadingCardDTO(
   if (finishedOn.instance === null) {
     return Result.fail(PartialDateErrors.INVALID_PARTIAL_DATE);
   }
+  const isOpenShelf =
+    displayedShelf.instance === DisplayedShelf.READING ||
+    displayedShelf.instance === DisplayedShelf.PAUSED;
+  if (isOpenShelf && row.openReadingId === null) {
+    return Result.fail(LibraryErrors.READING_NOT_FOUND);
+  }
 
   return Result.ok({
     bookId: row.bookId,
     workId: row.workId,
     displayedShelf: displayedShelf.instance,
+    ...(isOpenShelf && row.openReadingId !== null
+      ? { openReadingId: row.openReadingId }
+      : {}),
     finishedOn: finishedOn.instance,
     reading: reading.instance,
   });
@@ -778,6 +790,7 @@ export class LibraryBooksPrisma implements FindLibraryBooksQuery {
         bs.book_id AS "bookId",
         bs.work_id AS "workId",
         bs.displayed_shelf AS "displayedShelf",
+        bs.open_reading_id AS "openReadingId",
         rr.id AS "readingId",
         rr.reading_number AS "readingNumber",
         rr.progress_kind AS "progressKind",

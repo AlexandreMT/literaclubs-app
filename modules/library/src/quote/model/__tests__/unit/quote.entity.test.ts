@@ -1,4 +1,12 @@
-import { LibraryErrors, QUOTE_TEXT_MAX_LENGTH, Quote, QuoteText, type QuoteProps, Visibility } from '../../../../index';
+import {
+  LibraryErrors,
+  QUOTE_TEXT_MAX_LENGTH,
+  Quote,
+  QuoteText,
+  type QuoteProps,
+  TOTAL_PAGES_MAX,
+  Visibility,
+} from '../../../../index';
 
 const ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
@@ -85,7 +93,18 @@ describe('Quote', () => {
       LibraryErrors.QUOTE_TEXT_TOO_LONG,
     ]);
 
-    for (const badPage of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '12' as unknown as number]) {
+    expect(Quote.tryCreate(aQuoteProps({ page: TOTAL_PAGES_MAX })).isOk).toBe(true);
+
+    for (const badPage of [
+      0,
+      -5,
+      1.5,
+      TOTAL_PAGES_MAX + 1,
+      2_147_483_648,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      '12' as unknown as number,
+    ]) {
       expect(Quote.tryCreate(aQuoteProps({ page: badPage })).errors).toEqual([LibraryErrors.QUOTE_PAGE_INVALID]);
     }
 
@@ -117,6 +136,9 @@ describe('Quote', () => {
 
     expect(quote.edit({ text: '   ' }, LATER).errors).toEqual([LibraryErrors.QUOTE_TEXT_REQUIRED]);
     expect(quote.edit({ page: 0 }, LATER).errors).toEqual([LibraryErrors.QUOTE_PAGE_INVALID]);
+    expect(quote.edit({ page: TOTAL_PAGES_MAX + 1 }, LATER).errors).toEqual([LibraryErrors.QUOTE_PAGE_INVALID]);
+    expect(quote.edit({ page: 2_147_483_648 }, LATER).errors).toEqual([LibraryErrors.QUOTE_PAGE_INVALID]);
+    expect(quote.edit({ page: TOTAL_PAGES_MAX }, LATER).isOk).toBe(true);
     expect(quote.edit({ visibility: 'invalid' as Visibility }, LATER).errors).toEqual([
       LibraryErrors.VISIBILITY_INVALID,
     ]);

@@ -1,4 +1,5 @@
 import { Entity, EntityProps, Id, Result } from '@literaclubs/shared';
+import { TOTAL_PAGES_MAX } from '../../library.constant';
 import { LibraryErrors } from '../../library.errors';
 import { optionalId, parseEnum, requiredId } from '../../library-item/model/reading.entity';
 import { Visibility } from '../../library-item/model/visibility.enum';
@@ -18,7 +19,7 @@ export interface QuoteProps extends EntityProps {
 }
 
 export function validateQuotePage(raw: unknown): Result<number> {
-  const valid = typeof raw === 'number' && Number.isInteger(raw) && raw >= 1;
+  const valid = typeof raw === 'number' && Number.isInteger(raw) && raw >= 1 && raw <= TOTAL_PAGES_MAX;
   return valid ? Result.ok(raw) : Result.fail(LibraryErrors.QUOTE_PAGE_INVALID);
 }
 

@@ -1,4 +1,4 @@
-import type { DisplayedShelf, ProgressValue } from '@literaclubs/library';
+import type { DisplayedShelf, LibraryBookCardDTO, ProgressValue } from '@literaclubs/library';
 import type { useFormatter } from 'next-intl';
 
 export type LibraryFormatter = ReturnType<typeof useFormatter>;
@@ -42,6 +42,14 @@ export function libraryBooksHref(
 
 export function totalBooksCount(counts: Record<DisplayedShelf, number>): number {
   return counts.reading + counts.paused + counts.to_read + counts.wishlist + counts.finished + counts.abandoned;
+}
+
+/** Resolves the open reading id for `BookMenu` on open shelves (`reading` / `paused`), preferring `card.openReadingId`. */
+export function openReadingIdOf(card: LibraryBookCardDTO, yearView = false): string | undefined {
+  if (card.displayedShelf !== 'reading' && card.displayedShelf !== 'paused') {
+    return undefined;
+  }
+  return card.openReadingId ?? (!yearView ? card.reading?.readingId : undefined);
 }
 
 export function progressPercentOf(progress?: ProgressValue, totalPages?: number): number {

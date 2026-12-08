@@ -15,6 +15,7 @@ export type LibraryBookCardRowDTO = {
   bookId: string;
   workId: string;
   displayedShelf: DisplayedShelf;
+  openReadingId?: string;
   reading?: LibraryBookCardReadingDTO;
   finishedOn?: string;
 };
@@ -27,6 +28,7 @@ export type LibraryBookCardDTO = {
   authors: string[];
   coverUrl?: string;
   displayedShelf: DisplayedShelf;
+  openReadingId?: string;
   reading?: LibraryBookCardReadingDTO;
   finishedOn?: string;
 };

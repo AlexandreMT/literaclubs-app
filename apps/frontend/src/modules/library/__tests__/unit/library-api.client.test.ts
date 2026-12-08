@@ -218,6 +218,40 @@ describe('fetchBooks', () => {
       details: [],
     });
   });
+
+  test('accepts optional string openReadingId on cards and rejects non-string openReadingId', async () => {
+    const withOpenReading = {
+      ...sampleBooks,
+      items: [
+        {
+          ...sampleBooks.items[0],
+          openReadingId: 'r-open',
+        },
+      ],
+    };
+    respond(200, withOpenReading);
+
+    expect(await fetchBooks({ year: 2026 })).toEqual({ ok: true, data: withOpenReading });
+
+    for (const badOpenReadingId of [123, null, {}]) {
+      respond(200, {
+        ...sampleBooks,
+        items: [
+          {
+            ...sampleBooks.items[0],
+            openReadingId: badOpenReadingId,
+          },
+        ],
+      });
+
+      expect(await fetchBooks()).toEqual({
+        ok: false,
+        status: 200,
+        errors: ['DEFAULT_API_ERROR'],
+        details: [],
+      });
+    }
+  });
 });
 
 describe('postBook', () => {

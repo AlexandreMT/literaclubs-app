@@ -3,7 +3,12 @@
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { LibraryBookCardDTO, LibraryBookCardReadingDTO } from '@literaclubs/library';
-import { bookReadingHref, formatReadingDate, type LibraryFormatter } from '../data/library-display.util';
+import {
+  bookReadingHref,
+  formatReadingDate,
+  openReadingIdOf,
+  type LibraryFormatter,
+} from '../data/library-display.util';
 import { BookMenu } from './book-menu.component';
 import { ResumeReadingButton } from './resume-reading-button.component';
 import { ShelfRow } from './shelf-row.component';
@@ -89,18 +94,19 @@ export function BookListRow({
 
   const href = bookReadingHref(card.bookId, yearView ? card.reading?.number : undefined);
   const isPaused = !yearView && card.displayedShelf === 'paused';
-  const readingId = card.reading?.readingId;
+  const openReadingId = openReadingIdOf(card, yearView);
   const resolvedMenu = menu ?? (
     <BookMenu
       bookId={card.bookId}
       displayedShelf={card.displayedShelf}
-      openReadingId={!yearView ? readingId : undefined}
+      openReadingId={openReadingId}
       title={card.title}
     />
   );
 
   const meta = buildRowMeta({ card, currentYear, yearView, t, tBooks, tShelves, format });
-  const actions = isPaused && readingId ? <ResumeReadingButton readingId={readingId} title={card.title} /> : undefined;
+  const actions =
+    isPaused && openReadingId ? <ResumeReadingButton readingId={openReadingId} title={card.title} /> : undefined;
 
   return <ShelfRow card={card} href={href} meta={meta} actions={actions} menu={resolvedMenu} />;
 }

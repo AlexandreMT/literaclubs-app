@@ -4,6 +4,7 @@ import {
   QuoteText,
   RATING_MAX,
   RATING_MIN,
+  TOTAL_PAGES_MAX,
   type Visibility,
 } from '@literaclubs/library';
 import { Result } from '@literaclubs/shared';
@@ -23,12 +24,12 @@ export const RATING_VALUES: readonly number[] = Array.from(
   (_, index) => RATING_MIN + index,
 );
 
-/** Parses a positive integer page input (>= 1) for a quote, returning `undefined` for empty or invalid values. */
+/** Parses a positive integer page input (1..TOTAL_PAGES_MAX) for a quote, returning `undefined` for empty or invalid values. */
 export function parseQuotePage(raw: string): number | undefined {
   const trimmed = raw.trim();
   if (trimmed === '' || !/^\d+$/.test(trimmed)) return undefined;
   const parsed = Number(trimmed);
-  return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : undefined;
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= TOTAL_PAGES_MAX ? parsed : undefined;
 }
 
 const QuotePageField = {
