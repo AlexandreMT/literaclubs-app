@@ -15,7 +15,14 @@ const { router, toast } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/modules/library/data/library-api.client', () => ({ fetchShelves: vi.fn() }));
-vi.mock('@/modules/library/data/library.actions', () => ({ removeBookAction: vi.fn() }));
+vi.mock('@/modules/library/data/library.actions', () => ({
+  removeBookAction: vi.fn(),
+  moveToShelfAction: vi.fn(),
+  startReadingAction: vi.fn(),
+  markReadAction: vi.fn(),
+  changeStatusAction: vi.fn(),
+  undoAction: vi.fn(),
+}));
 vi.mock('@/app/(site)/library/_compose/add-book.actions', () => ({
   searchBooksAction: vi.fn(),
   addSearchResultAction: vi.fn(),

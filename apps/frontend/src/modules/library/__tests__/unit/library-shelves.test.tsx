@@ -2,27 +2,77 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { DisplayedShelf, LibraryShelvesDTO } from '@literaclubs/library';
+import type {
+  DisplayedShelf,
+  LibraryChangeDTO,
+  LibraryShelvesDTO,
+  LibraryUndoValue,
+  ReadingStatus,
+  Shelf,
+} from '@literaclubs/library';
 import type { ActionResult } from '../../data/library.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { LibraryShelves } from '../../components/library-shelves.component';
 import { cemAnos, emptyShelves, fullShelves, grandeSertao, horaDaEstrela, tortoArado } from '../mock/shelves.mock';
 
-const { removeBookAction, router, toast } = vi.hoisted(() => ({
-  removeBookAction: vi.fn<(bookId: string) => Promise<ActionResult<null>>>(),
-  router: { refresh: vi.fn<() => void>() },
-  toast: vi.fn<(message: string) => void>(),
-}));
+const {
+  removeBookAction,
+  moveToShelfAction,
+  startReadingAction,
+  markReadAction,
+  changeStatusAction,
+  undoAction,
+  router,
+  toast,
+  toastError,
+} = vi.hoisted(() => {
+  const error = vi.fn<(message: string) => void>();
+  const fn = Object.assign(vi.fn<(message: string) => void>(), { error });
+  return {
+    removeBookAction: vi.fn<(bookId: string) => Promise<ActionResult<null>>>(),
+    moveToShelfAction: vi.fn<(bookId: string, shelf: `${Shelf}`) => Promise<ActionResult<LibraryChangeDTO>>>(),
+    startReadingAction:
+      vi.fn<
+        (bookId: string, body: { startedOn: string; editionId?: string }) => Promise<ActionResult<LibraryChangeDTO>>
+      >(),
+    markReadAction:
+      vi.fn<(bookId: string, body?: { finishedOn?: string }) => Promise<ActionResult<LibraryChangeDTO>>>(),
+    changeStatusAction:
+      vi.fn<
+        (
+          readingId: string,
+          body: { status: `${ReadingStatus}`; finishedOn?: string },
+        ) => Promise<ActionResult<LibraryChangeDTO>>
+      >(),
+    undoAction: vi.fn<(bookId: string, undo: LibraryUndoValue) => Promise<ActionResult<LibraryChangeDTO>>>(),
+    router: { refresh: vi.fn<() => void>() },
+    toast: fn,
+    toastError: error,
+  };
+});
 
-vi.mock('@/modules/library/data/library.actions', () => ({ removeBookAction }));
+vi.mock('@/modules/library/data/library.actions', () => ({
+  removeBookAction,
+  moveToShelfAction,
+  startReadingAction,
+  markReadAction,
+  changeStatusAction,
+  undoAction,
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
   removeBookAction.mockReset();
+  moveToShelfAction.mockReset();
+  startReadingAction.mockReset();
+  markReadAction.mockReset();
+  changeStatusAction.mockReset();
+  undoAction.mockReset();
   router.refresh.mockReset();
   toast.mockReset();
+  toastError.mockReset();
 });
 
 function renderShelves(
@@ -87,6 +137,7 @@ test('shows Lendo agora, A ler and Lidos from the DTO', () => {
   expect(screen.getByRole('link', { name: 'Desejados (9)' }).getAttribute('href')).toBe(
     '/library/books?shelf=wishlist',
   );
+  expect(screen.queryByRole('link', { name: /Em pausa/ })).toBeNull();
   expect(screen.queryByText(/Lista do ano/i)).toBeNull();
   expect(screen.queryByText(/Disponível p\/ troca|Disponível para troca/i)).toBeNull();
   expect(screen.queryByText(/à venda/i)).toBeNull();
@@ -214,15 +265,30 @@ test('shows Em pausa link when paused books exist and formats percent progress c
   expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('45');
 });
 
-test('default renderMenu offers only Remover da biblioteca and opens confirmation dialog', async () => {
+test('default renderMenu uses BookMenu options for the card shelf and opens confirmation dialog', async () => {
   const user = renderShelves({ ...fullShelves, reading: [cemAnos], toReadSample: [grandeSertao] });
 
   await user.click(screen.getByRole('button', { name: 'Mais ações para Grande Sertão: Veredas' }));
   const items = await screen.findAllByRole('menuitem');
-  expect(items.map((item) => item.textContent)).toEqual(['Remover da biblioteca']);
+  expect(items.map((item) => item.textContent)).toEqual([
+    'Começar a ler',
+    'Desejados',
+    'Lido…',
+    'Remover da biblioteca',
+  ]);
 
-  await user.click(items[0]);
+  await user.click(items[3]);
   expect(await screen.findByRole('alertdialog', { name: 'Remover Grande Sertão: Veredas?' })).toBeTruthy();
+
+  await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+  await user.click(screen.getByRole('button', { name: 'Mais ações para Cem Anos de Solidão' }));
+  const readingItems = await screen.findAllByRole('menuitem');
+  expect(readingItems.map((item) => item.textContent)).toEqual([
+    'Em pausa',
+    'Abandonei',
+    'Lido…',
+    'Remover da biblioteca',
+  ]);
 });
 
 test('uses custom renderMenu when provided', () => {

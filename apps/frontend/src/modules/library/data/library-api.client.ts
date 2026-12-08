@@ -24,6 +24,30 @@ export type AddBookRequest = {
   readMoreThanOnce?: boolean;
 };
 
+export type MoveBookToShelfRequest = {
+  shelf: `${Shelf}`;
+};
+
+export type CreateReadingRequest =
+  | {
+      kind: 'start';
+      startedOn: string;
+      editionId?: string;
+    }
+  | {
+      kind: 'read';
+      finishedOn?: string;
+    };
+
+export type ChangeReadingStatusRequest = {
+  status: `${ReadingStatus}`;
+  finishedOn?: string;
+};
+
+export type UndoLibraryChangeRequest = {
+  undo: LibraryUndoValue;
+};
+
 const DISPLAYED_SHELVES: readonly string[] = [
   'reading',
   'paused',
@@ -55,6 +79,41 @@ export async function deleteBook(bookId: string): Promise<ApiResult<null>> {
   return result.ok ? { ok: true, data: null } : result;
 }
 
+export function putBookShelf(bookId: string, body: MoveBookToShelfRequest): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/books/${encodeURIComponent(bookId)}/shelf`,
+    jsonRequest('PUT', body),
+    isLibraryChange,
+  );
+}
+
+export function postBookReading(bookId: string, body: CreateReadingRequest): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/books/${encodeURIComponent(bookId)}/readings`,
+    jsonRequest('POST', body),
+    isLibraryChange,
+  );
+}
+
+export function putReadingStatus(
+  readingId: string,
+  body: ChangeReadingStatusRequest,
+): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/readings/${encodeURIComponent(readingId)}/status`,
+    jsonRequest('PUT', body),
+    isLibraryChange,
+  );
+}
+
+export function postBookUndo(bookId: string, body: UndoLibraryChangeRequest): Promise<ApiResult<LibraryChangeDTO>> {
+  return authenticatedJson(
+    `/library/books/${encodeURIComponent(bookId)}/undo`,
+    jsonRequest('POST', body),
+    isLibraryChange,
+  );
+}
+
 export async function fetchOwnership(workIds: string[]): Promise<ApiResult<OwnedWorkDTO[]>> {
   if (workIds.length === 0) {
     return { ok: true, data: [] };
@@ -66,7 +125,7 @@ export async function fetchOwnership(workIds: string[]): Promise<ApiResult<Owned
   );
 }
 
-function jsonRequest(method: 'POST', body: object): RequestInit {
+function jsonRequest(method: 'POST' | 'PUT', body: object): RequestInit {
   return {
     method,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

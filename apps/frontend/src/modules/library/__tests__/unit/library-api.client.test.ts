@@ -1,8 +1,24 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { LibraryErrors } from '@literaclubs/library';
+import { DisplayedShelf, LibraryErrors, ReadingStatus, Shelf } from '@literaclubs/library';
 import ptBR from '../../../../../messages/pt-BR.json';
-import { deleteBook, fetchOwnership, fetchShelves, postBook } from '../../data/library-api.client';
-import { removeBookAction } from '../../data/library.actions';
+import {
+  deleteBook,
+  fetchOwnership,
+  fetchShelves,
+  postBook,
+  postBookReading,
+  postBookUndo,
+  putBookShelf,
+  putReadingStatus,
+} from '../../data/library-api.client';
+import {
+  changeStatusAction,
+  markReadAction,
+  moveToShelfAction,
+  removeBookAction,
+  startReadingAction,
+  undoAction,
+} from '../../data/library.actions';
 
 vi.mock('@/shared/session/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
 
@@ -237,6 +253,141 @@ describe('removeBookAction', () => {
     respond(404, { message: ['BOOK_NOT_FOUND'] });
 
     expect(await removeBookAction('book-1')).toEqual({ ok: false, errors: ['BOOK_NOT_FOUND'] });
+  });
+});
+
+describe('putBookShelf and moveToShelfAction', () => {
+  test('calls PUT /library/books/:bookId/shelf and returns LibraryChangeDTO', async () => {
+    const change = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.WISHLIST,
+      undo: { kind: 'restore_shelf' as const, shelf: Shelf.TO_READ },
+    };
+    respond(200, change);
+
+    expect(await putBookShelf('book/1', { shelf: Shelf.WISHLIST })).toEqual({ ok: true, data: change });
+
+    const { url, init } = lastRequest();
+    expect(url).toBe(`${API_URL}/library/books/book%2F1/shelf`);
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(String(init.body))).toEqual({ shelf: 'wishlist' });
+  });
+
+  test('maps invalid shelf response to DEFAULT_API_ERROR and preserves conflict errors', async () => {
+    respond(200, { bookId: 'book-1', displayedShelf: 'bogus', undo: null });
+    expect(await putBookShelf('book-1', { shelf: Shelf.TO_READ })).toEqual({
+      ok: false,
+      status: 200,
+      errors: ['DEFAULT_API_ERROR'],
+      details: [],
+    });
+
+    respond(409, { message: ['SHELF_WITH_OPEN_READING'] });
+    expect(await moveToShelfAction('book-1', 'to_read')).toEqual({
+      ok: false,
+      errors: ['SHELF_WITH_OPEN_READING'],
+    });
+  });
+
+  test('moveToShelfAction returns ActionResult ok on success', async () => {
+    const change = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.TO_READ,
+      undo: { kind: 'restore_shelf' as const, shelf: Shelf.WISHLIST },
+    };
+    respond(200, change);
+
+    expect(await moveToShelfAction('book-1', 'to_read')).toEqual({ ok: true, data: change });
+  });
+});
+
+describe('postBookReading, startReadingAction, and markReadAction', () => {
+  test('calls POST /library/books/:bookId/readings for start and read kinds', async () => {
+    const startChange = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.READING,
+      undo: { kind: 'remove_reading' as const, readingId: 'r-1', shelf: Shelf.TO_READ },
+    };
+    respond(201, startChange);
+
+    expect(await postBookReading('book/1', { kind: 'start', startedOn: '2026-12-07' })).toEqual({
+      ok: true,
+      data: startChange,
+    });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book%2F1/readings`);
+    expect(lastRequest().init.method).toBe('POST');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ kind: 'start', startedOn: '2026-12-07' });
+
+    const readChange = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.FINISHED,
+      undo: { kind: 'remove_reading' as const, readingId: 'r-2', shelf: null },
+    };
+    respond(201, readChange);
+
+    expect(await markReadAction('book-1', { finishedOn: '2026-12-07' })).toEqual({ ok: true, data: readChange });
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ kind: 'read', finishedOn: '2026-12-07' });
+  });
+
+  test('startReadingAction forwards body and maps error codes', async () => {
+    respond(409, { message: ['OPEN_READING_EXISTS'] });
+
+    expect(await startReadingAction('book-1', { startedOn: '2026-12-07' })).toEqual({
+      ok: false,
+      errors: ['OPEN_READING_EXISTS'],
+    });
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ kind: 'start', startedOn: '2026-12-07' });
+  });
+});
+
+describe('putReadingStatus and changeStatusAction', () => {
+  test('calls PUT /library/readings/:readingId/status and returns ActionResult', async () => {
+    const change = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.PAUSED,
+      undo: {
+        kind: 'restore_reading' as const,
+        readingId: 'r/1',
+        status: ReadingStatus.READING,
+        progress: { kind: 'page' as const, value: 40 },
+        finishedOn: null,
+      },
+    };
+    respond(200, change);
+
+    expect(await putReadingStatus('r/1', { status: ReadingStatus.PAUSED })).toEqual({ ok: true, data: change });
+    expect(lastRequest().url).toBe(`${API_URL}/library/readings/r%2F1/status`);
+    expect(lastRequest().init.method).toBe('PUT');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ status: 'paused' });
+
+    respond(400, { message: ['READING_FINISH_DATE_REQUIRED'] });
+    expect(await changeStatusAction('r-1', { status: 'finished' })).toEqual({
+      ok: false,
+      errors: ['READING_FINISH_DATE_REQUIRED'],
+    });
+  });
+});
+
+describe('postBookUndo and undoAction', () => {
+  test('calls POST /library/books/:bookId/undo and returns ActionResult', async () => {
+    const undo = { kind: 'restore_shelf' as const, shelf: Shelf.TO_READ };
+    const change = {
+      bookId: 'book-1',
+      displayedShelf: DisplayedShelf.TO_READ,
+      undo: null,
+    };
+    respond(200, change);
+
+    expect(await postBookUndo('book/1', { undo })).toEqual({ ok: true, data: change });
+    expect(lastRequest().url).toBe(`${API_URL}/library/books/book%2F1/undo`);
+    expect(lastRequest().init.method).toBe('POST');
+    expect(JSON.parse(String(lastRequest().init.body))).toEqual({ undo });
+
+    respond(200, change);
+    expect(await undoAction('book-1', undo)).toEqual({ ok: true, data: change });
+
+    respond(400, { message: ['UNDO_INVALID'] });
+    expect(await undoAction('book-1', undo)).toEqual({ ok: false, errors: ['UNDO_INVALID'] });
   });
 });
 

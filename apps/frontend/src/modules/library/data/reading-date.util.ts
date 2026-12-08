@@ -8,17 +8,28 @@ export function localTodayIsoDate(now: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+/** Formats today's date as `dd/mm/yyyy` in the viewer's local timezone for pre-filled date inputs. */
+export function localTodayBrDate(now: Date = new Date()): string {
+  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const year = now.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
 /**
- * Parses an optional finished-reading date (`dd/mm/yyyy`, `mm/yyyy`, `YYYY-MM-DD`, or `YYYY-MM`).
- * Blank input resolves to `undefined` so the caller omits `finishedOn`.
+ * Parses a finished-reading date (`dd/mm/yyyy`, `mm/yyyy`, `YYYY-MM-DD`, or `YYYY-MM`).
+ * Blank input resolves to `undefined` unless `options.required` is true.
  */
 export function parseFinishedDateInput(
   raw: string,
   now: Date = new Date(),
+  options?: { required?: boolean },
 ): { ok: true; value?: string } | { ok: false; code: string } {
   const trimmed = raw.trim();
   if (trimmed === '') {
-    return { ok: true, value: undefined };
+    return options?.required
+      ? { ok: false, code: LibraryErrors.READING_FINISH_DATE_REQUIRED }
+      : { ok: true, value: undefined };
   }
 
   const brMonthMatch = trimmed.match(/^(\d{1,2})\/(\d{4})$/);

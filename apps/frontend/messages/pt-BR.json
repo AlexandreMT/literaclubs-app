@@ -247,6 +247,35 @@
       "submit": "Remover",
       "submitting": "Removendo…",
       "removed": "{title} saiu da sua biblioteca."
+    },
+    "menu": {
+      "triggerLabel": "Mais ações para {title}",
+      "moveToLabel": "Mover para",
+      "pause": "Em pausa",
+      "resume": "Retomar",
+      "abandon": "Abandonei",
+      "finish": "Lido…",
+      "startReading": "Começar a ler",
+      "reread": "Ler de novo",
+      "toRead": "A ler",
+      "wishlist": "Desejados",
+      "remove": "Remover da biblioteca"
+    },
+    "finish": {
+      "overline": "Mover para Lidos",
+      "title": "Você terminou <em>{title}</em>",
+      "description": "Informe quando você terminou a leitura de {title} para mover o livro para Lidos.",
+      "finishedOn": "Terminei em",
+      "finishedOnPlaceholder": "dd/mm/aaaa",
+      "finishedOnHintOptional": "Deixe em branco para guardar sem data. Aceita mês e ano.",
+      "finishedOnHintRequired": "Aceita dia, mês e ano ou apenas mês e ano.",
+      "cancel": "Cancelar",
+      "submit": "Mover para Lidos",
+      "submitting": "Movendo…"
+    },
+    "toast": {
+      "moved": "{title} foi para {shelf}.",
+      "undo": "Desfazer"
     }
   },
   "catalog": {

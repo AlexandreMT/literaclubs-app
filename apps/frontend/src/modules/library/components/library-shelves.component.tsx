@@ -1,22 +1,15 @@
 'use client';
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import Link from 'next/link';
-import { MoreHorizontal } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { LibraryBookCardDTO, LibraryShelvesDTO } from '@literaclubs/library';
 import { Button } from '@/shared/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/components/ui/dropdown-menu';
 import { FOCUS_CLASS } from '@/shared/template';
 import { bookPageHref, formatReadingDate, shelfBooksHref, totalBooksCount } from '../data/library-display.util';
 import { BookCover } from './book-cover.component';
+import { BookMenu } from './book-menu.component';
 import { ReadingCard } from './reading-card.component';
-import { RemoveBookDialog } from './remove-book-dialog.component';
 import { ShelfRow } from './shelf-row.component';
 
 export type LibraryShelvesProps = {
@@ -36,7 +29,16 @@ export function LibraryShelves({ shelves, addBook, yearSummary, renderMenu }: Li
   const t = useTranslations('library.shelves');
   const format = useFormatter();
   const totalBooks = totalBooksCount(shelves.counts);
-  const menuFor = renderMenu ?? ((card: LibraryBookCardDTO) => <DefaultBookMenu card={card} />);
+  const menuFor =
+    renderMenu ??
+    ((card: LibraryBookCardDTO) => (
+      <BookMenu
+        bookId={card.bookId}
+        displayedShelf={card.displayedShelf}
+        openReadingId={card.reading?.readingId}
+        title={card.title}
+      />
+    ));
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10 pb-16 md:pt-14 md:pb-20">
@@ -260,36 +262,5 @@ function FinishedShelf({
         </div>
       )}
     </section>
-  );
-}
-
-function DefaultBookMenu({ card }: { card: LibraryBookCardDTO }) {
-  const t = useTranslations('library.shelves');
-  const [removeOpen, setRemoveOpen] = useState(false);
-
-  useEffect(() => () => setRemoveOpen(false), []);
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t('moreActions', { title: card.title })}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <MoreHorizontal className="size-[1.125rem]" aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
-          <DropdownMenuItem variant="destructive" onSelect={() => setRemoveOpen(true)}>
-            {t('removeFromLibrary')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <RemoveBookDialog bookId={card.bookId} title={card.title} open={removeOpen} onOpenChange={setRemoveOpen} />
-    </>
   );
 }

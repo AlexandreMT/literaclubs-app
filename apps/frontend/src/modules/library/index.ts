@@ -9,3 +9,6 @@ export * from './components/remove-book-dialog.component';
 export * from './components/library-shelves.component';
 export * from './components/shelf-choice.component';
 export * from './components/read-date-form.component';
+export * from './components/book-menu.component';
+export * from './components/finish-reading-dialog.component';
+export * from './components/undo-toast';
