@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { isLibraryErrorCode, LibraryErrors } from '@literaclubs/library';
-import { PartialDateErrors } from '@literaclubs/shared';
+import { PartialDateErrors, Result } from '@literaclubs/shared';
 import { unexpectedError } from '../../../shared/errors';
 
 /** Shared value-object codes surfaced by library commands and path/query validation. */
@@ -60,4 +60,11 @@ export function libraryExceptionOf(
     return new ConflictException(payload);
   }
   return new BadRequestException(payload);
+}
+
+export function unwrapLibraryResult<T>(logger: Logger, result: Result<T>): T {
+  if (result.isFailure) {
+    throw libraryExceptionOf(logger, result.errors ?? []);
+  }
+  return result.instance;
 }

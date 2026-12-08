@@ -1,5 +1,15 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { AddBookChoice } from '@literaclubs/library';
+import {
+  ApiExtraModels,
+  ApiProperty,
+  ApiPropertyOptional,
+  getSchemaPath,
+} from '@nestjs/swagger';
+import { type AddBookChoice, ReadingStatus, Shelf } from '@literaclubs/library';
+import {
+  RemoveReadingUndoResponse,
+  RestoreReadingUndoResponse,
+  RestoreShelfUndoResponse,
+} from './library.response';
 
 const ADD_BOOK_CHOICES = [
   'to_read',
@@ -7,6 +17,13 @@ const ADD_BOOK_CHOICES = [
   'read',
   'wishlist',
 ] as const satisfies readonly AddBookChoice[];
+
+export type CreateReadingKind = 'start' | 'read';
+
+const CREATE_READING_KINDS = [
+  'start',
+  'read',
+] as const satisfies readonly CreateReadingKind[];
 
 export class AddBookBody {
   @ApiProperty({
@@ -46,4 +63,73 @@ export class AddBookBody {
       'When true with choice read, records an earlier undated finished reading as well',
   })
   readMoreThanOnce?: boolean;
+}
+
+export class MoveBookToShelfBody {
+  @ApiProperty({
+    enum: Shelf,
+    enumName: 'Shelf',
+    example: Shelf.WISHLIST,
+  })
+  shelf!: Shelf;
+}
+
+export class CreateReadingBody {
+  @ApiProperty({
+    enum: CREATE_READING_KINDS,
+    enumName: 'CreateReadingKind',
+    example: 'start',
+  })
+  kind!: CreateReadingKind;
+
+  @ApiPropertyOptional({
+    example: '2026-12-07',
+    description: 'YYYY-MM-DD or YYYY-MM; required when kind is start',
+  })
+  startedOn?: string;
+
+  @ApiPropertyOptional({
+    example: '2026-12-07',
+    description: 'YYYY-MM-DD or YYYY-MM; optional when kind is read',
+  })
+  finishedOn?: string;
+
+  @ApiPropertyOptional({
+    example: '5a1b7c10-0000-4000-8000-000000000011',
+    format: 'uuid',
+  })
+  editionId?: string;
+}
+
+export class ChangeReadingStatusBody {
+  @ApiProperty({
+    enum: ReadingStatus,
+    enumName: 'ReadingStatus',
+    example: ReadingStatus.PAUSED,
+  })
+  status!: ReadingStatus;
+
+  @ApiPropertyOptional({
+    example: '2026-12-07',
+    description:
+      'YYYY-MM-DD or YYYY-MM; required when finishing a reading with a start date',
+  })
+  finishedOn?: string;
+}
+
+@ApiExtraModels(
+  RestoreReadingUndoResponse,
+  RemoveReadingUndoResponse,
+  RestoreShelfUndoResponse,
+)
+export class UndoLibraryChangeBody {
+  @ApiProperty({
+    oneOf: [
+      { $ref: getSchemaPath(RestoreReadingUndoResponse) },
+      { $ref: getSchemaPath(RemoveReadingUndoResponse) },
+      { $ref: getSchemaPath(RestoreShelfUndoResponse) },
+    ],
+    example: { kind: 'restore_shelf', shelf: Shelf.TO_READ },
+  })
+  undo!: unknown;
 }

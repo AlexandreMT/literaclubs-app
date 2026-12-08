@@ -381,7 +381,7 @@ describe('LibraryBooksController (e2e)', () => {
     ]);
   });
 
-  test('Swagger lists the four library routes under the library tag and exports module contracts', () => {
+  test('Swagger lists all library routes under the library tag and exports module contracts', () => {
     const document = SwaggerModule.createDocument(
       app,
       new DocumentBuilder().addBearerAuth().build(),
@@ -389,7 +389,7 @@ describe('LibraryBooksController (e2e)', () => {
 
     const libraryOperations = Object.entries(document.paths).flatMap(
       ([path, item]) =>
-        (['get', 'post', 'delete'] as const)
+        (['get', 'post', 'put', 'delete'] as const)
           .filter((method) => {
             const op = item[method];
             return op !== undefined && op.tags?.includes('library');
@@ -402,6 +402,10 @@ describe('LibraryBooksController (e2e)', () => {
       'GET /api/v1/library',
       'GET /api/v1/library/works/ownership',
       'POST /api/v1/library/books',
+      'POST /api/v1/library/books/{bookId}/readings',
+      'POST /api/v1/library/books/{bookId}/undo',
+      'PUT /api/v1/library/books/{bookId}/shelf',
+      'PUT /api/v1/library/readings/{readingId}/status',
     ]);
 
     const schemas = document.components?.schemas ?? {};

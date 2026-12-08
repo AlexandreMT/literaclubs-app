@@ -12,6 +12,7 @@ import {
   type LibraryShelvesDTO,
   OWNERSHIP_MAX_WORK_IDS,
   type OwnedWorkDTO,
+  Shelf,
 } from '@literaclubs/library';
 import { PartialDateErrors, Result } from '@literaclubs/shared';
 import { InProcessEventBus } from '../../../../../shared/events';
@@ -23,7 +24,7 @@ import {
 } from '../../../provider/library-read.prisma';
 import { LibraryBooksController } from '../../library-books.controller';
 import { libraryExceptionOf } from '../../library-errors.http';
-import type { AddBookBody } from '../../library.request';
+import type { AddBookBody, CreateReadingBody } from '../../library.request';
 
 const ACCOUNT = '00000000-0000-4000-8000-000000000001';
 const WORK_ID = '00000000-0000-4000-8000-000000000002';
@@ -298,5 +299,90 @@ describe('LibraryBooksController', () => {
       status: 400,
       response: { message: ['INVALID_ID'] },
     });
+  });
+
+  test('PUT /library/books/:bookId/shelf maps missing book to 404 and invalid shelf to 400', async () => {
+    const controller = createController({
+      libraryItems: {
+        findById: jest.fn().mockResolvedValue(Result.ok(null)),
+      },
+    });
+
+    await expect(
+      controller.moveToShelf(BOOK_ID, { shelf: Shelf.WISHLIST }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+
+    await expect(
+      controller.moveToShelf(
+        BOOK_ID,
+        { shelf: 'invalid' as unknown as Shelf },
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.SHELF_INVALID] },
+    });
+  });
+
+  test('POST /library/books/:bookId/readings rejects invalid kind and delegates start/read', async () => {
+    const controller = createController({
+      libraryItems: {
+        findById: jest.fn().mockResolvedValue(Result.ok(null)),
+      },
+    });
+
+    await expect(
+      controller.createReading(
+        BOOK_ID,
+        { kind: 'reread' } as unknown as CreateReadingBody,
+        ACCOUNT,
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.ADD_CHOICE_INVALID] },
+    });
+
+    await expect(
+      controller.createReading(BOOK_ID, { kind: 'start' }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.READING_START_REQUIRED] },
+    });
+
+    await expect(
+      controller.createReading(BOOK_ID, { kind: 'read' }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { message: [LibraryErrors.BOOK_NOT_FOUND] },
+    });
+  });
+
+  test('POST /library/books/:bookId/undo rejects invalid undo and turns raw failures into logged 500', async () => {
+    const controller = createController({
+      libraryItems: {
+        findById: jest.fn().mockResolvedValue(Result.fail(RAW_PRISMA_TEXT)),
+      },
+    });
+
+    await expect(
+      controller.undoChange(BOOK_ID, { undo: { kind: 'bogus' } }, ACCOUNT),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: [LibraryErrors.UNDO_INVALID] },
+    });
+
+    await expect(
+      controller.undoChange(
+        BOOK_ID,
+        { undo: { kind: 'restore_shelf', shelf: Shelf.TO_READ } },
+        ACCOUNT,
+      ),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(logError).toHaveBeenCalledWith(
+      expect.stringContaining('connection refused'),
+    );
   });
 });

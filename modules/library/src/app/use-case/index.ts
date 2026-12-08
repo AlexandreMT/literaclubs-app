@@ -2,3 +2,8 @@ export * from './library-events.service';
 export * from './add-book-to-library.use-case';
 export * from './remove-book-from-library.use-case';
 export * from './get-library-shelves.use-case';
+export * from './move-book-to-shelf.use-case';
+export * from './start-reading.use-case';
+export * from './mark-book-read.use-case';
+export * from './change-reading-status.use-case';
+export * from './undo-library-change.use-case';

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { DbModule } from '../../db/db.module';
 import { CatalogModule } from '../catalog';
 import { LibraryBooksController } from './controller/library-books.controller';
+import { LibraryReadingsController } from './controller/library-readings.controller';
 import { LibraryItemPrisma } from './provider/library-item.prisma';
 import {
   FinishedReadingsCountPrisma,
@@ -11,7 +12,7 @@ import {
 
 @Module({
   imports: [DbModule, CatalogModule],
-  controllers: [LibraryBooksController],
+  controllers: [LibraryBooksController, LibraryReadingsController],
   providers: [
     LibraryItemPrisma,
     LibraryShelvesPrisma,

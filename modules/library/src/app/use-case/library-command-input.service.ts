@@ -1,8 +1,9 @@
 import { Id, Result } from '@literaclubs/shared';
 import { LibraryErrors } from '../../library.errors';
-import { ReadingDate } from '../../library-item';
+import { type LibraryItem, type LibraryUndoValue, ReadingDate } from '../../library-item';
+import type { LibraryChangeDTO } from '../dto';
 
-/** Pure input-parsing helpers shared across library command use cases. */
+/** Pure input-parsing, ownership, and output helpers shared across library command use cases. */
 export class LibraryCommandInput {
   static requireId(raw: string): Result<string> {
     if (typeof raw !== 'string' || raw.trim() === '') {
@@ -35,5 +36,38 @@ export class LibraryCommandInput {
       return Result.fail(LibraryErrors.READING_DATE_IN_FUTURE);
     }
     return Result.ok(parsed.instance.value);
+  }
+
+  static parseEnum<T extends string>(enumObject: Record<string, T>, raw: unknown, errorCode: string): Result<T> {
+    const match = Object.values(enumObject).find((candidate) => candidate === raw);
+    return match === undefined ? Result.fail(errorCode) : Result.ok(match);
+  }
+
+  static requireIds(accountId: string, targetId: string): Result<{ accountId: string; targetId: string }> {
+    const parsedAccountId = LibraryCommandInput.requireId(accountId);
+    const parsedTargetId = LibraryCommandInput.requireId(targetId);
+    const combined = Result.combine([parsedAccountId, parsedTargetId]);
+    if (combined.isFailure) {
+      return Result.fail(combined.errors!);
+    }
+    return Result.ok({ accountId: parsedAccountId.instance, targetId: parsedTargetId.instance });
+  }
+
+  static ensureOwned(found: Result<LibraryItem | null>, accountId: string, notFoundCode: string): Result<LibraryItem> {
+    if (found.isFailure) {
+      return Result.fail(found.errors!);
+    }
+    if (found.instance === null || found.instance.accountId !== accountId) {
+      return Result.fail(notFoundCode);
+    }
+    return Result.ok(found.instance);
+  }
+
+  static toChangeDTO(book: LibraryItem, undo: LibraryUndoValue | null): LibraryChangeDTO {
+    return {
+      bookId: book.id,
+      displayedShelf: book.displayedShelf,
+      undo,
+    };
   }
 }

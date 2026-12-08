@@ -8,6 +8,7 @@ import {
   Logger,
   Param,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -30,8 +31,12 @@ import {
   AddBookToLibrary,
   GetLibraryShelves,
   LibraryErrors,
+  MarkBookRead,
+  MoveBookToShelf,
   OWNERSHIP_MAX_WORK_IDS,
   RemoveBookFromLibrary,
+  StartReading,
+  UndoLibraryChange,
 } from '@literaclubs/library';
 import { Id, Result } from '@literaclubs/shared';
 import { CurrentUser } from '../../../shared/decorators';
@@ -43,8 +48,13 @@ import {
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
 } from '../provider/library-read.prisma';
-import { libraryExceptionOf } from './library-errors.http';
-import { AddBookBody } from './library.request';
+import { libraryExceptionOf, unwrapLibraryResult } from './library-errors.http';
+import {
+  AddBookBody,
+  CreateReadingBody,
+  MoveBookToShelfBody,
+  UndoLibraryChangeBody,
+} from './library.request';
 import {
   LibraryChangeResponse,
   LibraryShelvesResponse,
@@ -129,10 +139,7 @@ export class LibraryBooksController {
       accountId,
       year: new Date().getUTCFullYear(),
     });
-    if (result.isFailure) {
-      throw libraryExceptionOf(this.logger, result.errors ?? []);
-    }
-    return result.instance;
+    return unwrapLibraryResult(this.logger, result);
   }
 
   @Post('books')
@@ -229,9 +236,136 @@ export class LibraryBooksController {
       accountId,
       bookId,
     });
-    if (result.isFailure) {
-      throw libraryExceptionOf(this.logger, result.errors ?? []);
+    unwrapLibraryResult(this.logger, result);
+  }
+
+  @Put('books/:bookId/shelf')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Move a book in the signed-in member library to a shelf',
+  })
+  @ApiParam({ name: 'bookId', format: 'uuid' })
+  @ApiOkResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID, SHELF_INVALID',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description:
+      'BOOK_NOT_FOUND (also for a book belonging to another account)',
+  })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description: 'SHELF_WITH_OPEN_READING',
+  })
+  async moveToShelf(
+    @Param('bookId') bookId: string,
+    @Body() body: MoveBookToShelfBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    const result = await new MoveBookToShelf(
+      this.libraryItems,
+      () => new Date(),
+    ).execute({
+      accountId,
+      bookId,
+      shelf: body?.shelf,
+    });
+    return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Post('books/:bookId/readings')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary:
+      'Start a reading or mark a book read in the signed-in member library',
+  })
+  @ApiParam({ name: 'bookId', format: 'uuid' })
+  @ApiCreatedResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'INVALID_ID, ADD_CHOICE_INVALID, EDITION_NOT_OF_WORK, READING_START_REQUIRED, READING_DATE_PRECISION_INVALID, READING_DATE_IN_FUTURE, INVALID_PARTIAL_DATE, READING_OVERLAP',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description: 'BOOK_NOT_FOUND, WORK_NOT_FOUND',
+  })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description: 'OPEN_READING_EXISTS',
+  })
+  async createReading(
+    @Param('bookId') bookId: string,
+    @Body() body: CreateReadingBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    if (body?.kind === 'start') {
+      const result = await new StartReading(
+        this.libraryItems,
+        this.workEditions,
+        () => new Date(),
+      ).execute({
+        accountId,
+        bookId,
+        startedOn: body.startedOn ?? '',
+        editionId: body.editionId,
+      });
+      return unwrapLibraryResult(this.logger, result);
     }
+
+    if (body?.kind === 'read') {
+      const result = await new MarkBookRead(
+        this.libraryItems,
+        this.eventBus,
+        () => new Date(),
+      ).execute({
+        accountId,
+        bookId,
+        finishedOn: body.finishedOn,
+      });
+      return unwrapLibraryResult(this.logger, result);
+    }
+
+    throw libraryExceptionOf(this.logger, [LibraryErrors.ADD_CHOICE_INVALID]);
+  }
+
+  @Post('books/:bookId/undo')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Undo a previous shelf move, reading creation, or status change on a library book',
+  })
+  @ApiParam({ name: 'bookId', format: 'uuid' })
+  @ApiOkResponse({ type: LibraryChangeResponse })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'INVALID_ID, UNDO_INVALID, BOOK_EMPTY, READING_DATE_IN_FUTURE, READING_FINISH_DATE_REQUIRED, PROGRESS_PAGE_OVER_TOTAL',
+  })
+  @ApiNotFoundResponse({
+    type: ApiErrorResponse,
+    description: 'BOOK_NOT_FOUND, READING_NOT_FOUND',
+  })
+  @ApiConflictResponse({
+    type: ApiErrorResponse,
+    description: 'SHELF_WITH_OPEN_READING, READING_REOPEN_NOT_ALLOWED',
+  })
+  async undoChange(
+    @Param('bookId') bookId: string,
+    @Body() body: UndoLibraryChangeBody,
+    @CurrentUser('id') accountId: string,
+  ): Promise<LibraryChangeResponse> {
+    const result = await new UndoLibraryChange(
+      this.libraryItems,
+      () => new Date(),
+    ).execute({
+      accountId,
+      bookId,
+      undo: body?.undo,
+    });
+    return unwrapLibraryResult(this.logger, result);
   }
 
   @Get('works/ownership')
@@ -264,9 +398,6 @@ export class LibraryBooksController {
       return [];
     }
     const result = await this.ownedWorks.execute(accountId, parsed.instance);
-    if (result.isFailure) {
-      throw libraryExceptionOf(this.logger, result.errors ?? []);
-    }
-    return result.instance;
+    return unwrapLibraryResult(this.logger, result);
   }
 }
