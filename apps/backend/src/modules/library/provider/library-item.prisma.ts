@@ -10,6 +10,7 @@ import {
   Visibility,
 } from '@literaclubs/library';
 import {
+  DateOnly,
   PartialDate,
   PartialDateErrors,
   PartialDatePrecision,
@@ -420,6 +421,23 @@ export class LibraryItemPrisma implements LibraryItemRepository {
           ...(keepIds.length > 0 ? { id: { notIn: keepIds } } : {}),
         },
       });
+
+      if (item.pendingProgressEntries.length > 0) {
+        await client.readingProgressEntry.createMany({
+          data: item.pendingProgressEntries.map((entry) => ({
+            id: entry.id,
+            readingId: entry.readingId,
+            accountId: entry.accountId,
+            progressKind: entry.progress.kind,
+            progressValue: entry.progress.value,
+            totalPages: entry.totalPages ?? null,
+            source: entry.source,
+            recordedAt: entry.recordedAt,
+            localDate: DateOnly.create(entry.localDate).asDate,
+          })),
+          skipDuplicates: true,
+        });
+      }
     };
 
     return this.runMappedWrite(() =>
