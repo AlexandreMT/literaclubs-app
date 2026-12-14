@@ -72,14 +72,17 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
   // Read by a save when it runs (a retry included), not when it was set up: a cover already sent is not sent again.
   const pendingCoverRef = useRef<File | null>(null);
   const [coverFailure, setCoverFailure] = useState<CoverFailure | null>(null);
+  // The cover field uploads by itself once the draft exists: the step waits for it rather than abort it by leaving.
+  const [coverUploading, setCoverUploading] = useState(false);
   const busyRef = useRef(false);
   const retryRef = useRef<(() => Promise<void>) | null>(null);
   const coverUpload = useCoverUpload();
 
-  // The address follows the name while typing; a taken one shows the "endereço em uso" state before saving.
+  // The address follows the name while typing; a taken one shows the "endereço em uso" state before saving. Before
+  // the draft exists there is nothing to claim the suggestion on: the first save answers the conflict instead.
   const initialNameRef = useRef(draft?.name ?? '');
   useEffect(() => {
-    if (step !== 'identity' || acceptedSlug !== null) return;
+    if (step !== 'identity' || acceptedSlug !== null || clubId === null) return;
     const trimmed = name.trim();
     if (trimmed === '' || trimmed === initialNameRef.current.trim()) return;
     const slug = ClubSlug.fromName(trimmed);
@@ -98,7 +101,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
       current = false;
       clearTimeout(timer);
     };
-  }, [name, step, acceptedSlug, draft?.slug]);
+  }, [name, step, acceptedSlug, clubId, draft?.slug]);
 
   if (step === 'review') return null;
   const formStep: ClubFormStep = step;
@@ -150,7 +153,10 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
         pendingCoverRef.current = null;
         setPendingCover(null);
       } else {
+        // A refused file is dropped: the refusal shows, and the next "Continuar" does not send it again.
         coverRefused = true;
+        pendingCoverRef.current = null;
+        setPendingCover(null);
         setCoverFailure(uploaded);
       }
     }
@@ -174,7 +180,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
   };
 
   const submit = async (intent: 'continue' | 'later') => {
-    if (busyRef.current) return;
+    if (busyRef.current || coverUploading) return;
     const values = form.getValues();
     const errors = await validateStep(formStep, values);
     if (intent === 'continue') showErrors(errors);
@@ -238,7 +244,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
         <button
           type="button"
           onClick={() => (untouchedNewClub ? router.push(HOME_ROUTE) : void submit('later'))}
-          disabled={saving}
+          disabled={saving || coverUploading}
           className={cn(QUIET_LINK_CLASS, 'rounded-sm text-sm disabled:cursor-not-allowed disabled:opacity-60')}
         >
           {t('wizard.later')}
@@ -273,6 +279,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
                       setCoverFailure(null);
                     },
                     pendingUpload: { progress: coverUpload.progress, refusal: coverFailure },
+                    onUploadingChange: setCoverUploading,
                   }}
                 />
               ) : formStep === 'audience' ? (
@@ -304,7 +311,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
               saving={saving}
               failed={failed === null ? null : { message: failedMessage }}
               onRetry={() => void retryRef.current?.()}
-              disabled={blockedBySlug}
+              disabled={blockedBySlug || coverUploading}
             />
           </form>
         </div>

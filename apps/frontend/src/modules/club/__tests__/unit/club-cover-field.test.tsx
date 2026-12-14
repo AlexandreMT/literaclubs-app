@@ -232,3 +232,65 @@ test('on a new club the pending cover goes up once the first "Continuar" has cre
     description: null,
   });
 });
+
+const NEW_CLUB_DEFAULTS = { timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' };
+
+test('a pending cover the server refuses is dropped: the refusal shows and the next "Continuar" goes on without it', async () => {
+  const draft = draftView();
+  actions.startDraftAction.mockResolvedValue({ ok: true, data: { draft, slugConflict: null } });
+  actions.saveDraftStepAction.mockResolvedValue({ ok: true, data: { draft, slugConflict: null } });
+  router.push.mockReset();
+  render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <ClubWizard draft={null} step="identity" fromReview={false} defaults={NEW_CLUB_DEFAULTS} />
+    </NextIntlClientProvider>,
+  );
+  const user = userEvent.setup({ applyAccept: false });
+
+  await user.upload(fileInput(), fileOf(MB, 'tall.jpg', 'image/jpeg'));
+  await user.type(screen.getByRole('textbox', { name: 'Nome do clube' }), 'Sertões e Veredas');
+  await user.click(screen.getByRole('button', { name: 'Continuar' }));
+  await waitFor(() => expect(FakeXhr.instances).toHaveLength(1));
+  act(() => {
+    FakeXhr.instances[0]?.respond(400, JSON.stringify({ ok: false, errors: ['IMAGE_NOT_LANDSCAPE'], details: [] }));
+  });
+
+  expect(await screen.findByText('A imagem deve ser horizontal, mais larga do que alta.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Escolher outra' })).toBeTruthy();
+  await waitFor(() => expect(actions.saveDraftStepAction).toHaveBeenCalledTimes(1));
+  expect(router.push).not.toHaveBeenCalled();
+
+  await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith('/clubs/new?step=audience'));
+  expect(FakeXhr.instances).toHaveLength(1);
+  expect(actions.startDraftAction).toHaveBeenCalledTimes(1);
+});
+
+test('while a cover goes up on a draft, "Continuar" and "Continuar depois" wait for it', async () => {
+  router.push.mockReset();
+  render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <ClubWizard draft={draftView()} step="identity" fromReview={false} defaults={NEW_CLUB_DEFAULTS} />
+    </NextIntlClientProvider>,
+  );
+  const user = userEvent.setup({ applyAccept: false });
+
+  await user.upload(fileInput(), fileOf(MB, 'cover.jpg', 'image/jpeg'));
+  const continueButton = screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement;
+  const laterButton = screen.getByRole('button', { name: 'Continuar depois' }) as HTMLButtonElement;
+  expect(continueButton.disabled).toBe(true);
+  expect(laterButton.disabled).toBe(true);
+  await user.click(continueButton);
+  expect(actions.saveDraftStepAction).not.toHaveBeenCalled();
+
+  act(() => {
+    FakeXhr.instances[0]?.respond(
+      200,
+      JSON.stringify({ ok: true, data: { coverMediaId: 'm1', coverUrl: 'http://cdn/c.webp' } }),
+    );
+  });
+
+  await waitFor(() => expect(continueButton.disabled).toBe(false));
+  expect(laterButton.disabled).toBe(false);
+});

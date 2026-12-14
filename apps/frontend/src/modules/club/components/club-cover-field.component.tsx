@@ -19,6 +19,8 @@ export type ClubCoverFieldProps = {
   onPendingFile(file: File | null): void;
   /** The wizard uploads a pending file once the draft exists: its progress and refusal show here. */
   pendingUpload?: { progress: number | null; refusal: Extract<UploadResult, { ok: false }> | null };
+  /** Told when an upload this field started begins and ends, so the step can wait for it. */
+  onUploadingChange?(uploading: boolean): void;
 };
 
 type Refusal = { message: string };
@@ -28,7 +30,13 @@ type Refusal = { message: string };
  * percentage, uploaded (Trocar / Remover) and refused. Size and type are checked here before anything is sent; the
  * other fields stay editable during the upload.
  */
-export function ClubCoverField({ clubId, coverUrl, onPendingFile, pendingUpload }: ClubCoverFieldProps) {
+export function ClubCoverField({
+  clubId,
+  coverUrl,
+  onPendingFile,
+  pendingUpload,
+  onUploadingChange,
+}: ClubCoverFieldProps) {
   const t = useTranslations('club.fields');
   const locale = useLocale();
   const inputId = useId();
@@ -81,7 +89,9 @@ export function ClubCoverField({ clubId, coverUrl, onPendingFile, pendingUpload 
     }
     // The draft exists: the file goes up now, and nothing is left waiting for the wizard.
     onPendingFile(null);
+    onUploadingChange?.(true);
     const result = await upload(clubId, file);
+    onUploadingChange?.(false);
     setPreview(null);
     if (result.ok) {
       setStoredUrl(result.data.coverUrl);

@@ -97,6 +97,39 @@ describe('step 1 of a new club', () => {
     expect(actions.saveDraftStepAction).toHaveBeenCalledWith('club-open', 'identity', expect.any(Object));
     expect(screen.queryByText('Não foi possível salvar')).toBeNull();
   });
+  test('a taken address on a new club is not checked while typing; the first save answers it and it can be accepted', async () => {
+    const draft = draftView({ name: 'Clube do Livro', slug: null });
+    actions.startDraftAction.mockResolvedValue(saved(draft));
+    actions.saveDraftStepAction
+      .mockResolvedValueOnce(saved(draft, { slug: 'clube-do-livro', suggestion: 'clube-do-livro-2' }))
+      .mockResolvedValueOnce(saved({ ...draft, slug: 'clube-do-livro-2', slugCustomized: true }));
+    actions.checkSlugAction.mockResolvedValue({
+      ok: true,
+      data: { slug: 'clube-do-livro', available: false, suggestion: 'clube-do-livro-2' },
+    });
+    const user = renderWizard();
+
+    await user.type(nameInput(), 'Clube do Livro');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(actions.checkSlugAction).not.toHaveBeenCalled();
+    expect((continueButton() as HTMLButtonElement).disabled).toBe(false);
+
+    await user.click(continueButton());
+    expect(
+      await screen.findByText('O endereço literaclubs.com/clubs/clube-do-livro já é de outro clube.'),
+    ).toBeTruthy();
+    expect((continueButton() as HTMLButtonElement).disabled).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Usar sugestão clube-do-livro-2' }));
+
+    await waitFor(() => expect((continueButton() as HTMLButtonElement).disabled).toBe(false));
+    expect(actions.startDraftAction).toHaveBeenCalledTimes(1);
+    expect(actions.saveDraftStepAction).toHaveBeenLastCalledWith('club-1', 'identity', {
+      slug: 'clube-do-livro-2',
+      advance: false,
+    });
+    expect(router.push).not.toHaveBeenCalled();
+  });
 });
 
 describe('step 1 of a draft', () => {
