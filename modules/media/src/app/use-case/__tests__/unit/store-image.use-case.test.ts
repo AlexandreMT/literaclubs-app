@@ -44,6 +44,14 @@ describe('StoreImage', () => {
     expect(processor.toWebpCalls).toHaveLength(0);
   });
 
+  test('a file that passes inspection but cannot be converted (corrupt, truncated) fails IMAGE_INVALID_TYPE', async () => {
+    processor.toWebpError = 'Input buffer has corrupt header';
+    const result = await useCase.execute(input);
+    expect(result.errors).toEqual(['IMAGE_INVALID_TYPE']);
+    expect(storage.files.size).toBe(0);
+    expect(assets.items.size).toBe(0);
+  });
+
   test('a landscape PNG is converted, stored, recorded and returned', async () => {
     const result = await useCase.execute(input);
 

@@ -24,6 +24,9 @@ const isWebp = (bytes: Uint8Array): boolean => {
   );
 };
 
+// A uniform canvas compresses to a few kilobytes while declaring 48 million pixels: a decompression bomb.
+const hugeCanvasPng = (): Promise<Buffer> => png(8000, 6000);
+
 describe('SharpImageProcessor', () => {
   describe('inspect', () => {
     it('reads format and size from a PNG', async () => {
@@ -47,6 +50,14 @@ describe('SharpImageProcessor', () => {
       const result = await processor.inspect(
         Buffer.from('not an image, just text', 'utf-8'),
       );
+      expect(result.isFailure).toBe(false);
+      expect(result.instance).toBeNull();
+    });
+
+    it('answers null (not an image) for a canvas over the pixel limit', async () => {
+      const bytes = await hugeCanvasPng();
+      expect(bytes.length).toBeLessThan(5 * 1024 * 1024);
+      const result = await processor.inspect(bytes);
       expect(result.isFailure).toBe(false);
       expect(result.instance).toBeNull();
     });
@@ -78,6 +89,14 @@ describe('SharpImageProcessor', () => {
       });
       expect(isWebp(result.instance.bytes)).toBe(true);
       expect(result.instance).toMatchObject({ width: 1200, height: 1600 });
+    });
+
+    it('fails without decoding a canvas over the pixel limit', async () => {
+      const result = await processor.toWebp(await hugeCanvasPng(), {
+        maxWidth: 1600,
+        quality: 82,
+      });
+      expect(result.isFailure).toBe(true);
     });
 
     it('does not enlarge a smaller image', async () => {

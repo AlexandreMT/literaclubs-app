@@ -40,10 +40,7 @@ export class StoreImage implements UseCase<StoreImageInput, StoredImageDTO> {
     const orientation = this.ensureLandscape(info.instance);
     if (orientation.isFailure) return Result.fail(orientation.errors!);
 
-    const processed = await this.processor.toWebp(input.bytes, {
-      maxWidth: IMAGE_MAX_WIDTH,
-      quality: IMAGE_WEBP_QUALITY,
-    });
+    const processed = await this.convert(input.bytes);
     if (processed.isFailure) return Result.fail(processed.errors!);
 
     const mediaId = Id.createUUID();
@@ -68,6 +65,12 @@ export class StoreImage implements UseCase<StoreImageInput, StoredImageDTO> {
 
   private ensureLandscape(info: ImageInfo): Result<void> {
     return info.width > info.height ? Result.ok() : Result.fail(MediaErrors.IMAGE_NOT_LANDSCAPE);
+  }
+
+  /** A file whose header passed but whose data cannot be decoded (corrupt, truncated, oversized) is not an image. */
+  private async convert(bytes: Uint8Array): Promise<Result<ProcessedImage>> {
+    const processed = await this.processor.toWebp(bytes, { maxWidth: IMAGE_MAX_WIDTH, quality: IMAGE_WEBP_QUALITY });
+    return processed.isFailure ? Result.fail(MediaErrors.IMAGE_INVALID_TYPE) : processed;
   }
 
   private buildAsset(mediaId: string, input: StoreImageInput, processed: ProcessedImage): Result<MediaAsset> {

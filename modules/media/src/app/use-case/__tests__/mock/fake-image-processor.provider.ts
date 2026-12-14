@@ -4,6 +4,8 @@ import type { ImageInfo, ImageProcessorProvider, ProcessedImage } from '../../..
 export class FakeImageProcessorProvider implements ImageProcessorProvider {
   info: ImageInfo | null = { format: 'png', width: 2400, height: 1200 };
   processed: ProcessedImage = { bytes: new Uint8Array(500), width: 1600, height: 800 };
+  /** When set, `toWebp` fails with it, as sharp does on a corrupt or truncated file that passed `inspect`. */
+  toWebpError: string | null = null;
   inspectCalls = 0;
   toWebpCalls: { maxWidth: number; quality: number }[] = [];
 
@@ -14,6 +16,6 @@ export class FakeImageProcessorProvider implements ImageProcessorProvider {
 
   async toWebp(_bytes: Uint8Array, options: { maxWidth: number; quality: number }): Promise<Result<ProcessedImage>> {
     this.toWebpCalls.push(options);
-    return Result.ok(this.processed);
+    return this.toWebpError === null ? Result.ok(this.processed) : Result.fail(this.toWebpError);
   }
 }
