@@ -27,38 +27,53 @@ services:
       - '8025:8025'
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: chainguard/minio:latest
     container_name: literaclubs-minio
     restart: 'no'
+    # The image runs as uid 65532; the init service below prepares the volume it writes to.
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: docker
       MINIO_ROOT_PASSWORD: dockerdocker
+      MC_HOST_local: http://docker:dockerdocker@localhost:9000
     ports:
       - '9000:9000'
       - '9001:9001'
     volumes:
       - minio_data:/data
+    depends_on:
+      minio-permissions:
+        condition: service_completed_successfully
     healthcheck:
       test: ['CMD', 'mc', 'ready', 'local']
       interval: 5s
       timeout: 5s
       retries: 10
 
-  # One-shot: creates the public-download bucket, then exits.
+  # One-shot: the named volume is created root-owned, but MinIO runs as uid 65532.
+  minio-permissions:
+    image: chainguard/minio:latest
+    container_name: literaclubs-minio-permissions
+    restart: 'no'
+    user: root
+    entrypoint: ['sh', '-c', 'chown 65532:65532 /data']
+    volumes:
+      - minio_data:/data
+
+  # One-shot and idempotent: creates the public-download bucket, then exits 0.
   minio-init:
-    image: quay.io/minio/mc:latest
+    image: chainguard/minio:latest
     container_name: literaclubs-minio-init
     restart: 'no'
     depends_on:
       minio:
         condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 docker dockerdocker &&
-      mc mb --ignore-existing local/literaclubs &&
-      mc anonymous set download local/literaclubs
-      "
+    environment:
+      MC_HOST_local: http://docker:dockerdocker@minio:9000
+    entrypoint:
+      - sh
+      - -c
+      - mc mb --ignore-existing local/literaclubs && mc anonymous set download local/literaclubs
 
 volumes:
   postgres_data:

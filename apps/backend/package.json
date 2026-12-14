@@ -20,7 +20,7 @@
     "test:debug": "NODE_OPTIONS='--inspect-brk --experimental-vm-modules' jest --runInBand",
     "test:e2e": "NODE_OPTIONS='--experimental-vm-modules' jest --config ./test/jest-e2e.json --runInBand",
     "dev": "nest start --watch",
-    "db:start": "docker compose up -d --wait postgres mailpit minio minio-init",
+    "db:start": "docker compose up -d --wait postgres mailpit minio && docker compose run --rm minio-init",
     "db:stop": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
     "prisma:generate": "npx prisma generate",
