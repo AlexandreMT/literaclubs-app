@@ -28,11 +28,12 @@ describe('PublishClub', () => {
     expect(club.props.publishedAt).toEqual(NOW);
     const owned = [...memberships.items.values()];
     expect(owned).toHaveLength(1);
-    expect(owned[0].props.clubId).toBe(draft.id);
-    expect(owned[0].props.accountId).toBe(CREATOR_ID);
-    expect(owned[0].props.role).toBe('owner');
-    expect(owned[0].props.periods).toHaveLength(1);
-    expect(owned[0].props.periods[0].leftAt).toBeNull();
+    const [owner] = owned;
+    expect(owner?.props.clubId).toBe(draft.id);
+    expect(owner?.props.accountId).toBe(CREATOR_ID);
+    expect(owner?.props.role).toBe('owner');
+    expect(owner?.props.periods).toHaveLength(1);
+    expect(owner?.props.periods[0]?.leftAt).toBeNull();
   });
 
   test('an incomplete draft answers the missing fields and writes nothing', async () => {

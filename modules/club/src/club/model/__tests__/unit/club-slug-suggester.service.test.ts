@@ -28,7 +28,7 @@ describe('ClubSlugSuggester.candidates', () => {
     for (const candidate of result) {
       expect(candidate.length).toBeLessThanOrEqual(60);
     }
-    expect(result[0].endsWith('-recife')).toBe(true);
+    expect(result[0]?.endsWith('-recife')).toBe(true);
     expect(result.at(-1)!.endsWith('-99')).toBe(true);
     expect(result).toContain(`${'a'.repeat(58)}-2`);
   });

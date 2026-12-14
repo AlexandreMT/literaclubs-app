@@ -74,7 +74,7 @@ describe('Club.saveStep', () => {
   });
 
   test('rejects a duplicated genre', () => {
-    const [first, second] = genreIds(2);
+    const [first, second] = genreIds(2) as [string, string];
     const result = save(aDraft(), { step: 'audience', genreIds: [first, second, first] });
     expect(result.errors).toEqual([ClubErrors.CLUB_GENRE_DUPLICATE]);
   });
