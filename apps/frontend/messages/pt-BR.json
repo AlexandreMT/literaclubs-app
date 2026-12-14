@@ -791,7 +791,7 @@
     },
     "published": {
       "heading": "<em>{name}</em> está aberto",
-      "lead": "Já aparece na busca. Agora falta gente e o primeiro livro.",
+      "lead": "Agora falta gente e o primeiro livro.",
       "goToClub": "Ir para o clube",
       "linkLabel": "Link do clube",
       "copy": "Copiar",

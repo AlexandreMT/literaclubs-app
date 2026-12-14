@@ -18,6 +18,9 @@ function renderPublished() {
 test('announces the club and links to its page', () => {
   renderPublished();
   expect(screen.getByRole('heading', { level: 1, name: 'Sertões e Veredas está aberto' })).toBeTruthy();
+  // Search does not index clubs yet: the lead makes no search claim.
+  expect(screen.getByText('Agora falta gente e o primeiro livro.')).toBeTruthy();
+  expect(screen.queryByText(/busca/)).toBeNull();
   expect(screen.getByRole('link', { name: 'Ir para o clube' }).getAttribute('href')).toBe('/clubs/sertoes-e-veredas');
   expect((screen.getByRole('textbox', { name: 'Link do clube' }) as HTMLInputElement).value).toBe(
     'literaclubs.com/clubs/sertoes-e-veredas',
