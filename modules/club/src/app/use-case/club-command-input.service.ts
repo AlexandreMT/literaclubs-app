@@ -1,4 +1,5 @@
 import { Id, Result } from '@literaclubs/shared';
+import type { ImageStoreProvider } from '@literaclubs/media';
 import { ClubErrors } from '../../club.errors';
 import { CLUB_STEP_ORDER, type Club, type ClubRepository, type ClubStep } from '../../club';
 import type { ClubRecordDTO } from '../dto';
@@ -16,6 +17,15 @@ export class ClubCommandInput {
       return Result.fail(ClubErrors.CLUB_NOT_FOUND);
     }
     return Result.ok(club);
+  }
+
+  /** Removes an image; a failed or rejected removal answers `false` so it can be reported as orphaned. */
+  static async removeImage(images: ImageStoreProvider, mediaId: string, ownerId: string): Promise<boolean> {
+    try {
+      return (await images.remove({ mediaId, ownerId })).isOk;
+    } catch {
+      return false;
+    }
   }
 
   static parseStep(raw: string): Result<ClubStep> {

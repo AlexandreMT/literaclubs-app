@@ -5,5 +5,8 @@ export * from './club-view-assembler.service';
 export * from './discard-club-draft.use-case';
 export * from './get-club-by-slug.use-case';
 export * from './get-current-club-draft.use-case';
+export * from './publish-club.use-case';
+export * from './remove-club-cover.use-case';
 export * from './save-club-draft-step.use-case';
+export * from './set-club-cover.use-case';
 export * from './start-club-draft.use-case';

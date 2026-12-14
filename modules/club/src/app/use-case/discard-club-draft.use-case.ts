@@ -31,7 +31,7 @@ export class DiscardClubDraft implements UseCase<DiscardClubDraftInput, DiscardC
   private async removeCover(club: Club, userId: string): Promise<string | null> {
     const mediaId = club.props.coverMediaId;
     if (mediaId === null) return null;
-    const removed = await this.images.remove({ mediaId, ownerId: userId });
-    return removed.isFailure ? mediaId : null;
+    const removed = await ClubCommandInput.removeImage(this.images, mediaId, userId);
+    return removed ? null : mediaId;
   }
 }

@@ -9,12 +9,14 @@ import {
   type FindClubBySlugQuery,
   type FindOpenClubDraftQuery,
 } from '../../../../index';
+import type { Snapshottable } from './in-memory-transaction.manager';
 
 /** In-memory club storage; `findBySlug` and `findOpenDraft` are the two read queries over the same rows. */
-export class InMemoryClubRepository implements ClubRepository {
+export class InMemoryClubRepository implements ClubRepository, Snapshottable {
   readonly items = new Map<string, Club>();
   findSlugHoldersCalls: string[][] = [];
   failOnCreate?: string;
+  failOnSave?: string;
 
   readonly findBySlug: FindClubBySlugQuery = {
     execute: async (slug: string): Promise<Result<ClubRecordDTO | null>> => {
@@ -55,6 +57,9 @@ export class InMemoryClubRepository implements ClubRepository {
   }
 
   async save(club: Club): Promise<Result<void>> {
+    if (this.failOnSave) {
+      return Result.fail(this.failOnSave);
+    }
     return this.write(club);
   }
 
@@ -73,6 +78,14 @@ export class InMemoryClubRepository implements ClubRepository {
         .filter((club) => club.props.slug !== null && slugs.includes(club.props.slug))
         .map((club) => ({ slug: club.props.slug!, clubId: club.id })),
     );
+  }
+
+  snapshot(): () => void {
+    const saved = new Map(this.items);
+    return () => {
+      this.items.clear();
+      saved.forEach((value, key) => this.items.set(key, value));
+    };
   }
 
   private write(club: Club): Result<void> {
