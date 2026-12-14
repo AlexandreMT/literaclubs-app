@@ -72,6 +72,10 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
   const [failed, setFailed] = useState<{ errors: string[] } | null>(null);
   const [slugConflict, setSlugConflict] = useState<SlugConflictDTO | null>(null);
   const [acceptedSlug, setAcceptedSlug] = useState<string | null>(draft?.slugCustomized ? draft.slug : null);
+  // The address the server holds for the saved name: `null` while the name gave a taken one (no address yet).
+  const [savedAddress, setSavedAddress] = useState<{ name: string; slug: string | null } | null>(
+    draft === null ? null : { name: draft.name, slug: draft.slug },
+  );
   const [pendingCover, setPendingCover] = useState<File | null>(null);
   // Read by a save when it runs (a retry included), not when it was set up: a cover already sent is not sent again.
   const pendingCoverRef = useRef<File | null>(null);
@@ -128,11 +132,18 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
     onDone(outcome.stay);
   };
 
-  /** Starts the draft from the name; a draft already open (a double click, another tab) is taken up instead. */
-  const ensureClubId = async (draftName: string): Promise<string | { errors: string[] }> => {
-    if (clubIdRef.current !== null) return clubIdRef.current;
+  /**
+   * Starts the draft from the name; a draft already open (a double click, another tab) is taken up instead. A name
+   * that gives a taken address starts the draft without one, and that conflict is answered with the id.
+   */
+  const ensureClubId = async (
+    draftName: string,
+  ): Promise<{ id: string; slugConflict: SlugConflictDTO | null } | { errors: string[] }> => {
+    if (clubIdRef.current !== null) return { id: clubIdRef.current, slugConflict: null };
     const started = await startDraftAction(draftName);
     let id: string | null = started.ok ? started.data.draft.id : null;
+    const slugConflict = started.ok ? started.data.slugConflict : null;
+    if (started.ok) setSavedAddress({ name: started.data.draft.name, slug: started.data.draft.slug });
     if (!started.ok) {
       if (!started.errors.includes(DRAFT_EXISTS)) return { errors: started.errors };
       const open = await currentDraftAction();
@@ -142,12 +153,13 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
     }
     clubIdRef.current = id;
     setClubId(id);
-    return id as string;
+    return { id: id as string, slugConflict };
   };
 
   const saveStep = (body: Record<string, unknown>, draftName: string) => async (): Promise<SaveOutcome> => {
-    const id = await ensureClubId(draftName);
-    if (typeof id !== 'string') return { ok: false, errors: id.errors };
+    const ensured = await ensureClubId(draftName);
+    if ('errors' in ensured) return { ok: false, errors: ensured.errors };
+    const { id } = ensured;
 
     let coverRefused = false;
     const cover = pendingCoverRef.current;
@@ -165,10 +177,14 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
       }
     }
 
+    if (ensured.slugConflict !== null) setSlugConflict(ensured.slugConflict);
     const saved = await saveDraftStepAction(id, formStep, body);
     if (!saved.ok) return { ok: false, errors: saved.errors };
-    if (saved.data.slugConflict !== null) {
-      setSlugConflict(saved.data.slugConflict);
+    if (formStep === 'identity') setSavedAddress({ name: saved.data.draft.name, slug: saved.data.draft.slug });
+    // A draft still without an address stays on the conflict its start answered, even if this save did not repeat it.
+    const slugConflict = saved.data.slugConflict ?? (saved.data.draft.slug === null ? ensured.slugConflict : null);
+    if (slugConflict !== null) {
+      setSlugConflict(slugConflict);
       return { ok: true, stay: true };
     }
     return { ok: true, stay: coverRefused };
@@ -234,8 +250,7 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
 
   const untouchedNewClub = clubId === null && !form.formState.isDirty && pendingCover === null;
   const blockedBySlug = formStep === 'identity' && slugConflict !== null;
-  const shownSlug =
-    acceptedSlug ?? (draft?.slugCustomized ? draft.slug : name.trim() === '' ? null : ClubSlug.fromName(name.trim()));
+  const shownSlug = shownAddress(name.trim(), acceptedSlug, savedAddress);
   const previous = previousStepOf(formStep);
   const failedMessage =
     failed !== null && !failed.errors.every((code) => code === DEFAULT_API_ERROR)
@@ -314,4 +329,19 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
       </form>
     </ClubWizardFrame>
   );
+}
+
+/**
+ * The address under the name: the accepted one, the one the server holds while the name is the saved one (none while
+ * the saved name gave a taken address), or the one a newly typed name would give.
+ */
+function shownAddress(
+  name: string,
+  acceptedSlug: string | null,
+  savedAddress: { name: string; slug: string | null } | null,
+): string | null {
+  if (acceptedSlug !== null) return acceptedSlug;
+  if (name === '') return null;
+  if (savedAddress !== null && name === savedAddress.name.trim()) return savedAddress.slug;
+  return ClubSlug.fromName(name);
 }

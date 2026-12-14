@@ -69,7 +69,10 @@ export class SaveClubDraftStep implements UseCase<SaveClubDraftStepInput, ClubDr
     return genreIds.every((id) => known.has(id)) ? Result.ok() : Result.fail(ClubErrors.GENRE_NOT_FOUND);
   }
 
-  /** Identity step only: an accepted slug, or the slug the new name gives while the address follows the name. */
+  /**
+   * Identity step only: an accepted slug, or the slug the name gives while the address follows the name (on a rename,
+   * or on any save while the draft has no slug yet).
+   */
   private async settleSlug(
     before: Club,
     after: Club,
@@ -85,8 +88,10 @@ export class SaveClubDraftStep implements UseCase<SaveClubDraftStepInput, ClubDr
       return this.slugs.claim(after, acceptedSlug, true, this.clock());
     }
 
+    // A draft that never got an address (its name gave a taken one) keeps asking for it, even with the same name.
     const renamed = after.props.name !== before.props.name;
-    if (!renamed || after.props.slugCustomized) return unchanged;
+    const unaddressed = after.props.slug === null;
+    if ((!renamed && !unaddressed) || after.props.slugCustomized) return unchanged;
     return this.slugs.claim(after, ClubSlug.fromName(after.props.name), false, this.clock());
   }
 

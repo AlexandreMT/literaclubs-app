@@ -144,6 +144,72 @@ describe('Club creation API (e2e)', () => {
       .expect(204);
   });
 
+  test('a draft whose name gives a taken address keeps the conflict until the suggestion is accepted, then publishes', async () => {
+    const server = app.getHttpServer();
+    const started = await request(server)
+      .post('/api/v1/clubs/drafts')
+      .set(bearer(b))
+      .send({ name: publishedName })
+      .expect(201);
+    expect(started.body.draft.slug).toBeNull();
+    expect(started.body.slugConflict).toMatchObject({ slug: publishedSlug });
+    const clubId = String(started.body.draft.id);
+
+    // The identity step saved with the same name still answers the conflict: the draft has no address yet.
+    const identity = await request(server)
+      .patch(`/api/v1/clubs/drafts/${clubId}/steps/identity`)
+      .set(bearer(b))
+      .send({ name: publishedName, description: 'Outro clube de romances.' })
+      .expect(200);
+    expect(identity.body.draft.slug).toBeNull();
+    expect(identity.body.slugConflict).toMatchObject({ slug: publishedSlug });
+    const suggestion = String(identity.body.slugConflict.suggestion);
+    expect(suggestion).not.toBe(publishedSlug);
+
+    const accepted = await request(server)
+      .patch(`/api/v1/clubs/drafts/${clubId}/steps/identity`)
+      .set(bearer(b))
+      .send({ slug: suggestion, advance: true })
+      .expect(200);
+    expect(accepted.body.slugConflict).toBeNull();
+    expect(accepted.body.draft).toMatchObject({
+      slug: suggestion,
+      slugCustomized: true,
+    });
+
+    const steps: [string, Record<string, unknown>][] = [
+      [
+        'audience',
+        { clubType: 'general', primaryLanguage: 'pt', countryCode: 'BR' },
+      ],
+      [
+        'meetings',
+        {
+          format: 'online',
+          meetingCadence: 'monthly',
+          timeZone: 'America/Sao_Paulo',
+        },
+      ],
+      [
+        'access',
+        { visibility: 'public', joinPolicy: 'open', rules: 'Respeito.' },
+      ],
+    ];
+    for (const [step, fields] of steps) {
+      await request(server)
+        .patch(`/api/v1/clubs/drafts/${clubId}/steps/${step}`)
+        .set(bearer(b))
+        .send({ advance: true, ...fields })
+        .expect(200);
+    }
+
+    const published = await request(server)
+      .post(`/api/v1/clubs/drafts/${clubId}/publish`)
+      .set(bearer(b))
+      .expect(200);
+    expect(published.body).toEqual({ slug: suggestion });
+  });
+
   test('refusals: second draft, parallel starts, slug conflict, incomplete, foreign draft, genre limit, reserved slug', async () => {
     const server = app.getHttpServer();
     const draftName = `Rascunho ${word}`;

@@ -98,10 +98,13 @@ describe('step 1 of a new club', () => {
     expect(screen.queryByText('Não foi possível salvar')).toBeNull();
   });
   test('a taken address on a new club is not checked while typing; the first save answers it and it can be accepted', async () => {
+    // As the API answers: the draft starts without an address, with the conflict, and the identity save (same name,
+    // still no address) answers the conflict again.
     const draft = draftView({ name: 'Clube do Livro', slug: null });
-    actions.startDraftAction.mockResolvedValue(saved(draft));
+    const conflict = { slug: 'clube-do-livro', suggestion: 'clube-do-livro-2' };
+    actions.startDraftAction.mockResolvedValue(saved(draft, conflict));
     actions.saveDraftStepAction
-      .mockResolvedValueOnce(saved(draft, { slug: 'clube-do-livro', suggestion: 'clube-do-livro-2' }))
+      .mockResolvedValueOnce(saved(draft, conflict))
       .mockResolvedValueOnce(saved({ ...draft, slug: 'clube-do-livro-2', slugCustomized: true }));
     actions.checkSlugAction.mockResolvedValue({
       ok: true,
@@ -130,9 +133,45 @@ describe('step 1 of a new club', () => {
     });
     expect(router.push).not.toHaveBeenCalled();
   });
+
+  test('the conflict the start answers shows and blocks Continuar even when the save does not repeat it', async () => {
+    const draft = draftView({ name: 'Clube do Livro', slug: null });
+    actions.startDraftAction.mockResolvedValue(
+      saved(draft, { slug: 'clube-do-livro', suggestion: 'clube-do-livro-2' }),
+    );
+    actions.saveDraftStepAction
+      .mockResolvedValueOnce(saved(draft))
+      .mockResolvedValueOnce(saved({ ...draft, slug: 'clube-do-livro-2', slugCustomized: true }));
+    const user = renderWizard();
+
+    await user.type(nameInput(), 'Clube do Livro');
+    await user.click(continueButton());
+
+    expect(
+      await screen.findByText('O endereço literaclubs.com/clubs/clube-do-livro já é de outro clube.'),
+    ).toBeTruthy();
+    expect((continueButton() as HTMLButtonElement).disabled).toBe(true);
+    expect(router.push).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Usar sugestão clube-do-livro-2' }));
+
+    await waitFor(() => expect((continueButton() as HTMLButtonElement).disabled).toBe(false));
+    expect(actions.saveDraftStepAction).toHaveBeenLastCalledWith('club-1', 'identity', {
+      slug: 'clube-do-livro-2',
+      advance: false,
+    });
+    expect(screen.getByText('clube-do-livro-2')).toBeTruthy();
+  });
 });
 
 describe('step 1 of a draft', () => {
+  test('a draft without an address shows none, not the one its name would give', () => {
+    renderWizard({ draft: draftView({ name: 'Clube do Livro', slug: null }) });
+
+    expect(screen.queryByText('clube-do-livro')).toBeNull();
+    expect(screen.queryByText(/literaclubs\.com\/clubs\//)).toBeNull();
+  });
+
   test('a slug conflict shows the suggestion and blocks Continuar until it is accepted', async () => {
     const draft = draftView({ name: 'Clube do Livro', slug: null });
     actions.saveDraftStepAction

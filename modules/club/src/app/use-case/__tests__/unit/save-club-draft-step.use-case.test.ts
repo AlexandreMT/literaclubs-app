@@ -116,6 +116,44 @@ describe('SaveClubDraftStep', () => {
     expect(clubs.get(clubId).props.name).toBe('Sertões e Veredas');
   });
 
+  test('a draft without a slug claims the one its unchanged name gives when it is free', async () => {
+    const id = clubs.seed(
+      aCompleteDraft({ id: Id.createUUID(), creatorId: OTHER_USER_ID, name: 'Grande Sertão', slug: null }),
+    ).id;
+
+    const result = await useCase.execute({
+      userId: OTHER_USER_ID,
+      clubId: id,
+      step: 'identity',
+      changes: { name: 'Grande Sertão' },
+    });
+
+    expect(result.instance.slugConflict).toBeNull();
+    expect(result.instance.draft).toMatchObject({ slug: 'grande-sertao', slugCustomized: false });
+    expect(clubs.get(id).props.slug).toBe('grande-sertao');
+  });
+
+  test('a draft without a slug whose unchanged name gives a taken one answers the conflict again', async () => {
+    clubs.seed(aPublishedClubWithSlug('sertoes-e-veredas'));
+    const id = clubs.seed(
+      aCompleteDraft({ id: Id.createUUID(), creatorId: OTHER_USER_ID, name: 'Sertões e Veredas', slug: null }),
+    ).id;
+
+    const result = await useCase.execute({
+      userId: OTHER_USER_ID,
+      clubId: id,
+      step: 'identity',
+      changes: { name: 'Sertões e Veredas' },
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(result.instance.draft.slug).toBeNull();
+    expect(result.instance.slugConflict).toEqual({
+      slug: 'sertoes-e-veredas',
+      suggestion: 'sertoes-e-veredas-belo-horizonte-mg',
+    });
+  });
+
   test('renaming to a reserved word keeps the previous slug and answers the conflict', async () => {
     const result = await useCase.execute({ userId: CREATOR_ID, clubId, step: 'identity', changes: { name: 'New' } });
     expect(result.instance.draft.slug).toBe('clube-do-livro');
