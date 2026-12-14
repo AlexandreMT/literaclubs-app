@@ -20,7 +20,7 @@
     "test:debug": "NODE_OPTIONS='--inspect-brk --experimental-vm-modules' jest --runInBand",
     "test:e2e": "NODE_OPTIONS='--experimental-vm-modules' jest --config ./test/jest-e2e.json --runInBand",
     "dev": "nest start --watch",
-    "db:start": "docker compose up -d --wait postgres mailpit",
+    "db:start": "docker compose up -d --wait postgres mailpit minio minio-init",
     "db:stop": "docker compose down",
     "db:logs": "docker compose logs -f postgres",
     "prisma:generate": "npx prisma generate",
@@ -31,8 +31,13 @@
     "prisma:studio": "npx prisma studio"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@literaclubs/access": "*",
     "@literaclubs/account": "*",
+    "@literaclubs/catalog": "*",
+    "@literaclubs/gamification": "*",
+    "@literaclubs/library": "*",
+    "@literaclubs/media": "*",
     "@literaclubs/notification": "*",
     "@literaclubs/shared": "*",
     "@nestjs/common": "^12.0.1",
@@ -52,9 +57,7 @@
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "@literaclubs/catalog": "*",
-    "@literaclubs/library": "*",
-    "@literaclubs/gamification": "*"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
@@ -64,6 +67,7 @@
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
     "@types/passport-jwt": "^4.0.2",
