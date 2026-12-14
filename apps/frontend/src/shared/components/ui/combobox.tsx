@@ -14,6 +14,8 @@ type ComboboxOption = {
 };
 
 type ComboboxProps = {
+  /** Lets a `<label htmlFor>` name the trigger and focus it. */
+  id?: string;
   options: ComboboxOption[];
   value?: string;
   onChange?: (value: string) => void;
@@ -25,6 +27,7 @@ type ComboboxProps = {
 };
 
 export function Combobox({
+  id,
   options,
   value,
   onChange,
@@ -54,6 +57,7 @@ export function Combobox({
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           variant="outline"
           role="combobox"
           aria-label={ariaLabel}

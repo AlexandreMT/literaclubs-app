@@ -31,4 +31,9 @@ describe('formatByteSize', () => {
     expect(formatByteSize(2048, 'pt-BR')).toBe('2 KB');
     expect(formatByteSize(512, 'pt-BR')).toBe('512 B');
   });
+
+  test('rounds up, so a file just over the limit never reads as the limit', () => {
+    expect(formatByteSize(5 * 1024 * 1024 + 1, 'pt-BR')).toBe('5,1 MB');
+    expect(formatByteSize(5 * 1024 * 1024 + 200 * 1024, 'pt-BR')).toBe('5,2 MB');
+  });
 });

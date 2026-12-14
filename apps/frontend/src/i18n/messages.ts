@@ -25,6 +25,7 @@ export const CLIENT_MESSAGE_GROUPS = [
   'confirmEmail',
   'library',
   'catalog',
+  'club',
   'goals',
 ] as const;
 

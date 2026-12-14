@@ -231,3 +231,18 @@ body {
   outline: 2px solid var(--background);
   outline-offset: 2px;
 }
+
+/* A chosen chip (`.ex-choice[aria-pressed="true"]` of the club wizard): primary at 8% over the card. */
+@utility choice-selected {
+  background-color: color-mix(in oklab, var(--primary) 8%, var(--card));
+}
+
+/* A chosen option card (`.ex-option:has(input:checked)` of the club wizard): primary at 6% over the card. */
+@utility option-selected {
+  background-color: color-mix(in oklab, var(--primary) 6%, var(--card));
+}
+
+/* The current step's number in the wizard rail (`.a-rail li[aria-current]`): amber at 18% over the card. */
+@utility step-current {
+  background-color: color-mix(in oklab, var(--accent) 18%, var(--card));
+}

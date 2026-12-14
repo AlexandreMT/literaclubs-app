@@ -1,11 +1,12 @@
 'use server';
 
 import type { GenreDTO } from '@literaclubs/catalog';
-import type { ClubDraftSaveDTO, ClubStep, SlugAvailabilityDTO } from '@literaclubs/club';
+import type { ClubDraftSaveDTO, ClubStep, ClubViewDTO, SlugAvailabilityDTO } from '@literaclubs/club';
 import type { ApiResult } from '@/shared/api/authenticated-api.client';
 import {
   checkSlug,
   discardDraft,
+  fetchCurrentDraft,
   publishDraft,
   removeCover,
   saveDraftStep,
@@ -18,6 +19,11 @@ export type ClubActionResult<T> = { ok: true; data: T } | { ok: false; errors: s
 
 export async function startDraftAction(name: string): Promise<ClubActionResult<ClubDraftSaveDTO>> {
   return actionResultOf(await startDraft(name));
+}
+
+/** The open draft, or `null`: read again when starting one answers `CLUB_DRAFT_EXISTS`. */
+export async function currentDraftAction(): Promise<ClubActionResult<ClubViewDTO | null>> {
+  return actionResultOf(await fetchCurrentDraft());
 }
 
 export async function saveDraftStepAction(

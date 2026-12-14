@@ -6,9 +6,13 @@ const STEP_ORDER = ['identity', 'audience', 'meetings', 'access', 'review'] as c
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1024 * 1024;
 
-/** `9437184` → `9 MB`; the number follows the locale (`1,5 MB` in pt-BR). */
+/**
+ * `9437184` → `9 MB`; the number follows the locale (`1,5 MB` in pt-BR). It rounds up to one decimal, so a file
+ * just over a limit never reads as the limit itself ("5,1 MB", not "5 MB").
+ */
 export function formatByteSize(bytes: number, locale: string): string {
-  const number = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+  const number = (value: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Math.ceil(value * 10) / 10);
   if (bytes >= BYTES_PER_MB) return `${number(bytes / BYTES_PER_MB)} MB`;
   if (bytes >= BYTES_PER_KB) return `${number(bytes / BYTES_PER_KB)} KB`;
   return `${number(bytes)} B`;

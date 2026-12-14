@@ -27,3 +27,14 @@ export const CLUB_DEFAULT_COUNTRY = 'BR';
 
 /** Genre suggestions shown while typing in the audience step. */
 export const CLUB_GENRE_SEARCH_LIMIT = 8;
+
+/** The cover limits the media module enforces (`IMAGE_MAX_BYTES`), checked in the browser before uploading. */
+export const CLUB_COVER_MAX_BYTES = 5 * 1024 * 1024;
+export const CLUB_COVER_TYPES: readonly string[] = ['image/jpeg', 'image/png'];
+
+/** The brand cover shown when a club has none. */
+export const CLUB_DEFAULT_COVER = '/images/club-cover-default.webp';
+
+/** Pause before the slug check and the genre search run while the person types. */
+export const CLUB_SLUG_CHECK_DELAY_MS = 400;
+export const CLUB_GENRE_SEARCH_DELAY_MS = 250;

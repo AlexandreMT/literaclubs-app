@@ -557,6 +557,207 @@
       "submitting": "Adicionando…"
     }
   },
+  "club": {
+    "wizard": {
+      "metadata": {
+        "title": "Novo clube"
+      },
+      "overline": "Novo clube",
+      "later": "Continuar depois",
+      "railLabel": "Passos",
+      "stepper": "Passo {number} de 4 · {title}",
+      "saved": "Rascunho salvo",
+      "saveFailed": "Não foi possível salvar",
+      "retry": "Tentar de novo",
+      "continue": "Continuar",
+      "review": "Revisar",
+      "back": "Voltar",
+      "cancel": "Cancelar",
+      "saveAndReview": "Salvar e voltar à revisão",
+      "saving": "Salvando…"
+    },
+    "resume": {
+      "title": "Você tem um clube em rascunho: <b>{name}</b>.",
+      "stoppedAt": "Parou no passo {number}, {step}. Editado em {date}.",
+      "stoppedAtReview": "Parou na revisão. Editado em {date}.",
+      "continue": "Continuar de onde parei",
+      "discard": "Descartar e começar outro",
+      "discarding": "Descartando…"
+    },
+    "steps": {
+      "identity": {
+        "title": "Identidade",
+        "heading": "Como o seu clube <em>se chama</em>?",
+        "lead": "É o que as pessoas leem primeiro na busca. Dá para mudar tudo depois."
+      },
+      "audience": {
+        "title": "Para quem",
+        "heading": "Quem vai <em>ler junto</em>?",
+        "lead": "Isso ajuda o clube a aparecer para as pessoas certas."
+      },
+      "meetings": {
+        "title": "Encontros",
+        "heading": "Onde e de quanto em quanto <em>vocês se encontram</em>?",
+        "lead": "As datas de cada encontro você marca depois, na agenda do clube."
+      },
+      "access": {
+        "title": "Quem entra",
+        "heading": "Quem pode <em>entrar</em>?",
+        "lead": "A participação é gratuita."
+      },
+      "review": {
+        "title": "Revisar e publicar"
+      }
+    },
+    "fields": {
+      "optional": "(opcional)",
+      "counter": "{count}/{max}",
+      "name": {
+        "label": "Nome do clube",
+        "required": "Dê um nome ao clube para continuar.",
+        "address": "literaclubs.com/clubs/<b>{slug}</b>",
+        "slugTaken": "O endereço literaclubs.com/clubs/{slug} já é de outro clube.",
+        "suggestion": "Sugestão: <action>{suggestion}</action>",
+        "useSuggestion": "Usar sugestão {suggestion}"
+      },
+      "description": {
+        "label": "Descrição",
+        "hint": "Conte o que se lê e como é o clima."
+      },
+      "cover": {
+        "label": "Imagem de capa",
+        "choose": "Escolher imagem",
+        "chooseAnother": "Escolher outra",
+        "drop": "Ou arraste aqui. Horizontal, JPG ou PNG, até 5 MB.",
+        "hint": "Horizontal, JPG ou PNG, até 5 MB. Sem capa, usamos uma padrão.",
+        "change": "Trocar",
+        "remove": "Remover",
+        "uploading": "Enviando capa… {percent}%",
+        "preview": "Capa do clube"
+      },
+      "clubType": {
+        "label": "Tipo de clube",
+        "required": "Escolha o tipo de clube."
+      },
+      "genres": {
+        "label": "Gêneros literários",
+        "add": "Adicionar gênero",
+        "hint": "Até 5.",
+        "remove": "Remover {genre}",
+        "empty": "Nenhum gênero encontrado."
+      },
+      "primaryLanguage": {
+        "label": "Idioma principal",
+        "placeholder": "Escolha o idioma",
+        "required": "Escolha o idioma principal."
+      },
+      "countryCode": {
+        "label": "País",
+        "placeholder": "Escolha o país",
+        "required": "Escolha o país."
+      },
+      "city": {
+        "label": "Cidade"
+      },
+      "audience": {
+        "label": "Para quem é"
+      },
+      "ageRange": {
+        "label": "Faixa etária"
+      },
+      "format": {
+        "label": "Modalidade",
+        "required": "Escolha a modalidade dos encontros."
+      },
+      "meetingCadence": {
+        "label": "Periodicidade",
+        "placeholder": "Escolha a periodicidade",
+        "hint": "Semanal, quinzenal, mensal ou sem data fixa.",
+        "required": "Escolha a periodicidade."
+      },
+      "timeZone": {
+        "label": "Fuso horário",
+        "hint": "Quem vê de outro fuso recebe os horários convertidos.",
+        "detected": "Detectado pelo seu aparelho.",
+        "option": "{name} ({city}, UTC{offset})",
+        "required": "Escolha o fuso horário."
+      },
+      "visibility": {
+        "label": "Visibilidade",
+        "required": "Escolha quem pode ver o clube."
+      },
+      "joinPolicy": {
+        "label": "Entrada",
+        "required": "Escolha como as pessoas entram."
+      },
+      "memberLimit": {
+        "label": "Limite de pessoas",
+        "hint": "Com o limite cheio, novos pedidos esperam uma vaga."
+      },
+      "rules": {
+        "label": "Regras de participação",
+        "required": "Escreva as regras de participação."
+      }
+    },
+    "options": {
+      "clubType": {
+        "general": "Geral",
+        "thematic": "Temático",
+        "academic": "Acadêmico",
+        "corporate": "Corporativo"
+      },
+      "ageRange": {
+        "all": "Todas (18+)",
+        "18_29": "18 a 29",
+        "30_59": "30 a 59",
+        "60_plus": "60+"
+      },
+      "format": {
+        "in_person": {
+          "label": "Presencial",
+          "hint": "Num lugar da cidade"
+        },
+        "online": {
+          "label": "On-line",
+          "hint": "Por vídeo, de qualquer lugar"
+        },
+        "hybrid": {
+          "label": "Híbrido",
+          "hint": "Presencial com transmissão"
+        }
+      },
+      "meetingCadence": {
+        "weekly": "Semanal",
+        "biweekly": "Quinzenal",
+        "monthly": "Mensal",
+        "no_fixed_date": "Sem data fixa"
+      },
+      "visibility": {
+        "public": {
+          "label": "Público",
+          "hint": "Aparece na busca e no mapa"
+        },
+        "private": {
+          "label": "Privado",
+          "hint": "Só quem tem o link ou um convite encontra"
+        }
+      },
+      "joinPolicy": {
+        "open": {
+          "label": "Livre",
+          "hint": "Entra na hora"
+        },
+        "approval": {
+          "label": "Com aprovação",
+          "hint": "Você aceita cada pedido"
+        },
+        "invite_only": {
+          "label": "Só por convite",
+          "hint": "Ninguém pede para entrar"
+        }
+      }
+    }
+  },
   "goals": {
     "shelves": {
       "count": "{count, plural, =1 {1 livro lido em {year}} other {# livros lidos em {year}}}",
