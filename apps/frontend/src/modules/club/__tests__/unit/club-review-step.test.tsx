@@ -76,6 +76,21 @@ test('publishing a complete draft goes to the done screen', async () => {
 
   expect(actions.publishDraftAction).toHaveBeenCalledWith('club-1');
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/clubs/new?step=done&slug=sertoes-e-veredas'));
+  // The navigation is still under way: the button stays busy rather than offer a second publish.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const publishing = screen.getByRole('button', { name: 'Publicando…' }) as HTMLButtonElement;
+  expect(publishing.disabled).toBe(true);
+  expect((screen.getAllByRole('button', { name: 'Guardar rascunho' })[0] as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('a failed publish frees the button again', async () => {
+  actions.publishDraftAction.mockResolvedValue({ ok: false, errors: ['CLUB_NOT_DRAFT'], details: [] });
+  const user = renderReview();
+
+  await user.click(screen.getByRole('button', { name: 'Publicar clube' }));
+
+  await screen.findByRole('alert');
+  expect((screen.getByRole('button', { name: 'Publicar clube' }) as HTMLButtonElement).disabled).toBe(false);
 });
 
 test('an incomplete draft lists each missing field with a link to its step', async () => {

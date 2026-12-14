@@ -50,6 +50,8 @@ export function ClubReviewStep({ draft }: ClubReviewStepProps) {
       kind: 'error',
       errors: [DEFAULT_API_ERROR],
     }));
+    // A publish that went through stays busy while the done screen loads: the draft is gone, nothing is left to send.
+    if (outcome === null && kind === 'publish') return;
     busyRef.current = false;
     setBusy(null);
     if (outcome !== null) setFailure(outcome);
