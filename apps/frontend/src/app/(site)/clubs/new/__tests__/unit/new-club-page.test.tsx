@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ClubViewDTO } from '@literaclubs/club';
@@ -88,6 +88,21 @@ test('the time zone of a new club comes from the lc_tz cookie', async () => {
   expect(screen.getByRole('combobox', { name: 'Fuso horário' }).textContent).toContain('Lisbon');
 });
 
+test('"Detectado pelo seu aparelho" shows only when the lc_tz cookie supplied the zone', async () => {
+  await renderRoute({ step: 'meetings' }, draftView({ furthestStep: 'meetings', timeZone: null }));
+  expect(screen.queryByText('Detectado pelo seu aparelho.')).toBeNull();
+  cleanup();
+
+  cookieValue.current = encodeURIComponent('Europe/Lisbon');
+  await renderRoute({ step: 'meetings' }, draftView({ furthestStep: 'meetings', timeZone: null }));
+  expect(screen.getByText('Detectado pelo seu aparelho.')).toBeTruthy();
+  cleanup();
+
+  cookieValue.current = 'Not/AZone';
+  await renderRoute({ step: 'meetings' }, draftView({ furthestStep: 'meetings', timeZone: null }));
+  expect(screen.queryByText('Detectado pelo seu aparelho.')).toBeNull();
+});
+
 test('a draft that cannot be read throws for the error page', async () => {
   getDraft.mockResolvedValue({ ok: false, status: 503, errors: ['DEFAULT_API_ERROR'], details: [] });
   await expect(NewClubRoute({ searchParams: Promise.resolve({}) })).rejects.toThrow('503');
@@ -111,6 +126,14 @@ test('the done screen reads the club by slug, so a reload works after the draft 
   expect(getClub).toHaveBeenCalledWith('sertoes-e-veredas');
   expect(getDraft).not.toHaveBeenCalled();
   expect(screen.getByRole('heading', { level: 1, name: 'Sertões e Veredas está aberto' })).toBeTruthy();
+});
+
+test("the done screen of a club that is not published (the viewer's own draft) is not found", async () => {
+  getClub.mockResolvedValue({ ok: true, data: completeDraftView({ status: 'draft' }) });
+  await expect(
+    NewClubRoute({ searchParams: Promise.resolve({ step: 'done', slug: 'sertoes-e-veredas' }) }),
+  ).rejects.toThrow('NEXT_NOT_FOUND');
+  expect(notFoundMock).toHaveBeenCalled();
 });
 
 test('the done screen of an unknown club is not found', async () => {

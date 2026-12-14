@@ -53,7 +53,7 @@ export default async function NewClubRoute({ searchParams }: NewClubRouteProps) 
   const params = await searchParams;
   if (singleParam(params.step) === 'done') return publishedScreen(singleParam(params.slug));
 
-  const [draftResult, timeZone] = await Promise.all([fetchCurrentDraft(), browserTimeZone()]);
+  const [draftResult, browserZone] = await Promise.all([fetchCurrentDraft(), browserTimeZone()]);
   if (!draftResult.ok) throw new ClubDraftUnavailableError(draftResult.status);
   const draft = draftResult.data;
   const requested = singleParam(params.step);
@@ -71,7 +71,12 @@ export default async function NewClubRoute({ searchParams }: NewClubRouteProps) 
       draft={draft}
       step={clampStep(requested, draft)}
       fromReview={draft !== null && singleParam(params.from) === 'review'}
-      defaults={{ timeZone, primaryLanguage: CLUB_DEFAULT_LANGUAGE, countryCode: CLUB_DEFAULT_COUNTRY }}
+      defaults={{
+        timeZone: browserZone ?? DISPLAY_TIME_ZONE,
+        timeZoneDetected: browserZone !== null,
+        primaryLanguage: CLUB_DEFAULT_LANGUAGE,
+        countryCode: CLUB_DEFAULT_COUNTRY,
+      }}
     />
   );
 }
@@ -83,6 +88,8 @@ async function publishedScreen(slug: string | undefined) {
     if (result.status === 404 || result.status === 400) notFound();
     throw new PublishedClubUnavailableError(result.status);
   }
+  // Only a published club is "aberto": the creator's own draft (readable by slug) is not confirmed here.
+  if (result.data.status !== 'published') notFound();
   return <ClubPublished name={result.data.name} slug={result.data.slug ?? slug} />;
 }
 
@@ -90,10 +97,10 @@ function singleParam(raw: string | string[] | undefined): string | undefined {
   return typeof raw === 'string' ? raw : undefined;
 }
 
-/** The zone the browser reported in the `lc_tz` cookie, when it is a valid IANA zone. */
-async function browserTimeZone(): Promise<string> {
+/** The zone the browser reported in the `lc_tz` cookie, when it is a valid IANA zone; `null` otherwise. */
+async function browserTimeZone(): Promise<string | null> {
   const raw = (await cookies()).get(TIME_ZONE_COOKIE)?.value;
-  if (!raw) return DISPLAY_TIME_ZONE;
+  if (!raw) return null;
   let decoded = raw;
   try {
     decoded = decodeURIComponent(raw).trim();
@@ -101,5 +108,5 @@ async function browserTimeZone(): Promise<string> {
     decoded = raw.trim();
   }
   const parsed = TimeZone.tryCreate(decoded);
-  return parsed.isOk ? parsed.instance.value : DISPLAY_TIME_ZONE;
+  return parsed.isOk ? parsed.instance.value : null;
 }

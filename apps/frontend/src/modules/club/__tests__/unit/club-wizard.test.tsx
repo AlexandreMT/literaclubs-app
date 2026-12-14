@@ -30,7 +30,7 @@ const router = vi.hoisted(() => ({
 vi.mock('@/modules/club/data/club.actions', () => actions);
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-const DEFAULTS = { timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' };
+const DEFAULTS = { timeZone: 'America/Sao_Paulo', timeZoneDetected: true, primaryLanguage: 'pt', countryCode: 'BR' };
 
 beforeEach(() => {
   for (const action of Object.values(actions)) action.mockReset();

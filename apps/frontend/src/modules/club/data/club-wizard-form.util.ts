@@ -33,7 +33,13 @@ export type ClubWizardValues = {
 
 export type ClubWizardField = keyof ClubWizardValues;
 
-export type ClubWizardDefaults = { timeZone: string; primaryLanguage: string; countryCode: string };
+/** What a new club starts from; `timeZoneDetected` says the browser reported `timeZone` (not the app's fallback). */
+export type ClubWizardDefaults = {
+  timeZone: string;
+  timeZoneDetected: boolean;
+  primaryLanguage: string;
+  countryCode: string;
+};
 
 /** A step's fields in screen order: the first one with an error takes the focus. */
 export const CLUB_STEP_FIELDS: Record<ClubFormStep, readonly ClubWizardField[]> = {

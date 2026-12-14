@@ -3,7 +3,7 @@ import { ClubErrors } from '@literaclubs/club';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { stepBodyOf, validateStep, valuesOfDraft, type ClubWizardValues } from '../../data/club-wizard-form.util';
 
-const DEFAULTS = { timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' };
+const DEFAULTS = { timeZone: 'America/Sao_Paulo', timeZoneDetected: true, primaryLanguage: 'pt', countryCode: 'BR' };
 
 function accessValues(memberLimit: string): ClubWizardValues {
   return {

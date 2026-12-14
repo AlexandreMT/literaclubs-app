@@ -302,7 +302,11 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
           ) : formStep === 'audience' ? (
             <ClubAudienceStep form={form} idOf={idOf} />
           ) : formStep === 'meetings' ? (
-            <ClubMeetingsStep form={form} idOf={idOf} timeZoneDetected={draft?.timeZone === null} />
+            <ClubMeetingsStep
+              form={form}
+              idOf={idOf}
+              timeZoneDetected={draft?.timeZone === null && defaults.timeZoneDetected}
+            />
           ) : (
             <ClubAccessStep form={form} idOf={idOf} />
           )}

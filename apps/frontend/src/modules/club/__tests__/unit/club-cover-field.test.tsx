@@ -169,7 +169,7 @@ test('while uploading, the percentage shows and the name field stays enabled', a
         draft={draftView()}
         step="identity"
         fromReview={false}
-        defaults={{ timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' }}
+        defaults={{ timeZone: 'America/Sao_Paulo', timeZoneDetected: true, primaryLanguage: 'pt', countryCode: 'BR' }}
       />
     </NextIntlClientProvider>,
   );
@@ -205,7 +205,7 @@ test('on a new club the pending cover goes up once the first "Continuar" has cre
         draft={null}
         step="identity"
         fromReview={false}
-        defaults={{ timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' }}
+        defaults={{ timeZone: 'America/Sao_Paulo', timeZoneDetected: true, primaryLanguage: 'pt', countryCode: 'BR' }}
       />
     </NextIntlClientProvider>,
   );
@@ -233,7 +233,12 @@ test('on a new club the pending cover goes up once the first "Continuar" has cre
   });
 });
 
-const NEW_CLUB_DEFAULTS = { timeZone: 'America/Sao_Paulo', primaryLanguage: 'pt', countryCode: 'BR' };
+const NEW_CLUB_DEFAULTS = {
+  timeZone: 'America/Sao_Paulo',
+  timeZoneDetected: true,
+  primaryLanguage: 'pt',
+  countryCode: 'BR',
+};
 
 test('a pending cover the server refuses is dropped: the refusal shows and the next "Continuar" goes on without it', async () => {
   const draft = draftView();
