@@ -55,6 +55,31 @@ export async function authenticatedJson<T>(
   return readResult(response, isData);
 }
 
+/**
+ * Calls the backend for a page anyone may open: `Authorization` is added only when a session cookie
+ * exists, so the answer can differ for a signed-in person. It never redirects, not even on a 401
+ * (a stale token reads as a failed answer, and the public page still renders).
+ */
+export async function optionalAuthenticatedJson<T>(
+  path: string,
+  init: RequestInit | undefined,
+  isData: (value: unknown) => value is T,
+): Promise<ApiResult<T>> {
+  const headers = new Headers(init?.headers);
+  const token = await getSessionToken();
+  if (token !== null) headers.set('Authorization', `Bearer ${token}`);
+  await attachTimeZoneHeader(headers);
+
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), { ...init, headers });
+  } catch {
+    return failure(NETWORK_ERROR_STATUS, [DEFAULT_API_ERROR]);
+  }
+
+  return readResult(response, isData);
+}
+
 /** Public JSON POST helper (no session header), sharing the backend error-code parsing contract. */
 export async function postPublicJson<T>(
   path: string,

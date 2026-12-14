@@ -139,3 +139,17 @@ test('an unreadable session cookie is deleted together with lc_remember', async 
   expect(cleared).toContain('lc_session=;');
   expect(cleared).toContain('lc_remember=;');
 });
+
+test('a club address (one segment under /clubs, not reserved) opens without a session', async () => {
+  const response = await proxy(requestFor('/clubs/sertoes-e-veredas', null));
+  expect(response.headers.get('x-middleware-next')).toBe('1');
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('reserved segments and deeper /clubs paths still require a session', async () => {
+  for (const path of ['/clubs/new', '/clubs/new/cover', '/clubs/drafts', '/clubs/a/b']) {
+    const response = await proxy(requestFor(path, null));
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('http://app.test/sign-in');
+  }
+});

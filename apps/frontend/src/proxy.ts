@@ -1,3 +1,4 @@
+import { CLUB_SLUG_RESERVED } from '@literaclubs/club';
 import { NextResponse, type NextRequest } from 'next/server';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import {
@@ -6,7 +7,13 @@ import {
   isAdminPath,
   postAuthRoute,
 } from '@/modules/access/data/admin-route-access.util';
-import { CONFIRM_EMAIL_ROUTE, SIGN_IN_ROUTE, SIGN_OUT_ROUTE, SIGN_UP_ROUTE } from '@/shared/routes.constant';
+import {
+  CLUBS_ROUTE,
+  CONFIRM_EMAIL_ROUTE,
+  SIGN_IN_ROUTE,
+  SIGN_OUT_ROUTE,
+  SIGN_UP_ROUTE,
+} from '@/shared/routes.constant';
 import { decodeSessionToken, REMEMBER_COOKIE, SESSION_COOKIE } from '@/shared/session/session-token';
 
 const PUBLIC_ROUTES = ['/', SIGN_IN_ROUTE, SIGN_UP_ROUTE, SIGN_OUT_ROUTE, CONFIRM_EMAIL_ROUTE];
@@ -29,7 +36,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 async function routeFor(request: NextRequest, pathname: string, sessionToken: string | null): Promise<NextResponse> {
-  if (sessionToken === null && !PUBLIC_ROUTES.includes(pathname)) {
+  if (sessionToken === null && !PUBLIC_ROUTES.includes(pathname) && !isPublicClubPath(pathname)) {
     return NextResponse.redirect(new URL(SIGN_IN_ROUTE, request.url));
   }
 
@@ -41,6 +48,14 @@ async function routeFor(request: NextRequest, pathname: string, sessionToken: st
   if (sessionToken !== null && isAdminPath(pathname)) return adminRouteFor(request, pathname, sessionToken);
 
   return NextResponse.next();
+}
+
+/** `/clubs/<slug>`: one segment that is not a reserved word (`new`, `drafts`, ...). Anything deeper needs a session. */
+function isPublicClubPath(pathname: string): boolean {
+  const prefix = `${CLUBS_ROUTE}/`;
+  if (!pathname.startsWith(prefix)) return false;
+  const segment = pathname.slice(prefix.length).replace(/\/$/, '');
+  return segment !== '' && !segment.includes('/') && !CLUB_SLUG_RESERVED.includes(segment);
 }
 
 /**

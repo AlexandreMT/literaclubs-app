@@ -13,6 +13,7 @@
     "@literaclubs/access": "*",
     "@literaclubs/account": "*",
     "@literaclubs/catalog": "*",
+    "@literaclubs/club": "*",
     "@literaclubs/library": "*",
     "@literaclubs/shared": "*",
     "@radix-ui/react-checkbox": "^1.4.1",
