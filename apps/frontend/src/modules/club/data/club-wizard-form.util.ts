@@ -105,7 +105,7 @@ export function stepBodyOf(step: ClubFormStep, values: ClubWizardValues): Record
       return {
         visibility: textOrNull(values.visibility),
         joinPolicy: textOrNull(values.joinPolicy),
-        memberLimit: values.memberLimit.trim() === '' ? null : Number(values.memberLimit.trim()),
+        memberLimit: memberLimitOf(values.memberLimit),
         rules: textOrNull(values.rules),
       };
   }
@@ -131,6 +131,17 @@ export async function validateStep(step: ClubFormStep, values: ClubWizardValues)
 export function withoutInvalid(body: Record<string, unknown>, errors: StepFieldError[]): Record<string, unknown> {
   const invalid = new Set<string>(errors.map((error) => (error.field === 'genres' ? 'genreIds' : error.field)));
   return Object.fromEntries(Object.entries(body).filter(([key]) => !invalid.has(key)));
+}
+
+/** Plain digits, or digits grouped by thousands with a dot or a space as pt-BR writes them ("10.000", "1 000"). */
+const MEMBER_LIMIT_TEXT = /^(?:\d+|\d{1,3}(?:[.\s\u00a0\u202f]\d{3})+)$/;
+
+/** The member limit as typed: `null` when blank, `NaN` (refused by `MemberLimit`) when it is not a whole number. */
+function memberLimitOf(typed: string): number | null {
+  const trimmed = typed.trim();
+  if (trimmed === '') return null;
+  if (!MEMBER_LIMIT_TEXT.test(trimmed)) return Number.NaN;
+  return Number(trimmed.replace(/\D/g, ''));
 }
 
 function textOrNull(value: string): string | null {
