@@ -35,6 +35,7 @@
     "@literaclubs/access": "*",
     "@literaclubs/account": "*",
     "@literaclubs/catalog": "*",
+    "@literaclubs/club": "*",
     "@literaclubs/gamification": "*",
     "@literaclubs/library": "*",
     "@literaclubs/media": "*",
@@ -51,14 +52,14 @@
     "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
+    "multer": "^2.5.0",
     "nodemailer": "^10.6.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "sharp": "^0.35.6",
-    "@literaclubs/club": "*"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
