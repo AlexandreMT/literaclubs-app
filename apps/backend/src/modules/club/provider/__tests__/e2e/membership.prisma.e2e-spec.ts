@@ -1,0 +1,113 @@
+import 'dotenv/config';
+import { Test, TestingModule } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { Membership } from '@literaclubs/club';
+import { DbModule } from '../../../../../db/db.module';
+import { PrismaService } from '../../../../../db/prisma.service';
+import { ClubPrisma } from '../../club.prisma';
+import { MembershipPrisma } from '../../membership.prisma';
+import { makeClub } from './club-fixtures';
+
+// Needs Postgres with the migrations applied. Every record gets random UUIDs and the suite deletes only the ids it created.
+describe('MembershipPrisma repository (e2e)', () => {
+  let moduleRef: TestingModule;
+  let prisma: PrismaService;
+  let clubs: ClubPrisma;
+  let repo: MembershipPrisma;
+  const clubIds: string[] = [];
+
+  const newClub = async (): Promise<string> => {
+    const club = makeClub();
+    clubIds.push(club.id);
+    await clubs.create(club);
+    return club.id;
+  };
+
+  const owner = (clubId: string, accountId = randomUUID()): Membership =>
+    Membership.startOwnership({
+      clubId,
+      accountId,
+      now: new Date('2026-12-02T10:00:00.000Z'),
+    }).instance;
+
+  beforeAll(async () => {
+    moduleRef = await Test.createTestingModule({
+      imports: [DbModule],
+      providers: [ClubPrisma, MembershipPrisma],
+    }).compile();
+    await moduleRef.init();
+    prisma = moduleRef.get(PrismaService);
+    clubs = moduleRef.get(ClubPrisma);
+    repo = moduleRef.get(MembershipPrisma);
+  });
+
+  afterAll(async () => {
+    await prisma.client.membership.deleteMany({
+      where: { clubId: { in: clubIds } },
+    });
+    await prisma.client.club.deleteMany({ where: { id: { in: clubIds } } });
+    await moduleRef.close();
+  });
+
+  test('create stores the membership and its period inside the given transaction', async () => {
+    const clubId = await newClub();
+    const membership = owner(clubId);
+
+    const result = await prisma.runInTransaction((tx) =>
+      repo.create(membership, tx),
+    );
+
+    expect(result.isOk).toBe(true);
+    const row = await prisma.client.membership.findUnique({
+      where: { id: membership.id },
+      include: { periods: true },
+    });
+    expect(row).toMatchObject({
+      clubId,
+      accountId: membership.props.accountId,
+      role: 'owner',
+      status: 'active',
+      permissions: [],
+    });
+    expect(row?.periods).toHaveLength(1);
+    expect(row?.periods[0]).toMatchObject({
+      id: membership.props.periods[0].id,
+      joinedAt: new Date('2026-12-02T10:00:00.000Z'),
+      leftAt: null,
+      exitReason: null,
+    });
+  });
+
+  test('a membership written with a tx is rolled back when the transaction throws', async () => {
+    const clubId = await newClub();
+    const membership = owner(clubId);
+
+    await expect(
+      prisma.runInTransaction(async (tx) => {
+        expect((await repo.create(membership, tx)).isOk).toBe(true);
+        throw new Error('rollback');
+      }),
+    ).rejects.toThrow('rollback');
+
+    expect(
+      await prisma.client.membership.findUnique({
+        where: { id: membership.id },
+      }),
+    ).toBeNull();
+    expect(
+      await prisma.client.membershipPeriod.count({
+        where: { membershipId: membership.id },
+      }),
+    ).toBe(0);
+  });
+
+  test('a second membership for the same club and account fails', async () => {
+    const clubId = await newClub();
+    const accountId = randomUUID();
+    expect((await repo.create(owner(clubId, accountId))).isOk).toBe(true);
+
+    const duplicate = await repo.create(owner(clubId, accountId));
+
+    expect(duplicate.isFailure).toBe(true);
+  });
+});

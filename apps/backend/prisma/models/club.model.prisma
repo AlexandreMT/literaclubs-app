@@ -1,2 +1,82 @@
 // Prisma models for module: club
-// Add concrete models for this module below.
+model Club {
+  id              String    @id
+  slug            String?
+  slugCustomized  Boolean   @default(false) @map("slug_customized")
+  name            String
+  description     String?
+  coverMediaId    String?   @map("cover_media_id")
+  clubType        String?   @map("club_type")
+  primaryLanguage String?   @map("primary_language")
+  countryCode     String?   @map("country_code")
+  city            String?
+  audience        String?
+  ageRange        String    @default("all") @map("age_range")
+  format          String?
+  meetingCadence  String?   @map("meeting_cadence")
+  timeZone        String?   @map("time_zone")
+  visibility      String?
+  joinPolicy      String?   @map("join_policy")
+  memberLimit     Int?      @map("member_limit")
+  rules           String?
+  accessModel     String    @default("free") @map("access_model")
+  memberCount     Int       @default(0) @map("member_count")
+  status          String
+  furthestStep    String    @map("furthest_step")
+  creatorId       String    @map("creator_id")
+  publishedAt     DateTime? @map("published_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  genres      ClubGenre[]
+  memberships Membership[]
+
+  @@index([creatorId, status])
+  @@map("club")
+}
+
+model ClubGenre {
+  clubId   String @map("club_id")
+  genreId  String @map("genre_id")
+  position Int
+
+  club Club @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@id([clubId, genreId])
+  @@unique([clubId, position])
+  @@map("club_genre")
+}
+
+model Membership {
+  id          String   @id
+  clubId      String   @map("club_id")
+  accountId   String   @map("account_id")
+  role        String
+  status      String
+  permissions String[]
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  club    Club               @relation(fields: [clubId], references: [id])
+  periods MembershipPeriod[]
+
+  @@unique([clubId, accountId])
+  @@index([accountId])
+  @@map("membership")
+}
+
+model MembershipPeriod {
+  id           String    @id
+  membershipId String    @map("membership_id")
+  joinedAt     DateTime  @map("joined_at") @db.Timestamptz(3)
+  leftAt       DateTime? @map("left_at") @db.Timestamptz(3)
+  exitReason   String?   @map("exit_reason")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@index([membershipId])
+  @@map("membership_period")
+}
