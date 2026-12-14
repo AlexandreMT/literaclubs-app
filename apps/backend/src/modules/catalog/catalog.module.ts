@@ -11,6 +11,10 @@ import {
   WorkSummariesPrisma,
 } from './provider/catalog-read.prisma';
 import { EditionPrisma } from './provider/edition.prisma';
+import {
+  GenresByIdsPrisma,
+  SearchGenresPrisma,
+} from './provider/genre-read.prisma';
 import { OpenLibraryBookMetadata } from './provider/open-library-book-metadata.provider';
 import { WorkPrisma } from './provider/work.prisma';
 
@@ -28,7 +32,9 @@ import { WorkPrisma } from './provider/work.prisma';
     CatalogSearchPrisma,
     WorkSummariesPrisma,
     WorkEditionsPrisma,
+    SearchGenresPrisma,
+    GenresByIdsPrisma,
   ],
-  exports: [WorkSummariesPrisma, WorkEditionsPrisma],
+  exports: [WorkSummariesPrisma, WorkEditionsPrisma, GenresByIdsPrisma],
 })
 export class CatalogModule {}

@@ -5,6 +5,7 @@ import {
   EditionFormat,
   type EditionSummaryDTO,
   ExternalProvider,
+  type GenreDTO,
 } from '@literaclubs/catalog';
 
 export class ImportedBookResponse {
@@ -143,4 +144,24 @@ export class CatalogSearchResponse implements CatalogSearchDTO {
       'True when the external source failed and only catalog rows are shown',
   })
   externalUnavailable!: boolean;
+}
+
+export class GenreResponse implements GenreDTO {
+  @ApiProperty({
+    example: '6e1a7b20-0000-4000-8000-000000000002',
+    format: 'uuid',
+  })
+  id!: string;
+
+  @ApiProperty({
+    example: 'romance',
+    description: 'Stable identifier of the genre, the same in every locale',
+  })
+  key!: string;
+
+  @ApiProperty({
+    example: 'Romance',
+    description: 'The genre name in the default locale (pt-BR)',
+  })
+  name!: string;
 }

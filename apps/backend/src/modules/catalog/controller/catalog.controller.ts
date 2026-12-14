@@ -36,9 +36,11 @@ import {
   CatalogErrors,
   type ImportedBookDTO,
   ImportCandidate,
+  GENRE_DEFAULT_LOCALE,
   ImportEditionByIsbn,
   isCatalogErrorCode,
   SearchCatalog,
+  SearchGenres,
 } from '@literaclubs/catalog';
 import { Id, Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
@@ -49,16 +51,19 @@ import { CachedBookMetadata } from '../provider/cached-book-metadata.provider';
 import { CatalogSearchPrisma } from '../provider/catalog-search.prisma';
 import { WorkEditionsPrisma } from '../provider/catalog-read.prisma';
 import { EditionPrisma } from '../provider/edition.prisma';
+import { SearchGenresPrisma } from '../provider/genre-read.prisma';
 import { WorkPrisma } from '../provider/work.prisma';
 import {
   AddManualBookBody,
   ImportCandidateBody,
   CatalogSearchQueryParams,
+  GenreSearchQueryParams,
   ImportIsbnBody,
 } from './catalog.request';
 import {
   CatalogSearchResponse,
   EditionSummaryResponse,
+  GenreResponse,
   ImportedBookResponse,
 } from './catalog.response';
 
@@ -106,6 +111,7 @@ export class CatalogController {
     private readonly prisma: PrismaService,
     private readonly workEditions: WorkEditionsPrisma,
     private readonly ownSearch: CatalogSearchPrisma,
+    private readonly genreSearch: SearchGenresPrisma,
   ) {}
 
   @Get('search')
@@ -128,6 +134,34 @@ export class CatalogController {
     const result = await new SearchCatalog(this.ownSearch, this.source).execute(
       { query: typeof params?.q === 'string' ? params.q : '' },
     );
+    if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
+    return result.instance;
+  }
+
+  @Get('genres')
+  @ApiOperation({
+    summary:
+      'Search the genres a club can pick, named in the default locale: names starting with the query first, then display order',
+  })
+  @ApiOkResponse({
+    type: GenreResponse,
+    isArray: true,
+    description: 'An empty query lists the first genres in display order',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description:
+      'GENRE_SEARCH_LIMIT_INVALID: limit is not a whole number from 1 to 20; GENRE_SEARCH_QUERY_TOO_LONG: query over 80 characters',
+  })
+  async searchGenres(
+    @Query() params: GenreSearchQueryParams,
+  ): Promise<GenreResponse[]> {
+    const limit = params?.limit;
+    const result = await new SearchGenres(this.genreSearch).execute({
+      query: typeof params?.query === 'string' ? params.query : undefined,
+      limit: typeof limit === 'string' ? Number(limit) : undefined,
+      locale: GENRE_DEFAULT_LOCALE,
+    });
     if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
     return result.instance;
   }

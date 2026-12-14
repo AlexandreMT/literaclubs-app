@@ -86,3 +86,33 @@ model Edition {
   @@index([workId])
   @@map("edition")
 }
+
+model Genre {
+  id            String             @id
+  key           String             @unique
+  parentGenreId String?            @map("parent_genre_id")
+  active        Boolean            @default(true)
+  sortOrder     Int                @map("sort_order")
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  parent        Genre?             @relation("GenreParent", fields: [parentGenreId], references: [id], onDelete: Restrict)
+  children      Genre[]            @relation("GenreParent")
+  translations  GenreTranslation[]
+
+  @@index([parentGenreId])
+  @@map("genre")
+}
+
+model GenreTranslation {
+  genreId        String   @map("genre_id")
+  locale         String
+  name           String
+  normalizedName String   @map("normalized_name")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  genre          Genre    @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([genreId, locale])
+  @@index([locale, normalizedName])
+  @@map("genre_translation")
+}

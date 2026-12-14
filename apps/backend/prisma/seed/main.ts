@@ -4,12 +4,19 @@ import { PrismaClient } from '@prisma/client';
 import { assertLocalSeedTarget } from './seed-target.guard';
 import { seedAccess } from './access.seed';
 import { seedCatalog } from './catalog.seed';
+import { seedGenres } from './genre.seed';
 import { seedLibrary } from './library.seed';
 import { seedUsers } from './users.seed';
 
 type SeedTask = (prisma: PrismaClient) => Promise<void>;
 
-const seedTasks: SeedTask[] = [seedUsers, seedAccess, seedCatalog, seedLibrary];
+const seedTasks: SeedTask[] = [
+  seedUsers,
+  seedAccess,
+  seedCatalog,
+  seedGenres,
+  seedLibrary,
+];
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL ?? '',

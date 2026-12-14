@@ -1,0 +1,177 @@
+[
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000001",
+    "key": "brazilian-literature",
+    "parentGenreId": null,
+    "sortOrder": 10,
+    "name": "Literatura brasileira"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000002",
+    "key": "romance",
+    "parentGenreId": null,
+    "sortOrder": 20,
+    "name": "Romance"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000003",
+    "key": "historical-romance",
+    "parentGenreId": "6e1a7b20-0000-4000-8000-000000000002",
+    "sortOrder": 30,
+    "name": "Romance histórico"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000004",
+    "key": "crime-romance",
+    "parentGenreId": "6e1a7b20-0000-4000-8000-000000000002",
+    "sortOrder": 40,
+    "name": "Romance policial"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000005",
+    "key": "fantasy",
+    "parentGenreId": null,
+    "sortOrder": 50,
+    "name": "Fantasia"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000006",
+    "key": "science-fiction",
+    "parentGenreId": null,
+    "sortOrder": 60,
+    "name": "Ficção científica"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000007",
+    "key": "horror",
+    "parentGenreId": null,
+    "sortOrder": 70,
+    "name": "Terror"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000008",
+    "key": "poetry",
+    "parentGenreId": null,
+    "sortOrder": 80,
+    "name": "Poesia"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000009",
+    "key": "short-stories",
+    "parentGenreId": null,
+    "sortOrder": 90,
+    "name": "Contos"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000010",
+    "key": "chronicles",
+    "parentGenreId": null,
+    "sortOrder": 100,
+    "name": "Crônicas"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000011",
+    "key": "biography",
+    "parentGenreId": null,
+    "sortOrder": 110,
+    "name": "Biografia"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000012",
+    "key": "essay",
+    "parentGenreId": null,
+    "sortOrder": 120,
+    "name": "Ensaio"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000013",
+    "key": "classics",
+    "parentGenreId": null,
+    "sortOrder": 130,
+    "name": "Clássicos"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000014",
+    "key": "regionalism",
+    "parentGenreId": null,
+    "sortOrder": 140,
+    "name": "Regionalismo"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000015",
+    "key": "children-young-adult",
+    "parentGenreId": null,
+    "sortOrder": 150,
+    "name": "Literatura infantojuvenil"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000016",
+    "key": "comics",
+    "parentGenreId": null,
+    "sortOrder": 160,
+    "name": "Quadrinhos"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000017",
+    "key": "manga",
+    "parentGenreId": null,
+    "sortOrder": 170,
+    "name": "Mangá"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000018",
+    "key": "non-fiction",
+    "parentGenreId": null,
+    "sortOrder": 180,
+    "name": "Não ficção"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000019",
+    "key": "history",
+    "parentGenreId": null,
+    "sortOrder": 190,
+    "name": "História"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000020",
+    "key": "philosophy",
+    "parentGenreId": null,
+    "sortOrder": 200,
+    "name": "Filosofia"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000021",
+    "key": "self-help",
+    "parentGenreId": null,
+    "sortOrder": 210,
+    "name": "Autoajuda"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000022",
+    "key": "african-literature",
+    "parentGenreId": null,
+    "sortOrder": 220,
+    "name": "Literatura africana"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000023",
+    "key": "latin-american-literature",
+    "parentGenreId": null,
+    "sortOrder": 230,
+    "name": "Literatura latino-americana"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000024",
+    "key": "theater",
+    "parentGenreId": null,
+    "sortOrder": 240,
+    "name": "Teatro"
+  },
+  {
+    "id": "6e1a7b20-0000-4000-8000-000000000025",
+    "key": "dystopia",
+    "parentGenreId": null,
+    "sortOrder": 250,
+    "name": "Distopia"
+  }
+]

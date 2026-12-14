@@ -16,6 +16,7 @@ import { AuthorPrisma } from '../../../provider/author.prisma';
 import { CachedBookMetadata } from '../../../provider/cached-book-metadata.provider';
 import { CatalogSearchPrisma } from '../../../provider/catalog-search.prisma';
 import { EditionPrisma } from '../../../provider/edition.prisma';
+import { SearchGenresPrisma } from '../../../provider/genre-read.prisma';
 import { WorkPrisma } from '../../../provider/work.prisma';
 import { CatalogController } from '../../catalog.controller';
 import { ImportIsbnBody } from '../../catalog.request';
@@ -39,6 +40,7 @@ const failingWith = (errors: string[]) =>
     {} as PrismaService,
     {} as WorkEditionsPrisma,
     {} as CatalogSearchPrisma,
+    {} as SearchGenresPrisma,
   );
 
 const response = () => {
