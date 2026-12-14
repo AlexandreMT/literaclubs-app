@@ -5,3 +5,4 @@ export * from './edition';
 export * from './author';
 export * from './work';
 export * from './app';
+export * from './genre';
