@@ -1,0 +1,31 @@
+/** A club as stored, with enums as strings and instants as ISO strings. */
+export type ClubRecordDTO = {
+  id: string;
+  slug: string | null;
+  slugCustomized: boolean;
+  name: string;
+  description: string | null;
+  coverMediaId: string | null;
+  clubType: string | null;
+  genreIds: string[];
+  primaryLanguage: string | null;
+  countryCode: string | null;
+  city: string | null;
+  audience: string | null;
+  ageRange: string;
+  format: string | null;
+  meetingCadence: string | null;
+  timeZone: string | null;
+  visibility: string | null;
+  joinPolicy: string | null;
+  memberLimit: number | null;
+  rules: string | null;
+  accessModel: string;
+  memberCount: number;
+  status: string;
+  furthestStep: string;
+  creatorId: string;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};

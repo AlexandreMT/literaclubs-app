@@ -39,7 +39,8 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.2",
-    "@literaclubs/gamification": "*"
+    "@literaclubs/gamification": "*",
+    "@literaclubs/club": "*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

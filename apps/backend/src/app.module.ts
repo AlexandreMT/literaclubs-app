@@ -10,9 +10,11 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { LibraryModule } from './modules/library/library.module';
 import { MediaModule } from './modules/media';
 import { GamificationModule } from './modules/gamification/gamification.module';
+import { ClubModule } from './modules/club/club.module';
 
 @Module({
   imports: [
+    ClubModule,
     GamificationModule,
     LibraryModule,
     CatalogModule,
