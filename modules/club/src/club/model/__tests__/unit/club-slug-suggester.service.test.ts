@@ -34,7 +34,8 @@ describe('ClubSlugSuggester.candidates', () => {
   });
 
   test('leaves reserved candidates out', () => {
-    const result = ClubSlugSuggester.candidates('x', 'New');
-    expect(result.every((candidate) => !candidate.startsWith('new'))).toBe(true);
+    const result = ClubSlugSuggester.candidates('slug', 'availability');
+    expect(result).not.toContain('slug-availability');
+    expect(result[0]).toBe('slug-2');
   });
 });

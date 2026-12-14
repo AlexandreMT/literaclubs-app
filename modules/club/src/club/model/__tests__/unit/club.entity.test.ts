@@ -128,6 +128,10 @@ describe('Club.saveStep', () => {
     expect(save(aDraft(), { step: 'identity', name: '   ' }).errors).toEqual([ClubErrors.CLUB_NAME_TOO_SHORT]);
   });
 
+  test('stores the name trimmed', () => {
+    expect(save(aDraft(), { step: 'identity', name: '  Outro ' }).instance.props.name).toBe('Outro');
+  });
+
   test('an empty or blank optional text is stored as null', () => {
     const withCity = save(aDraft(), { step: 'audience', city: 'Recife' }).instance;
     expect(withCity.props.city).toBe('Recife');

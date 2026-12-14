@@ -336,7 +336,7 @@ export class Club extends Entity<Club, ClubProps> {
     switch (changes.step) {
       case 'identity':
         return {
-          name: changes.name,
+          name: typeof changes.name === 'string' ? changes.name.trim() : changes.name,
           description: text(changes.description),
         };
       case 'audience':
