@@ -38,3 +38,9 @@ export const CLUB_DEFAULT_COVER = '/images/club-cover-default.webp';
 /** Pause before the slug check and the genre search run while the person types. */
 export const CLUB_SLUG_CHECK_DELAY_MS = 400;
 export const CLUB_GENRE_SEARCH_DELAY_MS = 250;
+
+/** The public host shown and copied in a club's link (`literaclubs.com/clubs/<slug>`). */
+export const CLUB_PUBLIC_HOST = 'literaclubs.com';
+
+/** How long "Copiado" stays on the copy button before it reads "Copiar" again. */
+export const CLUB_COPIED_FEEDBACK_MS = 2000;

@@ -29,8 +29,9 @@ import { ClubAccessStep } from './club-access-step.component';
 import { ClubAudienceStep } from './club-audience-step.component';
 import { ClubIdentityStep } from './club-identity-step.component';
 import { ClubMeetingsStep } from './club-meetings-step.component';
+import { ClubReviewStep } from './club-review-step.component';
 import { ClubStepActions } from './club-step-actions.component';
-import { ClubStepRail } from './club-step-rail.component';
+import { ClubWizardFrame } from './club-wizard-frame.component';
 
 export type ClubWizardProps = {
   draft: ClubViewDTO | null;
@@ -47,6 +48,9 @@ const DRAFT_EXISTS = 'CLUB_DRAFT_EXISTS';
  * next one from the saved draft, and nothing typed in one step leaks into another.
  */
 export function ClubWizard(props: ClubWizardProps) {
+  // `clampStep` only lets the review through with a draft that reached it.
+  if (props.step === 'review' && props.draft !== null)
+    return <ClubReviewStep key={props.draft.id} draft={props.draft} />;
   return <ClubWizardScreen key={props.step} {...props} />;
 }
 
@@ -239,8 +243,10 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
       : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-5">
-      <div className="flex h-14 items-center justify-end">
+    <ClubWizardFrame
+      current={formStep}
+      furthestStep={draft?.furthestStep ?? null}
+      barAction={
         <button
           type="button"
           onClick={() => (untouchedNewClub ? router.push(HOME_ROUTE) : void submit('later'))}
@@ -249,73 +255,63 @@ function ClubWizardScreen({ draft, step, fromReview, defaults }: ClubWizardProps
         >
           {t('wizard.later')}
         </button>
-      </div>
+      }
+    >
+      <h1 className="mt-4 text-3xl min-[900px]:mt-0">
+        {t.rich(`steps.${formStep}.heading`, { em: (chunks) => <em>{chunks}</em> })}
+      </h1>
+      <p className="mt-2 text-muted-foreground">{t(`steps.${formStep}.lead`)}</p>
 
-      <div className="grid gap-8 pt-5 pb-14 min-[900px]:grid-cols-[13rem_minmax(0,34rem)] min-[900px]:justify-center min-[900px]:gap-16 min-[900px]:pt-12 min-[900px]:pb-20">
-        <ClubStepRail current={formStep} furthestStep={draft?.furthestStep ?? null} />
-
-        <div>
-          <h1 className="mt-4 text-3xl min-[900px]:mt-0">
-            {t.rich(`steps.${formStep}.heading`, { em: (chunks) => <em>{chunks}</em> })}
-          </h1>
-          <p className="mt-2 text-muted-foreground">{t(`steps.${formStep}.lead`)}</p>
-
-          <form onSubmit={onSubmit} noValidate>
-            <div className="mt-6 grid gap-5">
-              {formStep === 'identity' ? (
-                <ClubIdentityStep
-                  form={form}
-                  idOf={idOf}
-                  slug={shownSlug}
-                  slugConflict={slugConflict}
-                  onAcceptSuggestion={acceptSuggestion}
-                  onNameChange={() => setSlugConflict(null)}
-                  cover={{
-                    clubId,
-                    coverUrl: draft?.coverUrl ?? null,
-                    onPendingFile: (file) => {
-                      pendingCoverRef.current = file;
-                      setPendingCover(file);
-                      setCoverFailure(null);
-                    },
-                    pendingUpload: { progress: coverUpload.progress, refusal: coverFailure },
-                    onUploadingChange: setCoverUploading,
-                  }}
-                />
-              ) : formStep === 'audience' ? (
-                <ClubAudienceStep form={form} idOf={idOf} />
-              ) : formStep === 'meetings' ? (
-                <ClubMeetingsStep form={form} idOf={idOf} timeZoneDetected={draft?.timeZone === null} />
-              ) : (
-                <ClubAccessStep form={form} idOf={idOf} />
-              )}
-            </div>
-
-            <ClubStepActions
-              leading={
-                fromReview
-                  ? { kind: 'cancel', onCancel: () => router.back() }
-                  : previous !== null
-                    ? { kind: 'back', href: clubWizardStepRoute(previous) }
-                    : clubId !== null
-                      ? { kind: 'saved' }
-                      : null
-              }
-              primaryLabel={
-                fromReview
-                  ? t('wizard.saveAndReview')
-                  : formStep === 'access'
-                    ? t('wizard.review')
-                    : t('wizard.continue')
-              }
-              saving={saving}
-              failed={failed === null ? null : { message: failedMessage }}
-              onRetry={() => void retryRef.current?.()}
-              disabled={blockedBySlug || coverUploading}
+      <form onSubmit={onSubmit} noValidate>
+        <div className="mt-6 grid gap-5">
+          {formStep === 'identity' ? (
+            <ClubIdentityStep
+              form={form}
+              idOf={idOf}
+              slug={shownSlug}
+              slugConflict={slugConflict}
+              onAcceptSuggestion={acceptSuggestion}
+              onNameChange={() => setSlugConflict(null)}
+              cover={{
+                clubId,
+                coverUrl: draft?.coverUrl ?? null,
+                onPendingFile: (file) => {
+                  pendingCoverRef.current = file;
+                  setPendingCover(file);
+                  setCoverFailure(null);
+                },
+                pendingUpload: { progress: coverUpload.progress, refusal: coverFailure },
+                onUploadingChange: setCoverUploading,
+              }}
             />
-          </form>
+          ) : formStep === 'audience' ? (
+            <ClubAudienceStep form={form} idOf={idOf} />
+          ) : formStep === 'meetings' ? (
+            <ClubMeetingsStep form={form} idOf={idOf} timeZoneDetected={draft?.timeZone === null} />
+          ) : (
+            <ClubAccessStep form={form} idOf={idOf} />
+          )}
         </div>
-      </div>
-    </div>
+
+        <ClubStepActions
+          leading={
+            fromReview
+              ? { kind: 'cancel', onCancel: () => router.back() }
+              : previous !== null
+                ? { kind: 'back', href: clubWizardStepRoute(previous) }
+                : clubId !== null
+                  ? { kind: 'saved' }
+                  : null
+          }
+          primaryLabel={
+            fromReview ? t('wizard.saveAndReview') : formStep === 'access' ? t('wizard.review') : t('wizard.continue')
+          }
+          saving={saving}
+          failed={failed === null ? null : { message: failedMessage }}
+          onRetry={() => void retryRef.current?.()}
+          disabled={blockedBySlug || coverUploading}
+        />
+      </form>
+    </ClubWizardFrame>
   );
 }

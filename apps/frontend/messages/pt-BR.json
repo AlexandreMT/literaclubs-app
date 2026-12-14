@@ -697,6 +697,9 @@
       "rules": {
         "label": "Regras de participação",
         "required": "Escreva as regras de participação."
+      },
+      "slug": {
+        "label": "Endereço do clube"
       }
     },
     "options": {
@@ -756,6 +759,66 @@
           "hint": "Ninguém pede para entrar"
         }
       }
+    },
+    "card": {
+      "overline": "{hasType, select, yes {{type}{hasGenre, select, yes { · {genre}} other {}}} other {{genre}}}",
+      "formatAndCity": "{hasCity, select, yes {{format} · {city}} other {{format}}}",
+      "cover": "Capa de {name}"
+    },
+    "review": {
+      "heading": "Tudo certo com <em>{name}</em>?",
+      "lead": "O clube fica em rascunho até você publicar. Só você o vê.",
+      "cardCaption": "Assim o clube aparece na busca.",
+      "edit": "Editar",
+      "editSection": "Editar {section}",
+      "empty": "Não informado",
+      "genres": "Gêneros",
+      "languageAndPlace": "Idioma e lugar",
+      "languageAndPlaceValue": "{language} · {hasCity, select, yes {{city}, {country}} other {{country}}}",
+      "audience": "Público",
+      "audienceValue": "{hasAudience, select, yes {{audience} · {ageRange}} other {{ageRange}}}",
+      "formatAndCadence": "Modalidade e ritmo",
+      "formatAndCadenceValue": "{format, select, in_person {Presencial} online {On-line} hybrid {Híbrido} other {Não informado}}, {cadence, select, weekly {semanal} biweekly {quinzenal} monthly {mensal} no_fixed_date {sem data fixa} other {não informado}}{hasTimeZone, select, yes { · {timeZone}} other {}}",
+      "access": "Acesso",
+      "accessValue": "{visibility, select, public {Público} private {Privado} other {Não informado}}, {joinPolicy, select, open {livre} approval {com aprovação} invite_only {só por convite} other {não informado}}{hasLimit, select, yes { · até {limit, plural, =1 {1 pessoa} other {# pessoas}}} other {}} · gratuito",
+      "rules": "Regras",
+      "rulesCount": "{count, plural, =1 {1 regra} other {# regras}}",
+      "saveDraft": "Guardar rascunho",
+      "saving": "Salvando…",
+      "publish": "Publicar clube",
+      "publishing": "Publicando…",
+      "incomplete": "Faltam informações para publicar. Complete:"
+    },
+    "published": {
+      "heading": "<em>{name}</em> está aberto",
+      "lead": "Já aparece na busca. Agora falta gente e o primeiro livro.",
+      "goToClub": "Ir para o clube",
+      "linkLabel": "Link do clube",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "soon": "Em breve",
+      "firstReading": {
+        "title": "Escolher a primeira leitura",
+        "hint": "Livro, etapas e datas de discussão"
+      },
+      "invite": {
+        "title": "Convidar pessoas",
+        "hint": "Por e-mail ou pelo perfil"
+      }
+    },
+    "page": {
+      "metadata": {
+        "title": "Clube"
+      },
+      "draft": "Rascunho",
+      "draftNotice": "Só você vê este rascunho até publicar.",
+      "continueEditing": "Continuar editando",
+      "about": "Sobre o clube",
+      "genres": "Gêneros",
+      "formatAndCity": "Modalidade e cidade",
+      "cadence": "Periodicidade",
+      "joinPolicy": "Entrada",
+      "rules": "Regras"
     }
   },
   "goals": {
@@ -1562,7 +1625,11 @@
   },
   "siteHeader": {
     "navLabel": "Principal",
-    "nav": { "clubs": "Clubes", "marketplace": "Trocas & Vendas", "forCreators": "Para criadores" },
+    "nav": {
+      "clubs": "Clubes",
+      "marketplace": "Trocas & Vendas",
+      "forCreators": "Para criadores"
+    },
     "signIn": "Entrar",
     "signUp": "Criar conta",
     "profile": "Perfil",

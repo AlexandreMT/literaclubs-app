@@ -33,3 +33,29 @@ export function previousStepOf(step: `${ClubStep}`): `${ClubStep}` | null {
   const index = stepIndexOf(step);
   return index === 0 ? null : (CLUB_WIZARD_STEPS[index - 1] ?? null);
 }
+
+/** `/clubs/new?step=done&slug=<slug>`: the confirmation after publishing, read by slug so a reload still works. */
+export function clubPublishedRoute(slug: string): string {
+  return `${NEW_CLUB_ROUTE}?step=done&slug=${encodeURIComponent(slug)}`;
+}
+
+/** The wizard step where each field required to publish is filled (the API names them in `CLUB_INCOMPLETE`). */
+const STEP_OF_REQUIRED_FIELD: Readonly<Record<string, `${ClubStep}`>> = {
+  slug: 'identity',
+  name: 'identity',
+  description: 'identity',
+  clubType: 'audience',
+  primaryLanguage: 'audience',
+  countryCode: 'audience',
+  format: 'meetings',
+  meetingCadence: 'meetings',
+  timeZone: 'meetings',
+  visibility: 'access',
+  joinPolicy: 'access',
+  rules: 'access',
+};
+
+/** The step that owns a required field, or `null` for a name this screen does not know. */
+export function stepOfRequiredField(field: string): `${ClubStep}` | null {
+  return STEP_OF_REQUIRED_FIELD[field] ?? null;
+}

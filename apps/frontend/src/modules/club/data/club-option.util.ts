@@ -3,17 +3,30 @@ export type ClubOption = { value: string; label: string };
 
 /** The offered language codes named in the locale, first letter upper-cased ("Português"); `current` is kept. */
 export function languageOptionsOf(codes: readonly string[], current: string, locale: string): ClubOption[] {
-  const names = new Intl.DisplayNames([locale], { type: 'language' });
-  return withCurrent(codes, current).map((code) => ({
-    value: code,
-    label: capitalized(names.of(code) ?? code, locale),
-  }));
+  return withCurrent(codes, current).map((code) => ({ value: code, label: languageNameOf(code, locale) }));
 }
 
 /** The offered country codes named in the locale ("Brasil"); `current` is kept. */
 export function countryOptionsOf(codes: readonly string[], current: string, locale: string): ClubOption[] {
-  const names = new Intl.DisplayNames([locale], { type: 'region' });
-  return withCurrent(codes, current).map((code) => ({ value: code, label: names.of(code) ?? code }));
+  return withCurrent(codes, current).map((code) => ({ value: code, label: countryNameOf(code, locale) }));
+}
+
+/** `pt` → "Português": the language named in the locale, first letter upper-cased; an unknown code stays as is. */
+export function languageNameOf(code: string, locale: string): string {
+  return capitalized(displayName(code, locale, 'language'), locale);
+}
+
+/** `BR` → "Brasil": the country named in the locale; an unknown code stays as is. */
+export function countryNameOf(code: string, locale: string): string {
+  return displayName(code, locale, 'region');
+}
+
+function displayName(code: string, locale: string, type: 'language' | 'region'): string {
+  try {
+    return new Intl.DisplayNames([locale], { type }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 /** The parts of a time zone's label: its generic name, the city of the IANA id and the offset ("−3", "+5:30"). */
