@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · E-mails transacionais · A, Carta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<style>
+  body { background: color-mix(in oklab, var(--muted) 70%, var(--background)); }
+  .bd { padding: 1.5rem var(--gutter) 4rem; }
+  .bd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .bd-top p { margin: 0; }
+  .bd-tag { display: inline-block; border: 1px dashed var(--muted-foreground); border-radius: var(--radius-sm); padding: 0.125rem 0.5rem; font-size: var(--text-xs); color: var(--muted-foreground); margin-left: 0.5rem; vertical-align: middle; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+
+  .legend { max-width: 80rem; border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.25rem; }
+  .legend h1 { margin: 0; font-size: var(--text-2xl); }
+  .legend__lead { margin: 0.5rem 0 0; max-width: 56rem; font-size: var(--text-sm); }
+  .legend__rec { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in oklab, var(--accent) 10%, var(--card)); font-size: var(--text-sm); max-width: 56rem; }
+  .legend__grid { margin-top: 1.25rem; display: grid; gap: 1rem 2rem; }
+  @media (min-width: 900px) { .legend__grid { grid-template-columns: repeat(3, 1fr); } }
+  .legend__grid h2 { margin: 0; font-size: var(--text-lg); }
+  .legend__grid p { margin: 0.375rem 0 0; font-size: var(--text-sm); }
+  .legend__grid dl { margin: 0.5rem 0 0; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.25rem; }
+  .legend__grid dt { font-weight: 700; color: var(--foreground); display: inline; }
+  .legend__grid dd { margin: 0; display: inline; }
+  .legend__foot { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: 0.5rem; }
+  .legend__foot b { color: var(--foreground); }
+  .legend__foot ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+
+  .controls { display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .controls__row { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+  .controls .overline { color: var(--muted-foreground); margin: 0 0.5rem 0 0; }
+  .ctl { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; }
+  .meta { font-size: var(--text-xs); color: var(--muted-foreground); margin: 0; }
+  .meta code { font-family: var(--font-mono); }
+
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col); gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; align-items: start; }
+  .row-h { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin: 0 0 0.5rem; }
+  .row-h h2 { margin: 0; font-size: var(--text-lg); }
+  .row-h a { font-size: var(--text-xs); white-space: nowrap; }
+  .row-h small { display: block; font-size: var(--text-xs); color: var(--muted-foreground); font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+  .frame { width: var(--col); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; box-shadow: var(--shadow-paper); }
+  .frame iframe { border: 0; width: var(--fw); height: 800px; transform: scale(var(--s)); transform-origin: 0 0; display: block; }
+
+  .board[data-size="phone"] { --col: 375px; --fw: 375px; --s: 1; }
+  .board[data-size="desktop"] { --col: 540px; --fw: 720px; --s: 0.75; }
+</style>
+</head>
+<body>
+<div class="bd">
+  <div class="bd-top">
+    <p class="lc-logo">Litera<span>Clubs</span> <span class="bd-tag">Mockup · referência para implementar · não é o produto</span></p>
+    <p class="meta">Fonte: <code>.docs/emails/email-templates-map.md</code></p>
+  </div>
+
+  <section class="surface-paper legend" aria-labelledby="lg">
+    <p class="overline" style="color:var(--muted-foreground)">E-mails transacionais · LC-79 · REQ-1 · direção escolhida em 15 de dezembro de 2026</p>
+    <h1 id="lg">A · Carta</h1>
+    <p class="legend__lead">O layout base de todos os e-mails: wordmark acima de um cartão de papel com categoria, título, texto e um botão, e o rodapé fora do cartão. Os de segurança ganham um filete vermelho fino no topo e no parágrafo “Não foi você?”. Registro no <code>DESIGN.md</code> (2026-12-15); implementação em <code>apps/backend/src/modules/notification/provider/mail-layout.provider.ts</code>.</p>
+    <div class="legend__grid">
+      <div>
+        <h2>No código</h2>
+        <p>1 a 4 (<code>account.*</code>) já saem neste layout, com a cópia nova em <code>apps/backend/src/modules/account/messages/pt-BR.json</code>.</p>
+        <dl><div><dt>2:</dt> <dd>sem “Criar uma senha nova” até existir a recuperação de senha.</dd></div><div><dt>4:</dt> <dd>sem o botão “Não fui eu: recuperar acesso”, pelo mesmo motivo; o aviso manda para o suporte.</dd></div></dl>
+      </div>
+      <div>
+        <h2>Ainda sem fluxo</h2>
+        <p>5 a 8 são a referência para quando existirem a verificação no cadastro, a recuperação de senha e pedir ou aprovar entrada em clube.</p>
+      </div>
+      <div>
+        <h2>Em aberto</h2>
+        <p>Domínio e remetente reais; a página de suporte (<code>SUPPORT_URL</code>, hoje vazio); validade e limites do e-mail 5; um e-mail por pedido ou um resumo no 7; capa em JPEG ou PNG no 8 (o Outlook não mostra WebP).</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="surface-paper controls" style="padding:1rem 1.25rem;border-radius:var(--radius-sm);">
+    <div class="controls__row">
+      <div class="ctl" role="group" aria-label="E-mail" id="ctl-e"></div>
+    </div>
+    <div class="controls__row">
+      <div class="ctl"><span class="overline">Largura</span>
+        <div class="lc-segmented" role="group" aria-label="Largura" data-k="w">
+          <button class="lc-segment lc-segment--outlined" data-v="phone">Celular · 375</button>
+          <button class="lc-segment lc-segment--outlined" data-v="desktop">Desktop · 720</button>
+        </div></div>
+      <div class="ctl"><span class="overline">Ver</span>
+        <div class="lc-segmented" role="group" aria-label="Versão" data-k="view">
+          <button class="lc-segment lc-segment--outlined" data-v="html">HTML</button>
+          <button class="lc-segment lc-segment--outlined" data-v="text">Texto puro</button>
+        </div></div>
+      <div class="ctl"><span class="overline">Dados</span>
+        <div class="lc-segmented" role="group" aria-label="Dados" data-k="data">
+          <button class="lc-segment lc-segment--outlined" data-v="sample">Exemplo</button>
+          <button class="lc-segment lc-segment--outlined" data-v="vars">Variáveis</button>
+        </div></div>
+      <div class="ctl"><span class="overline">Fontes</span>
+        <div class="lc-segmented" role="group" aria-label="Fontes" data-k="fonts">
+          <button class="lc-segment lc-segment--outlined" data-v="web">Fraunces e Karla</button>
+          <button class="lc-segment lc-segment--outlined" data-v="fallback">Sem fontes web</button>
+        </div></div>
+      <div class="ctl"><span class="overline">Imagens</span>
+        <div class="lc-segmented" role="group" aria-label="Imagens" data-k="img">
+          <button class="lc-segment lc-segment--outlined" data-v="on">Carregadas</button>
+          <button class="lc-segment lc-segment--outlined" data-v="off">Bloqueadas</button>
+        </div></div>
+    </div>
+    <p class="meta" id="meta"></p>
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+<script>
+  const LIST = [
+    [1, "Confirmação do e-mail novo"], [2, "Aviso de troca ao e-mail atual"], [3, "E-mail já cadastrado em uso"], [4, "Senha alterada"],
+    [5, "Verificação no cadastro"], [6, "Recuperação de senha"], [7, "Pedido de entrada (moderação)"], [8, "Entrada aprovada"],
+  ];
+  const KEYS = ["account.emailChangeConfirmation", "account.emailChangeNotice", "account.emailInUseNotice", "account.passwordChangedNotice",
+    "account.emailVerification · falta no código", "account.passwordReset · falta no código", "club.joinRequestReceived · falta no código", "club.joinRequestApproved · falta no código"];
+  const COLS = [["a", "a-carta.html", "A · Carta", "Direção escolhida"]];
+  const st = Object.assign({ e: "1", w: "phone", view: "html", data: "sample", fonts: "web", img: "on" },
+    Object.fromEntries(new URLSearchParams(location.hash.slice(1))));
+
+  const ctlE = document.getElementById("ctl-e");
+  ctlE.innerHTML = `<span class="overline">E-mail</span><div class="lc-segmented" data-k="e">${LIST.map(([n, l]) =>
+    `<button class="lc-segment lc-segment--outlined" data-v="${n}" title="${l}">${n} · ${l}</button>`).join("")}<button class="lc-segment lc-segment--outlined" data-v="all">Todos os 8</button></div>`;
+
+  const board = document.getElementById("board");
+  board.innerHTML = COLS.map(([id, file, name, sub]) => `<div>
+    <div class="row-h"><h2>${name}<small>${sub}</small></h2><a class="lc-link" data-open="${id}" href="${file}" target="_blank">Abrir</a></div>
+    <div class="frame"><iframe data-dir="${id}" title="${name}"></iframe></div></div>`).join("");
+
+  function render() {
+    document.querySelectorAll("[data-k]").forEach((g) => g.querySelectorAll("button").forEach((b) =>
+      b.setAttribute("aria-pressed", String(st[g.dataset.k] === b.dataset.v))));
+    board.dataset.size = st.w;
+    const q = new URLSearchParams({ e: st.e, view: st.view, data: st.data, fonts: st.fonts, img: st.img }).toString();
+    COLS.forEach(([id, file]) => {
+      const f = board.querySelector(`iframe[data-dir="${id}"]`);
+      const src = `${file}?${q}`;
+      if (f.getAttribute("src") !== src) f.setAttribute("src", src);
+      board.querySelector(`[data-open="${id}"]`).href = src;
+    });
+    document.getElementById("meta").innerHTML = st.e === "all" ? "Os 8 e-mails empilhados em cada coluna." : `Chave do template: <code>${KEYS[+st.e - 1]}</code>`;
+    history.replaceState(null, "", "#" + new URLSearchParams(st).toString());
+  }
+  document.querySelectorAll("[data-k]").forEach((g) => g.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    st[g.dataset.k] = b.dataset.v; render();
+  }));
+  addEventListener("message", (ev) => {
+    const { dir, h } = ev.data || {};
+    const f = board.querySelector(`iframe[data-dir="${dir}"]`);
+    if (!f || !h) return;
+    const s = st.w === "desktop" ? 0.75 : 1;
+    f.style.height = h + "px";
+    f.parentElement.style.height = Math.ceil(h * s) + "px";
+  });
+  addEventListener("hashchange", () => { Object.assign(st, Object.fromEntries(new URLSearchParams(location.hash.slice(1)))); render(); });
+  render();
+</script>
+</body>
+</html>

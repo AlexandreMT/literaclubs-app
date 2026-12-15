@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>E-mails · A, Carta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Karla:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="frame.css">
+</head>
+<body>
+<!--
+  A · Carta. Estrutura clássica: wordmark acima, um cartão de papel com título, texto e botão, e o rodapé fora do cartão.
+  Segurança: filete vermelho de 3px no topo do cartão e o parágrafo "Não foi você?" com filete à esquerda.
+-->
+<div id="root"></div>
+<script src="emails.js"></script>
+<script>
+  mount("a", (e) => {
+    const sec = e.kind === "security";
+    const P = (html, extra = "") => `<p style="margin:0 0 16px;font-family:${FONT.body};font-size:16px;line-height:26px;color:${C.ink};${extra}">${html}</p>`;
+    const f = footerLines(e);
+    return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.bg};">
+<tr><td align="center" class="px" style="padding:28px 16px 36px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+    <tr><td style="padding:0 2px 18px;">${wordmark(24)}</td></tr>
+    <tr><td style="background:${C.card};border:1px solid ${C.border};${sec ? `border-top:3px solid ${C.red};` : ""}border-radius:2px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        ${e.cover ? `<tr><td style="padding:0;">${cover(e, 600)}</td></tr>` : ""}
+        <tr><td class="card-in" style="padding:32px 40px 28px;">
+          <p style="margin:0 0 10px;font-family:${FONT.body};font-size:11px;line-height:16px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:${sec ? C.red : C.muted};">${esc(e.overline)}</p>
+          <h1 class="h1" style="margin:0 0 20px;font-family:${FONT.display};font-weight:600;font-size:28px;line-height:34px;letter-spacing:-0.02em;color:${C.ink};">${fill(e.title, e)}</h1>
+          ${P(fill(e.greeting, e))}
+          ${e.paragraphs.map((p) => P(fill(p, e))).join("")}
+          ${e.alert ? P(fill(e.alert, e), `padding:2px 0 2px 14px;border-left:3px solid ${C.red};font-weight:600;`) : ""}
+          ${e.action ? `<div style="margin:24px 0 0;">${button(esc(e.action.label), url(e.action.url, e), { full: true })}</div>${fallbackLink(e, e.action)}` : ""}
+          ${e.secondary ? P(`${esc(e.secondary.text)} ${textLink(esc(e.secondary.label), url(e.secondary.url, e))}`, `margin-top:${e.action ? 20 : 4}px;font-size:15px;`) : ""}
+          ${e.extra ? P(`${esc(e.extra.text)} ${textLink(esc(e.extra.label), url(e.extra.url, e))}`, "margin-top:20px;font-size:15px;") : ""}
+          ${e.after ? `<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid ${C.border};font-family:${FONT.body};font-size:14px;line-height:22px;color:${C.muted};">${fill(e.after, e)}</p>` : ""}
+        </td></tr>
+      </table>
+    </td></tr>
+    <tr><td style="padding:20px 2px 0;font-family:${FONT.body};font-size:12px;line-height:19px;color:${C.muted};">
+      <p style="margin:0 0 6px;">${f.reason}</p>
+      <p style="margin:0 0 14px;">${f.auto} ${f.support}</p>
+      <p style="margin:0;font-family:${FONT.display};font-weight:600;font-size:13px;color:${C.ink};">Litera<span style="color:${C.primary};">Clubs</span> <span style="font-family:${FONT.body};font-weight:400;color:${C.muted};">· Leitura em companhia</span></p>
+    </td></tr>
+  </table>
+</td></tr></table>`;
+  });
+</script>
+</body>
+</html>

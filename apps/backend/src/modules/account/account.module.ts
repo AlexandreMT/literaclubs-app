@@ -7,7 +7,11 @@ import {
 } from '@literaclubs/account';
 import { DbModule } from '../../db/db.module';
 import { InProcessEventBus } from '../../shared/events';
-import { MailTemplateRegistry, NotificationModule } from '../notification';
+import {
+  type MailTemplateCopy,
+  MailTemplateRegistry,
+  NotificationModule,
+} from '../notification';
 import { AuthController } from './controller/auth.controller';
 import { MeProfileController } from './controller/me-profile.controller';
 import { AccountMailListener } from './listener/account-mail.listener';
@@ -45,7 +49,10 @@ export class AccountModule implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.mailTemplates.register(accountMailTemplates);
+    // JSON imports widen `tone` to string; the registry's type is the contract.
+    this.mailTemplates.register(
+      accountMailTemplates as Record<string, MailTemplateCopy>,
+    );
     this.eventBus.subscribe<AccountPasswordChangedEvent>(
       ACCOUNT_PASSWORD_CHANGED_EVENT,
       { handle: (event) => this.mailListener.onPasswordChanged(event) },

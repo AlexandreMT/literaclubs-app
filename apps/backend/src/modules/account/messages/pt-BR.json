@@ -1,37 +1,68 @@
 {
   "account.emailChangeConfirmation": {
     "subject": "Confirme seu e-mail novo no LiteraClubs",
+    "preheader": "Abra o link e confirme na página. Ele vale por 24 horas.",
+    "overline": "Sua conta",
+    "title": "Confirme seu e-mail novo",
+    "greeting": "Olá, {name}.",
     "paragraphs": [
-      "Olá, {name}.",
-      "Você pediu para usar este endereço na sua conta do LiteraClubs. Confirme pelo botão abaixo; o link vale por 24 horas.",
-      "Se não foi você, ignore esta mensagem: nada muda na conta."
+      "Você pediu para usar este endereço na sua conta do LiteraClubs. Abra o link abaixo e confirme na página; ele vale por 24 horas e uma só vez.",
+      "Até lá, você continua entrando com o e-mail de sempre."
     ],
     "action": {
       "label": "Confirmar e-mail novo",
       "url": "{link}"
-    }
+    },
+    "after": "Se não foi você, ignore esta mensagem: nada muda na conta.",
+    "footer": "Você recebeu este e-mail porque alguém pediu para usar este endereço numa conta do LiteraClubs."
   },
   "account.emailChangeNotice": {
-    "subject": "Pedido de troca de e-mail no LiteraClubs",
+    "subject": "Pedido de troca de e-mail na sua conta do LiteraClubs",
+    "preheader": "Este endereço continua valendo até o novo ser confirmado.",
+    "overline": "Segurança",
+    "tone": "security",
+    "title": "Pediram para trocar o e-mail da sua conta",
+    "greeting": "Olá, {name}.",
     "paragraphs": [
-      "Olá, {name}.",
-      "Pediram para trocar o e-mail desta conta para {maskedEmail}. Este endereço continua valendo até a confirmação.",
-      "Se não foi você, troque sua senha."
-    ]
+      "Recebemos um pedido para trocar o e-mail da sua conta para {maskedEmail}. Este endereço continua valendo até o novo ser confirmado.",
+      "Foi você? Então não precisa fazer nada."
+    ],
+    "alert": "Não foi você? Alguém pode saber sua senha. Troque-a agora; o pedido não vale sem a confirmação no endereço novo.",
+    "action": {
+      "label": "Trocar minha senha",
+      "url": "{appUrl}/profile"
+    },
+    "footer": "Você recebeu este e-mail porque ele é o endereço da sua conta no LiteraClubs."
   },
   "account.emailInUseNotice": {
-    "subject": "Alguém tentou usar seu e-mail no LiteraClubs",
+    "subject": "Tentaram usar seu e-mail em outra conta do LiteraClubs",
+    "preheader": "Nada mudou na sua conta e você não precisa fazer nada.",
+    "overline": "Sua conta",
+    "title": "Nada mudou na sua conta",
+    "greeting": "Olá.",
     "paragraphs": [
-      "Alguém pediu para usar este endereço em outra conta do LiteraClubs. Nada mudou na sua conta.",
-      "Se não foi você, pode ignorar esta mensagem."
-    ]
+      "Alguém pediu para usar este endereço em outra conta do LiteraClubs. Como ele já é o e-mail da sua conta, o pedido foi recusado.",
+      "Pode ter sido um erro de digitação. Você não precisa fazer nada."
+    ],
+    "secondary": {
+      "text": "Quer conferir sua conta?",
+      "label": "Entrar no LiteraClubs",
+      "url": "{appUrl}/sign-in"
+    },
+    "footer": "Você recebeu este e-mail porque este endereço tem uma conta no LiteraClubs."
   },
   "account.passwordChangedNotice": {
     "subject": "Sua senha do LiteraClubs foi alterada",
+    "preheader": "Foi em {changedAt}. Se não foi você, fale com a gente.",
+    "overline": "Segurança",
+    "tone": "security",
+    "title": "Sua senha foi alterada",
+    "greeting": "Olá, {name}.",
     "paragraphs": [
-      "Olá, {name}.",
-      "A senha da sua conta acabou de ser alterada.",
-      "Se não foi você, recupere o acesso e fale com a gente."
-    ]
+      "A senha da sua conta foi alterada em {changedAt}, horário de Brasília.",
+      "Foi você? Então não precisa fazer nada."
+    ],
+    "alert": "Não foi você? Sua conta pode estar em risco: fale com a gente pelo suporte o quanto antes.",
+    "footer": "Você recebeu este e-mail porque ele é o endereço da sua conta no LiteraClubs."
   }
 }

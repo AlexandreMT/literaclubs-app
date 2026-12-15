@@ -6,6 +6,13 @@ import {
 } from '@literaclubs/account';
 import { SmtpMailSender } from '../../notification';
 
+/** The mail copy is pt-BR only for now; instants are shown in Brasília time (stored in UTC). */
+const CHANGED_AT_FORMAT = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  dateStyle: 'long',
+  timeStyle: 'short',
+});
+
 /** Sends the account notices when the account use cases publish their domain events. */
 @Injectable()
 export class AccountMailListener {
@@ -17,7 +24,10 @@ export class AccountMailListener {
     const sent = await this.mailSender.send({
       to: event.payload.email,
       template: ACCOUNT_MAIL_TEMPLATES.PASSWORD_CHANGED_NOTICE,
-      params: { name: event.payload.name },
+      params: {
+        name: event.payload.name,
+        changedAt: CHANGED_AT_FORMAT.format(event.occurredAt),
+      },
     });
     if (sent.isFailure) {
       this.logger.warn(

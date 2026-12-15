@@ -4,6 +4,12 @@ import { MailMessage, MailSenderProvider } from '@literaclubs/notification';
 import { Result } from '@literaclubs/shared';
 import { createTransport, Transporter } from 'nodemailer';
 import { describeFailure } from '../../../shared/errors/describe-failure';
+import layoutCopy from '../messages/pt-BR.json';
+import {
+  type FilledMail,
+  renderMailHtml,
+  renderMailText,
+} from './mail-layout.provider';
 import { MailTemplateRegistry } from './mail-template-registry.provider';
 
 const SMTP_TIMEOUT_MS = 10_000;
@@ -16,15 +22,6 @@ export interface RenderedMail {
   subject: string;
   text: string;
   html: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 function requireSetting(configService: ConfigService, name: string): string {
@@ -43,6 +40,8 @@ export class SmtpMailSender implements MailSenderProvider {
   private readonly logger = new Logger(SmtpMailSender.name);
   private readonly transport: Transporter;
   private readonly from: string;
+  private readonly appUrl: string;
+  private readonly supportUrl?: string;
 
   constructor(
     configService: ConfigService,
@@ -50,6 +49,8 @@ export class SmtpMailSender implements MailSenderProvider {
   ) {
     const host = requireSetting(configService, 'SMTP_HOST');
     this.from = requireSetting(configService, 'MAIL_FROM');
+    this.appUrl = requireSetting(configService, 'APP_URL').replace(/\/+$/, '');
+    this.supportUrl = configService.get<string>('SUPPORT_URL') || undefined;
     const user = configService.get<string>('SMTP_USER');
     const pass = configService.get<string>('SMTP_PASS');
     this.transport = createTransport({
@@ -66,34 +67,50 @@ export class SmtpMailSender implements MailSenderProvider {
   render(message: MailMessage): Result<RenderedMail> {
     const template = this.templates.get(message.template);
     if (!template) return Result.fail(MAIL_TEMPLATE_NOT_FOUND);
+    const params: Record<string, string> = {
+      appUrl: this.appUrl,
+      ...message.params,
+    };
     let missing = false;
     const fill = (text: string): string =>
       text.replace(/\{(\w+)\}/g, (_match, key: string) => {
-        const value = message.params[key];
+        const value = params[key];
         if (value === undefined) missing = true;
         return value ?? '';
       });
+    const fillOptional = (text?: string): string | undefined =>
+      text === undefined ? undefined : fill(text);
 
-    const subject = fill(template.subject);
-    const paragraphs = template.paragraphs.map(fill);
-    const action = template.action
-      ? { label: fill(template.action.label), url: fill(template.action.url) }
-      : undefined;
+    const mail: FilledMail = {
+      subject: fill(template.subject),
+      preheader: fill(template.preheader),
+      overline: fill(template.overline),
+      title: fill(template.title),
+      greeting: fillOptional(template.greeting),
+      paragraphs: template.paragraphs.map(fill),
+      tone: template.tone ?? 'default',
+      alert: fillOptional(template.alert),
+      action: template.action
+        ? { label: fill(template.action.label), url: fill(template.action.url) }
+        : undefined,
+      secondary: template.secondary
+        ? {
+            text: fill(template.secondary.text),
+            label: fill(template.secondary.label),
+            url: fill(template.secondary.url),
+          }
+        : undefined,
+      after: fillOptional(template.after),
+      footer: fill(template.footer),
+    };
     if (missing) return Result.fail(MAIL_TEMPLATE_PARAM_MISSING);
 
-    const text = [
-      ...paragraphs,
-      ...(action ? [`${action.label}: ${action.url}`] : []),
-    ].join('\n\n');
-    const html = [
-      ...paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
-      ...(action
-        ? [
-            `<p><a href="${escapeHtml(action.url)}">${escapeHtml(action.label)}</a></p>`,
-          ]
-        : []),
-    ].join('\n');
-    return Result.ok({ subject, text, html });
+    const links = { supportUrl: this.supportUrl };
+    return Result.ok({
+      subject: mail.subject,
+      text: renderMailText(mail, layoutCopy, links),
+      html: renderMailHtml(mail, layoutCopy, links),
+    });
   }
 
   async send(message: MailMessage): Promise<Result<void>> {

@@ -1,0 +1,44 @@
+/*
+ * Mockup · E-mails (LC-79). Moldura neutra de cliente de e-mail em volta de cada template.
+ * A moldura usa a fonte do sistema de propósito: não faz parte do design do e-mail.
+ */
+html, body { margin: 0; padding: 0; }
+body { background: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #202124; -webkit-text-size-adjust: 100%; }
+
+.cap { margin: 0; padding: 10px 16px; font-size: 12px; color: #5f6368; background: #eef0f3; border-top: 8px solid #d9dde3; }
+.cap b { color: #202124; }
+.cap code { font: 11px ui-monospace, Menlo, monospace; }
+
+.chrome { padding: 14px 16px 12px; border-bottom: 1px solid #e3e5e8; background: #fff; }
+.chrome__row { display: flex; gap: 10px; align-items: flex-start; }
+.chrome__av { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #3b5946; color: #f9f4e7; display: grid; place-items: center; font: 600 14px Georgia, serif; }
+.chrome__meta { flex: 1; min-width: 0; font-size: 12px; line-height: 1.45; color: #5f6368; overflow-wrap: anywhere; }
+.chrome__meta b { color: #202124; font-size: 13px; }
+.chrome__time { font-size: 12px; color: #5f6368; }
+.chrome__subject { margin-top: 10px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.chrome__inbox {
+  margin-top: 8px; padding: 6px 8px; background: #f3f4f6; border-radius: 4px; font-size: 12px; color: #5f6368;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chrome__inbox b { color: #202124; font-weight: 600; }
+
+#root { display: flow-root; }
+.mail { overflow: hidden; }
+.mail img { max-width: 100%; }
+
+.none { margin: 16px; padding: 24px 16px; border: 1px dashed #b8bec7; border-radius: 4px; color: #5f6368; font-size: 14px; text-align: center; }
+.none p { margin: 0 0 6px; }
+
+.txt { margin: 0; padding: 16px; font: 13px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #202124; }
+
+/* Celular: o que o <style> do e-mail faria com @media nos clientes que aceitam (Apple Mail, Gmail app, iOS). */
+@media (max-width: 480px) {
+  .px { padding-left: 12px !important; padding-right: 12px !important; }
+  .card-in { padding-left: 20px !important; padding-right: 20px !important; }
+  .btn--full { width: 100% !important; }
+  .h1 { font-size: 24px !important; line-height: 30px !important; }
+  .fact-k, .fact-v { display: block !important; width: auto !important; }
+  .fact-k { padding-bottom: 0 !important; }
+  .br-q { display: block !important; }
+  .fact-v { padding-top: 2px !important; padding-left: 16px !important; }
+}

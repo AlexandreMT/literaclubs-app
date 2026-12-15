@@ -26,7 +26,7 @@ describe('AccountMailListener', () => {
   test('sends account.passwordChangedNotice on account.password_changed', async () => {
     await listener.onPasswordChanged({
       name: ACCOUNT_PASSWORD_CHANGED_EVENT,
-      occurredAt: new Date(),
+      occurredAt: new Date('2026-12-15T17:32:00Z'),
       payload: {
         userId: 'user-1',
         email: 'ana@exemplo.com',
@@ -37,7 +37,10 @@ describe('AccountMailListener', () => {
     expect(send).toHaveBeenCalledWith({
       to: 'ana@exemplo.com',
       template: ACCOUNT_MAIL_TEMPLATES.PASSWORD_CHANGED_NOTICE,
-      params: { name: 'Ana Souza' },
+      params: {
+        name: 'Ana Souza',
+        changedAt: '15 de dezembro de 2026 às 14:32',
+      },
     });
     expect(warn).not.toHaveBeenCalled();
   });

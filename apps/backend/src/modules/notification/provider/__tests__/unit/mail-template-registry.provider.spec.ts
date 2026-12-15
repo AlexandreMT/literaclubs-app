@@ -5,7 +5,11 @@ import {
 
 const SAMPLE: MailTemplateCopy = {
   subject: 'Assunto',
+  preheader: 'Linha da caixa de entrada',
+  overline: 'Sua conta',
+  title: 'Título',
   paragraphs: ['Olá, {name}.'],
+  footer: 'Você recebeu este e-mail porque…',
 };
 
 describe('MailTemplateRegistry', () => {
@@ -25,7 +29,7 @@ describe('MailTemplateRegistry', () => {
     expect(() =>
       registry.register({
         'sample.new': SAMPLE,
-        'sample.welcome': { subject: 'Outro', paragraphs: ['Oi'] },
+        'sample.welcome': { ...SAMPLE, subject: 'Outro' },
       }),
     ).toThrow(/sample\.welcome/);
 

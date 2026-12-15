@@ -16,6 +16,7 @@ const FULL_PARAMS = {
   name: 'Ana Souza',
   link: 'http://localhost:3000/confirm-email?token=abc',
   maskedEmail: 'a•••@exemplo.com',
+  changedAt: '15 de dezembro de 2026 às 14:32',
 };
 
 describe('AccountModule', () => {
@@ -45,6 +46,7 @@ describe('AccountModule', () => {
             SMTP_HOST: 'localhost',
             SMTP_PORT: '1025',
             MAIL_FROM: 'LiteraClubs <nao-responda@literaclubs.local>',
+            APP_URL: 'http://localhost:3000',
           })[key],
       } as unknown as ConfigService,
       registry,
