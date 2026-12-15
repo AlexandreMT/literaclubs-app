@@ -33,6 +33,7 @@ export class PgBossJobQueue
 {
   private readonly logger = new Logger(PgBossJobQueue.name);
   private boss: PgBoss | null = null;
+  private stopping: Promise<void> | null = null;
   private readonly queues = new Map<string, Promise<void>>();
 
   constructor(private readonly configService: ConfigService) {}
@@ -59,9 +60,17 @@ export class PgBossJobQueue
   async onModuleDestroy(): Promise<void> {
     const boss = this.boss;
     if (!boss) return;
-    this.boss = null;
-    // stop() resolves after the jobs in flight settle (or the timeout fails them for a retry).
-    await boss.stop({ graceful: true, timeout: STOP_TIMEOUT_MS });
+    // Idempotent: a second call waits for the same stop. The boss stays set until stop() resolves,
+    // so `enqueue` keeps working while the jobs in flight drain (the HTTP server is still open).
+    this.stopping ??= (async () => {
+      try {
+        // stop() resolves after the jobs in flight settle (or the timeout fails them for a retry).
+        await boss.stop({ graceful: true, timeout: STOP_TIMEOUT_MS });
+      } finally {
+        this.boss = null;
+      }
+    })();
+    await this.stopping;
   }
 
   async enqueue<T extends object>(
@@ -89,7 +98,8 @@ export class PgBossJobQueue
     handler: JobHandler<T>,
   ): Promise<Result<void>> {
     const boss = this.boss;
-    if (!boss) return Result.fail(JOB_QUEUE_UNAVAILABLE);
+    // A stopping queue takes no new worker.
+    if (!boss || this.stopping) return Result.fail(JOB_QUEUE_UNAVAILABLE);
     return Result.tryAsync(async () => {
       try {
         await this.ensureQueue(boss, queue);
@@ -151,6 +161,8 @@ export class PgBossJobQueue
     return ready;
   }
 
+  // pg-boss creates a queue with INSERT ... ON CONFLICT DO NOTHING: these options apply only when the
+  // queue is first created. Changing them later needs `updateQueue` (deferred to the worker split).
   private async createQueues(boss: PgBoss, queue: string): Promise<void> {
     const deadLetter = `${queue}${DEAD_LETTER_SUFFIX}`;
     await boss.createQueue(deadLetter, {

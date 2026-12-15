@@ -11,6 +11,7 @@ Levantamento de 2026-12-15. Tarefa do board: **LC-79 · E-mails transacionais** 
 - Formato de um template: `subject`, uma lista de `paragraphs` e uma `action` opcional (`label` + `url`). Os parâmetros entram como `{nome}`; um parâmetro que falta faz o envio falhar com `MAIL_TEMPLATE_PARAM_MISSING`.
 - O HTML gerado segue o layout "Carta" (`mail-layout.provider.ts`): cabeçalho com a marca, cartão de até 600 px, título, parágrafos, botão de 48 px, link em texto, rodapé e pré-cabeçalho (preheader). A versão em texto puro sai junto.
 - Entrega: `send` só aceita o e-mail e o grava na fila `mail.send` (pg-boss, no próprio Postgres, atrás de `JobQueueProvider`); `Result.ok()` significa "aceito para envio". O `MailDeliveryWorker` envia em segundo plano, com 6 tentativas e espera crescente a partir de 30 segundos (cerca de 30 minutos no total) e validade de 24 horas. O job que esgota as tentativas vai para a fila morta `mail.send.dead`, guardada por 7 dias; o job concluído é apagado na hora. A entrega é **pelo menos uma vez**: se o processo cair no meio de um envio, o e-mail é tentado de novo e um duplicado raro é aceito. O conteúdo do job fica no banco sem criptografia, e nenhum log leva endereço, parâmetros, texto ou chave do template.
+- Hoje todo contexto da aplicação (API, `mail:samples`, outros comandos) sobe o worker de entrega; uma chave para ligar ou desligar o worker vem com a separação planejada do worker.
 
 ## Inventário
 
@@ -32,7 +33,7 @@ O que **não existe** no código hoje: o cadastro (`POST /api/v1/auth/sign-up`, 
 ## Problemas encontrados
 
 1. **Sem identidade visual**: o HTML é cru. LC-79 pede "Modelos com a identidade visual da marca". Precisa de um layout base (cabeçalho com o wordmark, corpo, botão, rodapé) aplicado a todos os templates.
-2. **Envio síncrono e sem nova tentativa**: o listener chama o SMTP dentro do evento em processo e só registra um aviso se falhar; o e-mail de confirmação (1) é enviado dentro da requisição, que responde `MAIL_DELIVERY_FAILED`. LC-79 pede envio em segundo plano com nova tentativa.
+2. ~~**Envio síncrono e sem nova tentativa**~~ (feito no LC-79, agora em fila): o listener chama o SMTP dentro do evento em processo e só registra um aviso se falhar; o e-mail de confirmação (1) é enviado dentro da requisição, que responde `MAIL_DELIVERY_FAILED`. LC-79 pede envio em segundo plano com nova tentativa.
 3. **Becos sem saída no texto**: o aviso de senha alterada (4) diz "recupere o acesso", e não há recuperação de senha; o aviso de troca de e-mail (2) diz "troque sua senha", sem link para o perfil. Os dois precisam de um botão e dependem do fluxo de recuperação (6).
 4. **Remetente `.local`**: `nao-responda@literaclubs.local` não entrega fora do Mailpit. Falta o domínio real com SPF, DKIM e DMARC e a escolha do provedor (SendGrid ou Brevo, segundo a página "Notificações e e-mail"), atrás do contrato `.provider.ts`.
 5. **Sem pré-cabeçalho e sem rodapé**: nenhum template diz por que a pessoa recebeu o e-mail nem como falar com o suporte.
@@ -217,9 +218,9 @@ Para cada template mockado, a implementação precisa:
 2. **Variáveis novas**: `securityUrl`, `passwordResetUrl`, `changedAt`, `appUrl`, `supportUrl` montados no backend a partir de `APP_URL` (como já é feito com `/confirm-email` no `MeProfileController`).
 3. **Fluxos que faltam**: verificação de conta (5), recuperação de senha (6) com páginas no frontend, e pedir entrada e aprovar no clube (7, 8), cada um com sua tarefa no board.
 4. ~~**Envio em segundo plano com nova tentativa**~~ (feito no LC-79, fila pg-boss), para o SMTP lento ou fora do ar não travar a requisição nem perder o e-mail.
-5. **Provedor real** atrás de `MailSenderProvider` (SendGrid ou Brevo, decisão a registrar em _Tecnologias e Decisões Técnicas_), domínio próprio com SPF, DKIM e DMARC e `MAIL_FROM` no domínio real.
+5. **Provedor real** no lugar das configurações SMTP atrás de `SmtpMailTransport` (qualquer provedor SMTP, via `.env`; SendGrid ou Brevo, decisão a registrar em _Tecnologias e Decisões Técnicas_), domínio próprio com SPF, DKIM e DMARC e `MAIL_FROM` no domínio real.
 6. **Idioma**: escolher o arquivo de cópia pelo idioma da conta quando houver mais de um.
-7. **Testes**: um teste por template que renderiza com valores de exemplo e confere que nenhuma variável fica sem valor; conferência visual no Mailpit (`http://localhost:8025`).
+7. ~~**Testes**~~ (feito no LC-79): um teste por template que renderiza com valores de exemplo e confere que nenhuma variável fica sem valor; conferência visual no Mailpit (`http://localhost:8025`).
 
 ---
 

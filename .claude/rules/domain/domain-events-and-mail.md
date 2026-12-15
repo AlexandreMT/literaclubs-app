@@ -10,7 +10,7 @@ paths:
 
 Choose between a synchronous port and a domain event by asking whether a delivery failure changes the command's HTTP outcome:
 
-- **Synchronous port (`MailSenderProvider` through `import type`):** only when a delivery failure must fail the command and change the HTTP answer, such as the e-mail confirmation link that answers `503 MAIL_DELIVERY_FAILED`.
+- **Synchronous port (`MailSenderProvider` through `import type`):** only when a failure to accept the mail for delivery (render or queueing; `Result.ok()` means accepted, not delivered) must fail the command and change the HTTP answer, such as the e-mail confirmation link that answers `503 MAIL_DELIVERY_FAILED`.
 - **Domain event (`DomainEventPublisher` from `@literaclubs/shared`):** for best-effort side effects, such as security notices or reactions in another module. A listener failure is logged without personal data and never fails the command.
 - **Event naming:** `<module>.<past_tense_fact>` (`'account.password_changed'`, `'account.email_change_requested'`), declared with its payload type in a `.event.ts` file.
 - **Mail copy belongs to the owning module:** `notification` is a business-agnostic delivery channel (`MailTemplateRegistry` and `QueuedMailSender`, which queues the mail for the delivery worker). Never add business template names or copy to `modules/notification` or `apps/backend/src/modules/notification`. Each owning module keeps its templates in `apps/backend/src/modules/<module>/messages/pt-BR.json` with namespaced keys (`<module>.<templateName>`) and registers them, along with its `InProcessEventBus` listeners, in `onModuleInit`.

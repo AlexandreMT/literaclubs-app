@@ -68,7 +68,6 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** Escapes, and keeps "e-mail" from breaking at its hyphen. */
 const URL_RUN_MAX = 20;
 
 /**
@@ -89,6 +88,7 @@ export function softBreakUrl(url: string): string {
     .join('<wbr>');
 }
 
+/** Escapes, and keeps "e-mail" from breaking at its hyphen. */
 function html(value: string): string {
   return escapeHtml(value).replace(
     /\b([Ee]-mails?)\b/g,

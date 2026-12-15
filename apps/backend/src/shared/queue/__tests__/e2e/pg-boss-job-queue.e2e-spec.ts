@@ -181,6 +181,31 @@ describe('PgBossJobQueue (e2e)', () => {
     expect(done).toBe(true);
   });
 
+  test('enqueue keeps working while a graceful stop drains the job in flight', async () => {
+    const adapter = await start();
+    let started = false;
+
+    await adapter.enqueue(queue, {});
+    await adapter.work(queue, async () => {
+      started = true;
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    });
+    await until(() => started);
+
+    const stopping = adapter.onModuleDestroy();
+    const second = adapter.onModuleDestroy();
+    const duringDrain = await adapter.enqueue(queue, { n: 2 });
+    const lateWorker = await adapter.work(queue, async () => undefined);
+    await Promise.all([stopping, second]);
+
+    expect(duringDrain.isOk).toBe(true);
+    expect(typeof duringDrain.instance).toBe('string');
+    expect(lateWorker.isFailure).toBe(true);
+    expect((await adapter.enqueue(queue, {})).errors).toEqual([
+      'JOB_QUEUE_UNAVAILABLE',
+    ]);
+  });
+
   test('enqueue fails with a Result, not a throw, when the database is unreachable', async () => {
     const unreachable = new ConfigService({
       ...process.env,

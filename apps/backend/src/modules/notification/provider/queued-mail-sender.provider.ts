@@ -1,7 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { MailMessage, MailSenderProvider } from '@literaclubs/notification';
 import { Result } from '@literaclubs/shared';
-import { describeFailure } from '../../../shared/errors/describe-failure';
 import {
   JOB_QUEUE,
   type EnqueueOptions,
