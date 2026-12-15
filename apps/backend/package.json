@@ -27,6 +27,7 @@
     "prisma:migrate:dev": "npx prisma migrate dev",
     "prisma:migrate:deploy": "npx prisma migrate deploy",
     "access:grant-super-admin": "node dist/modules/access/command/grant-super-admin.command.js",
+    "mail:samples": "node dist/modules/notification/command/send-mail-samples.command.js",
     "prisma:seed": "npx prisma db seed",
     "prisma:studio": "npx prisma studio"
   },
