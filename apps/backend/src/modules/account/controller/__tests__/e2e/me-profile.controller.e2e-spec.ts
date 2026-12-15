@@ -9,7 +9,7 @@ import { Result } from '@literaclubs/shared';
 import { AppModule } from '../../../../../app.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { applyApiPrefix } from '../../../../../shared/http/api-prefix.config';
-import { SmtpMailSender } from '../../../../notification';
+import { QueuedMailSender } from '../../../../notification';
 
 // Needs Postgres running and a JWT_SECRET (at least 32 characters) in the environment.
 // Mail goes to a fake that records each message and can be told to fail one template.
@@ -90,7 +90,7 @@ describe('MeProfileController (e2e)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })
-      .overrideProvider(SmtpMailSender)
+      .overrideProvider(QueuedMailSender)
       .useValue(mail)
       .compile();
     app = moduleRef.createNestApplication();

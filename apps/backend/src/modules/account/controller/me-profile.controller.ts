@@ -38,7 +38,7 @@ import type { AuthenticatedUser } from '@literaclubs/shared';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
-import { SmtpMailSender } from '../../notification';
+import { QueuedMailSender } from '../../notification';
 import { BcryptPasswordCrypto } from '../provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from '../provider/crypto-secure-token.provider';
 import { EmailChangePrisma } from '../provider/email-change.prisma';
@@ -85,7 +85,7 @@ export class MeProfileController {
     private readonly myProfilePrisma: MyProfilePrisma,
     private readonly passwordCrypto: BcryptPasswordCrypto,
     private readonly secureToken: CryptoSecureToken,
-    private readonly mailSender: SmtpMailSender,
+    private readonly mailSender: QueuedMailSender,
     private readonly eventBus: InProcessEventBus,
     configService: ConfigService,
   ) {
@@ -168,7 +168,7 @@ export class MeProfileController {
   @ApiServiceUnavailableResponse({
     type: ApiErrorResponse,
     description:
-      'MAIL_DELIVERY_FAILED: the confirmation link could not be sent',
+      'MAIL_DELIVERY_FAILED: the confirmation link could not be queued for sending',
   })
   @ApiInternalServerErrorResponse({
     type: ApiErrorResponse,

@@ -10,7 +10,7 @@ import { InProcessEventBus } from '../../../../shared/events';
 import {
   MailRenderer,
   MailTemplateRegistry,
-  SmtpMailSender,
+  QueuedMailSender,
 } from '../../../notification';
 import { AccountModule } from '../../account.module';
 import { AccountMailListener } from '../../listener/account-mail.listener';
@@ -39,7 +39,7 @@ describe('AccountModule', () => {
     const send = jest.fn().mockResolvedValue(Result.ok());
     const listener = new AccountMailListener({
       send,
-    } as unknown as SmtpMailSender);
+    } as unknown as QueuedMailSender);
 
     const accountModule = new AccountModule(registry, eventBus, listener);
     accountModule.onModuleInit();

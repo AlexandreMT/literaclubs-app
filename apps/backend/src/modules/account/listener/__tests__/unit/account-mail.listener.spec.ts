@@ -5,7 +5,7 @@ import {
   ACCOUNT_PASSWORD_CHANGED_EVENT,
 } from '@literaclubs/account';
 import { Result } from '@literaclubs/shared';
-import type { SmtpMailSender } from '../../../../notification';
+import type { QueuedMailSender } from '../../../../notification';
 import { AccountMailListener } from '../../account-mail.listener';
 
 describe('AccountMailListener', () => {
@@ -16,7 +16,7 @@ describe('AccountMailListener', () => {
   beforeEach(() => {
     send = jest.fn().mockResolvedValue(Result.ok());
     warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
-    listener = new AccountMailListener({ send } as unknown as SmtpMailSender);
+    listener = new AccountMailListener({ send } as unknown as QueuedMailSender);
   });
 
   afterEach(() => {

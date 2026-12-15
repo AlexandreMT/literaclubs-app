@@ -4,7 +4,7 @@ import {
   type AccountEmailChangeRequestedEvent,
   type AccountPasswordChangedEvent,
 } from '@literaclubs/account';
-import { SmtpMailSender } from '../../notification';
+import { QueuedMailSender } from '../../notification';
 
 /** The mail copy is pt-BR only for now; instants are shown in Brasília time (stored in UTC). */
 const CHANGED_AT_FORMAT = new Intl.DateTimeFormat('pt-BR', {
@@ -18,7 +18,7 @@ const CHANGED_AT_FORMAT = new Intl.DateTimeFormat('pt-BR', {
 export class AccountMailListener {
   private readonly logger = new Logger(AccountMailListener.name);
 
-  constructor(private readonly mailSender: SmtpMailSender) {}
+  constructor(private readonly mailSender: QueuedMailSender) {}
 
   async onPasswordChanged(event: AccountPasswordChangedEvent): Promise<void> {
     const sent = await this.mailSender.send({

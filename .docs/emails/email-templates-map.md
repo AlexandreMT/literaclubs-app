@@ -5,7 +5,7 @@ Levantamento de 2026-12-15. Tarefa do board: **LC-79 · E-mails transacionais** 
 ## Como o envio funciona hoje
 
 - Contrato: `MailSenderProvider.send({ to, template, params })` em `modules/notification/src/email/provider/mail-sender.provider.ts`.
-- Implementação: `SmtpMailSender` (nodemailer) em `apps/backend/src/modules/notification/provider/smtp-mail-sender.provider.ts`. Em desenvolvimento cai no Mailpit (`SMTP_HOST=localhost`, `SMTP_PORT=1025`).
+- Implementação: `QueuedMailSender` (enfileira) em `apps/backend/src/modules/notification/provider/queued-mail-sender.provider.ts`; o `MailDeliveryWorker` envia via `SmtpMailTransport` (nodemailer). Em desenvolvimento cai no Mailpit (`SMTP_HOST=localhost`, `SMTP_PORT=1025`).
 - Remetente: `MAIL_FROM="LiteraClubs <nao-responda@literaclubs.local>"`.
 - Texto dos e-mails: `apps/backend/src/modules/account/messages/pt-BR.json`, registrado no boot pelo `AccountModule` no `MailTemplateRegistry`.
 - Formato de um template: `subject`, uma lista de `paragraphs` e uma `action` opcional (`label` + `url`). Os parâmetros entram como `{nome}`; um parâmetro que falta faz o envio falhar com `MAIL_TEMPLATE_PARAM_MISSING`.
@@ -212,7 +212,7 @@ Observação: recusa não manda e-mail no escopo do LC-79; se for decidido manda
 
 Para cada template mockado, a implementação precisa:
 
-1. **Layout base no `SmtpMailSender`**: trocar o HTML de `<p>` soltos por um layout com cabeçalho, título, parágrafos, botão, link em texto e rodapé, e acrescentar `preheader` e `title` ao formato `MailTemplateCopy`. Continuar escapando todo parâmetro.
+1. **Layout base no `MailRenderer`**: trocar o HTML de `<p>` soltos por um layout com cabeçalho, título, parágrafos, botão, link em texto e rodapé, e acrescentar `preheader` e `title` ao formato `MailTemplateCopy`. Continuar escapando todo parâmetro.
 2. **Variáveis novas**: `securityUrl`, `passwordResetUrl`, `changedAt`, `appUrl`, `supportUrl` montados no backend a partir de `APP_URL` (como já é feito com `/confirm-email` no `MeProfileController`).
 3. **Fluxos que faltam**: verificação de conta (5), recuperação de senha (6) com páginas no frontend, e pedir entrada e aprovar no clube (7, 8), cada um com sua tarefa no board.
 4. **Envio em segundo plano com nova tentativa** (fila), para o SMTP lento ou fora do ar não travar a requisição nem perder o e-mail.

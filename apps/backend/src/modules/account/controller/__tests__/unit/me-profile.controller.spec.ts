@@ -13,7 +13,7 @@ import {
 } from '@literaclubs/account';
 import { AuthenticatedUser, Result } from '@literaclubs/shared';
 import { InProcessEventBus } from '../../../../../shared/events';
-import { SmtpMailSender } from '../../../../notification';
+import { QueuedMailSender } from '../../../../notification';
 import { BcryptPasswordCrypto } from '../../../provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from '../../../provider/crypto-secure-token.provider';
 import { EmailChangePrisma } from '../../../provider/email-change.prisma';
@@ -63,7 +63,7 @@ describe('MeProfileController', () => {
       { findById } as unknown as MyProfilePrisma,
       {} as BcryptPasswordCrypto,
       {} as CryptoSecureToken,
-      {} as SmtpMailSender,
+      {} as QueuedMailSender,
       {} as InProcessEventBus,
       { get: () => 'http://localhost:3000' } as unknown as ConfigService,
     );
@@ -84,7 +84,7 @@ describe('MeProfileController', () => {
           {} as MyProfilePrisma,
           {} as BcryptPasswordCrypto,
           {} as CryptoSecureToken,
-          {} as SmtpMailSender,
+          {} as QueuedMailSender,
           {} as InProcessEventBus,
           { get: () => '' } as unknown as ConfigService,
         ),
