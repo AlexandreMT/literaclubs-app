@@ -7,7 +7,11 @@ import {
 } from '@literaclubs/account';
 import { Result } from '@literaclubs/shared';
 import { InProcessEventBus } from '../../../../shared/events';
-import { MailTemplateRegistry, SmtpMailSender } from '../../../notification';
+import {
+  MailRenderer,
+  MailTemplateRegistry,
+  SmtpMailSender,
+} from '../../../notification';
 import { AccountModule } from '../../account.module';
 import { AccountMailListener } from '../../listener/account-mail.listener';
 import { AccountDirectoryPrisma } from '../../provider/account-directory.prisma';
@@ -39,13 +43,10 @@ describe('AccountModule', () => {
     const accountModule = new AccountModule(registry, eventBus, listener);
     accountModule.onModuleInit();
 
-    const smtp = new SmtpMailSender(
+    const renderer = new MailRenderer(
       {
         get: (key: string) =>
           ({
-            SMTP_HOST: 'localhost',
-            SMTP_PORT: '1025',
-            MAIL_FROM: 'LiteraClubs <nao-responda@literaclubs.local>',
             APP_URL: 'http://localhost:3000',
           })[key],
       } as unknown as ConfigService,
@@ -54,7 +55,7 @@ describe('AccountModule', () => {
 
     for (const template of Object.values(ACCOUNT_MAIL_TEMPLATES)) {
       expect(
-        smtp.render({ to: 'a@b.co', template, params: FULL_PARAMS }).isOk,
+        renderer.render({ to: 'a@b.co', template, params: FULL_PARAMS }).isOk,
       ).toBe(true);
     }
 
