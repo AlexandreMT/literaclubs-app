@@ -157,7 +157,7 @@ export function renderMailHtml(
     setGapBefore(24);
     add(button(mail.action.label, mail.action.url), 16);
     add(
-      `<p style="margin:0;font-family:${FONT_BODY};font-size:13px;line-height:20px;color:${COLOR.muted};word-break:break-all;">${html(copy.fallbackHint)}<br><a href="${escapeHtml(mail.action.url)}" style="color:${COLOR.primary};word-break:break-all;text-decoration:underline;">${escapeHtml(mail.action.url)}</a></p>`,
+      `<p style="margin:0;font-family:${FONT_BODY};font-size:13px;line-height:20px;color:${COLOR.muted};word-break:break-word;">${html(copy.fallbackHint)}<br><a href="${escapeHtml(mail.action.url)}" style="color:${COLOR.primary};word-break:break-all;text-decoration:underline;">${escapeHtml(mail.action.url)}</a></p>`,
     );
   }
   if (mail.secondary) {
