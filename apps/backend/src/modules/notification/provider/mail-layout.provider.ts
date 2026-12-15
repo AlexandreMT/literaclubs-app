@@ -101,15 +101,15 @@ function button(label: string, url: string): string {
 <![endif]-->
 <!--[if !mso]><!-->
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="lc-btn" style="border-collapse:separate;">
-<tr><td bgcolor="${COLOR.primary}" align="center" style="background:${COLOR.primary};color:${COLOR.primaryForeground};border-radius:2px;padding:14px 28px;">
-<a href="${href}" class="lc-btn-link" style="display:block;font-family:${FONT_BODY};font-weight:600;font-size:16px;line-height:20px;color:${COLOR.primaryForeground};text-decoration:none;text-align:center;">${html(label)}</a>
+<tr><td bgcolor="${COLOR.primary}" align="center" style="background:${COLOR.primary};color:${COLOR.primaryForeground};border-radius:2px;">
+<a href="${href}" class="lc-btn-link" style="display:block;padding:14px 28px;font-family:${FONT_BODY};font-weight:600;font-size:16px;line-height:20px;color:${COLOR.primaryForeground};text-decoration:none;text-align:center;">${html(label)}</a>
 </td></tr></table>
 <!--<![endif]-->`;
 }
 
 /** A one-row table with a narrow coloured cell; `border-left` is not honoured by every client. */
 function alertBox(content: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="3" bgcolor="${COLOR.destructive}" style="background:${COLOR.destructive};width:3px;font-size:0;line-height:0;"></td><td bgcolor="${COLOR.card}" style="background:${COLOR.card};color:${COLOR.ink};padding:2px 0 2px 14px;">${paragraph(content, 'font-weight:600;')}</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="3" bgcolor="${COLOR.destructive}" style="background:${COLOR.destructive};color:${COLOR.destructive};width:3px;font-size:0;line-height:0;"></td><td bgcolor="${COLOR.card}" style="background:${COLOR.card};color:${COLOR.ink};padding:2px 0 2px 14px;">${paragraph(content, 'font-weight:600;')}</td></tr></table>`;
 }
 
 /** The hidden inbox-preview text, padded so that the body copy does not follow it in the list. */

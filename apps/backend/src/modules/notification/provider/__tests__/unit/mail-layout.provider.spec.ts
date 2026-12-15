@@ -71,11 +71,10 @@ describe('renderMailHtml', () => {
     expect(html).toMatch(
       /<!--\[if !mso\]><!-->[\s\S]*class="lc-btn"[\s\S]*<!--<!\[endif\]-->/,
     );
-    expect(html).toMatch(
-      /<td[^>]*bgcolor="#3b5946"[^>]*style="[^"]*padding:14px 28px;/,
-    );
+    expect(html).toMatch(/<td[^>]*bgcolor="#3b5946"/);
     const buttonLink = html.match(/<a [^>]*class="lc-btn-link"[^>]*>/)![0];
-    expect(buttonLink).not.toMatch(/padding/);
+    expect(buttonLink).toContain('display:block;');
+    expect(buttonLink).toContain('padding:14px 28px;');
   });
 
   test('hides the preheader and pads it with filler', () => {
@@ -96,9 +95,12 @@ describe('renderMailHtml', () => {
     ).toBe(true);
   });
 
-  test('every cell with a background has bgcolor', () => {
+  test('every cell with a background has bgcolor and an explicit color', () => {
     for (const td of html.match(/<td[^>]*>/g)!) {
-      if (/background:/.test(td)) expect(td).toMatch(/bgcolor="#[0-9a-f]{6}"/);
+      if (/background:/.test(td)) {
+        expect(td).toMatch(/bgcolor="#[0-9a-f]{6}"/);
+        expect(td).toMatch(/style="[^"]*color:#[0-9a-f]{6};/);
+      }
     }
   });
 
