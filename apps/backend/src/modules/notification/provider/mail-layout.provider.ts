@@ -69,6 +69,26 @@ export function escapeHtml(value: string): string {
 }
 
 /** Escapes, and keeps "e-mail" from breaking at its hyphen. */
+const URL_RUN_MAX = 20;
+
+/**
+ * The visible text of a URL with `<wbr>` soft-break opportunities after `/ ? & = . -` and inside any unbroken run
+ * longer than `URL_RUN_MAX`, for clients that ignore `word-break` (Yahoo, Outlook Windows Mail). The pieces are
+ * cut from the raw text and escaped one by one, so no entity (`&amp;`) is ever split.
+ */
+export function softBreakUrl(url: string): string {
+  const pieces: string[] = [];
+  for (const part of url.match(/[^/?&=.-]*[/?&=.-]?/g) ?? []) {
+    for (let i = 0; i < part.length; i += URL_RUN_MAX) {
+      pieces.push(part.slice(i, i + URL_RUN_MAX));
+    }
+  }
+  return pieces
+    .filter((piece) => piece.length > 0)
+    .map(escapeHtml)
+    .join('<wbr>');
+}
+
 function html(value: string): string {
   return escapeHtml(value).replace(
     /\b([Ee]-mails?)\b/g,
@@ -157,7 +177,7 @@ export function renderMailHtml(
     setGapBefore(24);
     add(button(mail.action.label, mail.action.url), 16);
     add(
-      `<p style="margin:0;font-family:${FONT_BODY};font-size:13px;line-height:20px;color:${COLOR.muted};word-break:break-word;">${html(copy.fallbackHint)}<br><a href="${escapeHtml(mail.action.url)}" style="color:${COLOR.primary};word-break:break-all;text-decoration:underline;">${escapeHtml(mail.action.url)}</a></p>`,
+      `<p style="margin:0;font-family:${FONT_BODY};font-size:13px;line-height:20px;color:${COLOR.muted};word-break:break-word;">${html(copy.fallbackHint)}<br><a href="${escapeHtml(mail.action.url)}" style="color:${COLOR.primary};word-break:break-all;text-decoration:underline;">${softBreakUrl(mail.action.url)}</a></p>`,
     );
   }
   if (mail.secondary) {

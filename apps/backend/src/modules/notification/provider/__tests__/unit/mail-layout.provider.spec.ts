@@ -147,3 +147,40 @@ describe('cover', () => {
     );
   });
 });
+
+describe('the fallback link', () => {
+  const url =
+    'https://app.test/confirm-email?token=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg&next=/a&b';
+  const withLongUrl = renderMailHtml(
+    { ...FULL, action: { label: 'Confirmar', url } },
+    { ...LAYOUT_COPY, lang: 'pt-BR' },
+    {},
+  );
+  const link =
+    /<a href="([^"]*)" style="[^"]*word-break:break-all[^"]*">([^<]*(?:<wbr>[^<]*)*)<\/a>/.exec(
+      withLongUrl,
+    );
+
+  test('has soft-break points in its visible text and keeps the exact href', () => {
+    expect(link).not.toBeNull();
+    expect(link![2]).toContain('<wbr>');
+    expect(link![1]).toBe(url.replace(/&/g, '&amp;'));
+    expect(link![2].replace(/<wbr>/g, '')).toBe(url.replace(/&/g, '&amp;'));
+  });
+
+  test('breaks inside a long unbroken run and never splits an entity', () => {
+    const pieces = link![2].split('<wbr>');
+    expect(pieces.every((piece) => !/&[a-z]*$/.test(piece))).toBe(true);
+    expect(
+      Math.max(...pieces.map((piece) => piece.length)),
+    ).toBeLessThanOrEqual(24);
+    expect(link![2]).toContain('&amp;');
+    expect(link![2]).not.toMatch(/&(?!amp;)/);
+  });
+
+  test('keeps break-all on the link but not on the hint paragraph', () => {
+    const hint = /<p [^>]*>[^<]*<br><a href/.exec(withLongUrl)![0];
+    expect(hint).not.toContain('break-all');
+    expect(link![0]).toContain('break-all');
+  });
+});
