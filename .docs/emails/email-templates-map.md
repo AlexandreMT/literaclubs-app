@@ -9,7 +9,8 @@ Levantamento de 2026-12-15. Tarefa do board: **LC-79 · E-mails transacionais** 
 - Remetente: `MAIL_FROM="LiteraClubs <nao-responda@literaclubs.local>"`.
 - Texto dos e-mails: `apps/backend/src/modules/account/messages/pt-BR.json`, registrado no boot pelo `AccountModule` no `MailTemplateRegistry`.
 - Formato de um template: `subject`, uma lista de `paragraphs` e uma `action` opcional (`label` + `url`). Os parâmetros entram como `{nome}`; um parâmetro que falta faz o envio falhar com `MAIL_TEMPLATE_PARAM_MISSING`.
-- O HTML gerado é só `<p>` por parágrafo e um `<a>` para a ação: sem layout, sem logo, sem estilo, sem pré-cabeçalho (preheader) e sem rodapé. A versão em texto puro sai junto.
+- O HTML gerado segue o layout "Carta" (`mail-layout.provider.ts`): cabeçalho com a marca, cartão de até 600 px, título, parágrafos, botão de 48 px, link em texto, rodapé e pré-cabeçalho (preheader). A versão em texto puro sai junto.
+- Entrega: `send` só aceita o e-mail e o grava na fila `mail.send` (pg-boss, no próprio Postgres, atrás de `JobQueueProvider`); `Result.ok()` significa "aceito para envio". O `MailDeliveryWorker` envia em segundo plano, com 6 tentativas e espera crescente a partir de 30 segundos (cerca de 30 minutos no total) e validade de 24 horas. O job que esgota as tentativas vai para a fila morta `mail.send.dead`, guardada por 7 dias; o job concluído é apagado na hora. A entrega é **pelo menos uma vez**: se o processo cair no meio de um envio, o e-mail é tentado de novo e um duplicado raro é aceito. O conteúdo do job fica no banco sem criptografia, e nenhum log leva endereço, parâmetros, texto ou chave do template.
 
 ## Inventário
 
@@ -219,3 +220,42 @@ Para cada template mockado, a implementação precisa:
 5. **Provedor real** atrás de `MailSenderProvider` (SendGrid ou Brevo, decisão a registrar em _Tecnologias e Decisões Técnicas_), domínio próprio com SPF, DKIM e DMARC e `MAIL_FROM` no domínio real.
 6. **Idioma**: escolher o arquivo de cópia pelo idioma da conta quando houver mais de um.
 7. **Testes**: um teste por template que renderiza com valores de exemplo e confere que nenhuma variável fica sem valor; conferência visual no Mailpit (`http://localhost:8025`).
+
+---
+
+## Verificação (2026-12-15)
+
+Os 8 e-mails de exemplo (`npm --workspace apps/backend run mail:samples`) foram enfileirados com o `npm run dev` no ar e chegaram ao Mailpit pelo worker.
+
+**Visual (HTML, medido no navegador embutido em 320, 414 e 900 px):** em todos os 8, sem rolagem horizontal; cartão de 296 px (320), 390 px (414) e 600 px (900), centralizado, com 12 px de margem em tela estreita e 150 px de cada lado em 900 px; botão de 48 px de altura em todos os que têm botão (os dois avisos sem botão são o 3, tentativa de uso do e-mail, e o 4, senha alterada); barra de alerta vermelha na senha alterada; link em texto nos que têm botão; capa no e-mail 8, e com as imagens desligadas a célula mantém a cor `#ebe2d1` e mostra o texto alternativo. Ajuste feito: o texto "Se o botão não funcionar…" quebrava no meio da palavra (`word-break: break-all` no parágrafo); agora só o endereço quebra em qualquer ponto.
+
+**HTML Check (Mailpit, 188 testes por mensagem):**
+
+| Mensagem                  | Suportado | Parcial | Não suportado |
+| ------------------------- | --------- | ------- | ------------- |
+| Entrada aprovada (8)      | 92,2%     | 4,6%    | 3,2%          |
+| Pedido de entrada (7)     | 92,6%     | 4,2%    | 3,2%          |
+| Senha nova (6)            | 92,4%     | 4,5%    | 3,1%          |
+| Boas-vindas (5)           | 92,7%     | 4,3%    | 3,0%          |
+| Senha alterada (4)        | 91,7%     | 4,9%    | 3,4%          |
+| Tentativa de uso (3)      | 91,7%     | 4,7%    | 3,6%          |
+| Aviso de troca (2)        | 92,7%     | 4,5%    | 2,8%          |
+| Confirmar e-mail novo (1) | 92,7%     | 4,3%    | 3,0%          |
+
+Os "não suportado" são recursos que o Mailpit marca em versões antigas ou em clientes secundários (Outlook Windows 2007 a 2019 com o motor do Word, Outlook.com e apps, Gmail em celular, Yahoo, Thunderbird) e **nenhum quebra o layout**; cada um é melhoria progressiva com alternativa que funciona:
+
+- `@media`, `<style>` (Gmail web no celular, Outlook Windows, Thunderbird): só o ajuste de telas pequenas; o estilo em linha já entrega o layout de uma coluna.
+- `@font-face` e `<link>` da fonte (Gmail, Outlook, Yahoo): Fraunces e Karla caem para Georgia e Arial.
+- `max-width` (Outlook Windows): tabela fantasma de 600 px em comentário condicional `mso`.
+- `border-radius`, `opacity`, `overflow`, `max-height`, `display:none`, `white-space` e `line-height` (parciais): usados só no pré-cabeçalho escondido, nos cantos de 2 px e em "e-mail" sem quebra; sem eles o visual segue legível.
+- `word-break` (Yahoo, Outlook Windows Mail): só afeta palavras ou endereços muito longos.
+- `<body>` (Outlook móvel, Yahoo): a cor de fundo também está na tabela externa e na célula (`bgcolor`).
+- Parciais (`margin`, `padding`, `text-align`, `background`, `display`, `font-weight`, `letter-spacing`, `text-decoration`, `border`): suporte com ressalvas apenas no Outlook Windows e no Yahoo; o layout é feito com tabelas e atributos `bgcolor`/`width`/`align`.
+
+**Resiliência (por conta de teste local):** com o Mailpit parado (`docker stop literaclubs-mailpit`), o pedido de troca de e-mail em `POST /api/v1/me/email-change` respondeu 204. Os jobs ficaram em `retry` no `pgboss.job` com o erro `ECONNREFUSED` (sem endereço no campo de saída). O log do API mostrou, sem nenhum endereço, chave de template ou parâmetro:
+
+```text
+WARN [PgBossJobQueue] Job 971d35d7-… on mail.send failed, will retry: AggregateError ESOCKET
+```
+
+Com o Mailpit de volta (`docker start`), a confirmação e o aviso chegaram na tentativa seguinte, cerca de 100 segundos depois, e a tabela de jobs esvaziou. O Mailpit guarda as mensagens só em memória, então elas somem quando o contêiner reinicia.
