@@ -64,5 +64,43 @@
     ],
     "alert": "Não foi você? Sua conta pode estar em risco: fale com a gente pelo suporte o quanto antes.",
     "footer": "Você recebeu este e-mail porque ele é o endereço da sua conta no LiteraClubs."
+  },
+  "account.emailVerification": {
+    "subject": "Boas-vindas ao LiteraClubs: confirme seu e-mail",
+    "preheader": "Falta um passo para entrar nos clubes. O link vale por 24 horas.",
+    "overline": "Boas-vindas",
+    "title": "Que bom ter você por aqui",
+    "greeting": "Olá, {name}.",
+    "paragraphs": [
+      "Sua conta no LiteraClubs foi criada. Para entrar em clubes e criar o seu, confirme que este e-mail é seu; o link vale por 24 horas."
+    ],
+    "action": {
+      "label": "Confirmar meu e-mail",
+      "url": "{link}"
+    },
+    "secondary": {
+      "text": "Enquanto isso, veja quem está lendo o quê.",
+      "label": "Encontrar um clube",
+      "url": "{appUrl}/clubs"
+    },
+    "after": "Se você não criou uma conta no LiteraClubs, ignore esta mensagem.",
+    "footer": "Você recebeu este e-mail porque este endereço foi usado para criar uma conta no LiteraClubs."
+  },
+  "account.passwordReset": {
+    "subject": "Crie uma senha nova para o LiteraClubs",
+    "preheader": "O link vale por {expiresInMinutes} minutos e uma só vez.",
+    "overline": "Sua conta",
+    "title": "Crie uma senha nova",
+    "greeting": "Olá, {name}.",
+    "paragraphs": [
+      "Recebemos um pedido para criar uma senha nova para sua conta. O link vale por {expiresInMinutes} minutos e uma só vez.",
+      "Ao salvar a senha nova, você sai de todos os aparelhos e entra de novo com ela."
+    ],
+    "action": {
+      "label": "Criar senha nova",
+      "url": "{link}"
+    },
+    "after": "Se não foi você, ignore esta mensagem: sua senha atual continua valendo.",
+    "footer": "Você recebeu este e-mail porque pediram uma senha nova para a conta deste endereço no LiteraClubs."
   }
 }

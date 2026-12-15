@@ -15,6 +15,7 @@ import {
 import { AuthController } from './controller/auth.controller';
 import { MeProfileController } from './controller/me-profile.controller';
 import { AccountMailListener } from './listener/account-mail.listener';
+import accountMailSamples from './mail-samples.json';
 import accountMailTemplates from './messages/pt-BR.json';
 import { AccountDirectoryPrisma } from './provider/account-directory.prisma';
 import { BcryptPasswordCrypto } from './provider/bcrypt-password-crypto.provider';
@@ -52,6 +53,7 @@ export class AccountModule implements OnModuleInit {
     // JSON imports widen `tone` to string; the registry's type is the contract.
     this.mailTemplates.register(
       accountMailTemplates as Record<string, MailTemplateCopy>,
+      accountMailSamples,
     );
     this.eventBus.subscribe<AccountPasswordChangedEvent>(
       ACCOUNT_PASSWORD_CHANGED_EVENT,

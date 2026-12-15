@@ -1,0 +1,24 @@
+{
+  "account.emailChangeConfirmation": {
+    "name": "Marina Couto",
+    "link": "http://localhost:3000/confirm-email?token=q7Vb3kZ0rT9wLx2mN8pS4dH6fJ1cY5uE0aG3iK7oQ2e"
+  },
+  "account.emailChangeNotice": {
+    "name": "Marina Couto",
+    "maskedEmail": "ma***@g***.com"
+  },
+  "account.emailInUseNotice": {},
+  "account.passwordChangedNotice": {
+    "name": "Marina Couto",
+    "changedAt": "15 de dezembro de 2026, 14:32"
+  },
+  "account.emailVerification": {
+    "name": "Marina Couto",
+    "link": "http://localhost:3000/verify-email?token=q7Vb3kZ0rT9wLx2mN8pS4dH6fJ1cY5uE0aG3iK7oQ2e"
+  },
+  "account.passwordReset": {
+    "name": "Marina Couto",
+    "link": "http://localhost:3000/reset-password?token=q7Vb3kZ0rT9wLx2mN8pS4dH6fJ1cY5uE0aG3iK7oQ2e",
+    "expiresInMinutes": "60"
+  }
+}

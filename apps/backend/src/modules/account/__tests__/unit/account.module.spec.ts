@@ -21,6 +21,7 @@ const FULL_PARAMS = {
   link: 'http://localhost:3000/confirm-email?token=abc',
   maskedEmail: 'a•••@exemplo.com',
   changedAt: '15 de dezembro de 2026 às 14:32',
+  expiresInMinutes: '60',
 };
 
 describe('AccountModule', () => {

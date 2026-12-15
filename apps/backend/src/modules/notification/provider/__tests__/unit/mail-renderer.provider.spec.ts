@@ -57,7 +57,10 @@ function build(env: Record<string, string> = {}): MailRenderer {
     ...env,
   };
   const registry = new MailTemplateRegistry();
-  registry.register(TEST_TEMPLATES);
+  registry.register(
+    TEST_TEMPLATES,
+    Object.fromEntries(Object.keys(TEST_TEMPLATES).map((key) => [key, {}])),
+  );
   return new MailRenderer(
     { get: (key: string) => values[key] } as unknown as ConfigService,
     registry,

@@ -1,0 +1,14 @@
+{
+  "club.joinRequestReceived": {
+    "moderatorName": "Helena Prado",
+    "requesterName": "Joaquim Barreto",
+    "clubName": "Leituras de Domingo: clássicos brasileiros",
+    "link": "http://localhost:3000/clubs/leituras-de-domingo/requests"
+  },
+  "club.joinRequestApproved": {
+    "name": "Joaquim Barreto",
+    "clubName": "Leituras de Domingo: clássicos brasileiros",
+    "link": "http://localhost:3000/clubs/leituras-de-domingo",
+    "clubCoverUrl": "http://localhost:3000/images/club-cover-default.jpg"
+  }
+}

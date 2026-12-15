@@ -32,16 +32,33 @@ export interface MailTemplateCopy {
 @Injectable()
 export class MailTemplateRegistry {
   private readonly templates = new Map<string, MailTemplateCopy>();
+  private readonly sampleParams = new Map<string, Record<string, string>>();
 
-  register(entries: Record<string, MailTemplateCopy>): void {
+  /**
+   * `samples` gives every entry the params it renders with (used to preview the templates);
+   * an entry without one, or a sample naming no entry, is a mistake caught at boot.
+   */
+  register(
+    entries: Record<string, MailTemplateCopy>,
+    samples: Record<string, Record<string, string>>,
+  ): void {
     const keys = Object.keys(entries);
     for (const key of keys) {
       if (this.templates.has(key)) {
         throw new Error(`Mail template "${key}" is already registered.`);
       }
+      if (!(key in samples)) {
+        throw new Error(`Mail template "${key}" has no sample params.`);
+      }
+    }
+    for (const key of Object.keys(samples)) {
+      if (!(key in entries)) {
+        throw new Error(`Sample params for unknown mail template "${key}".`);
+      }
     }
     for (const key of keys) {
       this.templates.set(key, entries[key]);
+      this.sampleParams.set(key, samples[key]);
     }
   }
 
@@ -51,5 +68,13 @@ export class MailTemplateRegistry {
 
   has(key: string): boolean {
     return this.templates.has(key);
+  }
+
+  /** Every registered template with its sample params, in registration order. */
+  samples(): Array<{ template: string; params: Record<string, string> }> {
+    return [...this.sampleParams].map(([template, params]) => ({
+      template,
+      params,
+    }));
   }
 }
