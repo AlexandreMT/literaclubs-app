@@ -7,6 +7,8 @@ import { readJwtSecret } from './auth/jwt-secret.config';
 import { JwtStrategy } from './auth/jwt.strategy';
 import { JwtGuard } from './auth/jwt.guard';
 import { InProcessEventBus } from './events/in-process-event-bus.service';
+import { JOB_QUEUE } from './queue/job-queue.provider';
+import { PgBossJobQueue } from './queue/pg-boss-job-queue.provider';
 
 @Global()
 @Module({
@@ -26,8 +28,10 @@ import { InProcessEventBus } from './events/in-process-event-bus.service';
     JwtStrategy,
     JwtGuard,
     InProcessEventBus,
+    PgBossJobQueue,
+    { provide: JOB_QUEUE, useExisting: PgBossJobQueue },
     { provide: APP_GUARD, useClass: JwtGuard },
   ],
-  exports: [JwtModule, JwtGuard, InProcessEventBus],
+  exports: [JwtModule, JwtGuard, InProcessEventBus, JOB_QUEUE],
 })
 export class SharedModule {}
