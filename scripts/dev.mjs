@@ -24,7 +24,12 @@ function stopDatabase() {
   runNpm(backendScript('db:stop'), terminalClosed ? 'ignore' : 'inherit');
 }
 
-const turbo = spawn('turbo', ['run', 'dev'], { stdio: 'inherit', shell: isWindows });
+// Every workspace's `dev` is a persistent watcher that turbo must start at once,
+// so dev needs a slot per workspace; turbo.json's per-core limit is for build and test.
+const turbo = spawn('turbo', ['run', 'dev', '--concurrency=30'], {
+  stdio: 'inherit',
+  shell: isWindows,
+});
 
 // Ctrl+C and a closed terminal reach turbo directly (same process group), so
 // this process only stays alive until turbo has shut the apps down.

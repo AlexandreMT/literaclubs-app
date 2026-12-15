@@ -1,6 +1,7 @@
 {
   "$schema": "https://v2-11-14.turborepo.dev/schema.json",
   "ui": "tui",
+  "concurrency": "100%",
   "tasks": {
     "build": {
       "dependsOn": [
