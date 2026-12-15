@@ -21,6 +21,8 @@ async function bootstrap() {
     SwaggerModule.createDocument(app, swaggerConfig),
   );
 
+  // SIGTERM/SIGINT run onModuleDestroy, so the job queue drains the job in flight before exit.
+  app.enableShutdownHooks();
   await app.listen(port);
 }
 void bootstrap();
