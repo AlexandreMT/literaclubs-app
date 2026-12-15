@@ -83,6 +83,9 @@ export class MailRenderer {
           }
         : undefined,
       after: fillOptional(template.after),
+      cover: template.cover
+        ? { url: fill(template.cover.url), alt: fill(template.cover.alt) }
+        : undefined,
       footer: fill(template.footer),
     };
     if (missing) return Result.fail(MAIL_TEMPLATE_PARAM_MISSING);

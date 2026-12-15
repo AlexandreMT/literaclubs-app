@@ -22,6 +22,8 @@ export interface MailTemplateCopy {
   secondary?: { text: string; label: string; url: string };
   /** A muted closing line under a rule ("Se não foi você, ignore…"). */
   after?: string;
+  /** A banner image above the card body: JPEG or PNG, never WebP; `alt` shows while images are blocked. */
+  cover?: { url: string; alt: string };
   /** Why the person received it, first line of the footer. */
   footer: string;
 }

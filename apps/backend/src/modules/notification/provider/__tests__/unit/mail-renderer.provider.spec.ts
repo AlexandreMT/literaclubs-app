@@ -40,6 +40,15 @@ const TEST_TEMPLATES: Record<string, MailTemplateCopy> = {
     after: 'Se não foi você, ignore.',
     footer: 'Você recebeu este e-mail porque ele é o endereço da conta.',
   },
+  'test.cover': {
+    subject: 'Convite',
+    preheader: 'Convite',
+    overline: 'Clube',
+    title: 'Convite',
+    paragraphs: ['Olá.'],
+    cover: { url: '{coverUrl}', alt: 'Capa de {clubName}' },
+    footer: 'Rodapé.',
+  },
 };
 
 function build(env: Record<string, string> = {}): MailRenderer {
@@ -98,8 +107,9 @@ describe('MailRenderer', () => {
     expect(r.html).toContain('Sua conta');
     expect(r.html).toContain('<h1');
     expect(r.html).toContain('Se o botão não funcionar');
+    // VML button, padded-cell button and the fallback link
     expect(r.html.match(/href="http:\/\/x\/confirm\?token=abc"/g)).toHaveLength(
-      2,
+      3,
     );
     expect(r.html).toContain('porque pediu.');
     expect(r.html).toContain('não responda');
@@ -194,6 +204,37 @@ describe('MailRenderer', () => {
       'Ana {link} &amp; &lt;b&gt;&quot;Bia&quot;&lt;/b&gt;',
     );
     expect(result.instance.html).not.toContain('<b>"Bia"</b>');
+  });
+
+  test('fills the cover url and alt, escaped in html', () => {
+    const r = build().render({
+      to: 'a@b.co',
+      template: 'test.cover',
+      params: {
+        coverUrl: 'https://app.test/c.jpg?a=1&b=2',
+        clubName: 'Leituras & <Clássicos> "{link}"',
+      },
+    });
+    expect(r.isOk).toBe(true);
+    expect(r.instance.html).toContain(
+      'src="https://app.test/c.jpg?a=1&amp;b=2"',
+    );
+    expect(r.instance.html).toContain(
+      'alt="Capa de Leituras &amp; &lt;Clássicos&gt; &quot;{link}&quot;"',
+    );
+    expect(r.instance.text).toContain(
+      '[Capa de Leituras & <Clássicos> "{link}"]',
+    );
+  });
+
+  test('a cover param that is missing fails with MAIL_TEMPLATE_PARAM_MISSING', () => {
+    expect(
+      build().render({
+        to: 'a@b.co',
+        template: 'test.cover',
+        params: { clubName: 'Leituras' },
+      }).errors,
+    ).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);
   });
 
   test('construction throws when APP_URL is missing', () => {
