@@ -20,10 +20,13 @@ export type StartReadingBody = {
   firstStage: ClubReadingStageFields;
 };
 
-/** `startsOn` moves the reading start along with the stage (only stage 1 may). */
-export type SaveStageBody = { stage: ClubReadingStageFields; startsOn?: string };
+/**
+ * `startsOn` moves the reading start along with the stage (only stage 1 may). `expectedUpdatedAt` is the reading's
+ * `updatedAt` from the view the form was loaded with: a reading saved since then answers `CLUB_READING_CONFLICT`.
+ */
+export type SaveStageBody = { stage: ClubReadingStageFields; startsOn?: string; expectedUpdatedAt: string };
 
-export type ChangeBookBody = { workId: string; editionId?: string | null };
+export type ChangeBookBody = { workId: string; editionId?: string | null; expectedUpdatedAt: string };
 
 export type StartedReadingDTO = { slug: string };
 export type SavedStageDTO = { stageId: string };
@@ -60,8 +63,17 @@ export function saveStage(
     : authenticatedJson(`${base}/${encodeURIComponent(stageId)}`, jsonRequest('PATCH', body), isSavedStage);
 }
 
-export function removeStage(clubSlug: string, readingSlug: string, stageId: string): Promise<ApiResult<null>> {
-  return emptyResult(`${reading(clubSlug, readingSlug)}/stages/${encodeURIComponent(stageId)}`, { method: 'DELETE' });
+/** `expectedUpdatedAt` is the reading's `updatedAt` the page was loaded with, as for a stage save. */
+export function removeStage(
+  clubSlug: string,
+  readingSlug: string,
+  stageId: string,
+  expectedUpdatedAt: string,
+): Promise<ApiResult<null>> {
+  const query = new URLSearchParams({ expectedUpdatedAt });
+  return emptyResult(`${reading(clubSlug, readingSlug)}/stages/${encodeURIComponent(stageId)}?${query}`, {
+    method: 'DELETE',
+  });
 }
 
 export function changeBook(clubSlug: string, readingSlug: string, body: ChangeBookBody): Promise<ApiResult<null>> {

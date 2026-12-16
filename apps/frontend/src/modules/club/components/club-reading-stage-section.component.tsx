@@ -18,6 +18,8 @@ import {
 export type ClubReadingStageSectionProps = {
   clubSlug: string;
   readingSlug: string;
+  /** The reading's version as the page loaded it; an edit sends it back. */
+  readingUpdatedAt: string;
   stage: ClubReadingStageViewDTO;
   /** A concluded reading opens every stage, with no toggle and no lock. */
   concluded: boolean;
@@ -33,6 +35,7 @@ export type ClubReadingStageSectionProps = {
 export function ClubReadingStageSection({
   clubSlug,
   readingSlug,
+  readingUpdatedAt,
   stage,
   concluded,
   manage,
@@ -75,6 +78,7 @@ export function ClubReadingStageSection({
         <ClubReadingStageEditor
           clubSlug={clubSlug}
           readingSlug={readingSlug}
+          readingUpdatedAt={readingUpdatedAt}
           position={stage.position}
           current={status === 'current'}
           stage={stage}

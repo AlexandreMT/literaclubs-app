@@ -9,7 +9,7 @@ import ptBR from '../../../../../messages/pt-BR.json';
 import { ClubReadingStageSection } from '../../components/club-reading-stage-section.component';
 import type { ClubReadingStageManage } from '../../components/club-reading-stage-editor.component';
 import { removeStageAction, saveStageAction } from '../../data/club-reading.actions';
-import { managerReadingView } from '../mock/club-reading.mock';
+import { managerReadingView, READING_VERSION } from '../mock/club-reading.mock';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn() }));
 
@@ -48,6 +48,7 @@ function renderStage(stage: ClubReadingStageViewDTO, manage: ClubReadingStageMan
         <ClubReadingStageSection
           clubSlug="classicos-de-domingo"
           readingSlug="memorias-postumas"
+          readingUpdatedAt={READING_VERSION}
           stage={stage}
           concluded={false}
           manage={manage}
@@ -121,6 +122,7 @@ test('an overlap answered by the API shows under the pages, with its details', a
         discussionDate: '2027-01-03',
         discussionTime: '19:00',
       },
+      expectedUpdatedAt: READING_VERSION,
     },
     'stage-3',
   );
@@ -180,7 +182,7 @@ test('stage 1 edits the reading start too, and sends it', async () => {
   expect(save).toHaveBeenCalledWith(
     'classicos-de-domingo',
     'memorias-postumas',
-    expect.objectContaining({ startsOn: '2026-11-22' }),
+    expect.objectContaining({ startsOn: '2026-11-22', expectedUpdatedAt: READING_VERSION }),
     'stage-1',
   );
 });
@@ -203,7 +205,7 @@ test('"Remover etapa" asks first, then removes and refreshes', async () => {
   expect(within(dialog).getByText('Remover a etapa 3?')).toBeTruthy();
   await userEvent.click(within(dialog).getByRole('button', { name: 'Remover etapa' }));
 
-  expect(removeStage).toHaveBeenCalledWith('classicos-de-domingo', 'memorias-postumas', 'stage-3');
+  expect(removeStage).toHaveBeenCalledWith('classicos-de-domingo', 'memorias-postumas', 'stage-3', READING_VERSION);
   expect(router.refresh).toHaveBeenCalled();
 });
 
@@ -242,6 +244,7 @@ test('leaving the page (hidden under <Activity>) discards the open draft', async
           <ClubReadingStageSection
             clubSlug="classicos-de-domingo"
             readingSlug="memorias-postumas"
+            readingUpdatedAt={READING_VERSION}
             stage={stageAt(3)}
             concluded={false}
             manage={MANAGE}

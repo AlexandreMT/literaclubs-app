@@ -13,6 +13,7 @@ import {
   clubDay,
   createClubE2eApp,
   PDF_BYTES,
+  readingVersion,
   seedClubReadingCast,
   stageFields,
 } from '../mock/club-e2e.mock';
@@ -60,12 +61,18 @@ describe('Club reading flow API (e2e)', () => {
     await request(server)
       .post(`${reading}/stages`)
       .set(bearer(cast.owner))
-      .send({ stage: stageFields(121, 240, clubDay(14)) })
+      .send({
+        stage: stageFields(121, 240, clubDay(14)),
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .expect(201);
     const third = await request(server)
       .post(`${reading}/stages`)
       .set(bearer(cast.owner))
-      .send({ stage: stageFields(241, 368, clubDay(21)) })
+      .send({
+        stage: stageFields(241, 368, clubDay(21)),
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .expect(201);
     expect(third.body).toEqual({ stageId: expect.any(String) });
 
@@ -130,7 +137,10 @@ describe('Club reading flow API (e2e)', () => {
     const late = await request(server)
       .patch(`${reading}/stages/${stageIds[1]}`)
       .set(bearer(cast.owner))
-      .send({ stage: stageFields(121, 250, clubDay(14)) })
+      .send({
+        stage: stageFields(121, 250, clubDay(14)),
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .expect(409);
     expect(late.body.message).toEqual(['CLUB_READING_CONCLUDED']);
   });
@@ -153,7 +163,10 @@ describe('Club reading flow API (e2e)', () => {
     await request(server)
       .put(`${reading}/book`)
       .set(bearer(cast.owner))
-      .send({ workId: cast.work.workId })
+      .send({
+        workId: cast.work.workId,
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .expect(204);
     await request(server).delete(reading).set(bearer(cast.owner)).expect(204);
     const gone = await request(server)

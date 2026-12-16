@@ -54,12 +54,16 @@ export type ClubReadingStagePublish = {
   /** Shown where a saved stage has its materials (an unsaved reading has none yet). */
   hint: string;
   pendingLabel: string;
-  save(body: Required<SaveStageBody>): Promise<ClubReadingActionResult<unknown>>;
+  save(body: Required<Omit<SaveStageBody, 'expectedUpdatedAt'>>): Promise<ClubReadingActionResult<unknown>>;
 };
 
-/** A saved reading's stage, or (with `readingSlug: null`) the first stage of one being started. */
+/**
+ * A saved reading's stage, with the reading's `updatedAt` as the page loaded it (sent back so an edit over a newer
+ * save answers `CLUB_READING_CONFLICT`), or (with `readingSlug: null`) the first stage of one being started.
+ */
 type ClubReadingStageTarget =
-  { readingSlug: string; publish?: undefined } | { readingSlug: null; publish: ClubReadingStagePublish };
+  | { readingSlug: string; readingUpdatedAt: string; publish?: undefined }
+  | { readingSlug: null; readingUpdatedAt?: undefined; publish: ClubReadingStagePublish };
 
 export type ClubReadingStageEditorProps = ClubReadingStageTarget & {
   clubSlug: string;
@@ -101,6 +105,7 @@ export function stageDraftOf(stage: ClubReadingStageViewDTO, readingStartsOn: st
 export function ClubReadingStageEditor({
   clubSlug,
   readingSlug,
+  readingUpdatedAt,
   position,
   current,
   stage,
@@ -186,7 +191,12 @@ export function ClubReadingStageEditor({
     const result = await (
       readingSlug === null
         ? publish.save({ stage: stageFields, startsOn })
-        : saveStageAction(clubSlug, readingSlug, { stage: stageFields, ...(isFirst ? { startsOn } : {}) }, stage?.id)
+        : saveStageAction(
+            clubSlug,
+            readingSlug,
+            { stage: stageFields, ...(isFirst ? { startsOn } : {}), expectedUpdatedAt: readingUpdatedAt },
+            stage?.id,
+          )
     ).catch(() => null);
     if (result?.ok && readingSlug === null) {
       setPublished(true);
@@ -393,7 +403,7 @@ export function ClubReadingStageEditor({
           confirmLabel={t('removeStageDialog.confirm')}
           pendingLabel={t('removeStageDialog.pending')}
           cancelLabel={t('cancel')}
-          onConfirm={() => removeStageAction(clubSlug, readingSlug, stage.id)}
+          onConfirm={() => removeStageAction(clubSlug, readingSlug, stage.id, readingUpdatedAt)}
           onDone={() => {
             onClose();
             router.refresh();

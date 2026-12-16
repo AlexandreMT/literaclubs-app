@@ -49,7 +49,11 @@ export default async function ReadingRoute({ params }: ReadingRouteProps) {
         reading.canManage
           ? {
               changeBook: reading.canChangeBook ? (
-                <ChangeBookDialog clubSlug={reading.clubSlug} readingSlug={reading.slug} />
+                <ChangeBookDialog
+                  clubSlug={reading.clubSlug}
+                  readingSlug={reading.slug}
+                  readingUpdatedAt={reading.updatedAt}
+                />
               ) : null,
             }
           : null

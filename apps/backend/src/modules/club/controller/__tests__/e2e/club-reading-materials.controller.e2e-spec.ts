@@ -11,6 +11,7 @@ import {
   clubDay,
   createClubE2eApp,
   PDF_BYTES,
+  readingVersion,
   seedClubReadingCast,
   stageFields,
 } from '../mock/club-e2e.mock';
@@ -49,7 +50,10 @@ describe('Club reading materials API (e2e)', () => {
     await request(server)
       .post(`${reading}/stages`)
       .set(owner())
-      .send({ stage: stageFields(101, 200, clubDay(15)) })
+      .send({
+        stage: stageFields(101, 200, clubDay(15)),
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .expect(201);
     const view = await request(server).get(reading).set(owner()).expect(200);
     stageIds = (view.body.stages as { id: string }[]).map((stage) => stage.id);
@@ -133,6 +137,9 @@ describe('Club reading materials API (e2e)', () => {
     expect(privateStorage.files.has(secondKey)).toBe(true);
     await request(server)
       .delete(`${reading}/stages/${stageIds[1]}`)
+      .query({
+        expectedUpdatedAt: await readingVersion(app, reading, cast.owner),
+      })
       .set(owner())
       .expect(204);
     expect(privateStorage.files.has(secondKey)).toBe(false);

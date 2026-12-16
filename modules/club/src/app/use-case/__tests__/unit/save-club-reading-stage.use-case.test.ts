@@ -37,6 +37,7 @@ describe('SaveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stage: stageFields({ pageFrom: 149, pageTo: 250, discussionDate: '2027-01-03' }),
+      expectedUpdatedAt: readings.get(reading.id).updatedAt.toISOString(),
       ...overrides,
     };
   }
@@ -128,6 +129,23 @@ describe('SaveClubReadingStage', () => {
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
     expect(readings.get(reading.id).stages).toHaveLength(1);
     expect(events.published).toEqual([]);
+  });
+
+  test('a form loaded before another save (stale expectedUpdatedAt) fails CLUB_READING_CONFLICT and saves nothing', async () => {
+    const stale = reading.updatedAt.toISOString();
+    readings.touch(reading.id, new Date('2026-11-01T11:59:00.000Z'));
+
+    const result = await useCase.execute(input({ expectedUpdatedAt: stale }));
+
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
+    expect(readings.get(reading.id).stages).toHaveLength(1);
+    expect(events.published).toEqual([]);
+  });
+
+  test('a malformed expectedUpdatedAt fails CLUB_READING_CONFLICT', async () => {
+    const result = await useCase.execute(input({ expectedUpdatedAt: 'not-a-date' }));
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
+    expect(readings.get(reading.id).stages).toHaveLength(1);
   });
 
   test('a concluded reading fails CLUB_READING_CONCLUDED', async () => {

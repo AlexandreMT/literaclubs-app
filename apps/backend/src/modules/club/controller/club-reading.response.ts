@@ -279,6 +279,14 @@ export class ClubReadingViewResponse {
 
   @ApiProperty({ example: false })
   canRemove!: boolean;
+
+  @ApiProperty({
+    example: '2026-12-16T14:03:21.512Z',
+    format: 'date-time',
+    description:
+      'The reading version: stage saves and removals and book changes send it back as expectedUpdatedAt',
+  })
+  updatedAt!: string;
 }
 
 export class ClubReadingCurrentStageResponse {

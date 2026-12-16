@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { App } from 'supertest/types';
 import {
   CatalogTextNormalizer,
@@ -305,6 +306,19 @@ export function stageFields(
   discussionDate: string,
 ): Record<string, unknown> {
   return { pageFrom, pageTo, discussionDate, discussionTime: '20:00' };
+}
+
+/** The reading's version as the page loads it: the `updatedAt` an edit sends back as `expectedUpdatedAt`. */
+export async function readingVersion(
+  app: INestApplication<App>,
+  reading: string,
+  account: TestAccount,
+): Promise<string> {
+  const view = await request(app.getHttpServer())
+    .get(reading)
+    .set({ Authorization: `Bearer ${account.token}` })
+    .expect(200);
+  return String(view.body.updatedAt);
 }
 
 /** The leading bytes of a PDF, enough for the document type check. */

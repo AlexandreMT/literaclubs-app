@@ -44,6 +44,10 @@ describe('RemoveClubReadingStage', () => {
     );
   });
 
+  function version(): string {
+    return readings.get(reading.id).updatedAt.toISOString();
+  }
+
   function stage2Id(): string {
     return reading.stages[1]!.id!;
   }
@@ -54,6 +58,7 @@ describe('RemoveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stageId: stage2Id(),
+      expectedUpdatedAt: version(),
     });
 
     expect(result.errors).toBeUndefined();
@@ -71,6 +76,7 @@ describe('RemoveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stageId: stage2Id(),
+      expectedUpdatedAt: version(),
     });
     expect(result.instance).toEqual({ orphanedMediaIds: [FILE_A] });
     expect(readings.get(reading.id).stages).toHaveLength(1);
@@ -83,8 +89,24 @@ describe('RemoveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stageId: stage2Id(),
+      expectedUpdatedAt: version(),
     });
     expect(result.instance).toEqual({ orphanedMediaIds: [FILE_A, FILE_B] });
+  });
+
+  test('a stale expectedUpdatedAt fails CLUB_READING_CONFLICT, keeps the stage and removes no file', async () => {
+    const stale = version();
+    readings.touch(reading.id, new Date('2026-11-01T11:59:00.000Z'));
+    const result = await useCase.execute({
+      userId: OWNER_ID,
+      clubSlug: CLUB_SLUG,
+      readingSlug: READING_SLUG,
+      stageId: stage2Id(),
+      expectedUpdatedAt: stale,
+    });
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
+    expect(readings.get(reading.id).stages).toHaveLength(2);
+    expect(documents.removed).toEqual([]);
   });
 
   test('a failed save removes no file', async () => {
@@ -94,6 +116,7 @@ describe('RemoveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stageId: stage2Id(),
+      expectedUpdatedAt: version(),
     });
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
     expect(documents.removed).toEqual([]);
@@ -105,6 +128,7 @@ describe('RemoveClubReadingStage', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       stageId: stage2Id(),
+      expectedUpdatedAt: version(),
     });
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_FORBIDDEN]);
     expect(documents.removed).toEqual([]);

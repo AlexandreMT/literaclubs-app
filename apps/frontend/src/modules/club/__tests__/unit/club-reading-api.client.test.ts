@@ -33,6 +33,7 @@ import {
   saveStageAction,
   startReadingAction,
 } from '../../data/club-reading.actions';
+import { clubReadingErrorParams } from '../../data/club-reading-error.util';
 
 const fetchMock = vi.fn<typeof fetch>();
 const respond = (status: number, body?: unknown) =>
@@ -42,6 +43,7 @@ const last = () => {
   return { url: String(url), init: init ?? {}, headers: new Headers(init?.headers) };
 };
 
+const VERSION = '2026-12-16T14:03:21.512Z';
 const fields = {
   pageFrom: 1,
   pageTo: 148,
@@ -103,25 +105,37 @@ describe('writes', () => {
     expect(JSON.parse(String(last().init.body))).toEqual(body);
   });
 
-  test('saveStage POSTs a new stage and PATCHes an existing one', async () => {
+  test('saveStage POSTs a new stage and PATCHes an existing one, each with the reading version', async () => {
     respond(201, { stageId: 's1' });
-    await saveStage('leitores', 'memorias', { stage: fields });
+    await saveStage('leitores', 'memorias', { stage: fields, expectedUpdatedAt: VERSION });
     expect(last().url).toBe(`${API}/memorias/stages`);
     expect(last().init.method).toBe('POST');
+    expect(JSON.parse(String(last().init.body))).toEqual({ stage: fields, expectedUpdatedAt: VERSION });
 
     respond(200, { stageId: 's1' });
-    expect(await saveStage('leitores', 'memorias', { stage: fields, startsOn: '2026-12-02' }, 's1')).toEqual({
+    expect(
+      await saveStage(
+        'leitores',
+        'memorias',
+        { stage: fields, startsOn: '2026-12-02', expectedUpdatedAt: VERSION },
+        's1',
+      ),
+    ).toEqual({
       ok: true,
       data: { stageId: 's1' },
     });
     expect(last().url).toBe(`${API}/memorias/stages/s1`);
     expect(last().init.method).toBe('PATCH');
+    expect(JSON.parse(String(last().init.body))).toMatchObject({ expectedUpdatedAt: VERSION });
   });
 
   test('removeStage, removeMaterial, concludeReading, removeReading answer null on 204', async () => {
     respond(204);
-    expect(await removeStage('leitores', 'memorias', 's1')).toEqual({ ok: true, data: null });
-    expect([last().url, last().init.method]).toEqual([`${API}/memorias/stages/s1`, 'DELETE']);
+    expect(await removeStage('leitores', 'memorias', 's1', VERSION)).toEqual({ ok: true, data: null });
+    expect([last().url, last().init.method]).toEqual([
+      `${API}/memorias/stages/s1?expectedUpdatedAt=${encodeURIComponent(VERSION)}`,
+      'DELETE',
+    ]);
     expect(await removeMaterial('leitores', 'memorias', 'm1')).toEqual({ ok: true, data: null });
     expect([last().url, last().init.method]).toEqual([`${API}/memorias/materials/m1`, 'DELETE']);
     expect(await concludeReading('leitores', 'memorias')).toEqual({ ok: true, data: null });
@@ -130,11 +144,14 @@ describe('writes', () => {
     expect([last().url, last().init.method]).toEqual([`${API}/memorias`, 'DELETE']);
   });
 
-  test('changeBook PUTs the book', async () => {
+  test('changeBook PUTs the book with the reading version', async () => {
     respond(204);
-    expect(await changeBook('leitores', 'memorias', { workId: 'w2' })).toEqual({ ok: true, data: null });
+    expect(await changeBook('leitores', 'memorias', { workId: 'w2', expectedUpdatedAt: VERSION })).toEqual({
+      ok: true,
+      data: null,
+    });
     expect([last().url, last().init.method]).toEqual([`${API}/memorias/book`, 'PUT']);
-    expect(JSON.parse(String(last().init.body))).toEqual({ workId: 'w2' });
+    expect(JSON.parse(String(last().init.body))).toEqual({ workId: 'w2', expectedUpdatedAt: VERSION });
   });
 
   test('forwardMaterial sends the multipart body as is', async () => {
@@ -170,7 +187,7 @@ describe('actions', () => {
       message: [ClubErrors.CLUB_READING_STAGE_OVERLAP],
       details: [{ stage: 2, previousStage: 1, previousPageTo: 148 }],
     });
-    const failed = await saveStageAction('leitores', 'memorias', { stage: fields });
+    const failed = await saveStageAction('leitores', 'memorias', { stage: fields, expectedUpdatedAt: VERSION });
     expect(failed).toEqual({
       ok: false,
       errors: ['CLUB_READING_STAGE_OVERLAP'],
@@ -214,6 +231,22 @@ describe('error messages with parameters', () => {
     expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { params: { ...params, mustBe: 'before' } })).toBe(
       'A discussão da etapa 2 precisa ser antes de 20/12/2026.',
     );
+  });
+
+  test('stage 1 against the reading start may fall on that day (mustBe onOrAfter)', () => {
+    const params = { stage: 1, neighborDate: '20/12/2026', mustBe: 'onOrAfter' };
+    expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { params })).toBe(
+      'A discussão da etapa 1 precisa ser no dia 20/12/2026 ou depois.',
+    );
+    expect(
+      clubReadingErrorParams(
+        { stage: 1, neighborStage: null, neighborDate: '2026-12-20', mustBe: 'onOrAfter' },
+        {
+          date: (day) => `date(${day})`,
+          size: String,
+        },
+      ),
+    ).toEqual({ stage: 1, neighborDate: 'date(2026-12-20)', mustBe: 'onOrAfter' });
   });
 
   test('the overlap names the page to start at', () => {

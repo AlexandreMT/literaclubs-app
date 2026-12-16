@@ -65,4 +65,6 @@ export type ClubReadingViewDTO = {
   canManage: boolean;
   canChangeBook: boolean;
   canRemove: boolean;
+  /** The reading's version (ISO instant); schedule and book edits send it back as `expectedUpdatedAt`. */
+  updatedAt: string;
 };

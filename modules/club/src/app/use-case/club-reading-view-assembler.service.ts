@@ -89,6 +89,7 @@ export class ClubReadingViewAssembler {
       canManage: viewer.canManage,
       canChangeBook: viewer.canManage && moment.instance.state === ClubReadingState.Scheduled,
       canRemove: viewer.canManage && reading.concludedAt === null && !ClubReadingSchedule.hasHistory(reading, now),
+      updatedAt: record.updatedAt,
     });
   }
 

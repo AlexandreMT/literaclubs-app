@@ -119,6 +119,7 @@ describe('ClubReadingViewAssembler', () => {
       currentStagePosition: 2,
       nextDiscussionAt: at('2026-12-20', '19:30').toISOString(),
       concludedAt: null,
+      updatedAt: reading.updatedAt.toISOString(),
     });
   });
 

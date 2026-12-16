@@ -30,6 +30,27 @@ export class ClubReadingCommandInput {
     return Result.ok({ viewer: viewer.instance, reading });
   }
 
+  /**
+   * `loadManaged` for an edit made from a form: a reading changed since the form loaded it (its `updatedAt` is not
+   * `expectedUpdatedAt`), or an `expectedUpdatedAt` that is missing or not an instant, answers `CLUB_READING_CONFLICT`.
+   */
+  static async loadManagedAt(
+    access: ClubReadingAccess,
+    readings: ClubReadingRepository,
+    input: { clubSlug: string; readingSlug: string; userId: string; expectedUpdatedAt: string },
+  ): Promise<Result<{ viewer: ClubReadingViewer; reading: ClubReading }>> {
+    const loaded = await ClubReadingCommandInput.loadManaged(access, readings, input);
+    if (loaded.isFailure) return loaded;
+    const isVersion = ClubReadingCommandInput.isVersion(loaded.instance.reading, input.expectedUpdatedAt);
+    return isVersion ? loaded : Result.fail(ClubErrors.CLUB_READING_CONFLICT);
+  }
+
+  // Millisecond equality with the stored version; a malformed value parses to NaN and never matches.
+  private static isVersion(reading: ClubReading, expectedUpdatedAt: unknown): boolean {
+    if (typeof expectedUpdatedAt !== 'string') return false;
+    return new Date(expectedUpdatedAt).getTime() === reading.updatedAt.getTime();
+  }
+
   /** The typed stage with its discussion turned into an instant in the club's zone. */
   static toStageInput(fields: ClubReadingStageFields, timeZone: string): Result<StageInput> {
     const zone = TimeZone.tryCreate(timeZone);

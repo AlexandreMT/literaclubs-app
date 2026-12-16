@@ -44,12 +44,17 @@ describe('ChangeClubReadingBook', () => {
     );
   });
 
+  function version(): string {
+    return readings.get(reading.id).updatedAt.toISOString();
+  }
+
   test('swaps the book of a scheduled reading and keeps its slug', async () => {
     const result = await useCase.execute({
       userId: OWNER_ID,
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       workId: OTHER_WORK_ID,
+      expectedUpdatedAt: version(),
     });
 
     expect(result.errors).toBeUndefined();
@@ -71,6 +76,7 @@ describe('ChangeClubReadingBook', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       workId: OTHER_WORK_ID,
+      expectedUpdatedAt: version(),
     });
     expect(result.instance).toEqual({
       outcome: 'rejected',
@@ -86,6 +92,7 @@ describe('ChangeClubReadingBook', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       workId: OTHER_WORK_ID,
+      expectedUpdatedAt: version(),
     });
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_NOT_SCHEDULED]);
   });
@@ -96,7 +103,22 @@ describe('ChangeClubReadingBook', () => {
       clubSlug: CLUB_SLUG,
       readingSlug: READING_SLUG,
       workId: '13131313-1313-4131-8131-131313131313',
+      expectedUpdatedAt: version(),
     });
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_BOOK_NOT_FOUND]);
+  });
+
+  test('a stale expectedUpdatedAt fails CLUB_READING_CONFLICT and keeps the book', async () => {
+    const stale = version();
+    readings.touch(reading.id, new Date('2026-11-01T11:59:00.000Z'));
+    const result = await useCase.execute({
+      userId: OWNER_ID,
+      clubSlug: CLUB_SLUG,
+      readingSlug: READING_SLUG,
+      workId: OTHER_WORK_ID,
+      expectedUpdatedAt: stale,
+    });
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_CONFLICT]);
+    expect(readings.get(reading.id).props.workId).toBe(reading.props.workId);
   });
 });

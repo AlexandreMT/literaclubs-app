@@ -74,6 +74,15 @@ export class ChangeClubReadingBookBody {
     description: 'The edition read; the work default edition when absent',
   })
   editionId?: string | null;
+
+  @ApiProperty({
+    example: '2026-12-16T14:03:21.512Z',
+    format: 'date-time',
+    description:
+      'The reading updatedAt from the view the form was loaded with; a reading saved since then (or a missing or ' +
+      'malformed value) answers 409 CLUB_READING_CONFLICT',
+  })
+  expectedUpdatedAt!: string;
 }
 
 export class SaveClubReadingStageBody {
@@ -87,6 +96,15 @@ export class SaveClubReadingStageBody {
     description: 'Only when editing stage 1: moves the start of the reading',
   })
   startsOn?: string;
+
+  @ApiProperty({
+    example: '2026-12-16T14:03:21.512Z',
+    format: 'date-time',
+    description:
+      'The reading updatedAt from the view the form was loaded with; a reading saved since then (or a missing or ' +
+      'malformed value) answers 409 CLUB_READING_CONFLICT',
+  })
+  expectedUpdatedAt!: string;
 }
 
 /** The multipart body of a material: a file or a link, for a stage or (empty `stageId`) the whole reading. */
@@ -95,7 +113,7 @@ export class AddClubReadingMaterialBody {
     type: 'string',
     format: 'binary',
     required: false,
-    description: 'PDF, JPG or PNG; exclusive with url',
+    description: 'PDF, JPEG or PNG; exclusive with url',
   })
   file?: unknown;
 

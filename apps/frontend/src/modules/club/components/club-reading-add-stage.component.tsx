@@ -44,6 +44,7 @@ export function ClubReadingAddStage({ reading }: ClubReadingAddStageProps) {
         <ClubReadingStageEditor
           clubSlug={reading.clubSlug}
           readingSlug={reading.slug}
+          readingUpdatedAt={reading.updatedAt}
           position={position}
           current={false}
           stage={null}

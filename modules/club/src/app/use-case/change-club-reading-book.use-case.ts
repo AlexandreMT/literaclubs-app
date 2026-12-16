@@ -11,6 +11,8 @@ export type ChangeClubReadingBookInput = {
   readingSlug: string;
   workId: string;
   editionId?: string | null;
+  /** The reading's `updatedAt` the form was loaded with; a newer reading fails `CLUB_READING_CONFLICT`. */
+  expectedUpdatedAt: string;
 };
 
 /** Swaps the book while the reading is still scheduled; the reading keeps its slug. */
@@ -23,7 +25,7 @@ export class ChangeClubReadingBook implements UseCase<ChangeClubReadingBookInput
   ) {}
 
   async execute(input: ChangeClubReadingBookInput): Promise<Result<ChangeClubReadingBookOutput>> {
-    const loaded = await ClubReadingCommandInput.loadManaged(this.access, this.readings, input);
+    const loaded = await ClubReadingCommandInput.loadManagedAt(this.access, this.readings, input);
     if (loaded.isFailure) return Result.fail(loaded.errors!);
     const { viewer, reading } = loaded.instance;
     const book = await ClubReadingCommandInput.resolveBook(this.editions, input.workId, input.editionId);

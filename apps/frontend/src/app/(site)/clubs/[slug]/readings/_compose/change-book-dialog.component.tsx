@@ -13,13 +13,14 @@ import { FOCUS_CLASS } from '@/shared/template';
 import type { ClubPickedBook } from './club-book-search.actions';
 import { ClubBookSearch } from './club-book-search.component';
 
-export type ChangeBookDialogProps = { clubSlug: string; readingSlug: string };
+/** `readingUpdatedAt` is the reading's version as the page loaded it; the change sends it back. */
+export type ChangeBookDialogProps = { clubSlug: string; readingSlug: string; readingUpdatedAt: string };
 
 /**
  * "Trocar livro" in the manager's row of a scheduled reading: the catalog search in a dialog. Picking a book changes
  * it at once; a refusal (a book shorter than the stages, a reading already started) shows in the dialog.
  */
-export function ChangeBookDialog({ clubSlug, readingSlug }: ChangeBookDialogProps) {
+export function ChangeBookDialog({ clubSlug, readingSlug, readingUpdatedAt }: ChangeBookDialogProps) {
   const t = useTranslations('club.reading.start.changeBook');
   const locale = useLocale();
   const router = useRouter();
@@ -49,6 +50,7 @@ export function ChangeBookDialog({ clubSlug, readingSlug }: ChangeBookDialogProp
     const result = await changeBookAction(clubSlug, readingSlug, {
       workId: book.workId,
       editionId: book.editionId,
+      expectedUpdatedAt: readingUpdatedAt,
     }).catch(() => null);
     if (result?.ok) {
       setOpen(false);

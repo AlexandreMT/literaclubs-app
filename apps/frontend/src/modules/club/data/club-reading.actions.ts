@@ -41,8 +41,9 @@ export async function removeStageAction(
   clubSlug: string,
   readingSlug: string,
   stageId: string,
+  expectedUpdatedAt: string,
 ): Promise<ClubReadingActionResult<null>> {
-  return actionResultOf(await removeStage(clubSlug, readingSlug, stageId));
+  return actionResultOf(await removeStage(clubSlug, readingSlug, stageId, expectedUpdatedAt));
 }
 
 export async function changeBookAction(

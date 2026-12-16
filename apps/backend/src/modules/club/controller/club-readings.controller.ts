@@ -10,6 +10,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UploadedFile,
   UseFilters,
   UseInterceptors,
@@ -29,6 +30,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -94,6 +96,9 @@ const NOT_FOUND =
   'CLUB_NOT_FOUND (also for a draft club), CLUB_READING_NOT_FOUND (also for a private club the person is no active member of)';
 const FORBIDDEN =
   'CLUB_READING_FORBIDDEN: the person is no active member holding club.readings.manage';
+const STALE_CONFLICT =
+  'CLUB_READING_CONFLICT: the reading was saved since the expectedUpdatedAt sent (or that value is missing or ' +
+  'malformed), or someone saved it meanwhile';
 const NO_INPUT_ERRORS =
   'No input error of its own: every invalid address or id answers 404';
 const SCHEDULE_ERRORS =
@@ -252,8 +257,7 @@ export class ClubReadingsController {
   @ApiNotFoundResponse({ type: ApiErrorResponse, description: NOT_FOUND })
   @ApiConflictResponse({
     type: ApiErrorResponse,
-    description:
-      'CLUB_READING_NOT_SCHEDULED: the reading already started; CLUB_READING_CONCLUDED; CLUB_READING_CONFLICT: someone saved the reading meanwhile',
+    description: `CLUB_READING_NOT_SCHEDULED: the reading already started; CLUB_READING_CONCLUDED; ${STALE_CONFLICT}`,
   })
   async changeBook(
     @Param('slug') clubSlug: string,
@@ -272,6 +276,7 @@ export class ClubReadingsController {
       readingSlug,
       workId: body?.workId,
       editionId: body?.editionId,
+      expectedUpdatedAt: body?.expectedUpdatedAt,
     });
     this.scheduled(result);
   }
@@ -294,8 +299,7 @@ export class ClubReadingsController {
   @ApiNotFoundResponse({ type: ApiErrorResponse, description: NOT_FOUND })
   @ApiConflictResponse({
     type: ApiErrorResponse,
-    description:
-      'CLUB_READING_CONCLUDED; CLUB_READING_CONFLICT: someone saved the reading meanwhile',
+    description: `CLUB_READING_CONCLUDED; ${STALE_CONFLICT}`,
   })
   async addStage(
     @Param('slug') clubSlug: string,
@@ -329,8 +333,7 @@ export class ClubReadingsController {
   })
   @ApiConflictResponse({
     type: ApiErrorResponse,
-    description:
-      'CLUB_READING_CONCLUDED; CLUB_READING_CONFLICT: someone saved the reading meanwhile',
+    description: `CLUB_READING_CONCLUDED; ${STALE_CONFLICT}`,
   })
   async updateStage(
     @Param('slug') clubSlug: string,
@@ -348,6 +351,14 @@ export class ClubReadingsController {
   @ApiParam(CLUB_SLUG_PARAM)
   @ApiParam(READING_SLUG_PARAM)
   @ApiParam({ name: 'stageId', format: 'uuid' })
+  @ApiQuery({
+    name: 'expectedUpdatedAt',
+    required: true,
+    example: '2026-12-16T14:03:21.512Z',
+    description:
+      'The reading updatedAt from the view the page was loaded with; a reading saved since then (or a missing or ' +
+      'malformed value) answers 409 CLUB_READING_CONFLICT',
+  })
   @ApiNoContentResponse({ description: 'Stage removed, empty body' })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -364,13 +375,13 @@ export class ClubReadingsController {
   })
   @ApiConflictResponse({
     type: ApiErrorResponse,
-    description:
-      'CLUB_READING_CONCLUDED; CLUB_READING_CONFLICT: someone saved the reading meanwhile',
+    description: `CLUB_READING_CONCLUDED; ${STALE_CONFLICT}`,
   })
   async removeStage(
     @Param('slug') clubSlug: string,
     @Param('readingSlug') readingSlug: string,
     @Param('stageId') stageId: string,
+    @Query('expectedUpdatedAt') expectedUpdatedAt: string,
     @CurrentUser('id') userId: string,
   ): Promise<void> {
     const result = await new RemoveClubReadingStage(
@@ -378,7 +389,7 @@ export class ClubReadingsController {
       this.readings,
       this.documents,
       this.clock,
-    ).execute({ userId, clubSlug, readingSlug, stageId });
+    ).execute({ userId, clubSlug, readingSlug, stageId, expectedUpdatedAt });
     const output = unwrapClubResult(this.logger, result);
     this.warnOrphaned(output.orphanedMediaIds, readingSlug);
   }
@@ -394,7 +405,7 @@ export class ClubReadingsController {
   )
   @ApiOperation({
     summary:
-      'Add a file (PDF, JPG or PNG) or a link to a stage or to the whole reading',
+      'Add a file (PDF, JPEG or PNG) or a link to a stage or to the whole reading',
   })
   @ApiParam(CLUB_SLUG_PARAM)
   @ApiParam(READING_SLUG_PARAM)
@@ -648,6 +659,7 @@ export class ClubReadingsController {
       stageId,
       startsOn: body?.startsOn,
       stage: body?.stage,
+      expectedUpdatedAt: body?.expectedUpdatedAt,
     });
     const output = this.scheduled(result);
     return { stageId: output.stageId };

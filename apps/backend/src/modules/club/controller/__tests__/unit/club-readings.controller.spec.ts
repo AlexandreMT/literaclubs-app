@@ -32,6 +32,7 @@ const MATERIAL = '00000000-0000-4000-8000-000000000003';
 const RAW_PRISMA_TEXT =
   '\nInvalid `prisma.clubReading.findFirst()` invocation: connection refused';
 
+const VERSION = '2026-12-16T14:03:21.512Z';
 const STAGE_BODY = {
   stage: {
     pageFrom: 140,
@@ -39,6 +40,7 @@ const STAGE_BODY = {
     discussionDate: '2026-12-20',
     discussionTime: '20:00',
   },
+  expectedUpdatedAt: VERSION,
 };
 
 function createController(): ClubReadingsController {
@@ -143,14 +145,17 @@ describe('ClubReadingsController', () => {
   });
 
   test('a file whose removal failed is logged with logger.warn and the removal still answers', async () => {
-    jest
+    const execute = jest
       .spyOn(RemoveClubReadingStage.prototype, 'execute')
       .mockResolvedValue(Result.ok({ orphanedMediaIds: [MATERIAL] }));
 
     await expect(
-      createController().removeStage('clube', 'leitura', STAGE, USER),
+      createController().removeStage('clube', 'leitura', STAGE, VERSION, USER),
     ).resolves.toBeUndefined();
 
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({ stageId: STAGE, expectedUpdatedAt: VERSION }),
+    );
     expect(logWarn).toHaveBeenCalledWith(expect.stringContaining(MATERIAL));
   });
 });

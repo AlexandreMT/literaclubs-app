@@ -42,13 +42,17 @@ beforeEach(() => {
 function renderDialog() {
   render(
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
-      <ChangeBookDialog clubSlug="classicos-de-domingo" readingSlug="memorias-postumas" />
+      <ChangeBookDialog
+        clubSlug="classicos-de-domingo"
+        readingSlug="memorias-postumas"
+        readingUpdatedAt="2026-12-16T14:03:21.512Z"
+      />
     </NextIntlClientProvider>,
   );
   return userEvent.setup();
 }
 
-test('"Trocar livro" opens the search and changes the book to the one picked', async () => {
+test('"Trocar livro" opens the search and changes the book to the one picked, sending the reading version', async () => {
   changeBook.mockResolvedValue({ ok: true, data: null });
   const user = renderDialog();
 
@@ -59,6 +63,7 @@ test('"Trocar livro" opens the search and changes the book to the one picked', a
   expect(changeBook).toHaveBeenCalledWith('classicos-de-domingo', 'memorias-postumas', {
     workId: 'work-short',
     editionId: null,
+    expectedUpdatedAt: '2026-12-16T14:03:21.512Z',
   });
   expect(router.refresh).toHaveBeenCalled();
   expect(screen.queryByRole('dialog')).toBeNull();

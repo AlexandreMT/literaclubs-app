@@ -8,7 +8,7 @@ import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { ClubReadingAddStage } from '../../components/club-reading-add-stage.component';
 import { saveStageAction } from '../../data/club-reading.actions';
-import { pagesOnlyReadingView } from '../mock/club-reading.mock';
+import { pagesOnlyReadingView, READING_VERSION } from '../mock/club-reading.mock';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn() }));
 
@@ -100,6 +100,7 @@ test('saving the new stage posts it without a stage id and closes the editor', a
         discussionDate: '2026-12-27',
         discussionTime: '19:30',
       },
+      expectedUpdatedAt: READING_VERSION,
     },
     undefined,
   );

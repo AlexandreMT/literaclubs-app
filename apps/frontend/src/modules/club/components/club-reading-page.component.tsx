@@ -79,6 +79,7 @@ export function ClubReadingPage({ reading, shelf, editing }: ClubReadingPageProp
                 key={stage.id}
                 clubSlug={reading.clubSlug}
                 readingSlug={reading.slug}
+                readingUpdatedAt={reading.updatedAt}
                 stage={stage}
                 concluded={state === 'concluded'}
                 manage={manage}

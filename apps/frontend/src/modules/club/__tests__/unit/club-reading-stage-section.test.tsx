@@ -7,7 +7,7 @@ import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { ClubReadingStageSection } from '../../components/club-reading-stage-section.component';
 import { materialDownloadAction } from '../../data/club-reading.actions';
-import { fileMaterial, linkMaterial, memberReadingView } from '../mock/club-reading.mock';
+import { fileMaterial, linkMaterial, memberReadingView, READING_VERSION } from '../mock/club-reading.mock';
 
 vi.mock('../../data/club-reading.actions', () => ({ materialDownloadAction: vi.fn() }));
 
@@ -37,6 +37,7 @@ function renderStage(stage: ClubReadingStageViewDTO) {
         <ClubReadingStageSection
           clubSlug="classicos-de-domingo"
           readingSlug="memorias-postumas"
+          readingUpdatedAt={READING_VERSION}
           stage={stage}
           concluded={false}
         />

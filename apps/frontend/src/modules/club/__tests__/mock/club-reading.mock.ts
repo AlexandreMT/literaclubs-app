@@ -114,6 +114,9 @@ function memberStages(): ClubReadingStageViewDTO[] {
   ];
 }
 
+/** The `updatedAt` of the mocked reading: what its edits send back as `expectedUpdatedAt`. */
+export const READING_VERSION = '2026-12-16T14:03:21.512Z';
+
 /** "Memórias Póstumas de Brás Cubas" in stage 2 of 4, seen by an active member. */
 export function memberReadingView(overrides: Partial<ClubReadingViewDTO> = {}): ClubReadingViewDTO {
   return {
@@ -141,6 +144,7 @@ export function memberReadingView(overrides: Partial<ClubReadingViewDTO> = {}): 
     canManage: false,
     canChangeBook: false,
     canRemove: false,
+    updatedAt: READING_VERSION,
     ...overrides,
   };
 }

@@ -15,6 +15,8 @@ export type SaveClubReadingStageInput = {
   /** Only with stage 1: moves the start of the reading. */
   startsOn?: string;
   stage: ClubReadingStageFields;
+  /** The reading's `updatedAt` the form was loaded with; a newer reading fails `CLUB_READING_CONFLICT`. */
+  expectedUpdatedAt: string;
 };
 
 /** Appends a stage, or rewrites one (stage 1 may also move the start), under the schedule rules. */
@@ -27,7 +29,7 @@ export class SaveClubReadingStage implements UseCase<SaveClubReadingStageInput, 
   ) {}
 
   async execute(input: SaveClubReadingStageInput): Promise<Result<SaveClubReadingStageOutput>> {
-    const loaded = await ClubReadingCommandInput.loadManaged(this.access, this.readings, input);
+    const loaded = await ClubReadingCommandInput.loadManagedAt(this.access, this.readings, input);
     if (loaded.isFailure) return Result.fail(loaded.errors!);
     const { viewer, reading } = loaded.instance;
     const stage = ClubReadingCommandInput.toStageInput(input.stage, viewer.timeZone);
