@@ -5,6 +5,7 @@ import { expect, test, vi } from 'vitest';
 import type { ClubReadingViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
+import { ClubReadingStageStatus, ClubReadingState } from '@literaclubs/club';
 import { ClubReadingPage } from '../../components/club-reading-page.component';
 import {
   concludedReadingView,
@@ -80,14 +81,15 @@ test('a discussed stage opens on demand with "Abrir a etapa"', async () => {
 });
 
 test('someone outside the club sees the schedule without materials and the members line', () => {
-  renderPage(nonMemberReadingView());
+  renderPage(nonMemberReadingView(), <p>Na sua estante (card)</p>);
 
   expect(screen.getByText('Os materiais ficam disponíveis para quem participa do clube')).toBeTruthy();
   expect(screen.queryByText('Linha do tempo do Segundo Reinado')).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Da leitura toda' })).toBeNull();
   expect(within(stageItem(1)).queryByRole('button', { name: 'Abrir a etapa' })).toBeNull();
   expect(within(stageItem(1)).queryByText(/materiais?$/)).toBeNull();
-  expect(screen.queryByText('Na sua estante (card)')).toBeNull();
+  // The route passes the shelf card for any signed-in person; the page shows what it gets.
+  expect(screen.getByText('Na sua estante (card)')).toBeTruthy();
 });
 
 test('a concluded reading opens every stage, with no lock and no toggle', () => {
@@ -117,4 +119,27 @@ test('a manager sees the materials of a stage not yet started, marked with the d
   expect(within(upcoming).getByText('Mapa do Rio em 1840')).toBeTruthy();
   expect(within(upcoming).getByText('Visível a partir de 21 de dezembro')).toBeTruthy();
   expect(within(upcoming).getByText('Comentários e materiais abrem em 21 de dezembro')).toBeTruthy();
+});
+
+test('a discussed stage without materials offers no toggle', () => {
+  const reading = memberReadingView();
+  renderPage({
+    ...reading,
+    stages: reading.stages.map((each) => (each.position === 1 ? { ...each, materialCount: 0, materials: [] } : each)),
+  });
+  expect(within(stageItem(1)).queryByRole('button', { name: 'Abrir a etapa' })).toBeNull();
+  expect(within(stageItem(1)).getByText('Discutida')).toBeTruthy();
+});
+
+test('a scheduled reading points "Próxima discussão" at stage 1', () => {
+  const reading = memberReadingView();
+  renderPage({
+    ...reading,
+    state: ClubReadingState.Scheduled,
+    currentStagePosition: null,
+    nextDiscussionAt: reading.stages[0]!.discussionAt,
+    stages: reading.stages.map((each) => ({ ...each, status: ClubReadingStageStatus.Upcoming, materials: [] })),
+  });
+  expect(screen.getByText('Próxima discussão')).toBeTruthy();
+  expect(screen.getByText('até a página 72')).toBeTruthy();
 });

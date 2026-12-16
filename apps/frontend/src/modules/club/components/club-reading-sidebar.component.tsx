@@ -11,7 +11,9 @@ export function ClubReadingSidebar({ reading, shelf }: ClubReadingSidebarProps) 
   const t = useTranslations('club.reading.page.sidebar');
   const dates = useReadingDates();
   const next = reading.nextDiscussionAt;
-  const nextStage = next === null ? undefined : reading.stages.find((stage) => stage.discussionAt === next);
+  // The next discussion is the current stage's, or stage 1's while the reading is scheduled.
+  const nextPosition = reading.currentStagePosition ?? 1;
+  const nextStage = next === null ? undefined : reading.stages.find((stage) => stage.position === nextPosition);
   const whole = reading.wholeReadingMaterials;
 
   return (

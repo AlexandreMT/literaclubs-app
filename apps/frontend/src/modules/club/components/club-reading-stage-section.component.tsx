@@ -37,7 +37,7 @@ export function ClubReadingStageSection({ clubSlug, readingSlug, stage, conclude
     dates.range(stage.startsOn, stage.discussionLocal.date),
     t('discussion', { when: dates.dayAtTime(stage.discussionAt) }),
   ].filter((part): part is string => part !== null);
-  const togglable = status === 'discussed' && !concluded && materials !== null;
+  const togglable = status === 'discussed' && !concluded && materials !== null && stage.materialCount > 0;
   const showsBody =
     materials !== null &&
     (concluded ||
