@@ -104,4 +104,10 @@ describe('DateOnly', () => {
   test('should throw when create receives invalid value', () => {
     expect(() => DateOnly.create('invalid-date')).toThrow('INVALID_DATE_ONLY');
   });
+
+  test('addDays moves by calendar days across month and year boundaries', () => {
+    expect(DateOnly.create('2026-12-31').addDays(1).value).toBe('2027-01-01');
+    expect(DateOnly.create('2027-03-01').addDays(-1).value).toBe('2027-02-28');
+    expect(DateOnly.create('2026-12-20').addDays(0).value).toBe('2026-12-20');
+  });
 });

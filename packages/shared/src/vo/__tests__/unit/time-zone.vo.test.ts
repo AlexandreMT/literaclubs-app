@@ -46,4 +46,34 @@ describe('TimeZone', () => {
     expect(TimeZone.create('Asia/Tokyo').localDateOf(lateUtc)).toBe('2026-12-09');
     expect(TimeZone.create('America/Sao_Paulo').localDateOf(lateUtc)).toBe('2026-12-08');
   });
+
+  test('instantOf and localTimeOf convert between wall-clock time and UTC instants', () => {
+    const sp = TimeZone.create('America/Sao_Paulo');
+
+    expect(sp.instantOf('2026-12-20', '19:30').instance.toISOString()).toBe('2026-12-20T22:30:00.000Z');
+    expect(sp.localTimeOf(new Date('2026-12-20T22:30:00Z'))).toBe('19:30');
+    expect(sp.localDateOf(new Date('2026-12-21T01:30:00Z'))).toBe('2026-12-20');
+    expect(sp.localTimeOf(new Date('2026-12-21T03:00:00Z'))).toBe('00:00');
+  });
+
+  test('instantOf moves a time inside a DST gap forward by the gap', () => {
+    const ny = TimeZone.create('America/New_York');
+
+    expect(ny.instantOf('2026-03-08', '02:30').instance.toISOString()).toBe('2026-03-08T07:30:00.000Z');
+  });
+
+  test('instantOf takes the earlier instant of a repeated time', () => {
+    const lisbon = TimeZone.create('Europe/Lisbon');
+
+    expect(lisbon.instantOf('2026-10-25', '01:30').instance.toISOString()).toBe('2026-10-25T00:30:00.000Z');
+  });
+
+  test('instantOf rejects anything but a real YYYY-MM-DD date and an HH:mm 24h time', () => {
+    const sp = TimeZone.create('America/Sao_Paulo');
+
+    expect(sp.instantOf('2026-02-30', '19:00').errors).toEqual(['INVALID_LOCAL_DATE_TIME']);
+    expect(sp.instantOf('2026-12-20', '24:00').errors).toEqual(['INVALID_LOCAL_DATE_TIME']);
+    expect(sp.instantOf('2026-12-20', '7:5').errors).toEqual(['INVALID_LOCAL_DATE_TIME']);
+    expect(sp.instantOf('2026-12-20', '19:60').errors).toEqual(['INVALID_LOCAL_DATE_TIME']);
+  });
 });

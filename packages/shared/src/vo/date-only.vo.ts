@@ -1,5 +1,7 @@
 import { Result, ValueObject, ValueObjectConfig } from '../base';
 
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
 export type DateOnlyInput = string | Date;
 
 export class DateOnly extends ValueObject<string, ValueObjectConfig> {
@@ -11,6 +13,12 @@ export class DateOnly extends ValueObject<string, ValueObjectConfig> {
 
   get asDate(): Date {
     return new Date(`${this.value}T00:00:00.000Z`);
+  }
+
+  /** Calendar arithmetic on whole days (negative goes back); no time zone is involved. */
+  public addDays(days: number): DateOnly {
+    const shifted = new Date(this.asDate.getTime() + days * MILLISECONDS_PER_DAY);
+    return DateOnly.create(shifted);
   }
 
   public static create(value: DateOnlyInput, config?: ValueObjectConfig): DateOnly {
