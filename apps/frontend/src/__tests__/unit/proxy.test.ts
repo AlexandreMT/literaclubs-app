@@ -153,3 +153,23 @@ test('reserved segments and deeper /clubs paths still require a session', async 
     expect(response.headers.get('location')).toBe('http://app.test/sign-in');
   }
 });
+
+test('a club reading page opens without a session, but its tools and anything deeper need one', async () => {
+  const open = await proxy(requestFor('/clubs/leitores/readings/memorias-postumas', null));
+  expect(open.headers.get('x-middleware-next')).toBe('1');
+  expect(
+    (await proxy(requestFor('/clubs/leitores/readings/memorias-postumas/', null))).headers.get('x-middleware-next'),
+  ).toBe('1');
+
+  for (const path of [
+    '/clubs/leitores/readings/new',
+    '/clubs/leitores/readings/current',
+    '/clubs/leitores/readings/x/materials',
+    '/clubs/leitores/readings/x/materials/m1/download',
+    '/clubs/new/readings/x',
+    '/clubs/leitores/readings',
+  ]) {
+    const response = await proxy(requestFor(path, null));
+    expect(response.headers.get('location'), path).toBe('http://app.test/sign-in');
+  }
+});

@@ -13,3 +13,18 @@ export const NEW_CLUB_COVER_ROUTE = '/clubs/new/cover';
 export function clubRoute(slug: string): string {
   return `${CLUBS_ROUTE}/${slug}`;
 }
+
+/** The page of one reading of a club; both slugs are `a-z0-9-`. */
+export function clubReadingRoute(slug: string, readingSlug: string): string {
+  return `${clubRoute(slug)}/readings/${readingSlug}`;
+}
+
+/** Where a manager starts a new reading of the club. */
+export function newClubReadingRoute(slug: string): string {
+  return `${clubRoute(slug)}/readings/new`;
+}
+
+/** The upload route handler of a reading's materials. */
+export function clubReadingMaterialsRoute(slug: string, readingSlug: string): string {
+  return `${clubReadingRoute(slug, readingSlug)}/materials`;
+}

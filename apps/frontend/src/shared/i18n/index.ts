@@ -30,11 +30,22 @@ function errorsFor(locale: AppLocale): ErrorDictionary {
   return MESSAGES[locale].errors as ErrorDictionary;
 }
 
-/** Replaces `{param}` placeholders; error messages use no plural or select syntax. */
+// `{name, select, a {text} other {text}}`: the options hold plain text, never nested placeholders.
+const SELECT_PATTERN = /\{(\w+),\s*select,((?:\s*\w+\s*\{[^{}]*\})+)\s*\}/g;
+const SELECT_OPTION_PATTERN = /(\w+)\s*\{([^{}]*)\}/g;
+
+/** Replaces `{param}` placeholders and `{param, select, ...}` choices; error messages use no plural syntax. */
 function formatMessage(template: string, params?: MessageParams): string {
   if (!params) return template;
 
-  return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
+  const selected = template.replace(SELECT_PATTERN, (choice, name: string, options: string) => {
+    const value = params[name];
+    if (value === undefined) return choice;
+    const entries = [...options.matchAll(SELECT_OPTION_PATTERN)].map((match) => [match[1], match[2]] as const);
+    return (entries.find(([key]) => key === String(value)) ?? entries.find(([key]) => key === 'other'))?.[1] ?? choice;
+  });
+
+  return selected.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
     const value = params[name];
     return value === undefined ? placeholder : String(value);
   });

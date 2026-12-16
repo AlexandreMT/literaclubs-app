@@ -8,6 +8,7 @@ import {
   fetchBookPage,
   fetchBooks,
   fetchOwnership,
+  fetchShelfStatus,
   fetchShelves,
   patchQuote,
   patchReading,
@@ -336,6 +337,18 @@ describe('deleteBook', () => {
       errors: ['BOOK_NOT_FOUND'],
       details: [],
     });
+  });
+});
+
+describe('fetchShelfStatus', () => {
+  test('answers null on 204 and the status otherwise', async () => {
+    respondEmpty(204);
+    expect(await fetchShelfStatus('w1')).toEqual({ ok: true, data: null });
+    expect(lastRequest().url).toBe(`${API_URL}/library/works/w1/shelf-status`);
+
+    const body = { bookId: 'b1', displayedShelf: 'reading', reading: null };
+    respond(200, body);
+    expect(await fetchShelfStatus('w1')).toEqual({ ok: true, data: body });
   });
 });
 

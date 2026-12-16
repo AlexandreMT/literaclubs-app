@@ -1,4 +1,4 @@
-import { CLUB_SLUG_RESERVED } from '@literaclubs/club';
+import { CLUB_READING_SLUG_RESERVED, CLUB_SLUG_RESERVED } from '@literaclubs/club';
 import { NextResponse, type NextRequest } from 'next/server';
 import { fetchPlatformPermissions } from '@/modules/access/data/access-proxy-api.client';
 import {
@@ -50,12 +50,24 @@ async function routeFor(request: NextRequest, pathname: string, sessionToken: st
   return NextResponse.next();
 }
 
-/** `/clubs/<slug>`: one segment that is not a reserved word (`new`, `drafts`, ...). Anything deeper needs a session. */
+/**
+ * `/clubs/<slug>` and `/clubs/<slug>/readings/<readingSlug>`: a segment that is not a reserved word
+ * (`new`, `drafts`, ...). Anything deeper (`/materials`) needs a session.
+ */
 function isPublicClubPath(pathname: string): boolean {
   const prefix = `${CLUBS_ROUTE}/`;
   if (!pathname.startsWith(prefix)) return false;
-  const segment = pathname.slice(prefix.length).replace(/\/$/, '');
-  return segment !== '' && !segment.includes('/') && !CLUB_SLUG_RESERVED.includes(segment);
+  const segments = pathname.slice(prefix.length).replace(/\/$/, '').split('/');
+  const [slug, readings, readingSlug] = segments;
+  if (slug === undefined || slug === '' || CLUB_SLUG_RESERVED.includes(slug)) return false;
+  if (segments.length === 1) return true;
+  return (
+    segments.length === 3 &&
+    readings === 'readings' &&
+    readingSlug !== undefined &&
+    readingSlug !== '' &&
+    !CLUB_READING_SLUG_RESERVED.includes(readingSlug)
+  );
 }
 
 /**

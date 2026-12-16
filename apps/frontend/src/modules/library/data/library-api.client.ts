@@ -16,6 +16,7 @@ import type {
   ProgressValue,
   ReadingStatus,
   Shelf,
+  ShelfStatusDTO,
   Visibility,
 } from '@literaclubs/library';
 import { authenticatedJson, type ApiResult } from '@/shared/api/authenticated-api.client';
@@ -263,6 +264,16 @@ export async function fetchOwnership(workIds: string[]): Promise<ApiResult<Owned
   );
 }
 
+/** The signed-in person's shelf status of a catalog work, or `null` when the work is not in their library (204). */
+export async function fetchShelfStatus(workId: string): Promise<ApiResult<ShelfStatusDTO | null>> {
+  const result = await authenticatedJson(
+    `/library/works/${encodeURIComponent(workId)}/shelf-status`,
+    undefined,
+    isShelfStatusOrEmpty,
+  );
+  return result.ok ? { ok: true, data: result.data ?? null } : result;
+}
+
 function jsonRequest(method: 'POST' | 'PUT' | 'PATCH', body: object): RequestInit {
   return {
     method,
@@ -481,4 +492,18 @@ function isOwnedWork(value: unknown): value is OwnedWorkDTO {
 
 function isSavedQuote(value: unknown): value is SavedQuoteDTO {
   return isRecord(value) && isString(value.quoteId);
+}
+
+function isShelfStatusOrEmpty(value: unknown): value is ShelfStatusDTO | undefined {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      isString(value.bookId) &&
+      isDisplayedShelf(value.displayedShelf) &&
+      (value.reading === null ||
+        (isRecord(value.reading) &&
+          isReadingStatus(value.reading.status) &&
+          (value.reading.progressPercent === null || isNumber(value.reading.progressPercent)) &&
+          isString(value.reading.updatedAt))))
+  );
 }
