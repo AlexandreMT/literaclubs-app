@@ -19,6 +19,7 @@ import {
   Reading,
   ReadingStatus,
   Shelf,
+  type ShelfStatusDTO,
   Visibility,
 } from '@literaclubs/library';
 import { PartialDateErrors, Result } from '@literaclubs/shared';
@@ -30,6 +31,7 @@ import {
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
+  ShelfStatusPrisma,
 } from '../../../provider/library-read.prisma';
 import { LibraryBooksController } from '../../library-books.controller';
 import { libraryExceptionOf } from '../../library-errors.http';
@@ -63,6 +65,7 @@ function createController(deps: {
   booksPrisma?: Partial<LibraryBooksPrisma>;
   bookPagePrisma?: Partial<BookPagePrisma>;
   ownedWorks?: Partial<OwnedWorksPrisma>;
+  shelfStatusPrisma?: Partial<ShelfStatusPrisma>;
   workSummaries?: Partial<WorkSummariesPrisma>;
   workEditions?: Partial<WorkEditionsPrisma>;
   eventBus?: Partial<InProcessEventBus>;
@@ -73,6 +76,7 @@ function createController(deps: {
     (deps.booksPrisma ?? {}) as LibraryBooksPrisma,
     (deps.bookPagePrisma ?? {}) as BookPagePrisma,
     (deps.ownedWorks ?? {}) as OwnedWorksPrisma,
+    (deps.shelfStatusPrisma ?? {}) as ShelfStatusPrisma,
     (deps.workSummaries ?? {}) as WorkSummariesPrisma,
     (deps.workEditions ?? {}) as WorkEditionsPrisma,
     (deps.eventBus ?? { publishAll: jest.fn() }) as InProcessEventBus,
@@ -308,6 +312,44 @@ describe('LibraryBooksController', () => {
         { bad: 'object' } as unknown as string,
         ACCOUNT,
       ),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { message: ['INVALID_ID'] },
+    });
+  });
+
+  test('GET /library/works/:workId/shelf-status answers the body, 204 when the work is not in the library, 400 on a bad id', async () => {
+    const status: ShelfStatusDTO = {
+      bookId: BOOK_ID,
+      displayedShelf: DisplayedShelf.READING,
+      reading: {
+        status: ReadingStatus.READING,
+        progressPercent: 25,
+        updatedAt: '2026-12-01T10:00:00.000Z',
+      },
+    };
+    const execute = jest
+      .fn<Promise<Result<ShelfStatusDTO | null>>, [string, string]>()
+      .mockResolvedValueOnce(Result.ok(status))
+      .mockResolvedValueOnce(Result.ok(null));
+    const controller = createController({ shelfStatusPrisma: { execute } });
+    const res = { status: jest.fn() } as unknown as Parameters<
+      LibraryBooksController['getShelfStatus']
+    >[2];
+
+    expect(await controller.getShelfStatus(WORK_ID, ACCOUNT, res)).toEqual(
+      status,
+    );
+    expect(res.status).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalledWith(ACCOUNT, WORK_ID);
+
+    expect(
+      await controller.getShelfStatus(WORK_ID, ACCOUNT, res),
+    ).toBeUndefined();
+    expect(res.status).toHaveBeenCalledWith(204);
+
+    await expect(
+      controller.getShelfStatus('not-a-uuid', ACCOUNT, res),
     ).rejects.toMatchObject({
       status: 400,
       response: { message: ['INVALID_ID'] },
