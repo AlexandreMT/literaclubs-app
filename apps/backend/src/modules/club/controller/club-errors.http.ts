@@ -4,6 +4,7 @@ import {
   Catch,
   ConflictException,
   ExceptionFilter,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Logger,
@@ -12,10 +13,12 @@ import {
 } from '@nestjs/common';
 import {
   CLUB_GENRES_MAX,
+  CLUB_READING_MATERIAL_LIMIT,
   ClubErrors,
   isClubErrorCode,
 } from '@literaclubs/club';
 import {
+  DOCUMENT_MAX_BYTES,
   IMAGE_MAX_BYTES,
   isMediaErrorCode,
   MediaErrors,
@@ -41,6 +44,16 @@ const STATUS_OF: Partial<Record<string, HttpStatus>> = {
   [ClubErrors.CLUB_DRAFT_EXISTS]: HttpStatus.CONFLICT,
   [ClubErrors.CLUB_SLUG_TAKEN]: HttpStatus.CONFLICT,
   [ClubErrors.CLUB_NOT_DRAFT]: HttpStatus.CONFLICT,
+  [ClubErrors.CLUB_READING_NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [ClubErrors.CLUB_READING_STAGE_NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND]: HttpStatus.NOT_FOUND,
+  [ClubErrors.CLUB_READING_FORBIDDEN]: HttpStatus.FORBIDDEN,
+  [ClubErrors.CLUB_READING_MATERIAL_NOT_YET_AVAILABLE]: HttpStatus.FORBIDDEN,
+  [ClubErrors.CLUB_READING_CONCLUDED]: HttpStatus.CONFLICT,
+  [ClubErrors.CLUB_READING_HAS_HISTORY]: HttpStatus.CONFLICT,
+  [ClubErrors.CLUB_READING_NOT_SCHEDULED]: HttpStatus.CONFLICT,
+  [ClubErrors.CLUB_READING_CONFLICT]: HttpStatus.CONFLICT,
+  [ClubErrors.CLUB_READING_SLUG_TAKEN]: HttpStatus.CONFLICT,
 };
 
 export function isKnownClubCode(code: string): boolean {
@@ -58,6 +71,12 @@ function defaultDetailsOf(errors: readonly string[]): unknown[] | undefined {
   }
   if (errors.includes(MediaErrors.IMAGE_TOO_LARGE)) {
     return [{ maxBytes: IMAGE_MAX_BYTES }];
+  }
+  if (errors.includes(ClubErrors.CLUB_READING_MATERIAL_LIMIT)) {
+    return [{ max: CLUB_READING_MATERIAL_LIMIT }];
+  }
+  if (errors.includes(MediaErrors.DOCUMENT_TOO_LARGE)) {
+    return [{ maxBytes: DOCUMENT_MAX_BYTES }];
   }
   return undefined;
 }
@@ -88,6 +107,9 @@ export function clubExceptionOf(
   if (status === HttpStatus.NOT_FOUND) {
     return new NotFoundException(payload);
   }
+  if (status === HttpStatus.FORBIDDEN) {
+    return new ForbiddenException(payload);
+  }
   if (status === HttpStatus.CONFLICT) {
     return new ConflictException(payload);
   }
@@ -114,6 +136,25 @@ export class ImageTooLargeFilter implements ExceptionFilter {
       new BadRequestException({
         message: [MediaErrors.IMAGE_TOO_LARGE],
         details: [{ maxBytes: IMAGE_MAX_BYTES }],
+      }),
+      host,
+    );
+  }
+}
+
+/**
+ * Multer cuts a material file over `DOCUMENT_MAX_BYTES` with a 413; the material route answers it as 400
+ * `DOCUMENT_TOO_LARGE` with `{ maxBytes }`, the code the document store uses for the same problem.
+ */
+@Catch(PayloadTooLargeException)
+export class DocumentTooLargeFilter implements ExceptionFilter {
+  private readonly body = new ApiExceptionFilter();
+
+  catch(_exception: PayloadTooLargeException, host: ArgumentsHost): void {
+    this.body.catch(
+      new BadRequestException({
+        message: [MediaErrors.DOCUMENT_TOO_LARGE],
+        details: [{ maxBytes: DOCUMENT_MAX_BYTES }],
       }),
       host,
     );

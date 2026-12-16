@@ -1,17 +1,33 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { GENRE_DEFAULT_LOCALE } from '@literaclubs/catalog';
-import { ClubViewAssembler } from '@literaclubs/club';
+import {
+  ClubReadingAccess,
+  ClubReadingViewAssembler,
+  ClubViewAssembler,
+} from '@literaclubs/club';
 import { DbModule } from '../../db/db.module';
 import {
   type MailTemplateCopy,
   MailTemplateRegistry,
   NotificationModule,
 } from '../notification';
-import { CatalogModule, GenresByIdsPrisma } from '../catalog';
-import { ImageUrlsPrisma, MediaModule } from '../media';
+import { AccountDirectoryPrisma, AccountModule } from '../account';
+import {
+  CatalogModule,
+  GenresByIdsPrisma,
+  WorkEditionsPrisma,
+  WorkSummariesPrisma,
+} from '../catalog';
+import { DocumentInfoPrisma, ImageUrlsPrisma, MediaModule } from '../media';
 import { ClubDraftsController } from './controller/club-drafts.controller';
 import { ClubPublicController } from './controller/club-public.controller';
+import { ClubReadingsController } from './controller/club-readings.controller';
 import { ClubPrisma } from './provider/club.prisma';
+import { ClubReadingPrisma } from './provider/club-reading.prisma';
+import {
+  ClubReadingBySlugPrisma,
+  CurrentClubReadingsPrisma,
+} from './provider/club-reading-read.prisma';
 import {
   ClubBySlugPrisma,
   OpenClubDraftPrisma,
@@ -21,14 +37,48 @@ import clubMailTemplates from './messages/pt-BR.json';
 import { MembershipPrisma } from './provider/membership.prisma';
 
 @Module({
-  imports: [DbModule, CatalogModule, MediaModule, NotificationModule],
+  imports: [
+    DbModule,
+    AccountModule,
+    CatalogModule,
+    MediaModule,
+    NotificationModule,
+  ],
   // Order matters: the drafts controller's static paths must be registered before `/clubs/:slug`.
-  controllers: [ClubDraftsController, ClubPublicController],
+  controllers: [
+    ClubDraftsController,
+    ClubPublicController,
+    ClubReadingsController,
+  ],
   providers: [
     ClubPrisma,
     MembershipPrisma,
     ClubBySlugPrisma,
     OpenClubDraftPrisma,
+    ClubReadingPrisma,
+    ClubReadingBySlugPrisma,
+    CurrentClubReadingsPrisma,
+    {
+      provide: ClubReadingAccess,
+      useFactory: (clubs: ClubBySlugPrisma, memberships: MembershipPrisma) =>
+        new ClubReadingAccess(clubs, memberships),
+      inject: [ClubBySlugPrisma, MembershipPrisma],
+    },
+    {
+      provide: ClubReadingViewAssembler,
+      useFactory: (
+        works: WorkSummariesPrisma,
+        editions: WorkEditionsPrisma,
+        documents: DocumentInfoPrisma,
+        accounts: AccountDirectoryPrisma,
+      ) => new ClubReadingViewAssembler(works, editions, documents, accounts),
+      inject: [
+        WorkSummariesPrisma,
+        WorkEditionsPrisma,
+        DocumentInfoPrisma,
+        AccountDirectoryPrisma,
+      ],
+    },
     {
       provide: ClubViewAssembler,
       useFactory: (genres: GenresByIdsPrisma, images: ImageUrlsPrisma) =>
