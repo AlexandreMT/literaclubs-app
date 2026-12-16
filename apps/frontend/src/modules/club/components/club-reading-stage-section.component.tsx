@@ -9,6 +9,11 @@ import { FOCUS_CLASS } from '@/shared/template';
 import { chaptersOf } from '../data/club-reading-display.util';
 import { useReadingDates } from '../hooks/use-reading-dates';
 import { ClubReadingMaterialRow } from './club-reading-material-row.component';
+import {
+  ClubReadingStageEditor,
+  stageDraftOf,
+  type ClubReadingStageManage,
+} from './club-reading-stage-editor.component';
 
 export type ClubReadingStageSectionProps = {
   clubSlug: string;
@@ -16,6 +21,8 @@ export type ClubReadingStageSectionProps = {
   stage: ClubReadingStageViewDTO;
   /** A concluded reading opens every stage, with no toggle and no lock. */
   concluded: boolean;
+  /** Given to a manager of a reading not concluded: "Editar" opens the stage in place. */
+  manage?: ClubReadingStageManage | null;
 };
 
 /**
@@ -23,11 +30,19 @@ export type ClubReadingStageSectionProps = {
  * comes open with its materials; a discussed one shows its count and opens on demand; one ahead shows the lock
  * (and, to a manager, the materials already added, each marked with the day it opens).
  */
-export function ClubReadingStageSection({ clubSlug, readingSlug, stage, concluded }: ClubReadingStageSectionProps) {
+export function ClubReadingStageSection({
+  clubSlug,
+  readingSlug,
+  stage,
+  concluded,
+  manage,
+}: ClubReadingStageSectionProps) {
   const t = useTranslations('club.reading.page.stage');
+  const tEdit = useTranslations('club.reading.edit');
   const dates = useReadingDates();
   const bodyId = useId();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const status: `${ClubReadingStageStatus}` = stage.status;
   const { materials } = stage;
   const chapters = chaptersOf(stage);
@@ -45,6 +60,38 @@ export function ClubReadingStageSection({ clubSlug, readingSlug, stage, conclude
       (status === 'discussed' && open) ||
       (status === 'upcoming' && materials.length > 0));
   const locked = status === 'upcoming' && !concluded;
+  const editable = manage !== undefined && manage !== null && !concluded;
+
+  if (editable && editing) {
+    return (
+      <li
+        data-position={stage.position}
+        aria-current={status === 'current' ? 'step' : undefined}
+        className="surface-paper section-open rounded-sm p-5 md:p-6"
+      >
+        <ClubReadingStageEditor
+          clubSlug={clubSlug}
+          readingSlug={readingSlug}
+          position={stage.position}
+          current={status === 'current'}
+          stage={stage}
+          draft={stageDraftOf(stage, manage.readingStartsOn)}
+          manage={manage}
+          discussionHint={stage.position === 1 ? null : tEdit('spanHint', { date: dates.day(stage.startsOn) })}
+          onClose={() => setEditing(false)}
+        />
+      </li>
+    );
+  }
+
+  const tag =
+    status === 'current' ? (
+      <span className="tag-current rounded-sm px-2 py-1 text-xs">{t('now')}</span>
+    ) : status === 'discussed' ? (
+      <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{t('discussed')}</span>
+    ) : (
+      <span className="text-xs text-muted-foreground">{t('upcoming')}</span>
+    );
 
   return (
     <li
@@ -66,12 +113,23 @@ export function ClubReadingStageSection({ clubSlug, readingSlug, stage, conclude
           {stage.position}
         </span>
         <h2 className="text-lg">{chapters === null ? pages : t('titleChapters', chapters)}</h2>
-        {status === 'current' ? (
-          <span className="tag-current rounded-sm px-2 py-1 text-xs">{t('now')}</span>
-        ) : status === 'discussed' ? (
-          <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{t('discussed')}</span>
+        {editable ? (
+          <span className="flex items-baseline gap-3">
+            {tag}
+            <button
+              type="button"
+              aria-label={tEdit('editStage', { position: stage.position })}
+              onClick={() => setEditing(true)}
+              className={cn(
+                'cursor-pointer rounded-sm text-sm text-primary underline underline-offset-4 transition-[opacity,background-color,color] duration-150 hover:opacity-90',
+                FOCUS_CLASS,
+              )}
+            >
+              {tEdit('edit')}
+            </button>
+          </span>
         ) : (
-          <span className="text-xs text-muted-foreground">{t('upcoming')}</span>
+          tag
         )}
         <p className="col-[2/-1] text-sm text-muted-foreground">{details.join(' · ')}</p>
       </div>

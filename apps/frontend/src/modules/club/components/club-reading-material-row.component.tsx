@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { FileText, Link2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ClubReadingMaterialViewDTO } from '@literaclubs/club';
@@ -16,6 +16,8 @@ export type ClubReadingMaterialRowProps = {
   clubSlug: string;
   readingSlug: string;
   material: ClubReadingMaterialViewDTO;
+  /** What follows the row on its right, such as the manager's remove button. */
+  trailing?: ReactNode;
 };
 
 const ROW_CLASS = cn(
@@ -27,7 +29,7 @@ const ROW_CLASS = cn(
  * A material: a link opens in a new tab; a file asks the server for a short-lived address and goes there. The line
  * below reads "PDF, 1,2 MB · Lúcia Ramos", with the description first when there is one.
  */
-export function ClubReadingMaterialRow({ clubSlug, readingSlug, material }: ClubReadingMaterialRowProps) {
+export function ClubReadingMaterialRow({ clubSlug, readingSlug, material, trailing }: ClubReadingMaterialRowProps) {
   const t = useTranslations('club.reading.page.material');
   const locale = useLocale();
   const dates = useReadingDates();
@@ -92,6 +94,7 @@ export function ClubReadingMaterialRow({ clubSlug, readingSlug, material }: Club
             {t('availableFrom', { date: dates.day(material.availableOn) })}
           </span>
         ) : null}
+        {trailing}
       </div>
       {error !== null ? (
         <p role="alert" className="mt-1.5 text-xs text-destructive">

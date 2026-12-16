@@ -6,10 +6,14 @@ import { stageMarkOf } from '../data/club-reading-display.util';
 import { useReadingDates } from '../hooks/use-reading-dates';
 import { ClubReadingStageStrip } from './club-reading-stage-strip.component';
 
-export type ClubReadingHeaderProps = { reading: ClubReadingViewDTO };
+export type ClubReadingHeaderProps = {
+  reading: ClubReadingViewDTO;
+  /** The manager's row under the byline ("Trocar livro", "Concluir leitura", "Remover leitura"). */
+  actions?: ReactNode;
+};
 
 /** Cover, title, authors and pages, the stage strip and "Etapa 2 de 4 · 22 de novembro a 17 de janeiro". */
-export function ClubReadingHeader({ reading }: ClubReadingHeaderProps) {
+export function ClubReadingHeader({ reading, actions }: ClubReadingHeaderProps) {
   const t = useTranslations('club.reading.page');
   const format = useFormatter();
   const dates = useReadingDates();
@@ -44,6 +48,7 @@ export function ClubReadingHeader({ reading }: ClubReadingHeaderProps) {
         </p>
         <h1 className="mt-1 text-3xl md:text-4xl">{book.title}</h1>
         {byline.length > 0 ? <p className="mt-1 text-muted-foreground">{byline.join(' · ')}</p> : null}
+        {actions}
         <div className="mt-4 max-w-[26rem]">
           <ClubReadingStageStrip
             marks={marks}

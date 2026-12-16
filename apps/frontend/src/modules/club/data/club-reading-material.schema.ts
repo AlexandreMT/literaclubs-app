@@ -47,3 +47,9 @@ export const clubReadingMaterialSchema = v.defineObject({
   url: { vo: LinkField, optional: true },
 });
 export type ClubReadingMaterialFormData = v.infer<typeof clubReadingMaterialSchema>;
+
+/** The title a picked file gets: its name without the extension, cut to the title limit ("Mapa do Rio.pdf" → "Mapa do Rio"). */
+export function materialTitleOf(fileName: string): string {
+  const base = fileName.replace(/\.[^./\\]+$/, '').trim();
+  return (base === '' ? fileName.trim() : base).slice(0, CLUB_READING_MATERIAL_TITLE_MAX_LENGTH);
+}

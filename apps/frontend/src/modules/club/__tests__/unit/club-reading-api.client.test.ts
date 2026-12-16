@@ -221,6 +221,6 @@ describe('error messages with parameters', () => {
       getMessage('CLUB_READING_STAGE_OVERLAP', {
         params: { stage: 2, previousStage: 1, previousPageTo: 148, next: 149 },
       }),
-    ).toBe('A etapa 1 vai até a página 148. Comece a etapa 2 na página 149.');
+    ).toBe('A etapa 1 vai até a página 148. Comece a etapa 2 na 149.');
   });
 });

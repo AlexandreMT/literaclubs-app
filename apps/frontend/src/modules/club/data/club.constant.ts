@@ -44,3 +44,7 @@ export const CLUB_PUBLIC_HOST = 'literaclubs.com';
 
 /** How long "Copiado" stays on the copy button before it reads "Copiar" again. */
 export const CLUB_COPIED_FEEDBACK_MS = 2000;
+
+/** The material limits the media module enforces (`DOCUMENT_MAX_BYTES`), checked in the browser before uploading. */
+export const CLUB_READING_DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const CLUB_READING_DOCUMENT_TYPES: readonly string[] = ['application/pdf', 'image/jpeg', 'image/png'];

@@ -16,11 +16,16 @@ import {
 } from '../mock/club-reading.mock';
 
 vi.mock('../../data/club-reading.actions', () => ({ materialDownloadAction: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
-function renderPage(reading: ClubReadingViewDTO, shelf: React.ReactNode = null) {
+function renderPage(
+  reading: ClubReadingViewDTO,
+  shelf: React.ReactNode = null,
+  editing: { changeBook: React.ReactNode | null } | null = null,
+) {
   render(
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
-      <ClubReadingPage reading={reading} shelf={shelf} />
+      <ClubReadingPage reading={reading} shelf={shelf} editing={editing} />
     </NextIntlClientProvider>,
   );
 }
@@ -142,4 +147,26 @@ test('a scheduled reading points "Próxima discussão" at stage 1', () => {
   });
   expect(screen.getByText('Próxima discussão')).toBeTruthy();
   expect(screen.getByText('até a página 72')).toBeTruthy();
+});
+
+test('a manager edits in place: the notice, "Editar" on each stage, the actions and "Adicionar etapa"', () => {
+  renderPage(managerReadingView(), null, { changeBook: <button type="button">Trocar livro</button> });
+
+  expect(screen.getByText(ptBR.club.reading.edit.notice)).toBeTruthy();
+  for (const position of [1, 2, 3, 4]) {
+    expect(screen.getByRole('button', { name: `Editar a etapa ${position}` })).toBeTruthy();
+  }
+  expect(screen.getByRole('button', { name: 'Trocar livro' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Concluir leitura' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /Adicionar etapa/ })).toBeTruthy();
+});
+
+test('without the editing slots, or once concluded, a manager reads only', () => {
+  renderPage(managerReadingView());
+  expect(screen.queryByRole('button', { name: /Editar a etapa/ })).toBeNull();
+
+  renderPage({ ...concludedReadingView(), canManage: true }, null, { changeBook: null });
+  expect(screen.queryByRole('button', { name: /Editar a etapa/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Concluir leitura' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Adicionar etapa/ })).toBeNull();
 });

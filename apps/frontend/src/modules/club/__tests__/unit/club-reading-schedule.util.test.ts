@@ -62,6 +62,13 @@ describe('stageAnchorFor', () => {
     expect(stageAnchorFor('CLUB_READING_DISCUSSION_INVALID')).toBe('discussion');
     expect(stageAnchorFor('CLUB_READING_STARTS_ON_INVALID')).toBe('startsOn');
   });
+
+  test('a code that names no field shows at the form', () => {
+    expect(stageAnchorFor('CLUB_READING_CONFLICT')).toBe('form');
+    expect(stageAnchorFor('CLUB_READING_CONCLUDED')).toBe('form');
+    expect(stageAnchorFor('CLUB_READING_FORBIDDEN')).toBe('form');
+    expect(stageAnchorFor('DEFAULT_API_ERROR')).toBe('form');
+  });
 });
 
 describe('formatDocumentSize', () => {

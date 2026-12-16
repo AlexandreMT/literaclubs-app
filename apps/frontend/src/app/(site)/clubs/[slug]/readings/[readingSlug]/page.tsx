@@ -44,6 +44,8 @@ export default async function ReadingRoute({ params }: ReadingRouteProps) {
     <ClubReadingPage
       reading={reading}
       shelf={user === null ? null : <ReadingShelfCard workId={reading.book.workId} />}
+      // The change-book dialog joins this slot in its own task; until then a manager edits without it.
+      editing={reading.canManage ? { changeBook: null } : null}
     />
   );
 }

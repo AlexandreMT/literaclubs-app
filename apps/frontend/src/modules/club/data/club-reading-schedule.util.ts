@@ -41,11 +41,19 @@ export function suggestNextPages(
   return { pageFrom: (lastPageTo ?? 0) + 1, pageTo: totalPages };
 }
 
-export type StageAnchor = 'pages' | 'chapters' | 'discussion' | 'startsOn';
+export type StageAnchor = 'pages' | 'chapters' | 'discussion' | 'startsOn' | 'form';
 
-/** The field of the stage form that shows an API error code. */
+/**
+ * The field of the stage form that shows an API error code; a code that names no field (a conflict, a concluded
+ * reading, a refusal, an unknown code) shows at the form.
+ */
 export function stageAnchorFor(errorCode: string): StageAnchor {
   switch (errorCode) {
+    case 'CLUB_READING_PAGES_INVALID':
+    case 'CLUB_READING_PAGE_BEYOND_END':
+    case 'CLUB_READING_STAGE_OVERLAP':
+    case 'CLUB_READING_STAGE_OVERLAP_NEXT':
+      return 'pages';
     case 'CLUB_READING_CHAPTERS_INVALID':
     case 'CLUB_READING_CHAPTER_OVERLAP':
       return 'chapters';
@@ -55,7 +63,7 @@ export function stageAnchorFor(errorCode: string): StageAnchor {
     case 'CLUB_READING_STARTS_ON_INVALID':
       return 'startsOn';
     default:
-      return 'pages';
+      return 'form';
   }
 }
 

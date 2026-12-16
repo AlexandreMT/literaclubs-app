@@ -880,6 +880,80 @@
         "discussionOn": "discussão em {date}",
         "startsOn": "Começa em {date}",
         "open": "Abrir a leitura"
+      },
+      "edit": {
+        "notice": "Você organiza esta leitura. As mudanças aparecem para o clube assim que você salva cada etapa.",
+        "edit": "Editar",
+        "editStage": "Editar a etapa {position}",
+        "editing": "Editando",
+        "stageTitle": "Etapa {position}",
+        "excerpt": "Trecho",
+        "pageFrom": "Da página",
+        "pageTo": "Até a página",
+        "chapters": "Capítulos",
+        "optional": "(opcional)",
+        "chapterFrom": "Do capítulo",
+        "chapterTo": "Até o capítulo",
+        "chaptersHint": "Com capítulos, o clube vê “Capítulos {chapterFrom} a {chapterTo}”; sem eles, “Páginas {pageFrom} a {pageTo}”.",
+        "discussion": "Discussão",
+        "date": "Data",
+        "time": "Hora",
+        "timeZone": "{name} ({city}, UTC{offset})",
+        "spanHint": "A etapa vai do dia seguinte à discussão anterior ({date}) até esta.",
+        "suggestedHint": "Sugerida pela periodicidade do clube ({cadence, select, weekly {semanal} biweekly {quinzenal} other {mensal}}).",
+        "startsOn": "Início da leitura",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saving": "Salvando…",
+        "reload": "Recarregar",
+        "removeStage": "Remover etapa",
+        "removeStageDialog": {
+          "title": "Remover a etapa {position}?",
+          "description": "Os materiais desta etapa saem junto, e as etapas seguintes são renumeradas. Isso não pode ser desfeito.",
+          "confirm": "Remover etapa",
+          "pending": "Removendo…"
+        },
+        "add": {
+          "label": "Adicionar etapa",
+          "suggestion": "Sugestão: discussão em {date}, {cadence, select, weekly {uma semana depois} biweekly {quinze dias depois} other {um mês depois}}"
+        },
+        "materials": {
+          "heading": "Materiais desta etapa",
+          "empty": "Nenhum material nesta etapa.",
+          "upload": "Enviar arquivo",
+          "fileLabel": "Arquivo do material",
+          "addLink": "Adicionar link",
+          "hint": "PDF, JPEG ou PNG, até 10 MB. Envie só o que você pode compartilhar com o clube.",
+          "unsaved": "Salve a etapa para adicionar materiais",
+          "uploading": "Enviando arquivo… {percent}%",
+          "remove": "Remover {title}",
+          "link": {
+            "title": "Título",
+            "url": "Link",
+            "description": "Descrição",
+            "save": "Adicionar",
+            "saving": "Adicionando…",
+            "cancel": "Cancelar"
+          }
+        },
+        "manage": {
+          "conclude": "Concluir leitura",
+          "remove": "Remover leitura",
+          "reminder": "A discussão final foi em {date}. Concluir leitura?",
+          "concludeDialog": {
+            "title": "Concluir a leitura?",
+            "description": "A leitura concluída não muda mais: as etapas e os materiais ficam como estão, abertos para o clube.",
+            "confirm": "Concluir leitura",
+            "pending": "Concluindo…"
+          },
+          "removeDialog": {
+            "title": "Remover a leitura?",
+            "description": "A leitura, as etapas e os materiais saem do clube. Isso não pode ser desfeito.",
+            "confirm": "Remover leitura",
+            "pending": "Removendo…"
+          },
+          "cancel": "Cancelar"
+        }
       }
     }
   },
@@ -1562,7 +1636,7 @@
     "CLUB_READING_PAGE_BEYOND_END": "Este livro tem {totalPages} páginas. A etapa pode ir até a página {totalPages}.",
     "CLUB_READING_SLUG_TAKEN": "Já existe uma leitura com este endereço neste clube. Tente de novo.",
     "CLUB_READING_STAGE_NOT_FOUND": "Não encontramos esta etapa.",
-    "CLUB_READING_STAGE_OVERLAP": "A etapa {previousStage} vai até a página {previousPageTo}. Comece a etapa {stage} na página {next}.",
+    "CLUB_READING_STAGE_OVERLAP": "A etapa {previousStage} vai até a página {previousPageTo}. Comece a etapa {stage} na {next}.",
     "CLUB_READING_STAGE_OVERLAP_NEXT": "A etapa {nextStage} começa na página {nextPageFrom}. Termine a etapa {stage} antes dela.",
     "CLUB_READING_STARTS_ON_INVALID": "Escolha uma data de início válida para a leitura.",
     "CLUB_RULES_TOO_LONG": "As regras passam de 1.000 caracteres.",
