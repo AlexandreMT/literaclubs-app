@@ -70,6 +70,34 @@ describe('media asset adapters (e2e)', () => {
     });
   });
 
+  it('round-trips a private document with null dimensions', async () => {
+    const id = randomUUID();
+    ids.push(id);
+    const document = MediaAsset.create({
+      id,
+      ownerId: randomUUID(),
+      storageKey: `club-reading-materials/${id}.pdf`,
+      mimeType: 'application/pdf',
+      byteSize: 5000,
+      width: null,
+      height: null,
+      access: MediaAccess.Private,
+      status: MediaAssetStatus.Ready,
+      removedAt: null,
+    });
+    expect((await assets.create(document)).isFailure).toBe(false);
+
+    const found = (await assets.findById(id)).instance;
+    expect(found).toMatchObject({
+      id,
+      mimeType: 'application/pdf',
+      width: null,
+      height: null,
+      access: MediaAccess.Private,
+    });
+    expect(found?.isPrivate).toBe(true);
+  });
+
   it('answers null for an unknown id', async () => {
     const found = await assets.findById(randomUUID());
     expect(found.isFailure).toBe(false);

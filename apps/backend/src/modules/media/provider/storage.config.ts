@@ -2,6 +2,7 @@ export type StorageConfig = {
   endpoint: string;
   region: string;
   bucket: string;
+  privateBucket: string;
   accessKeyId: string;
   secretAccessKey: string;
   publicBaseUrl: string;
@@ -15,6 +16,7 @@ const REQUIRED_VARIABLES = [
   'STORAGE_ENDPOINT',
   'STORAGE_REGION',
   'STORAGE_BUCKET',
+  'STORAGE_PRIVATE_BUCKET',
   'STORAGE_ACCESS_KEY_ID',
   'STORAGE_SECRET_ACCESS_KEY',
   'STORAGE_PUBLIC_BASE_URL',
@@ -36,6 +38,7 @@ export function readStorageConfig(env: NodeJS.ProcessEnv): StorageConfig {
     endpoint,
     region,
     bucket,
+    privateBucket,
     accessKeyId,
     secretAccessKey,
     publicBaseUrl,
@@ -44,6 +47,7 @@ export function readStorageConfig(env: NodeJS.ProcessEnv): StorageConfig {
     endpoint,
     region,
     bucket,
+    privateBucket,
     accessKeyId,
     secretAccessKey,
     publicBaseUrl: publicBaseUrl.replace(/\/+$/, ''),

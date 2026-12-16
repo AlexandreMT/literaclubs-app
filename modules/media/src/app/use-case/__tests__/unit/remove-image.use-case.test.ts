@@ -43,6 +43,28 @@ describe('RemoveImage', () => {
     expect(storage.deleted).toEqual([]);
   });
 
+  test('a private document fails MEDIA_NOT_FOUND and its file is never deleted', async () => {
+    const key = `club-reading-materials/${mediaId}.pdf`;
+    assets.items.set(
+      mediaId,
+      MediaAsset.create({
+        id: mediaId,
+        ownerId,
+        storageKey: key,
+        mimeType: 'application/pdf',
+        byteSize: 10,
+        width: null,
+        height: null,
+        access: MediaAccess.Private,
+        status: MediaAssetStatus.Ready,
+        removedAt: null,
+      }),
+    );
+    expect((await useCase.execute({ mediaId, ownerId })).errors).toEqual(['MEDIA_NOT_FOUND']);
+    expect(assets.items.get(mediaId)!.status).toBe('ready');
+    expect(storage.deleted).toEqual([]);
+  });
+
   test('the owner removes a ready asset and its file is deleted', async () => {
     assets.items.set(mediaId, readyAsset());
     const result = await useCase.execute({ mediaId, ownerId });

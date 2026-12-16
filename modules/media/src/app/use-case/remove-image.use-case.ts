@@ -31,7 +31,8 @@ export class RemoveImage implements UseCase<RemoveImageInput, void> {
     if (found.isFailure) return Result.fail(found.errors!);
 
     const asset = found.instance;
-    return asset !== null && asset.isOwnedBy(input.ownerId)
+    // A private document never goes through the public storage path: it answers as if it did not exist.
+    return asset !== null && !asset.isPrivate && asset.isOwnedBy(input.ownerId)
       ? Result.ok(asset)
       : Result.fail(MediaErrors.MEDIA_NOT_FOUND);
   }

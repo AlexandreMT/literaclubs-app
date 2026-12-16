@@ -4,7 +4,6 @@ import {
   MediaAsset,
   MediaAssetRepository,
   MediaAssetStatus,
-  MediaErrors,
 } from '@literaclubs/media';
 import { Result, TransactionContext } from '@literaclubs/shared';
 import { Prisma } from '@prisma/client';
@@ -24,8 +23,7 @@ function toDomain(row: MediaAssetRow): Result<MediaAsset> {
     byteSize: row.byteSize,
     width: row.width,
     height: row.height,
-    // TODO(LC-33 task 3): read the access column; until then every persisted asset is a public image.
-    access: MediaAccess.Public,
+    access: row.access as MediaAccess,
     status: row.status as MediaAssetStatus,
     removedAt: row.removedAt,
     createdAt: row.createdAt,
@@ -47,11 +45,6 @@ export class MediaAssetPrisma implements MediaAssetRepository {
     asset: MediaAsset,
     tx?: TransactionContext,
   ): Promise<Result<void>> {
-    // TODO(LC-33 task 3): persist private documents (nullable dimensions, access column).
-    if (asset.width === null || asset.height === null) {
-      return Result.fail(MediaErrors.MEDIA_ASSET_INVALID);
-    }
-    const { width, height } = asset;
     return Result.tryAsync(async () => {
       await this.clientOf(tx).mediaAsset.create({
         data: {
@@ -60,8 +53,9 @@ export class MediaAssetPrisma implements MediaAssetRepository {
           storageKey: asset.storageKey,
           mimeType: asset.mimeType,
           byteSize: asset.byteSize,
-          width,
-          height,
+          width: asset.width,
+          height: asset.height,
+          access: asset.access,
           status: asset.status,
           removedAt: asset.removedAt,
           createdAt: asset.createdAt,

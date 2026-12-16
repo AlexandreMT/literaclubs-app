@@ -60,7 +60,7 @@ services:
     volumes:
       - minio_data:/data
 
-  # One-shot and idempotent: creates the public-download bucket, then exits 0.
+  # One-shot and idempotent: creates the public-download bucket and the private (signed URLs only) one, then exits 0.
   minio-init:
     image: chainguard/minio:latest
     container_name: literaclubs-minio-init
@@ -73,7 +73,7 @@ services:
     entrypoint:
       - sh
       - -c
-      - mc mb --ignore-existing local/literaclubs && mc anonymous set download local/literaclubs
+      - mc mb --ignore-existing local/literaclubs && mc anonymous set download local/literaclubs && mc mb --ignore-existing local/literaclubs-private
 
 volumes:
   postgres_data:

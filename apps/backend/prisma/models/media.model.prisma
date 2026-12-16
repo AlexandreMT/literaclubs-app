@@ -5,8 +5,9 @@ model MediaAsset {
   storageKey String    @unique @map("storage_key")
   mimeType   String    @map("mime_type")
   byteSize   Int       @map("byte_size")
-  width      Int
-  height     Int
+  width      Int?
+  height     Int?
+  access     String    @default("public")
   status     String
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
