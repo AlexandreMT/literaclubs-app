@@ -31,15 +31,20 @@ export class ClubSlug extends ValueObject<string, ValueObjectConfig> {
 
   /** A slug derived from free text; falls back to `CLUB_SLUG_FALLBACK_BASE` when nothing usable is left. */
   static fromName(name: string): string {
-    const slug = (typeof name === 'string' ? name : '')
+    const slug = ClubSlug.normalize(name);
+    return slug.length < CLUB_SLUG_MIN_LENGTH ? CLUB_SLUG_FALLBACK_BASE : slug;
+  }
+
+  /** Free text as slug characters: no accents, lowercase, hyphen-separated, cut to the maximum length; may be empty. */
+  static normalize(text: string): string {
+    return (typeof text === 'string' ? text : '')
       .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, CLUB_SLUG_MAX_LENGTH)
       .replace(/-+$/, '');
-    return slug.length < CLUB_SLUG_MIN_LENGTH ? CLUB_SLUG_FALLBACK_BASE : slug;
   }
 
   static isReserved(slug: string): boolean {

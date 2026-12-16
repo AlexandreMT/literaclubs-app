@@ -13,3 +13,8 @@ export const CLUB_SLUG_NUMBER_MAX = 99;
 
 /** Route segments under `/clubs/` (current and planned) that a club address can never take. */
 export const CLUB_SLUG_RESERVED: readonly string[] = ['new', 'drafts', 'slug-availability', 'edit', 'search', 'map'];
+
+export const CLUB_READING_SLUG_FALLBACK_BASE = 'reading';
+
+/** Route segments under `/clubs/:slug/readings/` a reading address can never take (`current` is a route). */
+export const CLUB_READING_SLUG_RESERVED: readonly string[] = ['readings', 'new', 'current'];
