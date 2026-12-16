@@ -142,3 +142,36 @@ export function withFile(reading: ClubReading, mediaId: string, stageIndex: numb
   }
   return added.instance.reading;
 }
+
+/** A reading of `club` starting on `startsOn` with one stage per discussion day (19:30 club time), 20 pages each. */
+export function aReadingOn(
+  club: Club,
+  options: { slug: string; startsOn: string; discussions: string[]; workId?: string; editionId?: string | null },
+): ClubReading {
+  const createdAt = new Date('2026-10-01T12:00:00.000Z');
+  const stage = (index: number) => ({
+    pageFrom: index * 20 + 1,
+    pageTo: index * 20 + 20,
+    chapterFrom: null,
+    chapterTo: null,
+    discussionAt: at(options.discussions[index]!, '19:30'),
+  });
+  let reading = okReading(
+    ClubReading.start({
+      clubId: club.id,
+      slug: options.slug,
+      workId: options.workId ?? WORK_ID,
+      editionId: options.editionId === undefined ? EDITION_ID : options.editionId,
+      totalPages: 368,
+      startsOn: options.startsOn,
+      firstStage: stage(0),
+      createdBy: OWNER_ID,
+      timeZone: ZONE,
+      now: createdAt,
+    }),
+  );
+  for (let index = 1; index < options.discussions.length; index += 1) {
+    reading = okReading(reading.addStage(stage(index), ZONE, createdAt));
+  }
+  return reading;
+}

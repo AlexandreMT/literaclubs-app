@@ -1,9 +1,71 @@
 import { Result } from '@literaclubs/shared';
-import { ClubErrors, type ClubReading, type ClubReadingRepository } from '../../../../index';
+import {
+  ClubErrors,
+  type ClubReading,
+  type ClubReadingRecordDTO,
+  type ClubReadingRepository,
+  type FindClubReadingQuery,
+  type FindCurrentClubReadingsQuery,
+} from '../../../../index';
 
-/** In-memory reading storage with the live-slug unique index and the optimistic `updatedAt` check. */
+/** The stored shape the read queries answer: stages by position, materials by `createdAt`, ISO instants. */
+export function toReadingRecord(reading: ClubReading): ClubReadingRecordDTO {
+  return {
+    id: reading.id,
+    clubId: reading.clubId,
+    slug: reading.slug,
+    workId: reading.props.workId,
+    editionId: reading.props.editionId,
+    totalPages: reading.totalPages,
+    startsOn: reading.startsOn,
+    concludedAt: reading.concludedAt?.toISOString() ?? null,
+    createdBy: reading.props.createdBy,
+    updatedAt: reading.updatedAt.toISOString(),
+    stages: reading.stages.map((stage) => ({
+      id: stage.id!,
+      position: stage.position,
+      pageFrom: stage.pageFrom,
+      pageTo: stage.pageTo,
+      chapterFrom: stage.chapterFrom,
+      chapterTo: stage.chapterTo,
+      discussionAt: stage.discussionAt.toISOString(),
+    })),
+    materials: [...reading.materials]
+      .sort((left, right) => left.createdAt!.getTime() - right.createdAt!.getTime())
+      .map((material) => ({
+        id: material.id!,
+        stageId: material.stageId,
+        kind: material.kind,
+        title: material.title,
+        description: material.description,
+        url: material.url,
+        mediaId: material.mediaId,
+        addedBy: material.addedBy,
+        createdAt: material.createdAt!.toISOString(),
+      })),
+  };
+}
+
+/**
+ * In-memory reading storage with the live-slug unique index and the optimistic `updatedAt` check;
+ * `findReading` and `findCurrent` are the read queries over the same rows.
+ */
 export class InMemoryClubReadingRepository implements ClubReadingRepository {
   readonly items = new Map<string, ClubReading>();
+
+  readonly findReading: FindClubReadingQuery = {
+    execute: async (clubId: string, readingSlug: string): Promise<Result<ClubReadingRecordDTO | null>> => {
+      const reading = this.live().find((candidate) => candidate.clubId === clubId && candidate.slug === readingSlug);
+      return Result.ok(reading ? toReadingRecord(reading) : null);
+    },
+  };
+
+  readonly findCurrent: FindCurrentClubReadingsQuery = {
+    execute: async (clubId: string): Promise<Result<ClubReadingRecordDTO[]>> => {
+      const current = this.live().filter((reading) => reading.clubId === clubId && reading.concludedAt === null);
+      return Result.ok(current.map((reading) => ({ ...toReadingRecord(reading), materials: [] })));
+    },
+  };
   readonly createdSlugs: string[] = [];
   failOnSave?: string;
   /** Runs once at the start of the next `create`, to stand for another request writing first. */

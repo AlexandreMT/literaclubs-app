@@ -22,3 +22,6 @@ export * from './remove-club-reading.use-case';
 export * from './add-club-reading-material.use-case';
 export * from './remove-club-reading-material.use-case';
 export * from './get-club-reading-material-download.use-case';
+export * from './club-reading-view-assembler.service';
+export * from './get-club-reading.use-case';
+export * from './list-current-club-readings.use-case';

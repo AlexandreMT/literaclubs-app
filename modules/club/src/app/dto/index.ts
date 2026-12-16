@@ -6,3 +6,6 @@ export * from './slug-availability.dto';
 export * from './publish-club.dto';
 export * from './club-reading-command.dto';
 export * from './club-reading-stage-fields.dto';
+export * from './club-reading-record.dto';
+export * from './club-reading-view.dto';
+export * from './club-reading-summary.dto';
