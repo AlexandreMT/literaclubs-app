@@ -31,6 +31,7 @@ model Club {
 
   genres      ClubGenre[]
   memberships Membership[]
+  readings    ClubReading[]
 
   @@index([creatorId, status])
   @@map("club")
@@ -79,4 +80,65 @@ model MembershipPeriod {
 
   @@index([membershipId])
   @@map("membership_period")
+}
+
+model ClubReading {
+  id          String    @id
+  clubId      String    @map("club_id")
+  slug        String
+  workId      String    @map("work_id")
+  editionId   String?   @map("edition_id")
+  totalPages  Int?      @map("total_pages")
+  startsOn    DateTime  @map("starts_on") @db.Date
+  concludedAt DateTime? @map("concluded_at") @db.Timestamptz(3)
+  createdBy   String    @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  club      Club                  @relation(fields: [clubId], references: [id])
+  stages    ClubReadingStage[]
+  materials ClubReadingMaterial[]
+
+  // A partial unique index on (club_id, slug) where deleted_at is null lives in the migration SQL.
+  @@index([clubId])
+  @@map("club_reading")
+}
+
+model ClubReadingStage {
+  id            String   @id
+  clubReadingId String   @map("club_reading_id")
+  position      Int
+  pageFrom      Int      @map("page_from")
+  pageTo        Int      @map("page_to")
+  chapterFrom   Int?     @map("chapter_from")
+  chapterTo     Int?     @map("chapter_to")
+  discussionAt  DateTime @map("discussion_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reading   ClubReading           @relation(fields: [clubReadingId], references: [id], onDelete: Cascade)
+  materials ClubReadingMaterial[]
+
+  @@unique([clubReadingId, position])
+  @@map("club_reading_stage")
+}
+
+model ClubReadingMaterial {
+  id            String   @id
+  clubReadingId String   @map("club_reading_id")
+  stageId       String?  @map("stage_id")
+  kind          String
+  title         String
+  description   String?
+  url           String?
+  mediaId       String?  @map("media_id")
+  addedBy       String   @map("added_by")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reading ClubReading       @relation(fields: [clubReadingId], references: [id], onDelete: Cascade)
+  stage   ClubReadingStage? @relation(fields: [stageId], references: [id], onDelete: Cascade)
+
+  @@index([clubReadingId])
+  @@map("club_reading_material")
 }
