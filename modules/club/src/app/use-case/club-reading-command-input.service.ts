@@ -65,7 +65,7 @@ export class ClubReadingCommandInput {
   /** Removes the files of the materials; the ids whose removal failed or threw come back as orphaned. */
   static async removeFiles(
     documents: DocumentStoreProvider,
-    materials: readonly ClubReadingMaterialProps[],
+    materials: readonly Pick<ClubReadingMaterialProps, 'mediaId'>[],
   ): Promise<string[]> {
     const mediaIds = materials.flatMap((material) => (material.mediaId === null ? [] : [material.mediaId]));
     const orphaned: string[] = [];

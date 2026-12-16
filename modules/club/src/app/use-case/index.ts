@@ -19,3 +19,6 @@ export * from './remove-club-reading-stage.use-case';
 export * from './change-club-reading-book.use-case';
 export * from './conclude-club-reading.use-case';
 export * from './remove-club-reading.use-case';
+export * from './add-club-reading-material.use-case';
+export * from './remove-club-reading-material.use-case';
+export * from './get-club-reading-material-download.use-case';

@@ -12,6 +12,12 @@ export type ChangeClubReadingBookOutput = { outcome: 'changed' } | ScheduleRejec
 /** `orphanedMediaIds` names the files whose removal failed after the save, left for a later cleanup. */
 export type ClubReadingFilesRemovedOutput = { orphanedMediaIds: string[] };
 
+/** `orphanedMediaId` names the file whose removal failed after the save, left for a later cleanup. */
+export type RemoveClubReadingMaterialOutput = { orphanedMediaId: string | null };
+
+export type ClubReadingMaterialDownloadOutput =
+  { outcome: 'ready'; url: string } | { outcome: 'not_yet_available'; availableOn: string };
+
 /** Who is looking at a club's readings and what they may do there. */
 export type ClubReadingViewer = {
   clubId: string;
