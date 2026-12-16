@@ -161,7 +161,8 @@ export class ClubReadingViewAssembler {
     today: string,
   ): StageMaterials {
     if (!viewer.isActiveMember) return null;
-    const upcoming = startsOn > today;
+    // A concluded reading opens every stage, whatever day its stages were planned to start.
+    const upcoming = reading.concludedAt === null && startsOn > today;
     if (upcoming && !viewer.canManage) return [];
     return this.materialsOf(reading, stageId, upcoming ? startsOn : null);
   }

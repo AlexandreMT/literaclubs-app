@@ -39,7 +39,8 @@ export class GetClubReadingMaterialDownload implements UseCase<
     const availableOn = reading.materialAvailableOn(input.materialId, viewer.instance.timeZone);
     if (availableOn.isFailure) return Result.fail(availableOn.errors!);
     const today = TimeZone.create(viewer.instance.timeZone).localDateOf(this.clock());
-    if (!viewer.instance.canManage && availableOn.instance !== null && today < availableOn.instance) {
+    const gated = !viewer.instance.canManage && reading.concludedAt === null;
+    if (gated && availableOn.instance !== null && today < availableOn.instance) {
       return Result.ok({ outcome: 'not_yet_available', availableOn: availableOn.instance });
     }
 

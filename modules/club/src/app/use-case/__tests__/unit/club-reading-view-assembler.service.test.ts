@@ -1,4 +1,5 @@
 import {
+  ClubErrors,
   ClubReadingMaterialKind,
   ClubReadingStageStatus,
   ClubReadingState,
@@ -226,6 +227,31 @@ describe('ClubReadingViewAssembler', () => {
       nextDiscussionAt: null,
       concludedAt: at('2026-12-10', '10:00').toISOString(),
     });
+  });
+
+  test("a concluded reading opens every stage's materials to a member, with no opening day", async () => {
+    const concluded = reading.conclude(at('2026-12-10', '10:00')).instance;
+    const page = await view(viewer(), DAY_BEFORE_STAGE_3, concluded);
+
+    expect(page.stages[2]!.materialCount).toBe(1);
+    expect(page.stages[2]!.materials).toEqual([expect.objectContaining({ availableOn: null })]);
+  });
+
+  test('late on the eve of a stage (club zone, already the next day in UTC) its material stays hidden', async () => {
+    const page = await view(viewer(), at('2026-12-20', '23:30'));
+    expect(page.stages[2]).toMatchObject({ materials: [], materialCount: 0 });
+  });
+
+  test('a work the catalog no longer has fails CLUB_READING_BOOK_NOT_FOUND', async () => {
+    works.works.clear();
+    const result = await assembler.view(toReadingRecord(reading), viewer(), DAY_BEFORE_STAGE_3);
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_BOOK_NOT_FOUND]);
+  });
+
+  test('a file whose media is no longer stored shows no file details', async () => {
+    documents.documents.delete(WHOLE_FILE);
+    const page = await view(viewer(), DAY_BEFORE_STAGE_3);
+    expect(page.wholeReadingMaterials).toEqual([expect.objectContaining({ kind: 'file', file: null })]);
   });
 
   test('a scheduled reading: next discussion is stage 1, a manager may change the book and remove it', async () => {

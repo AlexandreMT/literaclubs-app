@@ -93,6 +93,12 @@ describe('GetClubReadingMaterialDownload', () => {
     expect(result.instance).toMatchObject({ outcome: 'ready' });
   });
 
+  test('a concluded reading serves a stage material before its planned start', async () => {
+    reading = readings.seed(reading.conclude(now).instance);
+    const result = await run(MEMBER_ID, stageMaterial());
+    expect(result.instance).toEqual({ outcome: 'ready', url: `https://private.test/${FILE_STAGE}` });
+  });
+
   test('a link answers its own url', async () => {
     const added = reading.addMaterial(
       {
