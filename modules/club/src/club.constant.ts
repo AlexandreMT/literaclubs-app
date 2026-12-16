@@ -18,3 +18,8 @@ export const CLUB_READING_SLUG_FALLBACK_BASE = 'reading';
 
 /** Route segments under `/clubs/:slug/readings/` a reading address can never take (`current` is a route). */
 export const CLUB_READING_SLUG_RESERVED: readonly string[] = ['readings', 'new', 'current'];
+
+/** Materials allowed per stage, and for the whole reading (counted separately). */
+export const CLUB_READING_MATERIAL_LIMIT = 20;
+export const CLUB_READING_MATERIAL_TITLE_MAX_LENGTH = 120;
+export const CLUB_READING_MATERIAL_DESCRIPTION_MAX_LENGTH = 120;

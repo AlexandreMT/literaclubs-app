@@ -1,6 +1,8 @@
 import { DateOnly, Entity, EntityProps, Id, Result, TimeZone } from '@literaclubs/shared';
+import { CLUB_READING_MATERIAL_LIMIT } from '../../club.constant';
 import { ClubErrors } from '../../club.errors';
-import type { ClubReadingMaterialProps } from './club-reading-material.entity';
+import { ClubReadingMaterialKind } from './club-reading-material-kind.enum';
+import { ClubReadingMaterial, ClubReadingMaterialProps, MaterialDraft } from './club-reading-material.entity';
 import { ClubReadingSchedule } from './club-reading-schedule.service';
 import {
   CLUB_READING_INVALID,
@@ -121,6 +123,19 @@ export class ClubReading extends Entity<ClubReading, ClubReadingProps> {
     if (stagesResult.isFailure) {
       return Result.fail(stagesResult.errors!);
     }
+    const materials = props.materials.map((material) => ClubReadingMaterial.tryCreate(material));
+    const materialsResult = Result.combine(materials);
+    if (materialsResult.isFailure) {
+      return Result.fail(materialsResult.errors!);
+    }
+    const stageIds = new Set(props.stages.map((stage) => stage.id));
+    if (
+      materials.some(
+        (material) => material.instance.props.stageId !== null && !stageIds.has(material.instance.props.stageId),
+      )
+    ) {
+      return Result.fail(CLUB_READING_INVALID);
+    }
     const ordered = stages
       .map((stage) => ({ ...stage.instance.props }))
       .sort((left, right) => left.position - right.position);
@@ -133,7 +148,7 @@ export class ClubReading extends Entity<ClubReading, ClubReadingProps> {
         ...props,
         id: ids.instance[0].value,
         stages: ordered,
-        materials: props.materials.map((material) => ({ ...material })),
+        materials: materials.map((material) => ({ ...material.instance.props })),
       }),
     );
   }
@@ -293,6 +308,96 @@ export class ClubReading extends Entity<ClubReading, ClubReadingProps> {
     return updated.isFailure
       ? Result.fail(updated.errors!)
       : Result.ok({ reading: updated.instance, removedMaterials });
+  }
+
+  /** Everything `addMaterial` checks except the media id, so a file is stored only once the material is known valid. */
+  validateMaterial(draft: MaterialDraft): Result<void> {
+    const open = this.ensureOpen();
+    if (open.isFailure) {
+      return Result.fail(open.errors!);
+    }
+    const stageId = draft?.stageId ?? null;
+    if (stageId !== null && !this.props.stages.some((stage) => stage.id === stageId)) {
+      return Result.fail(ClubErrors.CLUB_READING_STAGE_NOT_FOUND);
+    }
+    const isFile = draft?.kind === ClubReadingMaterialKind.File;
+    // A stand-in id for a file stands for the media the caller has yet to store; it only passes the shape check.
+    const probe = ClubReadingMaterial.tryCreate({
+      id: Id.createUUID(),
+      stageId,
+      kind: draft?.kind,
+      title: draft?.title,
+      description: draft?.description ?? null,
+      url: draft?.url ?? null,
+      mediaId: isFile ? Id.createUUID() : null,
+      addedBy: Id.createUUID(),
+    });
+    if (probe.isFailure) {
+      return Result.fail(probe.errors!);
+    }
+    const sameScope = this.props.materials.filter((material) => material.stageId === stageId).length;
+    return sameScope >= CLUB_READING_MATERIAL_LIMIT ? Result.fail(ClubErrors.CLUB_READING_MATERIAL_LIMIT) : Result.ok();
+  }
+
+  addMaterial(
+    draft: MaterialDraft & { mediaId: string | null; addedBy: string },
+    now: Date,
+  ): Result<{ reading: ClubReading; materialId: string }> {
+    const valid = this.validateMaterial(draft);
+    if (valid.isFailure) {
+      return Result.fail(valid.errors!);
+    }
+    const created = ClubReadingMaterial.tryCreate({
+      id: Id.createUUID(),
+      stageId: draft.stageId ?? null,
+      kind: draft.kind,
+      title: draft.title,
+      description: draft.description ?? null,
+      url: draft.url ?? null,
+      mediaId: draft.mediaId,
+      addedBy: draft.addedBy,
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (created.isFailure) {
+      return Result.fail(created.errors!);
+    }
+    const material = created.instance.props;
+    const updated = this.cloneWith({ materials: [...this.props.materials, material], updatedAt: now });
+    return updated.isFailure
+      ? Result.fail(updated.errors!)
+      : Result.ok({ reading: updated.instance, materialId: material.id! });
+  }
+
+  removeMaterial(materialId: string, now: Date): Result<{ reading: ClubReading; removed: ClubReadingMaterialProps }> {
+    const open = this.ensureOpen();
+    if (open.isFailure) {
+      return Result.fail(open.errors!);
+    }
+    const removed = this.props.materials.find((material) => material.id === materialId);
+    if (!removed) {
+      return Result.fail(ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND);
+    }
+    const materials = this.props.materials.filter((material) => material.id !== materialId);
+    const updated = this.cloneWith({ materials, updatedAt: now });
+    return updated.isFailure ? Result.fail(updated.errors!) : Result.ok({ reading: updated.instance, removed });
+  }
+
+  /** The club-zone day the material opens to members: `null` for a whole-reading material (always open). */
+  materialAvailableOn(materialId: string, timeZone: string): Result<string | null> {
+    const material = this.props.materials.find((candidate) => candidate.id === materialId);
+    if (!material) {
+      return Result.fail(ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND);
+    }
+    if (material.stageId === null) {
+      return Result.ok(null);
+    }
+    const zone = validateTimeZone(timeZone);
+    if (zone.isFailure) {
+      return Result.fail(zone.errors!);
+    }
+    const index = this.props.stages.findIndex((stage) => stage.id === material.stageId);
+    return Result.ok(ClubReadingSchedule.stageStarts(this, timeZone)[index] ?? null);
   }
 
   /** Swaps the book while the reading is still scheduled; every stage must fit the new page count. */
