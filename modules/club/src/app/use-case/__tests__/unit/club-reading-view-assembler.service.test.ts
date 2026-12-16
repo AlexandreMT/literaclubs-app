@@ -243,6 +243,12 @@ describe('ClubReadingViewAssembler', () => {
     expect(await view(viewer(), before)).toMatchObject({ canManage: false, canChangeBook: false, canRemove: false });
   });
 
+  test('a reading concluded before any discussion cannot be removed', async () => {
+    const before = at('2026-11-20', '12:00');
+    const concluded = reading.conclude(before).instance;
+    expect(await view(manager(), before, concluded)).toMatchObject({ canManage: true, canRemove: false });
+  });
+
   test('once a discussion happened a manager may neither change the book nor remove the reading', async () => {
     expect(await view(manager(), DAY_BEFORE_STAGE_3)).toMatchObject({ canChangeBook: false, canRemove: false });
   });

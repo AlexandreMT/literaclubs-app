@@ -88,7 +88,7 @@ export class ClubReadingViewAssembler {
       wholeReadingMaterials: wholeMaterials && this.materialViews(wholeMaterials, details.instance),
       canManage: viewer.canManage,
       canChangeBook: viewer.canManage && moment.instance.state === ClubReadingState.Scheduled,
-      canRemove: viewer.canManage && !ClubReadingSchedule.hasHistory(reading, now),
+      canRemove: viewer.canManage && reading.concludedAt === null && !ClubReadingSchedule.hasHistory(reading, now),
     });
   }
 
