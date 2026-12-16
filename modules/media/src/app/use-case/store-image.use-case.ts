@@ -12,6 +12,7 @@ import {
   ImageInfo,
   ImageProcessorProvider,
   ImagePurpose,
+  MediaAccess,
   MediaAsset,
   MediaAssetRepository,
   MediaAssetStatus,
@@ -82,6 +83,7 @@ export class StoreImage implements UseCase<StoreImageInput, StoredImageDTO> {
       byteSize: processed.bytes.length,
       width: processed.width,
       height: processed.height,
+      access: MediaAccess.Public,
       status: MediaAssetStatus.Ready,
       removedAt: null,
     });
@@ -101,8 +103,8 @@ export class StoreImage implements UseCase<StoreImageInput, StoredImageDTO> {
     return Result.ok({
       mediaId: asset.id,
       url: this.storage.publicUrl(asset.storageKey),
-      width: asset.width,
-      height: asset.height,
+      width: processed.width,
+      height: processed.height,
     });
   }
 }

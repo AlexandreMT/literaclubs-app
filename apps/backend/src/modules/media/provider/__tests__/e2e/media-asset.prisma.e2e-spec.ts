@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
-import { MediaAsset, MediaAssetStatus } from '@literaclubs/media';
+import { MediaAccess, MediaAsset, MediaAssetStatus } from '@literaclubs/media';
 import { AppModule } from '../../../../../app.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { MediaAssetPrisma } from '../../media-asset.prisma';
@@ -28,6 +28,7 @@ describe('media asset adapters (e2e)', () => {
       byteSize: 1234,
       width: 1600,
       height: 800,
+      access: MediaAccess.Public,
       status: MediaAssetStatus.Ready,
       removedAt: null,
     });
@@ -63,6 +64,7 @@ describe('media asset adapters (e2e)', () => {
       byteSize: 1234,
       width: 1600,
       height: 800,
+      access: MediaAccess.Public,
       status: MediaAssetStatus.Ready,
       removedAt: null,
     });

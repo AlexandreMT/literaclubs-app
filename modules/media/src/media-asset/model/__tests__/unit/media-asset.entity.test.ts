@@ -1,5 +1,6 @@
 import { MediaAsset, MediaAssetProps } from '../../media-asset.entity';
 import { MediaAssetStatus } from '../../media-asset-status.enum';
+import { MediaAccess } from '../../media-access.enum';
 
 describe('MediaAsset', () => {
   const ownerId = '22222222-2222-4222-8222-222222222222';
@@ -10,6 +11,7 @@ describe('MediaAsset', () => {
     byteSize: 1000,
     width: 1600,
     height: 900,
+    access: MediaAccess.Public,
     status: MediaAssetStatus.Ready,
     removedAt: null,
   };
@@ -29,9 +31,19 @@ describe('MediaAsset', () => {
     ['zero height', { height: 0 }],
     ['empty storageKey', { storageKey: '' }],
     ['invalid owner id', { ownerId: 'nope' }],
+    ['width null with a height', { width: null, height: 10 }],
+    ['height null with a width', { width: 10, height: null }],
+    ['unknown access', { access: 'secret' as unknown as MediaAccess }],
   ])('%s fails with MEDIA_ASSET_INVALID', (_name, patch) =>
     expect(MediaAsset.tryCreate({ ...valid, ...patch }).errors).toEqual(['MEDIA_ASSET_INVALID']),
   );
+
+  test('a private asset without dimensions is valid', () => {
+    const result = MediaAsset.tryCreate({ ...valid, access: MediaAccess.Private, width: null, height: null });
+    expect(result.isFailure).toBe(false);
+    expect(result.instance.isPrivate).toBe(true);
+    expect(result.instance.width).toBeNull();
+  });
 
   test('remove marks the asset removed at the given instant', () => {
     const now = new Date('2026-01-01T10:00:00Z');

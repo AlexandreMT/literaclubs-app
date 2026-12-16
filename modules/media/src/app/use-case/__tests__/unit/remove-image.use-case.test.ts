@@ -1,4 +1,4 @@
-import { MediaAsset, MediaAssetStatus } from '../../../../media-asset';
+import { MediaAccess, MediaAsset, MediaAssetStatus } from '../../../../media-asset';
 import { RemoveImage } from '../../remove-image.use-case';
 import { InMemoryMediaAssetRepository } from '../mock/in-memory-media-asset.repository';
 import { InMemoryFileStorageProvider } from '../mock/in-memory-file-storage.provider';
@@ -21,6 +21,7 @@ describe('RemoveImage', () => {
       byteSize: 10,
       width: 20,
       height: 10,
+      access: MediaAccess.Public,
       status: MediaAssetStatus.Ready,
       removedAt: null,
     });

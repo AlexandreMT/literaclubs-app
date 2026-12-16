@@ -63,7 +63,15 @@ describe('StoreImage', () => {
     expect(url).toBe(storage.publicUrl(key));
     expect([width, height]).toEqual([1600, 800]);
     const asset = assets.items.get(mediaId)!;
-    expect(asset).toMatchObject({ ownerId, storageKey: key, status: 'ready', byteSize: 500, width: 1600, height: 800 });
+    expect(asset).toMatchObject({
+      ownerId,
+      storageKey: key,
+      status: 'ready',
+      access: 'public',
+      byteSize: 500,
+      width: 1600,
+      height: 800,
+    });
     expect(asset.mimeType).toBe('image/webp');
   });
 
