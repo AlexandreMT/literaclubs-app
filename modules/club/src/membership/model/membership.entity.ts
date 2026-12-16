@@ -88,6 +88,11 @@ export class Membership extends Entity<Membership, MembershipProps> {
     });
   }
 
+  /** Only an active membership counts as being in the club; requested, suspended, removed or left do not. */
+  get isActive(): boolean {
+    return this.props.status === MembershipStatus.Active;
+  }
+
   /** What this membership can do: the role's permissions plus, for a moderator, the grants held. */
   effectivePermissions(): ClubPermission[] {
     return clubPermissionsOf(this.props.role, this.props.permissions);
