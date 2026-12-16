@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Sumário · quem participa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="../reading/explore.css">
+<link rel="stylesheet" href="club.css">
+<style>
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .stage { border-radius: var(--radius-sm); padding: 1.25rem; }
+  @media (min-width: 768px) { .stage { padding: 1.5rem; } }
+  .stage__head { display: grid; grid-template-columns: 2rem 1fr auto; gap: .125rem .75rem; align-items: baseline; }
+  .stage__n { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); line-height: 1; color: var(--muted-foreground); }
+  .stage--now .stage__n { color: var(--wine); }
+  .stage__head h2 { margin: 0; font-size: var(--text-lg); line-height: var(--text-lg--lh); }
+  .stage__dates { grid-column: 2 / -1; margin: 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .stage__body { margin-top: 1.25rem; padding-left: 2.75rem; }
+  @media (max-width: 639px) { .stage__body { padding-left: 0; } }
+  .stage__body h3 { margin: 0 0 .75rem; font-size: var(--text-base); }
+  .stage__body section + section { margin-top: 1.5rem; }
+  .stage--now { border-color: color-mix(in oklab, var(--accent) 55%, var(--border)); }
+  .stage__foot { margin-top: .875rem; padding-left: 2.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+  @media (max-width: 639px) { .stage__foot { padding-left: 0; } }
+  .stage--later { background: color-mix(in oklab, var(--muted) 45%, var(--card)); box-shadow: none; }
+  .locked { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .rh { margin-top: 1.25rem; display: flex; gap: 1.25rem; align-items: flex-start; }
+  .rh h1 { margin: .25rem 0 0; font-size: var(--text-3xl); line-height: var(--text-3xl--lh); }
+  @media (min-width: 768px) { .rh h1 { font-size: var(--text-4xl); line-height: var(--text-4xl--lh); } }
+  .rh .overline { margin: 0; color: var(--muted-foreground); }
+  .rh__sum { margin-top: 1rem; max-width: 26rem; }
+  @media (max-width: 639px) { .rh .ex-cover--lg { width: 4.5rem; height: 6.5rem; font-size: .65rem; } }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <nav class="lc-header__nav" aria-label="Principal"><a href="#" class="lc-link--quiet">Clubes</a><a href="#" class="lc-link--quiet">Trocas &amp; Vendas</a><a href="#" class="lc-link--quiet">Para criadores</a></nav>
+    <div class="lc-header__actions"><a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a><a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a></div>
+  </div>
+</header>
+
+<main class="lc-container" style="padding:1.5rem var(--gutter) 4rem">
+  <a href="#" class="lc-link rd-back"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Clássicos de Domingo · Leituras</a>
+
+  <div class="rh">
+    <div class="ex-cover ex-cover--ink ex-cover--lg">Memórias Póstumas de Brás Cubas<small>Machado de Assis</small></div>
+    <div style="min-width:0;flex:1">
+      <p class="overline">Leitura do clube · em andamento</p>
+      <h1>Memórias Póstumas de Brás Cubas</h1>
+      <p class="rd-hero__author">Machado de Assis · 288 páginas, 160 capítulos</p>
+      <div class="rh__sum">
+        <div class="st-strip" role="img" aria-label="Etapa 1 concluída, etapa 2 em andamento, etapas 3 e 4 a seguir"><span class="is-done"></span><span class="is-now"></span><span></span><span></span></div>
+        <p class="lc-meta" style="margin-top:.5rem">Etapa 2 de 4 · <strong>22 de novembro a 17 de janeiro</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="k-layout">
+    <aside class="k-side rd-stack">
+      <section class="surface-paper rd-block">
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Próxima discussão</p>
+        <p style="margin:.5rem 0 0;font-family:var(--font-display);font-weight:600;font-size:var(--text-xl)">Domingo, 20 de dezembro, às 19h</p>
+        <p class="lc-meta" style="margin-top:.25rem">Daqui a 4 dias · on-line · até a página 148</p>
+      </section>
+      <section class="surface-paper rd-block">
+        <div class="blk-h"><h2>Da leitura toda</h2></div>
+        <div class="rd-block__body">
+          <a href="#" class="mat"><span class="mat__ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="mat__body"><span class="mat__title">Machado e o defunto autor</span><span class="mat__meta" style="display:block">Podcast, 32 min · sem spoiler</span></span></a>
+        </div>
+      </section>
+      <section class="surface-paper rd-block">
+        <p class="overline" style="margin:0;color:var(--muted-foreground)">Na sua estante</p>
+        <p class="ln" style="margin-top:.5rem"><span>Lendo · 41%<small>Atualizado ontem</small></span></p>
+        <a href="#" class="lc-link" style="display:inline-block;margin-top:.5rem;font-size:var(--text-sm)">Atualizar página</a>
+      </section>
+    </aside>
+
+    <ol class="stages" aria-label="Etapas">
+      <li class="surface-paper stage">
+        <div class="stage__head"><span class="stage__n">1</span><h2>Capítulos 1 a 40</h2><span class="lc-tag">Discutida</span><p class="stage__dates">Páginas 1 a 72 · 22 de novembro a 6 de dezembro · discussão em 6 de dezembro</p></div>
+        <div class="stage__foot"><span class="counts"><span><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>38 comentários</span><span><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>2 materiais</span></span><button class="lc-link--action" style="font-size:var(--text-sm);color:var(--primary)" aria-expanded="false">Abrir a etapa</button></div>
+      </li>
+
+      <li class="surface-paper stage stage--now" aria-current="step">
+        <div class="stage__head"><span class="stage__n">2</span><h2>Capítulos 41 a 80</h2><span class="lc-tag" style="background:color-mix(in oklab,var(--accent) 22%,var(--card));color:var(--foreground)">Agora</span><p class="stage__dates">Páginas 73 a 148 · 7 a 20 de dezembro · discussão no domingo, 20 de dezembro, às 19h</p></div>
+        <div class="stage__body">
+          <section aria-labelledby="m2"><h3 id="m2">Materiais</h3>
+            <a href="#" class="mat"><span class="mat__ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></span><span class="mat__body"><span class="mat__title">Linha do tempo do Segundo Reinado</span><span class="mat__meta" style="display:block">PDF, 3 páginas · Lúcia Ramos</span></span></a>
+          </section>
+          <section aria-labelledby="c2"><h3 id="c2">Comentários <span class="ex-count">12</span></h3>
+            <div class="cmt"><span class="av" aria-hidden="true">RS</span><div class="cmt__body"><p class="cmt__who">Rafael Souza<span>há 2 horas</span></p><p class="cmt__text">O capítulo do vergalho diz tudo sobre o Prudêncio, e sobre o Brás, em meia página.</p><p class="cmt__foot"><a href="#" class="lc-link--quiet">Responder</a><span>3 respostas</span></p></div></div>
+            <div class="cmt"><span class="av" aria-hidden="true">AB</span><div class="cmt__body"><p class="cmt__who">Ana Beatriz Lima<span>ontem</span></p><p class="cmt__text">Quincas Borba aparecendo daquele jeito foi o susto da semana. Alguém já leu o outro livro?</p><p class="cmt__foot"><a href="#" class="lc-link--quiet">Responder</a></p></div></div>
+            <a href="#" class="lc-link" style="display:inline-block;margin-top:.25rem;font-size:var(--text-sm)">Ver os 12 comentários</a>
+            <div class="cmt-form"><span class="av av--me" aria-hidden="true">JM</span><div><label class="sr-only" for="c">Comentar a etapa 2</label><textarea id="c" class="lc-input" placeholder="O que você achou dos capítulos 41 a 80?"></textarea><div class="cmt-form__actions"><span class="lc-meta">Visível para as pessoas do clube</span><button class="lc-btn lc-btn--primary lc-btn--sm">Comentar</button></div></div></div>
+          </section>
+        </div>
+      </li>
+
+      <li class="surface-paper stage stage--later">
+        <div class="stage__head"><span class="stage__n">3</span><h2>Capítulos 81 a 120</h2><span class="lc-meta">A seguir</span><p class="stage__dates">Páginas 149 a 220 · 21 de dezembro a 3 de janeiro · discussão em 3 de janeiro, às 19h</p></div>
+        <div class="stage__foot"><span class="locked"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Comentários abrem em 21 de dezembro</span></div>
+      </li>
+      <li class="surface-paper stage stage--later">
+        <div class="stage__head"><span class="stage__n">4</span><h2>Capítulos 121 a 160</h2><span class="lc-meta">A seguir</span><p class="stage__dates">Páginas 221 a 288 · 4 a 17 de janeiro · discussão final em 17 de janeiro, às 19h</p></div>
+        <div class="stage__foot"><span class="locked"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Comentários abrem em 4 de janeiro</span></div>
+      </li>
+    </ol>
+  </div>
+
+  <p class="state-sep"><b>Estado · na página do clube.</b> O cartão “Lendo agora” fica na coluna da direita da página do clube (o arranjo é do LC-29, como o cartão “Leitura atual” da origem Lovable), com a etapa, a próxima discussão e o link para esta página.</p>
+  <section class="surface-paper rd-block" style="max-width:22rem">
+    <p class="overline" style="margin:0;color:var(--muted-foreground)">Lendo agora · etapa 2 de 4</p>
+    <div style="display:flex;gap:.875rem;margin-top:.75rem">
+      <div class="ex-cover ex-cover--ink ex-cover--sm">Memórias Póstumas de Brás Cubas</div>
+      <div style="min-width:0"><h2 class="ex-row__title">Memórias Póstumas de Brás Cubas</h2><p class="ex-row__author">Machado de Assis</p><p class="ex-row__meta">Etapa 2: capítulos 41 a 80 · discussão em 20 de dezembro</p></div>
+    </div>
+    <div class="st-strip" style="margin-top:.875rem"><span class="is-done"></span><span class="is-now"></span><span></span><span></span></div>
+    <a href="#" class="lc-btn lc-btn--primary lc-btn--sm" style="margin-top:.875rem">Abrir a leitura</a>
+  </section>
+
+  <p class="state-sep"><b>Estado · etapa só com páginas.</b> Capítulo é opcional: sem ele, o título da etapa vira o trecho de páginas.</p>
+  <div class="surface-paper stage stage--later" style="max-width:44rem">
+    <div class="stage__head"><span class="stage__n">1</span><h2>Páginas 1 a 96</h2><span class="lc-meta">A seguir</span><p class="stage__dates">5 a 18 de janeiro · discussão em 18 de janeiro, às 19h</p></div>
+    <div class="stage__foot"><span class="locked"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Comentários abrem em 5 de janeiro</span></div>
+  </div>
+
+  <p class="state-sep"><b>Estado · leitura anterior.</b> A mesma página serve ao histórico do LC-34 (“Consultar leituras anteriores”): todas as etapas abertas, sem campo de comentário.</p>
+  <div class="rh" style="margin-top:0">
+    <div class="ex-cover ex-cover--wine ex-cover--lg">Úrsula<small>Maria Firmina dos Reis</small></div>
+    <div><p class="overline">Leitura do clube · concluída em outubro</p><h1 style="font-size:var(--text-2xl);line-height:var(--text-2xl--lh)">Úrsula</h1><p class="lc-meta" style="margin-top:.25rem">3 etapas · 19 de 24 pessoas terminaram · <a href="#" class="lc-link">Você leu</a></p></div>
+  </div>
+</main>
+</body>
+</html>

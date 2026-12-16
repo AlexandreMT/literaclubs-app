@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Sumário · quem cria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<link rel="stylesheet" href="../reading/explore.css">
+<link rel="stylesheet" href="club.css">
+<style>
+  .wrap { max-width: var(--container-text); margin-inline: auto; padding: 1.5rem var(--gutter) 4rem; }
+  .stages { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .75rem; }
+  .stage { border-radius: var(--radius-sm); padding: 1.25rem; }
+  .stage__head { display: grid; grid-template-columns: 2rem 1fr auto; gap: .125rem .75rem; align-items: baseline; }
+  .stage__n { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); line-height: 1; color: var(--muted-foreground); }
+  .stage__head h2 { margin: 0; font-size: var(--text-lg); line-height: var(--text-lg--lh); }
+  .stage__dates { grid-column: 2 / -1; margin: 0; font-size: var(--text-sm); color: var(--muted-foreground); }
+  .stage__edit { margin-top: 1.25rem; display: grid; gap: 1rem; }
+  .stage__edit fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .stage__edit legend { padding: 0; margin-bottom: .5rem; font-size: var(--text-sm); font-weight: 600; }
+  .stage__edit legend span { font-weight: 400; color: var(--muted-foreground); }
+  .owner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+  .add { display: flex; width: 100%; align-items: center; justify-content: center; gap: .5rem; border: 1px dashed var(--muted-foreground); border-radius: var(--radius-sm); background: none; padding: 1rem; font: inherit; font-size: var(--text-sm); color: var(--foreground); cursor: pointer; }
+  .add:hover { background: var(--muted); }
+  .add small { color: var(--muted-foreground); font-size: var(--text-xs); }
+  .rh { display: flex; gap: 1rem; align-items: center; }
+  .rh h1 { margin: .25rem 0 0; font-size: var(--text-2xl); line-height: var(--text-2xl--lh); }
+  @media (min-width: 768px) { .rh h1 { font-size: var(--text-3xl); line-height: var(--text-3xl--lh); } }
+</style>
+</head>
+<body>
+<header class="lc-header">
+  <div class="lc-container lc-header__inner">
+    <a href="#" class="lc-logo">Litera<span>Clubs</span></a>
+    <div class="lc-header__actions"><a href="#" class="lc-link--quiet lc-header__secondary">Perfil</a><a href="#" class="lc-btn lc-btn--primary">Minha biblioteca</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <a href="#" class="lc-link rd-back"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Clássicos de Domingo · Leituras</a>
+
+  <div class="rd-notice" style="margin-top:1.25rem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--muted-foreground);margin-top:.125rem"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><p>Você organiza esta leitura. As mudanças aparecem para as 24 pessoas do clube assim que você salva cada etapa.</p></div>
+
+  <div class="rh" style="margin-top:1.25rem">
+    <div class="ex-cover ex-cover--ink ex-cover--lg">Memórias Póstumas de Brás Cubas<small>Machado de Assis</small></div>
+    <div style="min-width:0;flex:1">
+      <p class="overline" style="margin:0;color:var(--muted-foreground)">Leitura do clube · em andamento</p>
+      <h1>Memórias Póstumas de Brás Cubas</h1>
+      <p class="rd-hero__author">Machado de Assis · 288 páginas, 160 capítulos</p>
+      <div class="owner" style="margin-top:.75rem"><button class="lc-link--action" style="font-size:var(--text-sm)">Trocar livro</button><button class="lc-link--action" style="font-size:var(--text-sm)">Materiais da leitura toda</button></div>
+    </div>
+  </div>
+
+  <ol class="stages" aria-label="Etapas">
+    <li class="surface-paper stage">
+      <div class="stage__head"><span class="stage__n">1</span><h2>Capítulos 1 a 40</h2><a href="#" class="lc-link" style="font-size:var(--text-sm)">Editar</a><p class="stage__dates">Páginas 1 a 72 · discussão em 6 de dezembro, às 19h · 2 materiais</p></div>
+    </li>
+
+    <li class="surface-paper stage section-open">
+      <div class="stage__head"><span class="stage__n" style="color:var(--wine)">2</span><h2>Etapa 2</h2><span class="lc-meta">Editando</span></div>
+      <div class="stage__edit">
+        <fieldset><legend>Trecho</legend>
+          <div class="f-row f-row--2">
+            <label class="lc-field"><span class="overline">Da página</span><input class="lc-input" value="73" inputmode="numeric"></label>
+            <label class="lc-field"><span class="overline">Até a página</span><input class="lc-input" value="148" inputmode="numeric"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Capítulos <span>(opcional)</span></legend>
+          <div class="f-row f-row--2">
+            <label class="lc-field"><span class="overline">Do capítulo</span><input class="lc-input" value="41"></label>
+            <label class="lc-field"><span class="overline">Até o capítulo</span><input class="lc-input" value="80"></label>
+          </div>
+          <p class="lc-hint">Com capítulos, o clube vê “Capítulos 41 a 80”; sem eles, “Páginas 73 a 148”.</p>
+        </fieldset>
+        <fieldset><legend>Discussão</legend>
+          <div class="f-row f-row--2">
+            <label class="lc-field"><span class="overline">Data</span><input class="lc-input" value="Dom., 20/12/2026"></label>
+            <label class="lc-field"><span class="overline">Hora</span><input class="lc-input" value="19:00"></label>
+          </div>
+          <p class="lc-hint">A etapa vai do dia seguinte à discussão anterior (7 de dezembro) até esta.</p>
+        </fieldset>
+        <div>
+          <p class="overline" style="margin:0 0 .5rem;color:var(--muted-foreground)">Materiais desta etapa</p>
+          <div class="mat"><span class="mat__ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span class="mat__body"><span class="mat__title">Linha do tempo do Segundo Reinado</span><span class="mat__meta" style="display:block">PDF, 3 páginas</span></span><button class="ex-icon-btn" aria-label="Remover Linha do tempo do Segundo Reinado"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+          <div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap"><button class="lc-btn lc-btn--outline lc-btn--sm">Enviar arquivo</button><button class="lc-btn lc-btn--outline lc-btn--sm">Adicionar link</button></div>
+          <p class="lc-hint">PDF ou imagem.</p>
+        </div>
+      </div>
+      <div class="f-actions" style="justify-content:space-between"><button class="lc-link--action" style="font-size:var(--text-sm);color:var(--destructive)">Remover etapa</button><span style="display:flex;gap:.5rem"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--primary">Salvar</button></span></div>
+    </li>
+
+    <li class="surface-paper stage">
+      <div class="stage__head"><span class="stage__n">3</span><h2>Capítulos 81 a 120</h2><a href="#" class="lc-link" style="font-size:var(--text-sm)">Editar</a><p class="stage__dates">Páginas 149 a 220 · discussão em 3 de janeiro, às 19h · sem materiais</p></div>
+    </li>
+    <li class="surface-paper stage">
+      <div class="stage__head"><span class="stage__n">4</span><h2>Capítulos 121 a 160</h2><a href="#" class="lc-link" style="font-size:var(--text-sm)">Editar</a><p class="stage__dates">Páginas 221 a 288 · discussão final em 17 de janeiro, às 19h · sem materiais</p></div>
+    </li>
+    <li><button class="add"><svg class="ic ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar etapa<small style="display:block">Sugestão: discussão em 31 de janeiro, quinze dias depois</small></span></button></li>
+  </ol>
+
+  <p class="state-sep"><b>Estado · começar uma leitura.</b> Na aba Leituras, “Nova leitura” abre a busca no catálogo (o diálogo “Adicionar livro” do mockup de leitura, estados gerais, sem a escolha de estante). Escolhido o livro, a página da leitura nasce com uma etapa aberta para editar.</p>
+  <div class="surface-paper rd-dialog" style="max-width:34rem">
+    <div class="rd-dialog__head"><h2>Nova leitura do clube</h2><button class="ex-icon-btn" aria-label="Fechar"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="rd-search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="lc-input" value="memórias póstumas" aria-label="Buscar no catálogo por título, autoria ou ISBN"></div>
+    <div style="margin-top:.75rem">
+      <div class="rd-result"><div class="ex-cover ex-cover--ink ex-cover--sm">Memórias Póstumas de Brás Cubas</div><div class="rd-result__body"><p class="ex-row__title">Memórias Póstumas de Brás Cubas</p><p class="ex-row__author">Machado de Assis · 1881 · 288 páginas</p></div><button class="lc-btn lc-btn--primary lc-btn--sm">Escolher</button></div>
+      <div class="rd-result"><div class="ex-cover ex-cover--paper ex-cover--sm">Memórias Póstumas · edição comentada</div><div class="rd-result__body"><p class="ex-row__title">Memórias Póstumas de Brás Cubas (edição comentada)</p><p class="ex-row__author">Machado de Assis · 2019 · 412 páginas</p></div><button class="lc-btn lc-btn--outline lc-btn--sm">Escolher</button></div>
+    </div>
+  </div>
+
+  <div class="surface-paper stage section-open" style="margin-top:1rem">
+    <div class="stage__head"><span class="stage__n">1</span><h2>Etapa 1</h2><span class="lc-meta">Editando</span></div>
+    <div class="stage__edit">
+      <fieldset><legend>Trecho</legend>
+        <div class="f-row f-row--2">
+          <label class="lc-field"><span class="overline">Da página</span><input class="lc-input" value="1"></label>
+          <label class="lc-field"><span class="overline">Até a página</span><input class="lc-input" value="288"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Capítulos <span>(opcional)</span></legend>
+        <div class="f-row f-row--2">
+          <label class="lc-field"><span class="overline">Do capítulo</span><input class="lc-input" placeholder="—"></label>
+          <label class="lc-field"><span class="overline">Até o capítulo</span><input class="lc-input" placeholder="—"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Discussão</legend>
+        <div class="f-row f-row--2">
+          <label class="lc-field"><span class="overline">Data</span><input class="lc-input" value="Dom., 03/01/2027"></label>
+          <label class="lc-field"><span class="overline">Hora</span><input class="lc-input" value="19:00"></label>
+        </div>
+        <p class="lc-hint">Sugerida pela periodicidade do clube (quinzenal, aos domingos).</p>
+      </fieldset>
+      <p class="lc-hint" style="margin:0">Quer dividir? Salve esta etapa com menos páginas e adicione a próxima.</p>
+    </div>
+    <div class="f-actions"><button class="lc-btn lc-btn--outline">Cancelar</button><button class="lc-btn lc-btn--primary">Salvar e publicar</button></div>
+  </div>
+
+  <p class="state-sep"><b>Estado · erro na etapa.</b> Trechos que se sobrepõem ou datas fora de ordem marcam o campo, com a mensagem embaixo (código de erro da API, traduzido no frontend).</p>
+  <div class="surface-paper stage section-open">
+    <div class="stage__head"><span class="stage__n">3</span><h2>Etapa 3</h2><span class="lc-meta">Editando</span></div>
+    <div class="stage__edit">
+      <fieldset><legend>Trecho</legend>
+        <div class="f-row f-row--2">
+          <label class="lc-field"><span class="overline">Da página</span><input class="lc-input" value="140" aria-invalid="true" aria-describedby="e3"></label>
+          <label class="lc-field"><span class="overline">Até a página</span><input class="lc-input" value="220"></label>
+        </div>
+        <p class="lc-error" id="e3">A etapa 2 vai até a página 148. Comece a etapa 3 na 149.</p>
+      </fieldset>
+    </div>
+  </div>
+</main>
+</body>
+</html>

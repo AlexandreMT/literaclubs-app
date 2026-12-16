@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Leitura atual e cronograma do clube · B, Sumário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/tokens.css">
+<link rel="stylesheet" href="../../design-system/style-guide/assets/lc.css">
+<style>
+  body { background: color-mix(in oklab, var(--muted) 70%, var(--background)); }
+  .bd { padding: 1.5rem var(--gutter) 4rem; }
+  .bd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+  .bd-top p { margin: 0; }
+  .bd-tag { display: inline-block; border: 1px dashed var(--muted-foreground); border-radius: var(--radius-sm); padding: .125rem .5rem; font-size: var(--text-xs); color: var(--muted-foreground); margin-left: .5rem; vertical-align: middle; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+  .legend { max-width: 80rem; border-radius: var(--radius-sm); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .legend h1 { margin: 0; font-size: var(--text-2xl); }
+  .legend__lead { margin: .5rem 0 0; max-width: 60rem; color: var(--muted-foreground); font-size: var(--text-sm); }
+  .legend__grid { margin-top: 1.25rem; display: grid; gap: 1rem 2rem; }
+  @media (min-width: 900px) { .legend__grid { grid-template-columns: repeat(3, 1fr); } }
+  .legend__grid h2 { margin: 0; font-size: var(--text-lg); }
+  .legend__grid ul { margin: .375rem 0 0; padding-left: 1.1rem; font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: .25rem; }
+  .legend__foot { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: var(--text-sm); color: var(--muted-foreground); display: grid; gap: .5rem; }
+  .legend__foot b { color: var(--foreground); }
+  code { font-size: .85em; background: var(--secondary); padding: 0 .25rem; border-radius: var(--radius-sm); }
+
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col); gap: 1.25rem; overflow-x: auto; padding-bottom: 1rem; align-items: start; }
+  .row-h { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; }
+  .row-h h2 { margin: 0; font-size: var(--text-lg); }
+  .row-h small { display: block; font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; font-size: var(--text-xs); color: var(--muted-foreground); }
+  .row-h a { font-size: var(--text-xs); white-space: nowrap; }
+  .frame { width: var(--col); height: var(--h); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); box-shadow: var(--shadow-paper); }
+  .frame iframe { border: 0; width: var(--fw); height: calc(var(--h) / var(--s)); transform: scale(var(--s)); transform-origin: 0 0; display: block; }
+  .board[data-size="phone"] { --col: 390px; --fw: 390px; --s: 1; --h: 1500px; }
+  .board[data-size="desktop"] { --col: 540px; --fw: 1280px; --s: .421875; --h: 900px; }
+</style>
+</head>
+<body>
+<div class="bd">
+  <div class="bd-top">
+    <p class="lc-logo">Litera<span>Clubs</span> <span class="bd-tag">Mockup · referência para implementar · não é o produto</span></p>
+    <div class="lc-segmented" role="group" aria-label="Largura">
+      <button class="lc-segment lc-segment--outlined" aria-pressed="true" data-size="phone">Celular · 390 px</button>
+      <button class="lc-segment lc-segment--outlined" aria-pressed="false" data-size="desktop">Desktop · 1280 px</button>
+    </div>
+  </div>
+
+  <section class="surface-paper legend" aria-labelledby="lg">
+    <p class="overline" style="margin:0;color:var(--muted-foreground)">Leitura atual e cronograma do clube · LC-33, REQ-12 · direção escolhida em 16 de dezembro de 2026</p>
+    <h1 id="lg">B · Sumário</h1>
+    <p class="legend__lead">Cada leitura do clube tem uma página própria (<code>/clubs/[slug]/readings/[readingSlug]</code>), organizada como um curso: uma seção por etapa, com o trecho, a data da discussão, os materiais e os comentários dela. A mesma página serve a quem participa, a quem cria (que edita cada etapa no lugar) e às leituras anteriores do histórico (LC-34). Escolhida entre A, “Esta etapa”, e C, “Calendário”.</p>
+    <div class="legend__grid">
+      <div>
+        <h2>Quem participa</h2>
+        <ul>
+          <li>Cabeçalho com capa, título, autoria e a faixa de etapas (uma marca por etapa: lida, atual, a seguir).</li>
+          <li>Etapa atual aberta: trecho, datas, discussão, materiais e comentários. Etapas lidas mostram só as contagens e abrem sob demanda.</li>
+          <li>Etapas seguintes ficam fechadas para comentários até começarem (“Comentários abrem em 21 de dezembro”): o sumário serve de proteção contra spoiler.</li>
+          <li>Na lateral: próxima discussão, materiais da leitura toda e “Na sua estante”, que vem da biblioteca.</li>
+          <li>Na página do clube, o cartão “Lendo agora” fica na coluna da direita (o arranjo é do LC-29) e leva a esta página.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Quem cria</h2>
+        <ul>
+          <li>“Nova leitura” abre a busca no catálogo; escolhido o livro, a página nasce com uma etapa aberta, com o livro todo e a primeira discussão sugerida pela periodicidade do clube.</li>
+          <li>Cada etapa se edita no lugar (<code>section-open</code>, como as seções do perfil), com Cancelar e Salvar; “Adicionar etapa” sugere a próxima discussão.</li>
+          <li>Trecho por páginas (obrigatório) e capítulos (opcional); discussão com data e hora; materiais por arquivo ou link.</li>
+          <li>Erros de trecho ou de data voltam da API como código e aparecem embaixo do campo.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Fora desta tarefa</h2>
+        <ul>
+          <li>Abas e arranjo da página do clube: LC-29 (a origem Lovable mostra Trilha e Sala do clube).</li>
+          <li>Histórico e meta coletiva: LC-34. Agenda: LC-35. Comentários e respostas: LC-46.</li>
+          <li>Trilha com módulos (LC-100): as etapas da leitura viram itens da trilha (“Leitura guiada, capítulos 1 a 4”).</li>
+          <li>Link e presença nos encontros: LC-102 e LC-105.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="legend__foot">
+      <span><b>Decisões de 16 de dezembro de 2026:</b> a etapa tem sempre o trecho em páginas e, se quem cria quiser, em capítulos; com capítulos, o título mostra os capítulos e a linha de baixo, as páginas. Os comentários usam a peça do LC-46 (a LC-33 depende dele). Materiais aceitam arquivo enviado e link.</span>
+      <span><b>Modelo de dados:</b> leitura do clube (livro do catálogo, status, etapas em ordem), etapa (páginas, capítulos opcionais, data e hora da discussão em UTC, mostradas no fuso do clube), material (da etapa ou da leitura toda; arquivo ou link). A leitura, as etapas, os materiais e os comentários publicam eventos de domínio para o LC-48 (tela inicial com as atividades dos clubes) e as tarefas seguintes. “Na sua estante” e quantas pessoas terminaram vêm por consulta do módulo da biblioteca (regra 1).</span>
+      <span><b>A resolver no plano:</b> o módulo <code>media</code> hoje só guarda imagens (convertidas em WebP, até 5 MB); PDF precisa de um caso de uso novo, com o limite de tamanho a definir. O catálogo nem sempre sabe quantos capítulos o livro tem: por isso o campo é livre.</span>
+    </div>
+  </section>
+
+  <div class="board" data-size="phone" id="board">
+    <div><div class="row-h"><h2>Quem participa<small>Leitura em andamento · cartão na página do clube · só páginas · anterior</small></h2><a class="lc-link" href="b-membro.html" target="_blank">Abrir</a></div><div class="frame"><iframe src="b-membro.html" title="Leitura do clube, quem participa" loading="lazy"></iframe></div></div>
+    <div><div class="row-h"><h2>Quem cria<small>Etapa aberta · começar uma leitura · erro</small></h2><a class="lc-link" href="b-criador.html" target="_blank">Abrir</a></div><div class="frame"><iframe src="b-criador.html" title="Leitura do clube, quem cria" loading="lazy"></iframe></div></div>
+  </div>
+</div>
+<script>
+  const board = document.getElementById("board");
+  const setSize = (size) => {
+    board.dataset.size = size;
+    document.querySelectorAll("button[data-size]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.size === size)));
+  };
+  if (location.hash === "#desktop") setSize("desktop");
+  document.querySelectorAll("button[data-size]").forEach((b) => b.addEventListener("click", () => setSize(b.dataset.size)));
+</script>
+</body>
+</html>
