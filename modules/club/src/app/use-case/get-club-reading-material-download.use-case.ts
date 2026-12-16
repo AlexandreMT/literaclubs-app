@@ -1,9 +1,12 @@
-import type { DocumentStoreProvider } from '@literaclubs/media';
+import type { DocumentStoreProvider, MediaErrors } from '@literaclubs/media';
 import { Result, TimeZone, type UseCase } from '@literaclubs/shared';
 import { ClubErrors } from '../../club.errors';
 import { ClubReadingMaterialKind, type ClubReadingRepository } from '../../club-reading';
 import type { ClubReadingMaterialDownloadOutput } from '../dto';
 import type { ClubReadingAccess } from './club-reading-access.service';
+
+// Domain cross-module imports are type-only, so the media code is checked against its catalog, not imported.
+const MEDIA_NOT_FOUND = 'MEDIA_NOT_FOUND' satisfies (typeof MediaErrors)['MEDIA_NOT_FOUND'];
 
 export type GetClubReadingMaterialDownloadInput = {
   userId: string | null;
@@ -46,6 +49,11 @@ export class GetClubReadingMaterialDownload implements UseCase<
 
     if (material.kind === ClubReadingMaterialKind.Link) return Result.ok({ outcome: 'ready', url: material.url! });
     const url = await this.documents.downloadUrl({ mediaId: material.mediaId!, baseName: material.title });
-    return url.isFailure ? Result.fail(url.errors!) : Result.ok({ outcome: 'ready', url: url.instance });
+    if (url.isFailure) {
+      // A file whose media is gone is a missing material, not a missing image.
+      const gone = url.errors!.includes(MEDIA_NOT_FOUND);
+      return Result.fail(gone ? ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND : url.errors!);
+    }
+    return Result.ok({ outcome: 'ready', url: url.instance });
   }
 }

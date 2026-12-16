@@ -13,6 +13,8 @@ export class FakeDocumentStoreProvider implements DocumentStoreProvider {
   failOnStore?: string;
   /** Media ids whose removal answers a failed result. */
   readonly failingRemovals = new Set<string>();
+  /** Media ids whose file is gone: `downloadUrl` answers `MEDIA_NOT_FOUND`. */
+  readonly missingMedia = new Set<string>();
   /** Makes `remove` reject instead of answering a failed result. */
   throwOnRemove = false;
 
@@ -29,6 +31,7 @@ export class FakeDocumentStoreProvider implements DocumentStoreProvider {
   }
 
   async downloadUrl(input: DownloadInput): Promise<Result<string>> {
+    if (this.missingMedia.has(input.mediaId)) return Result.fail('MEDIA_NOT_FOUND');
     return Result.ok(`https://private.test/${input.mediaId}`);
   }
 }

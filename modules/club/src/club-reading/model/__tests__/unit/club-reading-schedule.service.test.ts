@@ -156,7 +156,7 @@ describe('ClubReadingSchedule.check: discussions', () => {
   test('stage 1 discussed before the reading starts fails with the start as neighbour', () => {
     expect(check([stage(1, 148, at('2026-11-21', '19:30'))], 1)).toEqual({
       code: ClubErrors.CLUB_READING_DISCUSSION_OUT_OF_ORDER,
-      details: { stage: 1, neighborStage: null, neighborDate: '2026-11-22', mustBe: 'after' },
+      details: { stage: 1, neighborStage: null, neighborDate: '2026-11-22', mustBe: 'onOrAfter' },
     });
   });
 

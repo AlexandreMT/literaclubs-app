@@ -149,7 +149,7 @@ describe('ClubReading.addStage and updateStage', () => {
       violationOf(reading.updateStage(stage1.id!, stage(1, 148, stage1.discussionAt), ZONE, LATER, '2026-12-21')),
     ).toEqual({
       code: ClubErrors.CLUB_READING_DISCUSSION_OUT_OF_ORDER,
-      details: { stage: 1, neighborStage: null, neighborDate: '2026-12-21', mustBe: 'after' },
+      details: { stage: 1, neighborStage: null, neighborDate: '2026-12-21', mustBe: 'onOrAfter' },
     });
   });
 

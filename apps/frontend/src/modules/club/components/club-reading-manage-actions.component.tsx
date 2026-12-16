@@ -26,7 +26,7 @@ const ACTION_CLASS = cn(
 
 /**
  * The manager's row under the reading's title: "Trocar livro", "Materiais da leitura toda" (the sidebar's "Da
- * leitura toda", edited in a dialog), "Concluir leitura" and "Remover leitura" (only while no discussion has
+ * leitura toda", edited in a dialog), "Concluir leitura" (once the reading has started) and "Remover leitura" (only while no discussion has
  * passed), each final step behind a confirmation. Once the final discussion has passed,
  * the reminder "A discussão final foi em 17 de janeiro. Concluir leitura?" comes first.
  */
@@ -54,9 +54,11 @@ export function ClubReadingManageActions({ reading, changeBook }: ClubReadingMan
         <button type="button" className={ACTION_CLASS} onClick={() => setDialog('materials')}>
           {t('wholeMaterials')}
         </button>
-        <button type="button" className={ACTION_CLASS} onClick={() => setDialog('conclude')}>
-          {t('conclude')}
-        </button>
+        {state === 'scheduled' ? null : (
+          <button type="button" className={ACTION_CLASS} onClick={() => setDialog('conclude')}>
+            {t('conclude')}
+          </button>
+        )}
         {reading.canRemove ? (
           <button type="button" className={ACTION_CLASS} onClick={() => setDialog('remove')}>
             {t('remove')}

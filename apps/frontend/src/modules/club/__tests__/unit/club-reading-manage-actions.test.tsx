@@ -53,6 +53,13 @@ test('"Concluir leitura" calls the action only after the confirmation', async ()
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
 
+test('a reading not started yet offers no "Concluir leitura"', () => {
+  renderActions({ ...managerReadingView(), state: ClubReadingState.Scheduled });
+
+  expect(screen.queryByRole('button', { name: 'Concluir leitura' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Materiais da leitura toda' })).toBeTruthy();
+});
+
 test('closing the confirmation concludes nothing', async () => {
   renderActions(managerReadingView());
 

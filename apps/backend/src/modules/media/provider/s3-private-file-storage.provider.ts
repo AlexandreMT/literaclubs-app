@@ -14,7 +14,7 @@ import { STORAGE_CONFIG, type StorageConfig } from './storage.config';
 function asciiFileName(fileName: string): string {
   const fallback = fileName
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/["\\/]/g, '')
     .replace(/[^\x20-\x7e]/g, '')
     .replace(/\s+/g, ' ')

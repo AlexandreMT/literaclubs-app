@@ -1,10 +1,10 @@
-import { Id, Result, TimeZone } from '@literaclubs/shared';
+import { Id, Result, TimeZone, type ClubPermission } from '@literaclubs/shared';
 import { ClubErrors } from '../../club.errors';
 import { ClubSlug, ClubStatus, ClubVisibility, type FindClubBySlugQuery } from '../../club';
 import type { Membership, MembershipRepository } from '../../membership';
 import type { ClubReadingViewer, ClubRecordDTO } from '../dto';
 
-const MANAGE_READINGS = 'club.readings.manage';
+const MANAGE_READINGS = 'club.readings.manage' satisfies ClubPermission;
 
 /** Who may see and who may manage a club's readings, from the club's visibility and the person's membership. */
 export class ClubReadingAccess {

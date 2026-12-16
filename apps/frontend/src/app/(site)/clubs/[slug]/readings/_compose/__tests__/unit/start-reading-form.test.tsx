@@ -133,14 +133,14 @@ test('a discussion out of order shows the API message under the discussion', asy
   start.mockResolvedValue({
     ok: false,
     errors: ['CLUB_READING_DISCUSSION_OUT_OF_ORDER'],
-    details: [{ stage: 1, mustBe: 'after', neighborDate: '2026-12-15' }],
+    details: [{ stage: 1, neighborStage: null, mustBe: 'onOrAfter', neighborDate: '2026-12-15' }],
   });
   const user = renderForm();
   await user.click(screen.getByRole('button', { name: 'pick' }));
 
   await user.click(screen.getByRole('button', { name: 'Salvar e publicar' }));
 
-  const message = await screen.findByText('A discussão da etapa 1 precisa ser depois de 15 de dezembro.');
+  const message = await screen.findByText('A discussão da etapa 1 precisa ser no dia 15 de dezembro ou depois.');
   expect(screen.getByLabelText('Data').getAttribute('aria-describedby')).toBe(message.id);
   expect(router.push).not.toHaveBeenCalled();
 });

@@ -32,6 +32,7 @@ describe('GetClubReadingMaterialDownload', () => {
   let reading: ClubReading;
   let clubs: InMemoryClubRepository;
   let memberships: InMemoryMembershipRepository;
+  let documents: FakeDocumentStoreProvider;
 
   beforeEach(() => {
     clubs = new InMemoryClubRepository();
@@ -43,10 +44,11 @@ describe('GetClubReadingMaterialDownload', () => {
     // Stage 2 starts on 2026-12-21 (the day after stage 1 is discussed).
     reading = readings.seed(withFile(withFile(aReading(club, { stages: 2 }), FILE_STAGE, 1), FILE_WHOLE, null));
     now = at('2026-12-20', '23:30');
+    documents = new FakeDocumentStoreProvider();
     useCase = new GetClubReadingMaterialDownload(
       new ClubReadingAccess(clubs.findBySlug, memberships),
       readings,
-      new FakeDocumentStoreProvider(),
+      documents,
       () => now,
     );
   });
@@ -118,6 +120,12 @@ describe('GetClubReadingMaterialDownload', () => {
 
   test('an unknown material fails CLUB_READING_MATERIAL_NOT_FOUND', async () => {
     const result = await run(MEMBER_ID, '99999999-9999-4999-8999-999999999990');
+    expect(result.errors).toEqual([ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND]);
+  });
+
+  test('a file whose media is gone fails CLUB_READING_MATERIAL_NOT_FOUND', async () => {
+    documents.missingMedia.add(FILE_WHOLE);
+    const result = await run(MEMBER_ID, wholeMaterial());
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_MATERIAL_NOT_FOUND]);
   });
 });

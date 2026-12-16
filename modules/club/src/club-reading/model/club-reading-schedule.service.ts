@@ -185,7 +185,7 @@ export class ClubReadingSchedule {
   ): ScheduleViolation | null {
     const zone = TimeZone.create(context.timeZone);
     const day = zone.localDateOf(stage.discussionAt);
-    const outOfOrder = (neighborStage: number | null, neighborDate: string, mustBe: 'after' | 'before') =>
+    const outOfOrder = (neighborStage: number | null, neighborDate: string, mustBe: 'after' | 'before' | 'onOrAfter') =>
       violation(ClubErrors.CLUB_READING_DISCUSSION_OUT_OF_ORDER, {
         stage: position,
         neighborStage,
@@ -195,7 +195,8 @@ export class ClubReadingSchedule {
 
     if (previous === null) {
       if (day < context.startsOn) {
-        return outOfOrder(null, context.startsOn, 'after');
+        // Stage 1 may be discussed on the start day itself.
+        return outOfOrder(null, context.startsOn, 'onOrAfter');
       }
     } else {
       const previousDay = zone.localDateOf(previous.discussionAt);
