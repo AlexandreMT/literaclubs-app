@@ -13,7 +13,7 @@ import {
   shelfBooksHref,
   totalBooksCount,
 } from '../data/library-display.util';
-import { BookCover } from './book-cover.component';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 import { BookMenu } from './book-menu.component';
 import { ReadingCard } from './reading-card.component';
 import { ShelfRow } from './shelf-row.component';

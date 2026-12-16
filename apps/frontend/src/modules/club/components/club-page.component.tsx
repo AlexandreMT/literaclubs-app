@@ -1,23 +1,26 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { ClubViewDTO } from '@literaclubs/club';
+import type { ClubViewDTO, CurrentClubReadingsDTO } from '@literaclubs/club';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
 import { clubWizardStepRoute, CLUB_WIZARD_STEPS, stepIndexOf } from '../data/club-wizard-route.util';
+import { ClubCurrentReadings } from './club-current-readings.component';
 import { ClubDetailRow } from './club-detail-row.component';
 import { ClubSearchCard } from './club-search-card.component';
 
 export type ClubPageProps = {
   club: ClubViewDTO;
+  /** The live readings for "Lendo agora"; `null` when the list could not be read (the section stays out). */
+  currentReadings: CurrentClubReadingsDTO | null;
 };
 
 /**
- * The minimal club page (`/clubs/<slug>`): the search card enlarged, then every genre, format and city, cadence,
- * join policy and rules. No member list. A draft (only its creator receives one) carries the "Rascunho" badge and
- * a link back to the wizard.
+ * The minimal club page (`/clubs/<slug>`): the search card enlarged, "Lendo agora", then every genre, format and
+ * city, cadence, join policy and rules. No member list. A draft (only its creator receives one) carries the
+ * "Rascunho" badge and a link back to the wizard.
  */
-export function ClubPage({ club }: ClubPageProps) {
+export function ClubPage({ club, currentReadings }: ClubPageProps) {
   const t = useTranslations('club');
   const dash = t('review.empty');
   const isDraft = club.status === 'draft';
@@ -45,6 +48,10 @@ export function ClubPage({ club }: ClubPageProps) {
       ) : null}
 
       <ClubSearchCard club={club} size="page" />
+
+      {currentReadings !== null && club.slug !== null ? (
+        <ClubCurrentReadings clubSlug={club.slug} data={currentReadings} />
+      ) : null}
 
       <section className="surface-paper mt-4 rounded-sm px-5 md:px-8">
         <h2 className="pt-5 text-lg">{t('page.about')}</h2>

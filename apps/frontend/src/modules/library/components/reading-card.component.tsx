@@ -5,7 +5,7 @@ import type { LibraryBookCardDTO } from '@literaclubs/library';
 import { Button } from '@/shared/components/ui/button';
 import { FOCUS_CLASS } from '@/shared/template';
 import { bookPageHref, formatReadingDate, progressPercentOf } from '../data/library-display.util';
-import { BookCover } from './book-cover.component';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 import { FinishReadingDialog } from './finish-reading-dialog.component';
 import { ProgressPopover } from './progress-popover.component';
 

@@ -10,7 +10,6 @@ import type { CatalogSearchRowDTO } from '@literaclubs/catalog';
 import type { AddBookChoice, DisplayedShelf, OwnedWorkDTO } from '@literaclubs/library';
 import { CatalogResultRow, looksLikeIsbn, ManualBookForm, type ManualBookFormValues } from '@/modules/catalog';
 import {
-  BookCover,
   bookPageHref,
   localTodayIsoDate,
   parseFinishedDateInput,
@@ -18,6 +17,7 @@ import {
   ShelfChoice,
   type ReadDateFormValues,
 } from '@/modules/library';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/shared/components/ui/dialog';

@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ChevronLeft } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import type { ClubReadingState, ClubReadingViewDTO } from '@literaclubs/club';
+import { cn } from '@/shared/lib/class-name.util';
+import { clubRoute } from '@/shared/routes.constant';
+import { FOCUS_CLASS } from '@/shared/template';
+import { ClubReadingHeader } from './club-reading-header.component';
+import { ClubReadingSidebar } from './club-reading-sidebar.component';
+import { ClubReadingStageSection } from './club-reading-stage-section.component';
+
+/** What a manager's page adds to the read-only one (filled in by the editing task). */
+export type ClubReadingEditingSlots = { changeBook: ReactNode | null };
+
+export type ClubReadingPageProps = {
+  reading: ClubReadingViewDTO;
+  /** The "Na sua estante" card, composed in the app layer; `null` without a session. */
+  shelf: ReactNode | null;
+  /** Absent or `null`: the page is read-only. */
+  editing?: ClubReadingEditingSlots | null;
+};
+
+/**
+ * `/clubs/<slug>/readings/<readingSlug>` (`b-membro.html`): the header, then the stages as a table of contents,
+ * with the side column (after the header on a phone, on the right from 900px).
+ */
+export function ClubReadingPage({ reading, shelf }: ClubReadingPageProps) {
+  const t = useTranslations('club.reading.page');
+  const state: `${ClubReadingState}` = reading.state;
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 pt-6 pb-16 md:pb-20">
+      <Link
+        href={clubRoute(reading.clubSlug)}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-sm text-sm text-primary underline underline-offset-4',
+          FOCUS_CLASS,
+        )}
+      >
+        <ChevronLeft className="size-4 shrink-0" aria-hidden />
+        {t('back')}
+      </Link>
+
+      <ClubReadingHeader reading={reading} />
+
+      <div className="mt-8 grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_20rem] min-[900px]:gap-6">
+        <ClubReadingSidebar reading={reading} shelf={shelf} />
+        <div className="min-w-0 min-[900px]:order-1">
+          {reading.wholeReadingMaterials === null ? (
+            <p className="mb-3 text-sm text-muted-foreground">{t('membersOnly')}</p>
+          ) : null}
+          <ol aria-label={t('stages')} className="grid gap-3">
+            {reading.stages.map((stage) => (
+              <ClubReadingStageSection
+                key={stage.id}
+                clubSlug={reading.clubSlug}
+                readingSlug={reading.slug}
+                stage={stage}
+                concluded={state === 'concluded'}
+              />
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}

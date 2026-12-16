@@ -21,7 +21,7 @@ import { FOCUS_CLASS, QUIET_LINK_CLASS } from '@/shared/template';
 import { changeStatusAction, moveToShelfAction, startReadingAction, type ActionResult } from '../data/library.actions';
 import { bookPageHref } from '../data/library-display.util';
 import { localTodayIsoDate } from '../data/reading-date.util';
-import { BookCover } from './book-cover.component';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 import { BookMenu } from './book-menu.component';
 import { FinishReadingDialog } from './finish-reading-dialog.component';
 import { QuotesBlock } from './quotes-block.component';

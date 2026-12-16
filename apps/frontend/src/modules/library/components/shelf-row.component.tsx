@@ -4,7 +4,7 @@ import { useFormatter } from 'next-intl';
 import type { LibraryBookCardDTO } from '@literaclubs/library';
 import { FOCUS_CLASS } from '@/shared/template';
 import { bookPageHref } from '../data/library-display.util';
-import { BookCover } from './book-cover.component';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 
 export type ShelfRowProps = {
   card: LibraryBookCardDTO;

@@ -17,7 +17,7 @@ import {
   openReadingIdOf,
   type LibraryFormatter,
 } from '../data/library-display.util';
-import { BookCover } from './book-cover.component';
+import { BookCover } from '@/shared/components/ui/book-cover.component';
 import { activeProgressLabel, BookListRow, pausedStoppedLabel } from './book-list-row.component';
 import { BookMenu } from './book-menu.component';
 import { ResumeReadingButton } from './resume-reading-button.component';

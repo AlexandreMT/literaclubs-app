@@ -18,7 +18,7 @@ const published = (overrides: Partial<ClubViewDTO> = {}) =>
 function renderPage(club: ClubViewDTO) {
   render(
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
-      <ClubPage club={club} />
+      <ClubPage club={club} currentReadings={null} />
     </NextIntlClientProvider>,
   );
 }

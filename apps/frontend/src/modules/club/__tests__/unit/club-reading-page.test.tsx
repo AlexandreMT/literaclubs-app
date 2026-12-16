@@ -1,0 +1,120 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NextIntlClientProvider } from 'next-intl';
+import { expect, test, vi } from 'vitest';
+import type { ClubReadingViewDTO } from '@literaclubs/club';
+import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
+import ptBR from '../../../../../messages/pt-BR.json';
+import { ClubReadingPage } from '../../components/club-reading-page.component';
+import {
+  concludedReadingView,
+  managerReadingView,
+  memberReadingView,
+  nonMemberReadingView,
+  pagesOnlyReadingView,
+} from '../mock/club-reading.mock';
+
+vi.mock('../../data/club-reading.actions', () => ({ materialDownloadAction: vi.fn() }));
+
+function renderPage(reading: ClubReadingViewDTO, shelf: React.ReactNode = null) {
+  render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <ClubReadingPage reading={reading} shelf={shelf} />
+    </NextIntlClientProvider>,
+  );
+}
+
+function stageItem(position: number): HTMLElement {
+  const stages = within(screen.getByRole('list', { name: 'Etapas' })).getAllByRole('listitem');
+  const item = stages.find((each) => each.getAttribute('data-position') === String(position));
+  if (!item) throw new Error(`stage ${position} not rendered`);
+  return item;
+}
+
+test('a member sees the header, the current stage open with its materials and the next stages locked', () => {
+  renderPage(memberReadingView(), <p>Na sua estante (card)</p>);
+
+  expect(screen.getByRole('heading', { level: 1, name: 'Memórias Póstumas de Brás Cubas' })).toBeTruthy();
+  expect(screen.getByText('Leitura do clube · em andamento')).toBeTruthy();
+  expect(screen.getByText('Machado de Assis · 288 páginas')).toBeTruthy();
+  expect(screen.getByText(/Etapa 2 de 4/)).toBeTruthy();
+  expect(screen.getByText('22 de novembro a 17 de janeiro')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Voltar ao clube/ }).getAttribute('href')).toBe(
+    '/clubs/classicos-de-domingo',
+  );
+
+  const current = stageItem(2);
+  expect(current.getAttribute('aria-current')).toBe('step');
+  expect(within(current).getByRole('heading', { level: 2, name: 'Capítulos 41 a 80' })).toBeTruthy();
+  expect(within(current).getByText('Agora')).toBeTruthy();
+  expect(
+    within(current).getByText('Páginas 73 a 148 · 7 a 20 de dezembro · discussão em 20 de dezembro, às 19h'),
+  ).toBeTruthy();
+  expect(within(current).getByRole('button', { name: /Linha do tempo do Segundo Reinado/ })).toBeTruthy();
+  expect(within(current).getByText('PDF, 1,2 MB · Lúcia Ramos')).toBeTruthy();
+
+  expect(within(stageItem(1)).getByText('Discutida')).toBeTruthy();
+  expect(within(stageItem(1)).getByText('2 materiais')).toBeTruthy();
+  expect(within(stageItem(3)).getByText('Comentários e materiais abrem em 21 de dezembro')).toBeTruthy();
+  expect(within(stageItem(3)).getByText('A seguir')).toBeTruthy();
+  expect(within(stageItem(4)).getByText('Comentários e materiais abrem em 4 de janeiro')).toBeTruthy();
+
+  expect(screen.getByText('Próxima discussão')).toBeTruthy();
+  expect(screen.getByText(/domingo, 20 de dezembro, às 19h/i, { selector: 'p.font-display' })).toBeTruthy();
+  expect(screen.getByText('até a página 148')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Da leitura toda' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Machado e o defunto autor/ })).toBeTruthy();
+  expect(screen.getByText('Na sua estante (card)')).toBeTruthy();
+  expect(screen.queryByText('Os materiais ficam disponíveis para quem participa do clube')).toBeNull();
+});
+
+test('a discussed stage opens on demand with "Abrir a etapa"', async () => {
+  renderPage(memberReadingView());
+  const discussed = stageItem(1);
+  expect(within(discussed).queryByText('Glossário do Rio imperial')).toBeNull();
+
+  await userEvent.click(within(discussed).getByRole('button', { name: 'Abrir a etapa' }));
+
+  expect(within(discussed).getByRole('button', { name: 'Fechar a etapa' }).getAttribute('aria-expanded')).toBe('true');
+  expect(within(discussed).getByText('Glossário do Rio imperial')).toBeTruthy();
+});
+
+test('someone outside the club sees the schedule without materials and the members line', () => {
+  renderPage(nonMemberReadingView());
+
+  expect(screen.getByText('Os materiais ficam disponíveis para quem participa do clube')).toBeTruthy();
+  expect(screen.queryByText('Linha do tempo do Segundo Reinado')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Da leitura toda' })).toBeNull();
+  expect(within(stageItem(1)).queryByRole('button', { name: 'Abrir a etapa' })).toBeNull();
+  expect(within(stageItem(1)).queryByText(/materiais?$/)).toBeNull();
+  expect(screen.queryByText('Na sua estante (card)')).toBeNull();
+});
+
+test('a concluded reading opens every stage, with no lock and no toggle', () => {
+  renderPage(concludedReadingView());
+
+  expect(screen.getByText(/Leitura do clube · concluída em janeiro/)).toBeTruthy();
+  expect(screen.queryByText(/Comentários e materiais abrem em/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Abrir a etapa' })).toBeNull();
+  expect(screen.getByText('Glossário do Rio imperial')).toBeTruthy();
+  expect(screen.getByText('Mapa do Rio em 1840')).toBeTruthy();
+  expect(screen.queryByText('Agora')).toBeNull();
+  expect(screen.queryByText('Próxima discussão')).toBeNull();
+});
+
+test('a stage with only pages takes the pages as its title', () => {
+  renderPage(pagesOnlyReadingView());
+
+  const only = stageItem(1);
+  expect(within(only).getByRole('heading', { level: 2, name: 'Páginas 1 a 148' })).toBeTruthy();
+  expect(within(only).getByText(/^22 de novembro a 20 de dezembro · discussão em/)).toBeTruthy();
+});
+
+test('a manager sees the materials of a stage not yet started, marked with the day they open', () => {
+  renderPage(managerReadingView());
+
+  const upcoming = stageItem(3);
+  expect(within(upcoming).getByText('Mapa do Rio em 1840')).toBeTruthy();
+  expect(within(upcoming).getByText('Visível a partir de 21 de dezembro')).toBeTruthy();
+  expect(within(upcoming).getByText('Comentários e materiais abrem em 21 de dezembro')).toBeTruthy();
+});

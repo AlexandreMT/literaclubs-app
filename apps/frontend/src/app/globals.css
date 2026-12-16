@@ -246,3 +246,19 @@ body {
 @utility step-current {
   background-color: color-mix(in oklab, var(--accent) 18%, var(--card));
 }
+
+/* The current stage of a club reading (`.stage--now`): the border tinted by amber at 55%. Comes after `surface-paper`. */
+@utility stage-current {
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+}
+
+/* A stage not yet started (`.stage--later`): muted at 45% over the card; used with `border`, without `surface-paper`. */
+@utility stage-upcoming {
+  background-color: color-mix(in oklab, var(--muted) 45%, var(--card));
+}
+
+/* The "Agora" tag of the current stage: amber at 22% over the card, ink text. */
+@utility tag-current {
+  background-color: color-mix(in oklab, var(--accent) 22%, var(--card));
+  color: var(--foreground);
+}

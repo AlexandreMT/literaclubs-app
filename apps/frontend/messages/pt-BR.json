@@ -819,6 +819,68 @@
       "cadence": "Periodicidade",
       "joinPolicy": "Entrada",
       "rules": "Regras"
+    },
+    "reading": {
+      "dates": {
+        "range": "{start} a {end}",
+        "rangeSameMonth": "{startDay} a {end}",
+        "time": "{minute, select, 00 {{hour}h} other {{hour}h{minute}}}",
+        "dayAtTime": "{day}, às {time}"
+      },
+      "page": {
+        "metadata": {
+          "title": "Leitura do clube"
+        },
+        "back": "Voltar ao clube",
+        "overline": "{state, select, scheduled {Leitura do clube · começa em {startsOn}} concluded {Leitura do clube · concluída em {concludedOn}} other {Leitura do clube · em andamento}}",
+        "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+        "progress": "Etapa {position} de {total} · <strong>{range}</strong>",
+        "stageCount": "{total, plural, =1 {1 etapa} other {# etapas}} · <strong>{range}</strong>",
+        "strip": "{total, plural, =1 {1 etapa} other {# etapas}}: {discussed, plural, =0 {nenhuma discutida} =1 {1 discutida} other {# discutidas}}{hasCurrent, select, yes {, a etapa {current} em andamento} other {}}",
+        "membersOnly": "Os materiais ficam disponíveis para quem participa do clube",
+        "stages": "Etapas",
+        "stage": {
+          "titleChapters": "Capítulos {from} a {to}",
+          "titlePages": "Páginas {from} a {to}",
+          "discussion": "discussão em {when}",
+          "now": "Agora",
+          "discussed": "Discutida",
+          "upcoming": "A seguir",
+          "materials": "Materiais",
+          "noMaterials": "Nenhum material nesta etapa.",
+          "materialCount": "{count, plural, =0 {Nenhum material} =1 {1 material} other {# materiais}}",
+          "open": "Abrir a etapa",
+          "close": "Fechar a etapa",
+          "locked": "Comentários e materiais abrem em {date}"
+        },
+        "material": {
+          "file": "{type}, {size}",
+          "availableFrom": "Visível a partir de {date}",
+          "newTab": "(abre em nova aba)"
+        },
+        "sidebar": {
+          "nextDiscussion": "Próxima discussão",
+          "upToPage": "até a página {page}",
+          "wholeReading": "Da leitura toda"
+        },
+        "shelf": {
+          "overline": "Na sua estante",
+          "statusWithPercent": "{status} · {percent}%",
+          "updated": "Atualizado em {date}",
+          "update": "Atualizar página",
+          "add": "Adicionar à estante"
+        }
+      },
+      "current": {
+        "heading": "Lendo agora",
+        "newReading": "Nova leitura",
+        "stageOf": "Etapa {position} de {total}",
+        "excerptChapters": "capítulos {from} a {to}",
+        "excerptPages": "páginas {from} a {to}",
+        "discussionOn": "discussão em {date}",
+        "startsOn": "Começa em {date}",
+        "open": "Abrir a leitura"
+      }
     }
   },
   "goals": {

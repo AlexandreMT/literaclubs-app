@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ClubPage } from '@/modules/club';
 import { fetchClubBySlug } from '@/modules/club/data/club-api.client';
+import { fetchCurrentReadings } from '@/modules/club/data/club-reading-api.client';
 
 // Read per request with the person's token when there is one (their own draft opens too): never cached.
 export const instant = false;
@@ -28,14 +29,15 @@ export async function generateMetadata({ params }: ClubRouteProps): Promise<Meta
 
 /**
  * `/clubs/<slug>`: open without an account (the proxy lets one segment through). A published club shows its public
- * data; a draft answers only to its creator, and 404 to everyone else.
+ * data and its live readings; a draft answers only to its creator, and 404 to everyone else.
  */
 export default async function ClubRoute({ params }: ClubRouteProps) {
   const { slug } = await params;
-  const result = await loadClub(slug);
+  const [result, readings] = await Promise.all([loadClub(slug), fetchCurrentReadings(slug)]);
   if (!result.ok) {
     if (result.status === 404 || result.status === 400) notFound();
     throw new ClubUnavailableError(result.status);
   }
-  return <ClubPage club={result.data} />;
+  // A list that cannot be read (a draft answers 404) leaves "Lendo agora" out instead of failing the club page.
+  return <ClubPage club={result.data} currentReadings={readings.ok ? readings.data : null} />;
 }

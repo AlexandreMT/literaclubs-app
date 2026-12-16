@@ -4,7 +4,6 @@ export * from './data/library-display.util';
 export * from './data/reading-date.util';
 export * from './data/reading-form.schema';
 export * from './data/quote.schema';
-export * from './components/book-cover.component';
 export * from './components/reading-card.component';
 export * from './components/shelf-row.component';
 export * from './components/remove-book-dialog.component';
