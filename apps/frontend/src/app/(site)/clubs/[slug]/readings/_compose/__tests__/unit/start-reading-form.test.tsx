@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -103,6 +103,30 @@ test('"Salvar e publicar" starts the reading and opens its page', async () => {
     },
   });
   expect(router.push).toHaveBeenCalledWith(clubReadingRoute('classicos-de-domingo', 'memorias-postumas'));
+});
+
+test('after publishing, the button stays pending and a second click starts nothing', async () => {
+  start.mockResolvedValue({ ok: true, data: { slug: 'memorias-postumas' } });
+  const user = renderForm();
+  await user.click(screen.getByRole('button', { name: 'pick' }));
+
+  await user.click(screen.getByRole('button', { name: 'Salvar e publicar' }));
+  const pending = screen.getByRole('button', { name: 'Publicando…' }) as HTMLButtonElement;
+  expect(pending.disabled).toBe(true);
+  await user.click(pending);
+  fireEvent.submit(pending.form!);
+
+  expect(start).toHaveBeenCalledTimes(1);
+});
+
+test('a failed publish enables the button again', async () => {
+  start.mockResolvedValue({ ok: false, errors: ['DEFAULT_API_ERROR'], details: [] });
+  const user = renderForm();
+  await user.click(screen.getByRole('button', { name: 'pick' }));
+
+  await user.click(screen.getByRole('button', { name: 'Salvar e publicar' }));
+
+  expect((screen.getByRole('button', { name: 'Salvar e publicar' }) as HTMLButtonElement).disabled).toBe(false);
 });
 
 test('a discussion out of order shows the API message under the discussion', async () => {

@@ -131,12 +131,16 @@ export function ClubReadingStageEditor({
   };
   const [apiError, setApiError] = useState<ApiError | null>(null);
   const [removeOpen, setRemoveOpen] = useState(false);
+  // A published reading keeps its button pending until the caller's navigation lands: a second click never
+  // starts the same reading twice.
+  const [published, setPublished] = useState(false);
   const form = useForm<ClubReadingStageDraft>({
     // The schema reads the typed text and answers the parsed values; the submit handler takes either.
     resolver: v.resolver(clubReadingStageSchema(manage.totalPages)) as unknown as Resolver<ClubReadingStageDraft>,
     defaultValues: draft,
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting: saving } = form.formState;
+  const isSubmitting = saving || published;
   const [pageFrom, pageTo, chapterFrom, chapterTo] = useWatch({
     control: form.control,
     name: ['pageFrom', 'pageTo', 'chapterFrom', 'chapterTo'],
@@ -164,6 +168,7 @@ export function ClubReadingStageEditor({
   };
 
   const submit = form.handleSubmit(async (values) => {
+    if (published) return;
     setApiError(null);
     const startsOn = form.getValues('startsOn');
     if (isFirst && !DATE_PATTERN.test(startsOn)) {
@@ -183,7 +188,10 @@ export function ClubReadingStageEditor({
         ? publish.save({ stage: stageFields, startsOn })
         : saveStageAction(clubSlug, readingSlug, { stage: stageFields, ...(isFirst ? { startsOn } : {}) }, stage?.id)
     ).catch(() => null);
-    if (result?.ok && readingSlug === null) return;
+    if (result?.ok && readingSlug === null) {
+      setPublished(true);
+      return;
+    }
     if (result?.ok) {
       form.reset(draft);
       onClose();
