@@ -920,6 +920,7 @@
         "materials": {
           "heading": "Materiais desta etapa",
           "empty": "Nenhum material nesta etapa.",
+          "wholeEmpty": "Nenhum material da leitura toda.",
           "upload": "Enviar arquivo",
           "fileLabel": "Arquivo do material",
           "addLink": "Adicionar link",
@@ -937,6 +938,8 @@
           }
         },
         "manage": {
+          "wholeMaterials": "Materiais da leitura toda",
+          "wholeMaterialsDescription": "Valem para a leitura inteira e aparecem para o clube em “Da leitura toda”, ao lado das etapas.",
           "conclude": "Concluir leitura",
           "remove": "Remover leitura",
           "reminder": "A discussão final foi em {date}. Concluir leitura?",

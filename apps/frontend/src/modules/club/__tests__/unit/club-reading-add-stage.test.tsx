@@ -1,3 +1,4 @@
+import { Activity } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -113,4 +114,25 @@ test('without a cadence the button has no suggestion and the discussion starts e
   await userEvent.click(screen.getByRole('button', { name: /Adicionar etapa/ }));
   expect((screen.getByLabelText('Data') as HTMLInputElement).value).toBe('');
   expect((screen.getByLabelText(/^Hora/) as HTMLInputElement).value).toBe('19:30');
+});
+
+test('leaving the page (hidden under <Activity>) discards the new stage', async () => {
+  const view = (mode: 'visible' | 'hidden') => (
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <Activity mode={mode}>
+        <ol aria-label="Etapas">
+          <ClubReadingAddStage reading={weeklyReading()} />
+        </ol>
+      </Activity>
+    </NextIntlClientProvider>
+  );
+  const { rerender } = render(view('visible'));
+  await userEvent.click(screen.getByRole('button', { name: /Adicionar etapa/ }));
+  expect(screen.getByRole('heading', { level: 2, name: 'Etapa 2' })).toBeTruthy();
+
+  rerender(view('hidden'));
+  rerender(view('visible'));
+
+  expect(screen.queryByRole('heading', { level: 2, name: 'Etapa 2' })).toBeNull();
+  expect(screen.getByRole('button', { name: /Adicionar etapa/ })).toBeTruthy();
 });

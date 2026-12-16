@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ClubReadingViewDTO } from '@literaclubs/club';
@@ -20,6 +20,9 @@ export function ClubReadingAddStage({ reading }: ClubReadingAddStageProps) {
   const t = useTranslations('club.reading.edit');
   const dates = useReadingDates();
   const [open, setOpen] = useState(false);
+
+  // The page may stay mounted and hidden: leaving it discards the new stage's draft.
+  useEffect(() => () => setOpen(false), []);
   const last = reading.stages.at(-1);
   const position = reading.stages.length + 1;
   const pages = suggestNextPages(last?.pageTo ?? null, reading.book.totalPages);

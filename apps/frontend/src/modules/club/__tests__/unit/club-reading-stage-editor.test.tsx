@@ -1,3 +1,4 @@
+import { Activity } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -107,6 +108,7 @@ test('an overlap answered by the API shows under the pages, with its details', a
   const pages = screen.getByRole('group', { name: 'Trecho' });
   expect(await within(pages).findByText('A etapa 2 vai até a página 148. Comece a etapa 3 na 149.')).toBeTruthy();
   expect(from.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText('Até a página').getAttribute('aria-invalid')).toBe('true');
   expect(save).toHaveBeenCalledWith(
     'classicos-de-domingo',
     'memorias-postumas',
@@ -210,4 +212,54 @@ test('"Remover etapa" is absent when the reading has one stage', async () => {
   await openEditor(3);
 
   expect(screen.queryByRole('button', { name: 'Remover etapa' })).toBeNull();
+});
+
+test('an API error on the discussion marks both the day and the time', async () => {
+  save.mockResolvedValue({
+    ok: false,
+    errors: ['CLUB_READING_DISCUSSION_OUT_OF_ORDER'],
+    details: [{ stage: 3, mustBe: 'after', neighborDate: '2026-12-20' }],
+  });
+  renderStage(stageAt(3));
+  await openEditor(3);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+  const discussion = screen.getByRole('group', { name: 'Discussão' });
+  expect(
+    await within(discussion).findByText('A discussão da etapa 3 precisa ser depois de 20 de dezembro.'),
+  ).toBeTruthy();
+  expect(screen.getByLabelText('Data').getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText(/^Hora/).getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText('Da página').getAttribute('aria-invalid')).toBe('false');
+});
+
+test('leaving the page (hidden under <Activity>) discards the open draft', async () => {
+  const view = (mode: 'visible' | 'hidden') => (
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <Activity mode={mode}>
+        <ol aria-label="Etapas">
+          <ClubReadingStageSection
+            clubSlug="classicos-de-domingo"
+            readingSlug="memorias-postumas"
+            stage={stageAt(3)}
+            concluded={false}
+            manage={MANAGE}
+          />
+        </ol>
+      </Activity>
+    </NextIntlClientProvider>
+  );
+  const { rerender } = render(view('visible'));
+  await openEditor(3);
+  const to = screen.getByLabelText('Até a página');
+  await userEvent.clear(to);
+  await userEvent.type(to, '200');
+
+  rerender(view('hidden'));
+  rerender(view('visible'));
+
+  expect(screen.queryByLabelText('Até a página')).toBeNull();
+  await openEditor(3);
+  expect((screen.getByLabelText('Até a página') as HTMLInputElement).value).toBe('220');
 });

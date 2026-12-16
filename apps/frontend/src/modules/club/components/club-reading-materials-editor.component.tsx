@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -28,9 +28,13 @@ import { ClubReadingMaterialRow } from './club-reading-material-row.component';
 export type ClubReadingMaterialsEditorProps = {
   clubSlug: string;
   readingSlug: string;
-  /** `null` while the stage is not saved: the block is disabled. */
+  /** The stage the materials belong to; `null` for the materials of the whole reading. */
   stageId: string | null;
   materials: ClubReadingMaterialViewDTO[];
+  /** A stage not saved yet: the block is disabled, with "Salve a etapa para adicionar materiais". */
+  disabled?: boolean;
+  /** Names the block when a heading already shows above it (a dialog title); the block then shows none. */
+  label?: string;
 };
 
 type Failure = { errors: string[]; details: unknown[] };
@@ -38,7 +42,7 @@ type Failure = { errors: string[]; details: unknown[] };
 const LINK_DEFAULTS: ClubReadingMaterialFormData = { title: '', url: '', description: '' };
 
 /**
- * "Materiais desta etapa" inside the stage editor: each material saves (or goes away) on its own, apart from the
+ * "Materiais desta etapa" inside the stage editor, or the materials of the whole reading: each material saves (or goes away) on its own, apart from the
  * stage's Cancelar and Salvar, so a file never waits without an owner. A file is checked for size and type here
  * before it is sent; the server checks again.
  */
@@ -47,6 +51,8 @@ export function ClubReadingMaterialsEditor({
   readingSlug,
   stageId,
   materials,
+  disabled = false,
+  label,
 }: ClubReadingMaterialsEditorProps) {
   const t = useTranslations('club.reading.edit.materials');
   const locale = useLocale();
@@ -68,13 +74,28 @@ export function ClubReadingMaterialsEditor({
   });
   const { errors, isSubmitting } = form.formState;
 
-  const disabled = stageId === null;
+  // The page may stay mounted and hidden: leaving it discards the open link draft and the last refusal.
+  useEffect(
+    () => () => {
+      form.reset(LINK_DEFAULTS);
+      setLinkOpen(false);
+      setRefusal(null);
+    },
+    [form],
+  );
+
+  /** A new material's form: the stage it goes to, or none for the whole reading. */
+  const materialForm = () => {
+    const body = new FormData();
+    if (stageId !== null) body.set('stageId', stageId);
+    return body;
+  };
   const uploading = progress !== null;
   const messageOf = (failure: Failure) =>
     clubReadingErrorMessage(failure, { date: dates.day, size: (bytes) => formatDocumentSize(bytes, locale) });
 
   const pick = async (file: File | undefined) => {
-    if (file === undefined || stageId === null) return;
+    if (file === undefined || disabled) return;
     if (!CLUB_READING_DOCUMENT_TYPES.includes(file.type)) {
       setRefusal(messageOf({ errors: ['DOCUMENT_INVALID_TYPE'], details: [] }));
       return;
@@ -86,8 +107,7 @@ export function ClubReadingMaterialsEditor({
       return;
     }
     setRefusal(null);
-    const body = new FormData();
-    body.set('stageId', stageId);
+    const body = materialForm();
     body.set('title', materialTitleOf(file.name));
     body.set('file', file, file.name);
     const result = await upload(body);
@@ -101,15 +121,14 @@ export function ClubReadingMaterialsEditor({
   };
 
   const addLink = form.handleSubmit(async (values) => {
-    if (stageId === null) return;
+    if (disabled) return;
     const url = values.url?.trim() ?? '';
     if (url === '') {
       form.setError('url', { message: getMessage('CLUB_READING_MATERIAL_URL_INVALID') });
       return;
     }
     setRefusal(null);
-    const body = new FormData();
-    body.set('stageId', stageId);
+    const body = materialForm();
     body.set('title', values.title);
     body.set('url', url);
     if (values.description) body.set('description', values.description);
@@ -132,10 +151,12 @@ export function ClubReadingMaterialsEditor({
   };
 
   return (
-    <section aria-labelledby={headingId}>
-      <p id={headingId} className="overline-label mb-2 text-muted-foreground">
-        {t('heading')}
-      </p>
+    <section aria-label={label} aria-labelledby={label === undefined ? headingId : undefined}>
+      {label === undefined ? (
+        <p id={headingId} className="overline-label mb-2 text-muted-foreground">
+          {t('heading')}
+        </p>
+      ) : null}
       {materials.length > 0 ? (
         <ul>
           {materials.map((material) => (
@@ -161,7 +182,7 @@ export function ClubReadingMaterialsEditor({
           ))}
         </ul>
       ) : disabled ? null : (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        <p className="text-sm text-muted-foreground">{stageId === null ? t('wholeEmpty') : t('empty')}</p>
       )}
 
       <input

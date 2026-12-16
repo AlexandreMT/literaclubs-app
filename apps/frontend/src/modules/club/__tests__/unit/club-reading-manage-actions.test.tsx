@@ -6,7 +6,7 @@ import { ClubReadingState, type ClubReadingViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { ClubReadingManageActions } from '../../components/club-reading-manage-actions.component';
-import { concludeReadingAction, removeReadingAction } from '../../data/club-reading.actions';
+import { concludeReadingAction, removeMaterialAction, removeReadingAction } from '../../data/club-reading.actions';
 import { managerReadingView } from '../mock/club-reading.mock';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn() }));
@@ -15,6 +15,8 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('../../data/club-reading.actions', () => ({
   concludeReadingAction: vi.fn(),
   removeReadingAction: vi.fn(),
+  removeMaterialAction: vi.fn(),
+  materialDownloadAction: vi.fn(),
 }));
 
 const conclude = vi.mocked(concludeReadingAction);
@@ -112,4 +114,21 @@ test('the change-book slot shows when the app layer gives one', () => {
   renderActions(managerReadingView(), <button type="button">Trocar livro</button>);
 
   expect(screen.getByRole('button', { name: 'Trocar livro' })).toBeTruthy();
+});
+
+test('"Materiais da leitura toda" opens the whole-reading materials, editable on their own', async () => {
+  const removeMaterial = vi.mocked(removeMaterialAction);
+  removeMaterial.mockResolvedValue({ ok: true, data: null });
+  renderActions(managerReadingView());
+
+  await userEvent.click(screen.getByRole('button', { name: 'Materiais da leitura toda' }));
+
+  const dialog = await screen.findByRole('dialog', { name: 'Materiais da leitura toda' });
+  expect(within(dialog).getByRole('region', { name: 'Materiais da leitura toda' })).toBeTruthy();
+  expect(within(dialog).getByRole('button', { name: 'Enviar arquivo' })).toBeTruthy();
+  expect(within(dialog).queryByText('Salve a etapa para adicionar materiais')).toBeNull();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Remover Machado e o defunto autor' }));
+
+  expect(removeMaterial).toHaveBeenCalledWith('classicos-de-domingo', 'memorias-postumas', 'material-podcast');
+  expect(router.refresh).toHaveBeenCalled();
 });

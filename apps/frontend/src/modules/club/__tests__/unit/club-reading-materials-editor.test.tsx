@@ -1,13 +1,13 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ClubReadingMaterialViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { ClubReadingMaterialsEditor } from '../../components/club-reading-materials-editor.component';
 import { removeMaterialAction } from '../../data/club-reading.actions';
-import { fileMaterial } from '../mock/club-reading.mock';
+import { fileMaterial, linkMaterial } from '../mock/club-reading.mock';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn() }));
 
@@ -78,7 +78,11 @@ afterEach(() => {
   globalThis.XMLHttpRequest = originalXhr;
 });
 
-function renderEditor(materials: ClubReadingMaterialViewDTO[] = [fileMaterial()], stageId: string | null = 'stage-2') {
+function renderEditor(
+  materials: ClubReadingMaterialViewDTO[] = [fileMaterial()],
+  stageId: string | null = 'stage-2',
+  disabled = false,
+) {
   render(
     <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
       <ClubReadingMaterialsEditor
@@ -86,6 +90,7 @@ function renderEditor(materials: ClubReadingMaterialViewDTO[] = [fileMaterial()]
         readingSlug="memorias-postumas"
         stageId={stageId}
         materials={materials}
+        disabled={disabled}
       />
     </NextIntlClientProvider>,
   );
@@ -207,8 +212,58 @@ test('a material is removed on its own and the page refreshes', async () => {
 });
 
 test('a stage not yet saved disables its materials with the reason', () => {
-  renderEditor([], null);
+  renderEditor([], 'stage-new', true);
 
   expect(screen.getByText('Salve a etapa para adicionar materiais')).toBeTruthy();
   expect((screen.getByRole('button', { name: 'Enviar arquivo' }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test('an unsaved stage is disabled even with a stage id, and sends nothing', async () => {
+  renderEditor([], null, true);
+
+  expect(screen.getByText('Salve a etapa para adicionar materiais')).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Adicionar link' }) as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByLabelText('Arquivo do material') as HTMLInputElement).disabled).toBe(true);
+  expect(FakeXhr.instances).toHaveLength(0);
+});
+
+describe('the whole reading (no stage)', () => {
+  test('a link is added without a stage id', async () => {
+    renderEditor([], null);
+    expect(screen.getByText('Nenhum material da leitura toda.')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar link' }));
+    await userEvent.type(screen.getByLabelText('Título'), 'Machado e o defunto autor');
+    await userEvent.type(screen.getByLabelText('Link'), 'https://example.com/podcast');
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
+
+    const request = FakeXhr.instances[0]!;
+    expect(request.url).toBe(ROUTE);
+    expect(request.body?.get('url')).toBe('https://example.com/podcast');
+    expect(request.body?.has('stageId')).toBe(false);
+
+    act(() => request.respond(200, JSON.stringify({ ok: true, data: { materialId: 'material-podcast' } })));
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+  });
+
+  test('a file is uploaded without a stage id', async () => {
+    renderEditor([], null);
+
+    await userEvent.upload(screen.getByLabelText('Arquivo do material'), pdf('Glossário.pdf', 2_000_000));
+
+    const request = FakeXhr.instances[0]!;
+    expect(request.body?.has('stageId')).toBe(false);
+    expect(request.body?.get('title')).toBe('Glossário');
+    expect((request.body?.get('file') as File).name).toBe('Glossário.pdf');
+  });
+
+  test('a material of the whole reading is removed', async () => {
+    removeMaterial.mockResolvedValue({ ok: true, data: null });
+    renderEditor([linkMaterial()], null);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Machado e o defunto autor' }));
+
+    expect(removeMaterial).toHaveBeenCalledWith('classicos-de-domingo', 'memorias-postumas', 'material-podcast');
+    expect(router.refresh).toHaveBeenCalled();
+  });
 });

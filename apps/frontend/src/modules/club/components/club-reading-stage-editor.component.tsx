@@ -9,6 +9,7 @@ import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { v } from '@/shared/components/form/validator';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
+import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { getMessage } from '@/shared/i18n';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
@@ -170,8 +171,8 @@ export function ClubReadingStageEditor({
       router.refresh();
       return;
     }
-    const failure = result ?? { errors: ['DEFAULT_API_ERROR'], details: [] };
-    const code = failure.errors[0] ?? 'DEFAULT_API_ERROR';
+    const failure = result ?? { errors: [DEFAULT_API_ERROR], details: [] };
+    const code = failure.errors[0] ?? DEFAULT_API_ERROR;
     setApiError({
       anchor: stageAnchorFor(code),
       message: clubReadingErrorMessage(failure, {
@@ -214,7 +215,7 @@ export function ClubReadingStageEditor({
               id={ids.pageTo}
               label={t('pageTo')}
               inputMode="numeric"
-              invalid={errors.pageTo !== undefined}
+              invalid={errors.pageTo !== undefined || errorAt('pages') !== undefined}
               describedBy={pagesError === undefined ? undefined : ids.pagesError}
               {...form.register('pageTo', { onChange: () => setApiError(null) })}
             />
@@ -244,7 +245,7 @@ export function ClubReadingStageEditor({
               label={t('chapterTo')}
               inputMode="numeric"
               placeholder="—"
-              invalid={errors.chapterTo !== undefined}
+              invalid={errors.chapterTo !== undefined || errorAt('chapters') !== undefined}
               describedBy={chaptersError === undefined ? undefined : ids.chaptersError}
               {...form.register('chapterTo', { onChange: () => setApiError(null) })}
             />
@@ -269,7 +270,7 @@ export function ClubReadingStageEditor({
               label={t('time')}
               zone={zoneLabel}
               type="time"
-              invalid={errors.discussionTime !== undefined}
+              invalid={errors.discussionTime !== undefined || errorAt('discussion') !== undefined}
               describedBy={discussionError === undefined ? undefined : ids.discussionError}
               {...form.register('discussionTime', { onChange: () => setApiError(null) })}
             />
@@ -300,6 +301,7 @@ export function ClubReadingStageEditor({
           readingSlug={readingSlug}
           stageId={stage?.id ?? null}
           materials={stage?.materials ?? []}
+          disabled={stage === null}
         />
       </div>
 

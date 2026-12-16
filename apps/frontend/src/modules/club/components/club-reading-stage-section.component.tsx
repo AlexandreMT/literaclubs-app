@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FileText, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ClubReadingStageStatus, ClubReadingStageViewDTO } from '@literaclubs/club';
@@ -43,6 +43,9 @@ export function ClubReadingStageSection({
   const bodyId = useId();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+
+  // The page may stay mounted and hidden: leaving it discards the open draft, so coming back finds the stage closed.
+  useEffect(() => () => setEditing(false), []);
   const status: `${ClubReadingStageStatus}` = stage.status;
   const { materials } = stage;
   const chapters = chaptersOf(stage);

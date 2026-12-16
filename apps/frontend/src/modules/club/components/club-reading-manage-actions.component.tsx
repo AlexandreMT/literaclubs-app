@@ -1,15 +1,17 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ClubReadingState, ClubReadingViewDTO } from '@literaclubs/club';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/components/ui/dialog';
 import { cn } from '@/shared/lib/class-name.util';
 import { clubRoute } from '@/shared/routes.constant';
 import { FOCUS_CLASS } from '@/shared/template';
 import { concludeReadingAction, removeReadingAction } from '../data/club-reading.actions';
 import { useReadingDates } from '../hooks/use-reading-dates';
 import { ClubReadingConfirmDialog } from './club-reading-confirm-dialog.component';
+import { ClubReadingMaterialsEditor } from './club-reading-materials-editor.component';
 
 export type ClubReadingManageActionsProps = {
   reading: ClubReadingViewDTO;
@@ -23,18 +25,22 @@ const ACTION_CLASS = cn(
 );
 
 /**
- * The manager's row under the reading's title: "Trocar livro", "Concluir leitura" and "Remover leitura" (only
- * while no discussion has passed), each final step behind a confirmation. Once the final discussion has passed,
+ * The manager's row under the reading's title: "Trocar livro", "Materiais da leitura toda" (the sidebar's "Da
+ * leitura toda", edited in a dialog), "Concluir leitura" and "Remover leitura" (only while no discussion has
+ * passed), each final step behind a confirmation. Once the final discussion has passed,
  * the reminder "A discussão final foi em 17 de janeiro. Concluir leitura?" comes first.
  */
 export function ClubReadingManageActions({ reading, changeBook }: ClubReadingManageActionsProps) {
   const t = useTranslations('club.reading.edit.manage');
   const router = useRouter();
   const dates = useReadingDates();
-  const [dialog, setDialog] = useState<'conclude' | 'remove' | null>(null);
+  const [dialog, setDialog] = useState<'materials' | 'conclude' | 'remove' | null>(null);
   const state: `${ClubReadingState}` = reading.state;
   const { clubSlug, slug } = reading;
-  const onOpenChange = (kind: 'conclude' | 'remove') => (open: boolean) => setDialog(open ? kind : null);
+  const onOpenChange = (kind: 'materials' | 'conclude' | 'remove') => (open: boolean) => setDialog(open ? kind : null);
+
+  // The page may stay mounted and hidden: leaving it closes whichever dialog was open.
+  useEffect(() => () => setDialog(null), []);
 
   return (
     <div className="mt-3">
@@ -45,6 +51,9 @@ export function ClubReadingManageActions({ reading, changeBook }: ClubReadingMan
       ) : null}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {changeBook}
+        <button type="button" className={ACTION_CLASS} onClick={() => setDialog('materials')}>
+          {t('wholeMaterials')}
+        </button>
         <button type="button" className={ACTION_CLASS} onClick={() => setDialog('conclude')}>
           {t('conclude')}
         </button>
@@ -55,6 +64,19 @@ export function ClubReadingManageActions({ reading, changeBook }: ClubReadingMan
         ) : null}
       </div>
 
+      <Dialog open={dialog === 'materials'} onOpenChange={onOpenChange('materials')}>
+        <DialogContent placement="top" className="max-w-lg">
+          <DialogTitle className="text-xl">{t('wholeMaterials')}</DialogTitle>
+          <DialogDescription className="mt-2 mb-4">{t('wholeMaterialsDescription')}</DialogDescription>
+          <ClubReadingMaterialsEditor
+            clubSlug={clubSlug}
+            readingSlug={slug}
+            stageId={null}
+            materials={reading.wholeReadingMaterials ?? []}
+            label={t('wholeMaterials')}
+          />
+        </DialogContent>
+      </Dialog>
       <ClubReadingConfirmDialog
         open={dialog === 'conclude'}
         onOpenChange={onOpenChange('conclude')}
