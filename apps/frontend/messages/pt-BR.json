@@ -957,6 +957,28 @@
           },
           "cancel": "Cancelar"
         }
+      },
+      "start": {
+        "metadata": {
+          "title": "Nova leitura do clube"
+        },
+        "back": "Voltar ao clube",
+        "title": "Nova leitura do clube",
+        "description": "Busque o livro no catálogo por título, autoria ou ISBN. Nada é publicado até você salvar a primeira etapa.",
+        "choose": "Escolher",
+        "chooseBook": "Escolher {title}",
+        "choosing": "Escolhendo…",
+        "chosen": "Livro escolhido",
+        "otherBook": "Escolher outro livro",
+        "splitHint": "Quer dividir? Salve esta etapa com menos páginas e adicione a próxima.",
+        "publish": "Salvar e publicar",
+        "publishing": "Publicando…",
+        "changeBook": {
+          "trigger": "Trocar livro",
+          "title": "Trocar livro",
+          "description": "As etapas e as datas continuam as mesmas; só o livro da leitura muda.",
+          "pending": "Trocando o livro…"
+        }
       }
     }
   },

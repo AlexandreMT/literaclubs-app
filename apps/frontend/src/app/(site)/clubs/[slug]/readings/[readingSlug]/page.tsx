@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { ClubReadingPage } from '@/modules/club';
 import { fetchClubReading } from '@/modules/club/data/club-reading-api.client';
 import { getSessionUser } from '@/shared/session/session';
+import { ChangeBookDialog } from '../_compose/change-book-dialog.component';
 import { ReadingShelfCard } from '../_compose/reading-shelf-card.component';
 
 // Read per request with the person's token when there is one (members see the materials): never cached.
@@ -44,8 +45,15 @@ export default async function ReadingRoute({ params }: ReadingRouteProps) {
     <ClubReadingPage
       reading={reading}
       shelf={user === null ? null : <ReadingShelfCard workId={reading.book.workId} />}
-      // The change-book dialog joins this slot in its own task; until then a manager edits without it.
-      editing={reading.canManage ? { changeBook: null } : null}
+      editing={
+        reading.canManage
+          ? {
+              changeBook: reading.canChangeBook ? (
+                <ChangeBookDialog clubSlug={reading.clubSlug} readingSlug={reading.slug} />
+              ) : null,
+            }
+          : null
+      }
     />
   );
 }

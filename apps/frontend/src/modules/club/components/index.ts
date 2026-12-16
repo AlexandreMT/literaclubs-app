@@ -5,3 +5,4 @@ export * from './club-published.component';
 export * from './club-search-card.component';
 export * from './club-current-readings.component';
 export * from './club-reading-page.component';
+export * from './club-reading-stage-editor.component';

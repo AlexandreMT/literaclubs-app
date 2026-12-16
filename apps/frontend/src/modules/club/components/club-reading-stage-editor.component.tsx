@@ -13,7 +13,8 @@ import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { getMessage } from '@/shared/i18n';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
-import { removeStageAction, saveStageAction } from '../data/club-reading.actions';
+import type { SaveStageBody } from '../data/club-reading-api.client';
+import { removeStageAction, saveStageAction, type ClubReadingActionResult } from '../data/club-reading.actions';
 import { clubReadingErrorMessage } from '../data/club-reading-error.util';
 import { timeZoneLabelParts } from '../data/club-option.util';
 import { formatDocumentSize, stageAnchorFor, type StageAnchor } from '../data/club-reading-schedule.util';
@@ -44,9 +45,24 @@ export type ClubReadingStageDraft = {
   startsOn: string;
 };
 
-export type ClubReadingStageEditorProps = {
+/**
+ * Stage 1 of a reading that does not exist yet (the start form): the button reads `label`, and "Salvar" hands the
+ * stage and the start to `save` instead of saving a stage. On success the editor stays as it is: the caller moves on.
+ */
+export type ClubReadingStagePublish = {
+  label: string;
+  /** Shown where a saved stage has its materials (an unsaved reading has none yet). */
+  hint: string;
+  pendingLabel: string;
+  save(body: Required<SaveStageBody>): Promise<ClubReadingActionResult<unknown>>;
+};
+
+/** A saved reading's stage, or (with `readingSlug: null`) the first stage of one being started. */
+type ClubReadingStageTarget =
+  { readingSlug: string; publish?: undefined } | { readingSlug: null; publish: ClubReadingStagePublish };
+
+export type ClubReadingStageEditorProps = ClubReadingStageTarget & {
   clubSlug: string;
-  readingSlug: string;
   position: number;
   /** The current stage keeps its wine number while edited. */
   current: boolean;
@@ -92,6 +108,7 @@ export function ClubReadingStageEditor({
   manage,
   discussionHint,
   onClose,
+  publish,
 }: ClubReadingStageEditorProps) {
   const t = useTranslations('club.reading.edit');
   const locale = useLocale();
@@ -153,18 +170,20 @@ export function ClubReadingStageEditor({
       setApiError({ anchor: 'startsOn', message: getMessage('CLUB_READING_STARTS_ON_INVALID'), conflict: false });
       return;
     }
-    const body = {
-      stage: {
-        pageFrom: Number(values.pageFrom),
-        pageTo: Number(values.pageTo),
-        chapterFrom: wholeOrNull(values.chapterFrom),
-        chapterTo: wholeOrNull(values.chapterTo),
-        discussionDate: String(values.discussionDate),
-        discussionTime: String(values.discussionTime),
-      },
-      ...(isFirst ? { startsOn } : {}),
+    const stageFields = {
+      pageFrom: Number(values.pageFrom),
+      pageTo: Number(values.pageTo),
+      chapterFrom: wholeOrNull(values.chapterFrom),
+      chapterTo: wholeOrNull(values.chapterTo),
+      discussionDate: String(values.discussionDate),
+      discussionTime: String(values.discussionTime),
     };
-    const result = await saveStageAction(clubSlug, readingSlug, body, stage?.id).catch(() => null);
+    const result = await (
+      readingSlug === null
+        ? publish.save({ stage: stageFields, startsOn })
+        : saveStageAction(clubSlug, readingSlug, { stage: stageFields, ...(isFirst ? { startsOn } : {}) }, stage?.id)
+    ).catch(() => null);
+    if (result?.ok && readingSlug === null) return;
     if (result?.ok) {
       form.reset(draft);
       onClose();
@@ -296,13 +315,17 @@ export function ClubReadingStageEditor({
           ) : null}
         </form>
 
-        <ClubReadingMaterialsEditor
-          clubSlug={clubSlug}
-          readingSlug={readingSlug}
-          stageId={stage?.id ?? null}
-          materials={stage?.materials ?? []}
-          disabled={stage === null}
-        />
+        {readingSlug === null ? (
+          <p className="text-xs text-muted-foreground">{publish?.hint}</p>
+        ) : (
+          <ClubReadingMaterialsEditor
+            clubSlug={clubSlug}
+            readingSlug={readingSlug}
+            stageId={stage?.id ?? null}
+            materials={stage?.materials ?? []}
+            disabled={stage === null}
+          />
+        )}
       </div>
 
       {apiError?.anchor === 'form' ? (
@@ -341,12 +364,18 @@ export function ClubReadingStageEditor({
             {t('cancel')}
           </Button>
           <Button type="submit" form={ids.form} disabled={isSubmitting}>
-            {isSubmitting ? t('saving') : t('save')}
+            {publish !== undefined
+              ? isSubmitting
+                ? publish.pendingLabel
+                : publish.label
+              : isSubmitting
+                ? t('saving')
+                : t('save')}
           </Button>
         </span>
       </div>
 
-      {stage !== null && removable ? (
+      {stage !== null && removable && readingSlug !== null ? (
         <ClubReadingConfirmDialog
           open={removeOpen}
           onOpenChange={setRemoveOpen}
