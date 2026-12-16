@@ -24,6 +24,7 @@ import {
   RATING_MIN,
   ReadingStatus,
   Shelf,
+  type ShelfStatusDTO,
   TOTAL_PAGES_MAX,
   Visibility,
 } from '@literaclubs/library';
@@ -278,6 +279,48 @@ export class LibraryBooksResponse implements LibraryBooksDTO {
       'Total finished readings in the requested year; only present when filtering by year',
   })
   finishedInYear?: number;
+}
+
+export class ShelfStatusReadingResponse {
+  @ApiProperty({
+    enum: ReadingStatus,
+    enumName: 'ReadingStatus',
+    example: ReadingStatus.READING,
+  })
+  status!: ReadingStatus;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 34,
+    description: 'Reading progress in percent; null when unknown',
+  })
+  progressPercent!: number | null;
+
+  @ApiProperty({ example: '2026-12-01T10:00:00.000Z' })
+  updatedAt!: string;
+}
+
+export class ShelfStatusResponse implements ShelfStatusDTO {
+  @ApiProperty({
+    example: '6b2c8d20-0000-4000-8000-000000000001',
+    format: 'uuid',
+  })
+  bookId!: string;
+
+  @ApiProperty({
+    enum: DisplayedShelf,
+    enumName: 'DisplayedShelf',
+    example: DisplayedShelf.READING,
+  })
+  displayedShelf!: DisplayedShelf;
+
+  @ApiProperty({
+    type: ShelfStatusReadingResponse,
+    nullable: true,
+    description: 'Most recently updated reading of the work; null without one',
+  })
+  reading!: ShelfStatusReadingResponse | null;
 }
 
 export class OwnedWorkResponse implements OwnedWorkDTO {

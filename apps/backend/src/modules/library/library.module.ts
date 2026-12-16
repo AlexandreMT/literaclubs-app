@@ -11,6 +11,7 @@ import {
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
+  ShelfStatusPrisma,
 } from './provider/library-read.prisma';
 import { QuotePrisma } from './provider/quote.prisma';
 
@@ -28,6 +29,7 @@ import { QuotePrisma } from './provider/quote.prisma';
     LibraryBooksPrisma,
     BookPagePrisma,
     OwnedWorksPrisma,
+    ShelfStatusPrisma,
     FinishedReadingsCountPrisma,
   ],
   exports: [OwnedWorksPrisma, FinishedReadingsCountPrisma],

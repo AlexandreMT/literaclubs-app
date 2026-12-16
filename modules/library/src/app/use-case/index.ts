@@ -19,3 +19,4 @@ export * from './save-quote.use-case';
 export * from './update-quote.use-case';
 export * from './delete-quote.use-case';
 export * from './restore-quote.use-case';
+export * from './get-shelf-status.use-case';

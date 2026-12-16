@@ -9,6 +9,7 @@ import {
   type FindLibraryBooksQuery,
   type FindLibraryShelvesQuery,
   type FindOwnedWorksQuery,
+  type FindShelfStatusQuery,
   type LibraryBookCardReadingDTO,
   type LibraryBookCardRowDTO,
   type LibraryBooksRowsDTO,
@@ -18,6 +19,7 @@ import {
   type ProgressValue,
   RECENT_FINISHED_SIZE,
   ReadingStatus,
+  type ShelfStatusDTO,
   TO_READ_SAMPLE_SIZE,
   Visibility,
 } from '@literaclubs/library';
@@ -850,6 +852,104 @@ export class OwnedWorksPrisma implements FindOwnedWorksQuery {
       return mapped.isFailure
         ? Result.fail<OwnedWorkDTO[]>(mapped.errors)
         : Result.ok([...mapped.instance]);
+    });
+  }
+}
+
+interface ShelfStatusRow {
+  bookId: string;
+  displayedShelf: string | null;
+  readingStatus: string | null;
+  progressKind: string | null;
+  progressValue: number | null;
+  totalPages: number | null;
+  readingUpdatedAt: Date | string | null;
+}
+
+function percentOfProgress(
+  kind: string | null,
+  value: number | null,
+  totalPages: number | null,
+): number | null {
+  if (kind === null || value === null) {
+    return null;
+  }
+  if (kind === 'percent') {
+    return Math.min(100, Math.max(0, Math.round(value)));
+  }
+  if (kind !== 'page' || totalPages === null || totalPages <= 0) {
+    return null;
+  }
+  return Math.min(100, Math.max(0, Math.round((value / totalPages) * 100)));
+}
+
+function toShelfStatusDTO(row: ShelfStatusRow): Result<ShelfStatusDTO> {
+  const displayedShelf = parseDisplayedShelf(row.displayedShelf);
+  if (displayedShelf.isFailure) {
+    return Result.fail(displayedShelf.errors);
+  }
+  if (row.readingStatus === null || row.readingUpdatedAt === null) {
+    return Result.ok({
+      bookId: row.bookId,
+      displayedShelf: displayedShelf.instance,
+      reading: null,
+    });
+  }
+  return Result.ok({
+    bookId: row.bookId,
+    displayedShelf: displayedShelf.instance,
+    reading: {
+      status: row.readingStatus as ReadingStatus,
+      progressPercent: percentOfProgress(
+        row.progressKind,
+        row.progressValue,
+        row.totalPages,
+      ),
+      updatedAt: formatInstant(row.readingUpdatedAt),
+    },
+  });
+}
+
+/** Prisma query reading the member's shelf status of one catalog work and its most recently updated reading. */
+@Injectable()
+export class ShelfStatusPrisma implements FindShelfStatusQuery {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async execute(
+    accountId: string,
+    workId: string,
+  ): Promise<Result<ShelfStatusDTO | null>> {
+    return Result.tryAsync(async () => {
+      const rows = await this.prisma.client.$queryRaw<
+        ShelfStatusRow[]
+      >(Prisma.sql`
+        ${bookShelvesCte(accountId, [workId])}
+        SELECT
+          bs.book_id AS "bookId",
+          bs.displayed_shelf AS "displayedShelf",
+          lr.status AS "readingStatus",
+          lr.progress_kind AS "progressKind",
+          lr.progress_value AS "progressValue",
+          lr.total_pages AS "totalPages",
+          lr.updated_at AS "readingUpdatedAt"
+        FROM book_shelves bs
+        LEFT JOIN LATERAL (
+          SELECT r.status, r.progress_kind, r.progress_value, r.total_pages, r.updated_at
+          FROM reading r
+          WHERE r.library_item_id = bs.book_id
+          ORDER BY r.updated_at DESC, r.id DESC
+          LIMIT 1
+        ) lr ON TRUE
+      `);
+
+      const row = rows[0];
+      if (row === undefined) {
+        return Result.ok<ShelfStatusDTO | null>(null);
+      }
+      const mapped = toShelfStatusDTO(row);
+      return mapped.isFailure
+        ? Result.fail<ShelfStatusDTO | null>(mapped.errors)
+        : Result.ok<ShelfStatusDTO | null>(mapped.instance);
     });
   }
 }

@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -33,6 +34,7 @@ import {
   DisplayedShelf,
   GetBookPage,
   GetLibraryShelves,
+  GetShelfStatus,
   LibraryErrors,
   ListLibraryBooks,
   MarkBookRead,
@@ -50,6 +52,7 @@ import {
   PositiveInteger,
   Result,
 } from '@literaclubs/shared';
+import type { Response } from 'express';
 import { ClientTimeZone, CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
@@ -60,6 +63,7 @@ import {
   LibraryBooksPrisma,
   LibraryShelvesPrisma,
   OwnedWorksPrisma,
+  ShelfStatusPrisma,
 } from '../provider/library-read.prisma';
 import { libraryExceptionOf, unwrapLibraryResult } from './library-errors.http';
 import {
@@ -79,6 +83,7 @@ import {
   RemoveReadingUndoResponse,
   RestoreReadingUndoResponse,
   RestoreShelfUndoResponse,
+  ShelfStatusResponse,
 } from './library.response';
 
 function parseWorkIdsQuery(raw: unknown): Result<string[]> {
@@ -240,6 +245,7 @@ export class LibraryBooksController {
     private readonly booksPrisma: LibraryBooksPrisma,
     private readonly bookPagePrisma: BookPagePrisma,
     private readonly ownedWorks: OwnedWorksPrisma,
+    private readonly shelfStatusPrisma: ShelfStatusPrisma,
     private readonly workSummaries: WorkSummariesPrisma,
     private readonly workEditions: WorkEditionsPrisma,
     private readonly eventBus: InProcessEventBus,
@@ -612,5 +618,36 @@ export class LibraryBooksController {
     }
     const result = await this.ownedWorks.execute(accountId, parsed.instance);
     return unwrapLibraryResult(this.logger, result);
+  }
+
+  @Get('works/:workId/shelf-status')
+  @ApiOperation({
+    summary:
+      'Read the signed-in member shelf status of a catalog work and its most recent reading',
+  })
+  @ApiParam({ name: 'workId', format: 'uuid' })
+  @ApiOkResponse({ type: ShelfStatusResponse })
+  @ApiNoContentResponse({
+    description: 'The work is not in the signed-in member library',
+  })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: 'INVALID_ID',
+  })
+  async getShelfStatus(
+    @Param('workId') workId: string,
+    @CurrentUser('id') accountId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ShelfStatusResponse | undefined> {
+    const result = await new GetShelfStatus(this.shelfStatusPrisma).execute({
+      accountId,
+      workId,
+    });
+    const status = unwrapLibraryResult(this.logger, result);
+    if (status === null) {
+      res.status(HttpStatus.NO_CONTENT);
+      return undefined;
+    }
+    return status;
   }
 }

@@ -78,6 +78,61 @@ describe('LibraryBooksController (e2e)', () => {
     await request(server)
       .get(`/api/v1/library/works/ownership?workIds=${randomUUID()}`)
       .expect(401);
+    await request(server)
+      .get(`/api/v1/library/works/${randomUUID()}/shelf-status`)
+      .expect(401);
+  });
+
+  test('shelf status: 204 when never added, null reading on a shelf, latest reading, never another person’s book, 400 on a bad id', async () => {
+    const work = await seedWork(app, account.token, { defaultPageCount: 200 });
+    const status = (workId: string, token = account.token) =>
+      request(app.getHttpServer())
+        .get(`/api/v1/library/works/${workId}/shelf-status`)
+        .set(bearer(token));
+
+    await status(work.workId).expect(204);
+
+    const added = await request(app.getHttpServer())
+      .post('/api/v1/library/books')
+      .set(bearer())
+      .send({ workId: work.workId, choice: 'to_read' })
+      .expect(201);
+    const onShelf = await status(work.workId).expect(200);
+    expect(onShelf.body).toEqual({
+      bookId: added.body.bookId,
+      displayedShelf: DisplayedShelf.TO_READ,
+      reading: null,
+    });
+
+    await status(work.workId, otherAccount.token).expect(204);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/library/books/${added.body.bookId}/readings`)
+      .set(bearer())
+      .send({ kind: 'start', startedOn: '2026-11-01' })
+      .expect(201);
+    const reading = await prisma.client.reading.findFirstOrThrow({
+      where: { libraryItemId: added.body.bookId },
+    });
+    await request(app.getHttpServer())
+      .put(`/api/v1/library/readings/${reading.id}/progress`)
+      .set(bearer())
+      .send({ kind: 'page', value: 50 })
+      .expect(200);
+
+    const reading50 = await status(work.workId).expect(200);
+    expect(reading50.body).toEqual({
+      bookId: added.body.bookId,
+      displayedShelf: DisplayedShelf.READING,
+      reading: {
+        status: ReadingStatus.READING,
+        progressPercent: 25,
+        updatedAt: expect.any(String),
+      },
+    });
+
+    const invalid = await status('not-a-uuid').expect(400);
+    expect(invalid.body.message).toEqual(['INVALID_ID']);
   });
 
   test('adds to A ler and lists it in the sample with catalog summary', async () => {
@@ -613,6 +668,7 @@ describe('LibraryBooksController (e2e)', () => {
       'GET /api/v1/library/books',
       'GET /api/v1/library/books/{bookId}',
       'GET /api/v1/library/works/ownership',
+      'GET /api/v1/library/works/{workId}/shelf-status',
       'PATCH /api/v1/library/quotes/{quoteId}',
       'PATCH /api/v1/library/readings/{readingId}',
       'POST /api/v1/library/books',
@@ -638,6 +694,7 @@ describe('LibraryBooksController (e2e)', () => {
     expect(schemas).toHaveProperty('ShelfCountsResponse');
     expect(schemas).toHaveProperty('LibraryChangeResponse');
     expect(schemas).toHaveProperty('OwnedWorkResponse');
+    expect(schemas).toHaveProperty('ShelfStatusResponse');
     expect(schemas).toHaveProperty('RestoreReadingUndoResponse');
     expect(schemas).toHaveProperty('RemoveReadingUndoResponse');
     expect(schemas).toHaveProperty('RestoreShelfUndoResponse');
