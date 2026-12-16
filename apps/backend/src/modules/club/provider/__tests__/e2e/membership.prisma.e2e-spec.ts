@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
-import { Membership } from '@literaclubs/club';
+import { Membership, MembershipStatus } from '@literaclubs/club';
 import { DbModule } from '../../../../../db/db.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { ClubPrisma } from '../../club.prisma';
@@ -109,5 +109,56 @@ describe('MembershipPrisma repository (e2e)', () => {
     const duplicate = await repo.create(owner(clubId, accountId));
 
     expect(duplicate.isFailure).toBe(true);
+  });
+
+  test('findByClubAndAccount returns the membership with its permissions and periods', async () => {
+    const clubId = await newClub();
+    const accountId = randomUUID();
+    const moderator = Membership.create({
+      id: randomUUID(),
+      clubId,
+      accountId,
+      role: 'moderator',
+      status: MembershipStatus.Active,
+      permissions: ['club.readings.manage'],
+      periods: [
+        {
+          id: randomUUID(),
+          joinedAt: new Date('2026-12-02T10:00:00.000Z'),
+          leftAt: null,
+          exitReason: null,
+        },
+      ],
+      createdAt: new Date('2026-12-02T10:00:00.000Z'),
+      updatedAt: new Date('2026-12-02T10:00:00.000Z'),
+    });
+    expect((await repo.create(moderator)).isOk).toBe(true);
+
+    const found = await repo.findByClubAndAccount(clubId, accountId);
+
+    expect(found.errors).toBeUndefined();
+    expect(found.instance?.id).toBe(moderator.id);
+    expect(found.instance?.props).toMatchObject({
+      clubId,
+      accountId,
+      role: 'moderator',
+      status: 'active',
+      permissions: ['club.readings.manage'],
+    });
+    expect(found.instance?.isActive).toBe(true);
+    expect(found.instance?.props.periods).toHaveLength(1);
+    expect(found.instance?.effectivePermissions()).toEqual([
+      'club.readings.manage',
+    ]);
+  });
+
+  test('findByClubAndAccount returns null when the person has no membership', async () => {
+    const clubId = await newClub();
+    expect((await repo.create(owner(clubId))).isOk).toBe(true);
+
+    const found = await repo.findByClubAndAccount(clubId, randomUUID());
+
+    expect(found.isOk).toBe(true);
+    expect(found.instance).toBeNull();
   });
 });

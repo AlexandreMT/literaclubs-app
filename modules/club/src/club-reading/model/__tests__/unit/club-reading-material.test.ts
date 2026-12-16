@@ -98,7 +98,7 @@ describe('ClubReading materials', () => {
   it('refuses a mismatch between kind, url and media', () => {
     const reading = threeStages();
     const kindInvalid = [ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID];
-    expect(added(reading, link({ mediaId: Id.createUUID() })).errors).toEqual(kindInvalid);
+    expect(added(reading, { ...link(), mediaId: Id.createUUID() }).errors).toEqual(kindInvalid);
     expect(
       added(reading, {
         stageId: null,
