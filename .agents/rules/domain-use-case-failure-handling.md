@@ -72,8 +72,23 @@ return Result.tryAsync(() =>
 );
 ```
 
+## A Refusal That Carries Parameters Is an Outcome, Not a Bare Code
+
+`Result.fail` carries codes only. When the person must see values to fix the input ("A etapa 1 vai até a página 72. Comece a etapa 2 na 73."), the use case returns `Result.ok` of a union tagged by `outcome` (`{ outcome: 'saved'; … } | { outcome: 'rejected'; violation: { code, details } }`), and the controller turns the refusal into a 4xx with `message: [code]` and `details: [details]`. Refusals without values stay `Result.fail(XxxErrors.CODE)`. Encoding the values into the code string, or dropping them, leaves the frontend unable to translate the message.
+
+```ts
+// Incorrect: the overlap is refused, but the stage and page the message needs are lost
+if (outcome.instance.kind === 'violation') return Result.fail(outcome.instance.violation.code);
+
+// Correct: the refusal is an outcome that keeps its parameters
+if (outcome.instance.kind === 'violation')
+  return Result.ok({ outcome: 'rejected', violation: outcome.instance.violation });
+return Result.ok({ outcome: 'saved', stageId: savedStage.id });
+```
+
 ## Reference (example paths)
 
 - `modules/project/src/project/use-case/save-project.use-case.ts`
+- `modules/club/src/app/use-case/save-club-reading-stage.use-case.ts` (`outcome: 'rejected'` with its violation)
 - `modules/task/src/task/use-case/create-task.use-case.ts` (`Result.tryAsync` style)
 - `modules/access/src/app/use-case/unassign-role.use-case.ts` (`unwrap` inside `runInTransaction`)
