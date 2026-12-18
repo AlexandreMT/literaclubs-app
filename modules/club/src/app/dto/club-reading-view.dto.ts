@@ -1,3 +1,4 @@
+import type { EmbeddedVideoViewDTO } from '@literaclubs/shared';
 import type { ClubReadingStageStatus, ClubReadingState } from '../../club-reading';
 
 /** The book a reading is about: the chosen edition's cover, else the work's default edition's. */
@@ -12,12 +13,14 @@ export type ClubReadingBookDTO = {
 
 export type ClubReadingMaterialViewDTO = {
   id: string;
-  kind: 'file' | 'link';
+  kind: 'file' | 'link' | 'video';
   title: string;
   description: string | null;
   url: string | null;
-  /** Type and size of a file; `null` for a link (or a file no longer stored). */
+  /** Type and size of a file; `null` for a link, video, or a file no longer stored. */
   file: { mimeType: string; byteSize: number } | null;
+  videoRole: 'support' | 'live' | 'recording' | null;
+  video: EmbeddedVideoViewDTO | null;
   /** `name` is `null` when the account is no longer in the directory. */
   addedBy: { id: string; name: string | null };
   /** Club-zone day a stage material opens to members; set only while its stage has not started (managers only). */

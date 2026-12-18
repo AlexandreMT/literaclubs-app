@@ -2,6 +2,7 @@ import {
   ClubErrors,
   ClubReadingAccess,
   ClubReadingMaterialKind,
+  ClubReadingVideoRole,
   GetClubReadingMaterialDownload,
   type ClubReading,
 } from '../../../../index';
@@ -116,6 +117,24 @@ describe('GetClubReadingMaterialDownload', () => {
     readings.seed(added.instance.reading);
     const result = await run(MEMBER_ID, added.instance.materialId);
     expect(result.instance).toEqual({ outcome: 'ready', url: 'https://example.com/r' });
+  });
+
+  test('a video answers its own canonical url', async () => {
+    const added = reading.addMaterial(
+      {
+        stageId: null,
+        kind: ClubReadingMaterialKind.Video,
+        videoRole: ClubReadingVideoRole.Recording,
+        title: 'Gravação',
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        mediaId: null,
+        addedBy: OWNER_ID,
+      },
+      now,
+    );
+    readings.seed(added.instance.reading);
+    const result = await run(MEMBER_ID, added.instance.materialId);
+    expect(result.instance).toEqual({ outcome: 'ready', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
   });
 
   test('an unknown material fails CLUB_READING_MATERIAL_NOT_FOUND', async () => {

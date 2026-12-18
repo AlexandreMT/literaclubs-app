@@ -47,7 +47,9 @@ export class GetClubReadingMaterialDownload implements UseCase<
       return Result.ok({ outcome: 'not_yet_available', availableOn: availableOn.instance });
     }
 
-    if (material.kind === ClubReadingMaterialKind.Link) return Result.ok({ outcome: 'ready', url: material.url! });
+    if (material.kind === ClubReadingMaterialKind.Link || material.kind === ClubReadingMaterialKind.Video) {
+      return Result.ok({ outcome: 'ready', url: material.url! });
+    }
     const url = await this.documents.downloadUrl({ mediaId: material.mediaId!, baseName: material.title });
     if (url.isFailure) {
       // A file whose media is gone is a missing material, not a missing image.

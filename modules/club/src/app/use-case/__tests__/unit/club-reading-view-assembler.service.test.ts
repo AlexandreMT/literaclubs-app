@@ -3,6 +3,7 @@ import {
   ClubReadingMaterialKind,
   ClubReadingStageStatus,
   ClubReadingState,
+  ClubReadingVideoRole,
   ClubReadingViewAssembler,
   type ClubReading,
   type ClubReadingViewer,
@@ -184,6 +185,8 @@ describe('ClubReadingViewAssembler', () => {
         description: null,
         url: null,
         file: { mimeType: 'application/pdf', byteSize: 4096 },
+        videoRole: null,
+        video: null,
         addedBy: { id: OWNER_ID, name: 'Ana Dona' },
         availableOn: null,
         createdAt: material.createdAt!.toISOString(),
@@ -210,6 +213,37 @@ describe('ClubReadingViewAssembler', () => {
       url: 'https://example.com/resenha',
       file: null,
       addedBy: { id: STRANGER_ID, name: null },
+    });
+  });
+
+  test('a video material exposes kind video, videoRole and parsed EmbeddedVideoViewDTO', async () => {
+    const added = reading.addMaterial(
+      {
+        stageId: null,
+        kind: ClubReadingMaterialKind.Video,
+        videoRole: ClubReadingVideoRole.Recording,
+        title: 'Gravação do encontro',
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        mediaId: null,
+        addedBy: OWNER_ID,
+      },
+      at('2026-12-02', '10:00'),
+    );
+    const page = await view(viewer(), DAY_BEFORE_STAGE_3, added.instance.reading);
+
+    expect(page.wholeReadingMaterials![1]).toMatchObject({
+      kind: 'video',
+      videoRole: 'recording',
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      file: null,
+      video: {
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        provider: 'youtube',
+        videoId: 'dQw4w9WgXcQ',
+        embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+        watchUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+      },
     });
   });
 

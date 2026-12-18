@@ -34,6 +34,7 @@ export type ClubReadingMaterialRecordDTO = {
   description: string | null;
   url: string | null;
   mediaId: string | null;
+  videoRole: string | null;
   addedBy: string;
   createdAt: string;
 };

@@ -1,5 +1,6 @@
 export * from './club-reading-material-kind.enum';
 export * from './club-reading-material.entity';
+export * from './club-reading-video-role.enum';
 export * from './club-reading-schedule.service';
 export * from './club-reading-slug.vo';
 export * from './club-reading-stage-status.enum';

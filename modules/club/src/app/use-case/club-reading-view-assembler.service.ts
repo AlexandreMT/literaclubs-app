@@ -6,13 +6,14 @@ import type {
   WorkSummaryDTO,
 } from '@literaclubs/catalog';
 import type { DocumentInfoDTO, FindDocumentInfoQuery } from '@literaclubs/media';
-import { Result, TimeZone } from '@literaclubs/shared';
+import { EmbeddedVideo, Result, TimeZone } from '@literaclubs/shared';
 import { ClubErrors } from '../../club.errors';
 import {
   ClubReading,
   ClubReadingMaterialKind,
   ClubReadingSchedule,
   ClubReadingState,
+  ClubReadingVideoRole,
   type ClubReadingMaterialProps,
 } from '../../club-reading';
 import type {
@@ -138,6 +139,7 @@ export class ClubReadingViewAssembler {
       materials: record.materials.map((material) => ({
         ...material,
         kind: material.kind as ClubReadingMaterialKind,
+        videoRole: (material.videoRole as ClubReadingVideoRole | null) ?? null,
         createdAt: new Date(material.createdAt),
       })),
     });
@@ -203,13 +205,16 @@ export class ClubReadingViewAssembler {
   private materialViews(materials: VisibleMaterial[], details: MaterialDetails): ClubReadingMaterialViewDTO[] {
     return materials.map(({ material, availableOn }) => {
       const file = material.mediaId === null ? undefined : details.files.get(material.mediaId);
+      const isVideo = material.kind === ClubReadingMaterialKind.Video;
       return {
         id: material.id!,
-        kind: material.kind === ClubReadingMaterialKind.File ? 'file' : 'link',
+        kind: material.kind,
         title: material.title,
         description: material.description,
         url: material.url,
         file: file ? { mimeType: file.mimeType, byteSize: file.byteSize } : null,
+        videoRole: isVideo ? (material.videoRole ?? null) : null,
+        video: isVideo && material.url !== null ? EmbeddedVideo.create(material.url).toView() : null,
         addedBy: { id: material.addedBy, name: details.names.get(material.addedBy) ?? null },
         availableOn,
         createdAt: material.createdAt!.toISOString(),

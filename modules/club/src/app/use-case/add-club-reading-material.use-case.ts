@@ -1,7 +1,7 @@
 import type { DocumentStoreProvider } from '@literaclubs/media';
 import { Result, type DomainEventPublisher, type UseCase } from '@literaclubs/shared';
 import { ClubErrors } from '../../club.errors';
-import { ClubReadingMaterialKind, type ClubReadingRepository } from '../../club-reading';
+import { ClubReadingMaterialKind, type ClubReadingRepository, type ClubReadingVideoRole } from '../../club-reading';
 import type { ClubReadingAccess } from './club-reading-access.service';
 import { ClubReadingCommandInput } from './club-reading-command-input.service';
 import { ClubEvents } from './club-events.service';
@@ -14,15 +14,17 @@ export type AddClubReadingMaterialInput = {
   readingSlug: string;
   /** `null` for a material of the whole reading. */
   stageId: string | null;
+  kind?: ClubReadingMaterialKind;
+  videoRole?: ClubReadingVideoRole | null;
   title: string;
   description?: string | null;
-  /** A link material; exclusive with `file`. */
+  /** A link or video material; exclusive with `file`. */
   url?: string | null;
   /** A file material; exclusive with `url`. */
   file?: Uint8Array | null;
 };
 
-/** Adds a file or a link to a stage or to the whole reading; the file is stored only once the material is valid. */
+/** Adds a file, link, or video to a stage or to the whole reading; a file is stored only once valid. */
 export class AddClubReadingMaterial implements UseCase<AddClubReadingMaterialInput, { materialId: string }> {
   constructor(
     private readonly access: ClubReadingAccess,
@@ -39,13 +41,15 @@ export class AddClubReadingMaterial implements UseCase<AddClubReadingMaterialInp
 
     const file = input.file ?? null;
     const url = input.url ?? null;
-    if ((file === null) === (url === null)) return Result.fail(ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID);
+    const kind = this.resolveKind(input.kind, file, url);
+    if (kind === null) return Result.fail(ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID);
     const draft = {
       stageId: input.stageId,
       title: input.title,
       description: input.description ?? null,
-      kind: file === null ? ClubReadingMaterialKind.Link : ClubReadingMaterialKind.File,
+      kind,
       url,
+      videoRole: input.videoRole ?? null,
     };
     const valid = reading.validateMaterial(draft);
     if (valid.isFailure) return Result.fail(valid.errors!);
@@ -69,6 +73,21 @@ export class AddClubReadingMaterial implements UseCase<AddClubReadingMaterialInp
       ClubEvents.readingMaterialAdded(added.instance.reading, { id: materialId, stageId: input.stageId }, now),
     ]);
     return Result.ok({ materialId });
+  }
+
+  private resolveKind(
+    explicit: ClubReadingMaterialKind | undefined,
+    file: Uint8Array | null,
+    url: string | null,
+  ): ClubReadingMaterialKind | null {
+    if (explicit === undefined) {
+      if ((file === null) === (url === null)) return null;
+      return file === null ? ClubReadingMaterialKind.Link : ClubReadingMaterialKind.File;
+    }
+    if (explicit === ClubReadingMaterialKind.File) return file !== null && url === null ? explicit : null;
+    if (explicit === ClubReadingMaterialKind.Link) return file === null && url !== null ? explicit : null;
+    if (explicit === ClubReadingMaterialKind.Video) return file === null && url !== null ? explicit : null;
+    return null;
   }
 
   private async store(ownerId: string, bytes: Uint8Array): Promise<Result<string | null>> {

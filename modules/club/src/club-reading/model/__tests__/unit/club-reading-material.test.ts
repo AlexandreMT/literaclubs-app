@@ -5,6 +5,7 @@ import {
   ClubReading,
   ClubReadingMaterialKind,
   ClubReadingSchedule,
+  ClubReadingVideoRole,
   type MaterialDraft,
   type ScheduleOutcome,
   type StageInput,
@@ -111,7 +112,7 @@ describe('ClubReading materials', () => {
     expect(added(reading, { stageId: null, title: 'PDF', kind: ClubReadingMaterialKind.File }).errors).toEqual(
       kindInvalid,
     );
-    expect(added(reading, link({ kind: 'video' as ClubReadingMaterialKind })).errors).toEqual(kindInvalid);
+    expect(added(reading, link({ kind: 'audio' as ClubReadingMaterialKind })).errors).toEqual(kindInvalid);
   });
 
   it('accepts a file with a media id', () => {
@@ -122,6 +123,82 @@ describe('ClubReading materials', () => {
       mediaId: Id.createUUID(),
     }).reading;
     expect(reading.materials[0]).toMatchObject({ kind: ClubReadingMaterialKind.File, url: null });
+  });
+
+  it.each([ClubReadingVideoRole.Support, ClubReadingVideoRole.Live, ClubReadingVideoRole.Recording])(
+    'accepts a video material with videoRole %s and normalizes its url',
+    (videoRole) => {
+      const { reading, materialId } = addedOk(threeStages(), {
+        stageId: null,
+        title: 'Encontro gravado',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://youtu.be/dQw4w9WgXcQ?si=abc',
+        videoRole,
+      });
+      expect(reading.materials.find((m) => m.id === materialId)).toMatchObject({
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        mediaId: null,
+        videoRole,
+      });
+    },
+  );
+
+  it('rejects a video material without a valid videoRole, with mediaId, or with unsupported url', () => {
+    const reading = threeStages();
+    expect(
+      added(reading, {
+        stageId: null,
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+      }).errors,
+    ).toEqual([ClubErrors.CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID]);
+
+    expect(
+      added(reading, {
+        stageId: null,
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        videoRole: 'trailer' as ClubReadingVideoRole,
+      }).errors,
+    ).toEqual([ClubErrors.CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID]);
+
+    expect(
+      added(reading, {
+        stageId: null,
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        videoRole: ClubReadingVideoRole.Live,
+        mediaId: Id.createUUID(),
+      }).errors,
+    ).toEqual([ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID]);
+
+    expect(
+      added(reading, {
+        stageId: null,
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'https://example.com/not-supported',
+        videoRole: ClubReadingVideoRole.Support,
+      }).errors,
+    ).toEqual(['VIDEO_PROVIDER_UNSUPPORTED']);
+
+    expect(
+      added(reading, {
+        stageId: null,
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        url: 'not-a-url',
+        videoRole: ClubReadingVideoRole.Support,
+      }).errors,
+    ).toEqual(['INVALID_URL']);
+
+    expect(added(reading, link({ videoRole: ClubReadingVideoRole.Support })).errors).toEqual([
+      ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID,
+    ]);
   });
 
   it('refuses an unknown stage', () => {

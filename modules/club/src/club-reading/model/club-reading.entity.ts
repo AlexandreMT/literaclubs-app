@@ -330,6 +330,7 @@ export class ClubReading extends Entity<ClubReading, ClubReadingProps> {
       description: draft?.description ?? null,
       url: draft?.url ?? null,
       mediaId: isFile ? Id.createUUID() : null,
+      videoRole: draft?.videoRole ?? null,
       addedBy: Id.createUUID(),
     });
     if (probe.isFailure) {
@@ -355,6 +356,7 @@ export class ClubReading extends Entity<ClubReading, ClubReadingProps> {
       description: draft.description ?? null,
       url: draft.url ?? null,
       mediaId: draft.mediaId,
+      videoRole: draft.videoRole ?? null,
       addedBy: draft.addedBy,
       createdAt: now,
       updatedAt: now,

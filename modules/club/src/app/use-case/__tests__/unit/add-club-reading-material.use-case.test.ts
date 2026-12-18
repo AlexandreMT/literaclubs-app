@@ -3,6 +3,8 @@ import {
   CLUB_READING_MATERIAL_ADDED_EVENT,
   ClubErrors,
   ClubReadingAccess,
+  ClubReadingMaterialKind,
+  ClubReadingVideoRole,
   type ClubReading,
 } from '../../../../index';
 import {
@@ -113,5 +115,67 @@ describe('AddClubReadingMaterial', () => {
     const result = await useCase.execute({ ...base, userId: MEMBER_ID, stageId: null, title: 'Guia', file: PDF });
     expect(result.errors).toEqual([ClubErrors.CLUB_READING_FORBIDDEN]);
     expect(documents.stored).toEqual([]);
+  });
+
+  test('a video material saves canonical url and videoRole without touching document store', async () => {
+    const stageId = reading.stages[0]!.id!;
+    const result = await useCase.execute({
+      ...base,
+      stageId,
+      kind: ClubReadingMaterialKind.Video,
+      videoRole: ClubReadingVideoRole.Live,
+      title: 'Live da etapa 1',
+      url: 'https://www.youtube.com/live/dQw4w9WgXcQ',
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(documents.stored).toEqual([]);
+    expect(readings.get(reading.id).materials[0]).toMatchObject({
+      kind: ClubReadingMaterialKind.Video,
+      videoRole: ClubReadingVideoRole.Live,
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      mediaId: null,
+    });
+  });
+
+  test('a video material rejects missing videoRole, attached file, or unsupported provider', async () => {
+    expect(
+      (
+        await useCase.execute({
+          ...base,
+          stageId: null,
+          kind: ClubReadingMaterialKind.Video,
+          title: 'Sem role',
+          url: 'https://youtu.be/dQw4w9WgXcQ',
+        })
+      ).errors,
+    ).toEqual([ClubErrors.CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID]);
+
+    expect(
+      (
+        await useCase.execute({
+          ...base,
+          stageId: null,
+          kind: ClubReadingMaterialKind.Video,
+          videoRole: ClubReadingVideoRole.Support,
+          title: 'Com arquivo',
+          url: 'https://youtu.be/dQw4w9WgXcQ',
+          file: PDF,
+        })
+      ).errors,
+    ).toEqual([ClubErrors.CLUB_READING_MATERIAL_KIND_INVALID]);
+
+    expect(
+      (
+        await useCase.execute({
+          ...base,
+          stageId: null,
+          kind: ClubReadingMaterialKind.Video,
+          videoRole: ClubReadingVideoRole.Support,
+          title: 'Outro provedor',
+          url: 'https://example.com/video',
+        })
+      ).errors,
+    ).toEqual(['VIDEO_PROVIDER_UNSUPPORTED']);
   });
 });

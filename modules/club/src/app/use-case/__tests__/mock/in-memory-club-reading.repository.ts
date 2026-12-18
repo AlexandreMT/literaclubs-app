@@ -40,6 +40,7 @@ export function toReadingRecord(reading: ClubReading): ClubReadingRecordDTO {
         description: material.description,
         url: material.url,
         mediaId: material.mediaId,
+        videoRole: material.videoRole ?? null,
         addedBy: material.addedBy,
         createdAt: material.createdAt!.toISOString(),
       })),
