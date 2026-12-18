@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ClubViewDTO, CurrentClubReadingsDTO } from '@literaclubs/club';
+import { EmbeddedVideoPlayer } from '@/shared/components/ui/embedded-video-player.component';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
@@ -48,6 +49,13 @@ export function ClubPage({ club, currentReadings }: ClubPageProps) {
       ) : null}
 
       <ClubSearchCard club={club} size="page" />
+
+      {club.introVideo !== null ? (
+        <section className="surface-paper mt-4 rounded-sm px-5 py-5 md:px-8">
+          <h2 className="mb-4 text-lg">{t('page.introVideo')}</h2>
+          <EmbeddedVideoPlayer video={club.introVideo} title={club.name} />
+        </section>
+      ) : null}
 
       {currentReadings !== null && club.slug !== null ? (
         <ClubCurrentReadings clubSlug={club.slug} data={currentReadings} />

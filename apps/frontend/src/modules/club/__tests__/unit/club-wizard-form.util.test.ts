@@ -46,3 +46,21 @@ describe('the member limit as typed', () => {
     },
   );
 });
+
+describe('identity introVideoUrl serialization', () => {
+  test('empty introVideoUrl serializes as null and populated URL trims', () => {
+    const empty = valuesOfDraft(null, DEFAULTS);
+    expect(stepBodyOf('identity', { ...empty, name: 'Clube' })).toEqual({
+      name: 'Clube',
+      description: null,
+      introVideoUrl: null,
+    });
+    expect(
+      stepBodyOf('identity', { ...empty, name: 'Clube', introVideoUrl: '  https://youtu.be/dQw4w9WgXcQ  ' }),
+    ).toEqual({
+      name: 'Clube',
+      description: null,
+      introVideoUrl: 'https://youtu.be/dQw4w9WgXcQ',
+    });
+  });
+});

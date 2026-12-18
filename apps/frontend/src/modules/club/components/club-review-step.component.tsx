@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ClubStep, ClubViewDTO } from '@literaclubs/club';
 import { Button } from '@/shared/components/ui/button';
+import { EmbeddedVideoPlayer } from '@/shared/components/ui/embedded-video-player.component';
 import { Notice } from '@/shared/components/ui/notice.component';
 import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { getErrorMessage } from '@/shared/i18n';
@@ -104,6 +105,14 @@ export function ClubReviewStep({ draft }: ClubReviewStepProps) {
         <ClubSearchCard club={draft} size="card" />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">{t('review.cardCaption')}</p>
+
+      {draft.introVideo !== null ? (
+        <ReviewSection step="identity" title={t('review.introVideo')}>
+          <div className="py-4">
+            <EmbeddedVideoPlayer video={draft.introVideo} title={draft.name} />
+          </div>
+        </ReviewSection>
+      ) : null}
 
       <ReviewSection step="audience" title={t('steps.audience.title')}>
         <ClubDetailRow label={t('review.genres')}>{genres || dash}</ClubDetailRow>

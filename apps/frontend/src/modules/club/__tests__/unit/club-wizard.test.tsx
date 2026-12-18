@@ -80,7 +80,30 @@ describe('step 1 of a new club', () => {
     expect(actions.saveDraftStepAction).toHaveBeenCalledWith('club-1', 'identity', {
       name: 'Sertões e Veredas',
       description: null,
+      introVideoUrl: null,
     });
+  });
+
+  test('typing a valid introVideoUrl shows a facade preview and sends it on save', async () => {
+    const draft = draftView();
+    actions.startDraftAction.mockResolvedValue(saved(draft));
+    actions.saveDraftStepAction.mockResolvedValue(saved({ ...draft, furthestStep: 'audience' }));
+    const user = renderWizard();
+
+    await user.type(nameInput(), 'Sertões e Veredas');
+    await user.type(screen.getByLabelText(/Vídeo de apresentação/), 'https://youtu.be/dQw4w9WgXcQ');
+
+    expect(screen.getByRole('button', { name: /Reproduzir Pré-visualização do vídeo de apresentação/ })).toBeTruthy();
+    expect(document.querySelector('iframe')).toBeNull();
+
+    await user.click(continueButton());
+    await waitFor(() =>
+      expect(actions.saveDraftStepAction).toHaveBeenCalledWith('club-1', 'identity', {
+        name: 'Sertões e Veredas',
+        description: null,
+        introVideoUrl: 'https://youtu.be/dQw4w9WgXcQ',
+      }),
+    );
   });
 
   test('CLUB_DRAFT_EXISTS loads the open draft and goes on with it instead of showing an error', async () => {
@@ -213,7 +236,7 @@ describe('step 1 of a draft', () => {
     await waitFor(() => expect(actions.saveDraftStepAction).toHaveBeenCalledTimes(2));
     const [first, second] = actions.saveDraftStepAction.mock.calls;
     expect(second).toEqual(first);
-    expect(first).toEqual(['club-1', 'identity', { name: 'Veredas', description: null }]);
+    expect(first).toEqual(['club-1', 'identity', { name: 'Veredas', description: null, introVideoUrl: null }]);
   });
 });
 

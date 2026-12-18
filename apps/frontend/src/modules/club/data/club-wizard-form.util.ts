@@ -15,6 +15,7 @@ export type ChosenGenre = { id: string; name: string };
 export type ClubWizardValues = {
   name: string;
   description: string;
+  introVideoUrl: string;
   clubType: string;
   genres: ChosenGenre[];
   primaryLanguage: string;
@@ -43,7 +44,7 @@ export type ClubWizardDefaults = {
 
 /** A step's fields in screen order: the first one with an error takes the focus. */
 export const CLUB_STEP_FIELDS: Record<ClubFormStep, readonly ClubWizardField[]> = {
-  identity: ['name', 'description'],
+  identity: ['name', 'description', 'introVideoUrl'],
   audience: ['clubType', 'genres', 'primaryLanguage', 'countryCode', 'city', 'audience', 'ageRange'],
   meetings: ['format', 'meetingCadence', 'timeZone'],
   access: ['visibility', 'joinPolicy', 'memberLimit', 'rules'],
@@ -63,6 +64,7 @@ export function valuesOfDraft(draft: ClubViewDTO | null, defaults: ClubWizardDef
   return {
     name: draft?.name ?? '',
     description: draft?.description ?? '',
+    introVideoUrl: draft?.introVideoUrl ?? '',
     clubType: draft?.clubType ?? '',
     genres: draft?.genres.map(({ id, name }) => ({ id, name })) ?? [],
     primaryLanguage: draft?.primaryLanguage ?? defaults.primaryLanguage,
@@ -90,6 +92,7 @@ export function stepBodyOf(step: ClubFormStep, values: ClubWizardValues): Record
       return {
         ...(values.name.trim() !== '' ? { name: values.name.trim() } : {}),
         description: textOrNull(values.description),
+        introVideoUrl: textOrNull(values.introVideoUrl),
       };
     case 'audience':
       return {

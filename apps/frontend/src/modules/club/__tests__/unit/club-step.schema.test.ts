@@ -34,6 +34,16 @@ describe('clubIdentitySchema', () => {
     const tooLong = await run(clubIdentitySchema, { name: 'Clube', description: 'a'.repeat(601) });
     expect(tooLong.errors.description?.message).toBe(ptBR.errors[ClubErrors.CLUB_DESCRIPTION_TOO_LONG]);
   });
+
+  test('introVideoUrl is optional and validates supported providers', async () => {
+    expect((await run(clubIdentitySchema, { name: 'Clube', introVideoUrl: '' })).errors).toEqual({});
+    expect((await run(clubIdentitySchema, { name: 'Clube', introVideoUrl: null })).errors).toEqual({});
+    expect(
+      (await run(clubIdentitySchema, { name: 'Clube', introVideoUrl: 'https://youtu.be/dQw4w9WgXcQ' })).errors,
+    ).toEqual({});
+    const bad = await run(clubIdentitySchema, { name: 'Clube', introVideoUrl: 'https://example.com/v' });
+    expect(bad.errors.introVideoUrl?.message).toBe(ptBR.errors.VIDEO_PROVIDER_UNSUPPORTED);
+  });
 });
 
 describe('clubAudienceSchema', () => {

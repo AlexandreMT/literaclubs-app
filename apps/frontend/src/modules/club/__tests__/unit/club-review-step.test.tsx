@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ClubDraftSaveDTO, ClubViewDTO } from '@literaclubs/club';
+import type { VideoProvider } from '@literaclubs/shared';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import type { ClubActionResult } from '../../data/club.actions';
@@ -135,4 +136,37 @@ test('Guardar rascunho saves the review without advancing and goes home', async 
   expect(actions.saveDraftStepAction).toHaveBeenCalledWith('club-1', 'review', { advance: false });
   await waitFor(() => expect(router.push).toHaveBeenCalledWith('/'));
   expect(actions.publishDraftAction).not.toHaveBeenCalled();
+});
+
+test('shows an intro video review section with Editar link to identity only when draft.introVideo is set', () => {
+  const { rerender } = render(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <ClubReviewStep draft={completeDraftView()} />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.queryByRole('heading', { level: 2, name: /^Apresentação/ })).toBeNull();
+
+  rerender(
+    <NextIntlClientProvider locale="pt-BR" timeZone={DISPLAY_TIME_ZONE} messages={ptBR}>
+      <ClubReviewStep
+        draft={completeDraftView({
+          introVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          introVideo: {
+            url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            provider: 'youtube' as VideoProvider,
+            videoId: 'dQw4w9WgXcQ',
+            embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+            watchUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+          },
+        })}
+      />
+    </NextIntlClientProvider>,
+  );
+
+  expect(screen.getByRole('heading', { level: 2, name: /^Apresentação/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Editar Apresentação' }).getAttribute('href')).toBe(
+    '/clubs/new?step=identity&from=review',
+  );
+  expect(screen.getByRole('button', { name: /Reproduzir Sertões e Veredas \(YouTube\)/ })).toBeTruthy();
 });

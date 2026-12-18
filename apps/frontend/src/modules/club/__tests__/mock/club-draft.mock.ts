@@ -30,6 +30,8 @@ export function draftView(overrides: Partial<ClubViewDTO> = {}): ClubViewDTO {
     updatedAt: '2026-12-04T15:00:00.000Z',
     genres: [],
     coverUrl: null,
+    introVideoUrl: null,
+    introVideo: null,
     ...overrides,
   };
 }
