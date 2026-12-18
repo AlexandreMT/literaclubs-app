@@ -1,6 +1,12 @@
 import 'dotenv/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ClubErrors, ClubReading } from '@literaclubs/club';
+import { randomUUID } from 'node:crypto';
+import {
+  ClubErrors,
+  ClubReading,
+  ClubReadingMaterialKind,
+  ClubReadingVideoRole,
+} from '@literaclubs/club';
 import { DbModule } from '../../../../../db/db.module';
 import { PrismaService } from '../../../../../db/prisma.service';
 import { ClubPrisma } from '../../club.prisma';
@@ -69,6 +75,37 @@ describe('ClubReadingPrisma repository (e2e)', () => {
       5,
       null,
     ]);
+  });
+
+  it('round-trips a video material with its videoRole', async () => {
+    const clubId = await newClub();
+    const reading = makeReading(clubId, {
+      materials: [
+        {
+          id: randomUUID(),
+          stageId: null,
+          kind: ClubReadingMaterialKind.Video,
+          title: 'Gravação da conversa',
+          description: null,
+          url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          mediaId: null,
+          videoRole: ClubReadingVideoRole.Recording,
+          addedBy: randomUUID(),
+          createdAt: new Date('2026-12-01T12:00:00.000Z'),
+        },
+      ],
+    });
+
+    const created = await repo.create(reading);
+    const found = await repo.findById(reading.id);
+
+    expect(created.isOk).toBe(true);
+    expect(found.instance?.materials[0]).toMatchObject({
+      kind: ClubReadingMaterialKind.Video,
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      mediaId: null,
+      videoRole: ClubReadingVideoRole.Recording,
+    });
   });
 
   it('finds a live reading by club and slug, not in another club', async () => {

@@ -42,6 +42,7 @@ function toDTO(row: ClubReadingRow): ClubReadingRecordDTO {
       description: material.description,
       url: material.url,
       mediaId: material.mediaId,
+      videoRole: material.videoRole,
       addedBy: material.addedBy,
       createdAt: material.createdAt.toISOString(),
     })),

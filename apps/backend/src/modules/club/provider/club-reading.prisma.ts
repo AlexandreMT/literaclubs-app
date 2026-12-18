@@ -4,6 +4,7 @@ import {
   ClubReading,
   ClubReadingMaterialKind,
   ClubReadingRepository,
+  ClubReadingVideoRole,
 } from '@literaclubs/club';
 import { Result, TransactionContext } from '@literaclubs/shared';
 import { Prisma } from '@prisma/client';
@@ -59,6 +60,7 @@ export function toDomain(row: ClubReadingRow): Result<ClubReading> {
       description: material.description,
       url: material.url,
       mediaId: material.mediaId,
+      videoRole: material.videoRole as ClubReadingVideoRole | null,
       addedBy: material.addedBy,
       createdAt: material.createdAt,
     })),
@@ -135,6 +137,7 @@ function materialRowsOf(reading: ClubReading) {
     description: material.description,
     url: material.url,
     mediaId: material.mediaId,
+    videoRole: material.videoRole ?? null,
     addedBy: material.addedBy,
     createdAt: material.createdAt ?? reading.updatedAt!,
   }));

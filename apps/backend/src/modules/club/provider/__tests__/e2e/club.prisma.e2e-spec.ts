@@ -54,6 +54,7 @@ describe('ClubPrisma repository (e2e)', () => {
         slugCustomized: true,
         description: 'Lemos um livro por mês.',
         coverMediaId: randomUUID(),
+        introVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
         clubType: ClubType.GENERAL,
         genreIds,
         primaryLanguage: 'pt',

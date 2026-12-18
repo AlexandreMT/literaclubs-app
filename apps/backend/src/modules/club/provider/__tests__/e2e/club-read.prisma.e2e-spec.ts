@@ -42,7 +42,10 @@ describe('Club read adapters (e2e)', () => {
 
   test('ClubBySlugPrisma returns the record with genre ids in position order', async () => {
     const genreIds = [randomUUID(), randomUUID(), randomUUID()];
-    const club = await store(makeClub({ genreIds, city: 'Recife' }));
+    const introVideoUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    const club = await store(
+      makeClub({ genreIds, city: 'Recife', introVideoUrl }),
+    );
 
     const result = await bySlug.execute(club.props.slug!);
 
@@ -51,6 +54,7 @@ describe('Club read adapters (e2e)', () => {
       id: club.id,
       slug: club.props.slug,
       city: 'Recife',
+      introVideoUrl,
       genreIds,
       status: 'draft',
       creatorId: club.creatorId,

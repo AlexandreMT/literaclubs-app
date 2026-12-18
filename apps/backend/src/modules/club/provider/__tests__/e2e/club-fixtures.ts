@@ -19,6 +19,7 @@ export function makeClub(overrides: Partial<ClubProps> = {}): Club {
     name: 'Clube do Livro',
     description: null,
     coverMediaId: null,
+    introVideoUrl: null,
     clubType: null,
     genreIds: [],
     primaryLanguage: null,
