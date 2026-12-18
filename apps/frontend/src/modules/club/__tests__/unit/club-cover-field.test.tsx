@@ -230,6 +230,7 @@ test('on a new club the pending cover goes up once the first "Continuar" has cre
   expect(actions.saveDraftStepAction).toHaveBeenCalledWith('club-1', 'identity', {
     name: 'Sertões e Veredas',
     description: null,
+    introVideoUrl: null,
   });
 });
 
