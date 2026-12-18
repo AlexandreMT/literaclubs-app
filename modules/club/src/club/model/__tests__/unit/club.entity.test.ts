@@ -49,6 +49,7 @@ describe('Club.startDraft', () => {
       publishedAt: null,
       genreIds: [],
       coverMediaId: null,
+      introVideoUrl: null,
     });
     expect(club.isCreatedBy(CREATOR)).toBe(true);
     expect(club.isCreatedBy(Id.createUUID())).toBe(false);
@@ -130,6 +131,26 @@ describe('Club.saveStep', () => {
 
   test('stores the name trimmed', () => {
     expect(save(aDraft(), { step: 'identity', name: '  Outro ' }).instance.props.name).toBe('Outro');
+  });
+
+  test('validates, normalizes and clears introVideoUrl in the identity step', () => {
+    const withVideo = save(aDraft(), {
+      step: 'identity',
+      introVideoUrl: 'https://youtu.be/dQw4w9WgXcQ?si=test',
+    }).instance;
+    expect(withVideo.props.introVideoUrl).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+
+    expect(save(withVideo, { step: 'identity', introVideoUrl: undefined }).instance.props.introVideoUrl).toBe(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(save(withVideo, { step: 'identity', introVideoUrl: '' }).instance.props.introVideoUrl).toBeNull();
+    expect(save(withVideo, { step: 'identity', introVideoUrl: '   ' }).instance.props.introVideoUrl).toBeNull();
+    expect(save(withVideo, { step: 'identity', introVideoUrl: null }).instance.props.introVideoUrl).toBeNull();
+
+    expect(save(aDraft(), { step: 'identity', introVideoUrl: 'not-a-url' }).errors).toEqual(['INVALID_URL']);
+    expect(save(aDraft(), { step: 'identity', introVideoUrl: 'https://example.com/video' }).errors).toEqual([
+      'VIDEO_PROVIDER_UNSUPPORTED',
+    ]);
   });
 
   test('an empty or blank optional text is stored as null', () => {
@@ -238,6 +259,7 @@ describe('Club.publish', () => {
       memberCount: 1,
       furthestStep: ClubStep.REVIEW,
     });
+    expect(published.props.introVideoUrl).toBeNull();
   });
 
   test('an incomplete draft fails CLUB_INCOMPLETE', () => {

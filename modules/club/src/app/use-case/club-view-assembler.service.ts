@@ -1,4 +1,4 @@
-import { Result } from '@literaclubs/shared';
+import { EmbeddedVideo, Result } from '@literaclubs/shared';
 import type { GenresByIdsQuery } from '@literaclubs/catalog';
 import type { FindImageUrlsQuery } from '@literaclubs/media';
 import type { ClubRecordDTO, ClubViewDTO } from '../dto';
@@ -17,8 +17,9 @@ export class ClubViewAssembler {
     const coverUrl = await this.coverUrl(record.coverMediaId);
     if (coverUrl.isFailure) return Result.fail(coverUrl.errors!);
 
+    const introVideo = record.introVideoUrl === null ? null : EmbeddedVideo.create(record.introVideoUrl).toView();
     const { genreIds: _genreIds, coverMediaId: _coverMediaId, creatorId: _creatorId, ...fields } = record;
-    return Result.ok({ ...fields, genres: genres.instance, coverUrl: coverUrl.instance });
+    return Result.ok({ ...fields, genres: genres.instance, coverUrl: coverUrl.instance, introVideo });
   }
 
   private async namedGenres(genreIds: string[], locale: string): Promise<Result<{ id: string; name: string }[]>> {

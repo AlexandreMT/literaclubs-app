@@ -29,6 +29,7 @@ export function aCompleteDraft(overrides: Partial<ClubProps> = {}): Club {
     name: 'Clube do Livro',
     description: 'Lemos um livro por mês.',
     coverMediaId: null,
+    introVideoUrl: null,
     clubType: ClubType.GENERAL,
     genreIds: [],
     primaryLanguage: 'pt',

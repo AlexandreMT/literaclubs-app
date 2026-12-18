@@ -42,6 +42,7 @@ export class ClubCommandInput {
       name: props.name,
       description: props.description,
       coverMediaId: props.coverMediaId,
+      introVideoUrl: props.introVideoUrl,
       clubType: props.clubType,
       genreIds: [...props.genreIds],
       primaryLanguage: props.primaryLanguage,

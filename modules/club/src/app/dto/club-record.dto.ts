@@ -6,6 +6,7 @@ export type ClubRecordDTO = {
   name: string;
   description: string | null;
   coverMediaId: string | null;
+  introVideoUrl: string | null;
   clubType: string | null;
   genreIds: string[];
   primaryLanguage: string | null;

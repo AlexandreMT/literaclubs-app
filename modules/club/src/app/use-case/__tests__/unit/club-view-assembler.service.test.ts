@@ -41,4 +41,25 @@ describe('ClubViewAssembler', () => {
     expect(result.isOk).toBe(true);
     expect(genres.calls).toEqual([{ ids: [GENRE_A], locale: 'pt-BR' }]);
   });
+
+  test('projects introVideo from introVideoUrl and returns null when absent', async () => {
+    const withoutVideo = await assembler.assemble(ClubCommandInput.toRecord(aCompleteDraft()));
+    expect(withoutVideo.isOk).toBe(true);
+    expect(withoutVideo.instance.introVideoUrl).toBeNull();
+    expect(withoutVideo.instance.introVideo).toBeNull();
+
+    const withVideo = await assembler.assemble(
+      ClubCommandInput.toRecord(aCompleteDraft({ introVideoUrl: 'https://vimeo.com/123456789/abcdef12' })),
+    );
+    expect(withVideo.isOk).toBe(true);
+    expect(withVideo.instance.introVideoUrl).toBe('https://vimeo.com/123456789/abcdef12');
+    expect(withVideo.instance.introVideo).toEqual({
+      url: 'https://vimeo.com/123456789/abcdef12',
+      provider: 'vimeo',
+      videoId: '123456789',
+      embedUrl: 'https://player.vimeo.com/video/123456789?h=abcdef12&dnt=1',
+      watchUrl: 'https://vimeo.com/123456789/abcdef12',
+      thumbnailUrl: null,
+    });
+  });
 });

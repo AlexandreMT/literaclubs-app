@@ -1,4 +1,13 @@
-import { CountryCode, Entity, EntityProps, Id, LanguageCode, Result, TimeZone } from '@literaclubs/shared';
+import {
+  CountryCode,
+  EmbeddedVideo,
+  Entity,
+  EntityProps,
+  Id,
+  LanguageCode,
+  Result,
+  TimeZone,
+} from '@literaclubs/shared';
 import { CLUB_GENRES_MAX } from '../../club.constant';
 import { ClubErrors } from '../../club.errors';
 import { AccessModel } from './access-model.enum';
@@ -24,6 +33,7 @@ export interface ClubProps extends EntityProps {
   name: string;
   description: string | null;
   coverMediaId: string | null;
+  introVideoUrl: string | null;
   clubType: ClubType | null;
   genreIds: string[];
   primaryLanguage: string | null;
@@ -61,7 +71,7 @@ export type ClubRequiredField =
   | 'rules';
 
 export type ClubStepChanges =
-  | { step: 'identity'; name?: string; description?: string | null }
+  | { step: 'identity'; name?: string; description?: string | null; introVideoUrl?: string | null }
   | {
       step: 'audience';
       clubType?: string | null;
@@ -170,6 +180,7 @@ export class Club extends Entity<Club, ClubProps> {
     const id = Id.tryCreate(props.id);
     const creatorId = Id.tryCreate(props.creatorId);
     const coverMediaId = optionalValue(props.coverMediaId, (value: string) => Id.tryCreate(value));
+    const introVideo = optionalValue(props.introVideoUrl, (value: string) => EmbeddedVideo.tryCreate(value));
     const slug = optionalValue(props.slug, ClubSlug.tryCreate);
     const name = ClubName.tryCreate(props.name);
     const description = optionalValue(props.description, (value: string) => ClubDescription.tryCreate(value));
@@ -195,6 +206,7 @@ export class Club extends Entity<Club, ClubProps> {
       id,
       creatorId,
       coverMediaId,
+      introVideo,
       slug,
       name,
       description,
@@ -225,6 +237,7 @@ export class Club extends Entity<Club, ClubProps> {
         ...props,
         id: id.instance.value,
         creatorId: creatorId.instance.value,
+        introVideoUrl: introVideo.instance?.value ?? null,
         genreIds: [...props.genreIds],
       }),
     );
@@ -239,6 +252,7 @@ export class Club extends Entity<Club, ClubProps> {
       name: typeof input.name === 'string' ? input.name.trim() : input.name,
       description: null,
       coverMediaId: null,
+      introVideoUrl: null,
       clubType: null,
       genreIds: [],
       primaryLanguage: null,
@@ -338,6 +352,7 @@ export class Club extends Entity<Club, ClubProps> {
         return {
           name: typeof changes.name === 'string' ? changes.name.trim() : changes.name,
           description: text(changes.description),
+          introVideoUrl: text(changes.introVideoUrl),
         };
       case 'audience':
         return {
