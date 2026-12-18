@@ -1,4 +1,5 @@
 export * from './alias.vo';
+export * from './app-locale.vo';
 export * from './country-code.vo';
 export * from './date-only.vo';
 export * from './day-of-month.vo';
