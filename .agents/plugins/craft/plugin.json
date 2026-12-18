@@ -1,0 +1,6 @@
+{
+  "author": "Diego Fernandes",
+  "description": "Design workflow for AI agents: a setup interview and DESIGN.md brief, a /craft:craft front door, full state coverage, three-proposal comparisons, design systems and self-critique. Starts by itself; tool-agnostic (Paper, pen.dev, Figma, Penpot, HTML).",
+  "name": "craft",
+  "version": "0.8.0"
+}
