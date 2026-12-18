@@ -8,7 +8,7 @@ import {
 import { DbModule } from '../../db/db.module';
 import { InProcessEventBus } from '../../shared/events';
 import {
-  type MailTemplateCopy,
+  type LocalizedMailTemplates,
   MailTemplateRegistry,
   NotificationModule,
 } from '../notification';
@@ -16,7 +16,9 @@ import { AuthController } from './controller/auth.controller';
 import { MeProfileController } from './controller/me-profile.controller';
 import { AccountMailListener } from './listener/account-mail.listener';
 import accountMailSamples from './mail-samples.json';
-import accountMailTemplates from './messages/pt-BR.json';
+import accountMailTemplatesEn from './messages/en.json';
+import accountMailTemplatesEs from './messages/es.json';
+import accountMailTemplatesPtBr from './messages/pt-BR.json';
 import { AccountDirectoryPrisma } from './provider/account-directory.prisma';
 import { BcryptPasswordCrypto } from './provider/bcrypt-password-crypto.provider';
 import { CryptoSecureToken } from './provider/crypto-secure-token.provider';
@@ -52,7 +54,11 @@ export class AccountModule implements OnModuleInit {
   onModuleInit(): void {
     // JSON imports widen `tone` to string; the registry's type is the contract.
     this.mailTemplates.register(
-      accountMailTemplates as Record<string, MailTemplateCopy>,
+      {
+        'pt-BR': accountMailTemplatesPtBr,
+        en: accountMailTemplatesEn,
+        es: accountMailTemplatesEs,
+      } as LocalizedMailTemplates,
       accountMailSamples,
     );
     this.eventBus.subscribe<AccountPasswordChangedEvent>(

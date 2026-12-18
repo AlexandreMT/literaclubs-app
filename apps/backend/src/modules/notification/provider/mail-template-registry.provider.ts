@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { APP_LOCALES, type AppLocaleCode } from '@literaclubs/shared';
 
 /**
  * One e-mail's copy, laid out by `renderMailHtml` (`mail-layout.provider.ts`). Every string may carry
@@ -28,21 +29,56 @@ export interface MailTemplateCopy {
   footer: string;
 }
 
-/** Holds mail templates registered at boot by each owning module; rejects duplicate keys. */
+export type LocalizedMailTemplates = Record<
+  AppLocaleCode,
+  Record<string, MailTemplateCopy>
+>;
+
+/** Holds mail templates registered at boot by each owning module across all `APP_LOCALES`; rejects missing locales or duplicate keys. */
 @Injectable()
 export class MailTemplateRegistry {
-  private readonly templates = new Map<string, MailTemplateCopy>();
+  private readonly templates = new Map<
+    string,
+    Record<AppLocaleCode, MailTemplateCopy>
+  >();
   private readonly sampleParams = new Map<string, Record<string, string>>();
 
   /**
    * `samples` gives every entry the params it renders with (used to preview the templates);
-   * an entry without one, or a sample naming no entry, is a mistake caught at boot.
+   * an entry without one, a sample naming no entry, or missing/divergent locales are caught at boot.
    */
   register(
-    entries: Record<string, MailTemplateCopy>,
+    localizedEntries: LocalizedMailTemplates,
     samples: Record<string, Record<string, string>>,
   ): void {
-    const keys = Object.keys(entries);
+    for (const locale of APP_LOCALES) {
+      if (
+        !localizedEntries ||
+        !(locale in localizedEntries) ||
+        !localizedEntries[locale]
+      ) {
+        throw new Error(
+          `Mail template registration is missing locale "${locale}".`,
+        );
+      }
+    }
+
+    const baseLocale = APP_LOCALES[0];
+    const keys = Object.keys(localizedEntries[baseLocale]);
+    const sortedBaseKeys = [...keys].sort();
+
+    for (const locale of APP_LOCALES) {
+      const localeKeys = Object.keys(localizedEntries[locale]).sort();
+      if (
+        localeKeys.length !== sortedBaseKeys.length ||
+        localeKeys.some((key, index) => key !== sortedBaseKeys[index])
+      ) {
+        throw new Error(
+          `Mail template keys for locale "${locale}" do not match "${baseLocale}".`,
+        );
+      }
+    }
+
     for (const key of keys) {
       if (this.templates.has(key)) {
         throw new Error(`Mail template "${key}" is already registered.`);
@@ -52,18 +88,22 @@ export class MailTemplateRegistry {
       }
     }
     for (const key of Object.keys(samples)) {
-      if (!(key in entries)) {
+      if (!(key in localizedEntries[baseLocale])) {
         throw new Error(`Sample params for unknown mail template "${key}".`);
       }
     }
+
     for (const key of keys) {
-      this.templates.set(key, entries[key]);
+      const byLocale = Object.fromEntries(
+        APP_LOCALES.map((locale) => [locale, localizedEntries[locale][key]]),
+      ) as Record<AppLocaleCode, MailTemplateCopy>;
+      this.templates.set(key, byLocale);
       this.sampleParams.set(key, samples[key]);
     }
   }
 
-  get(key: string): MailTemplateCopy | undefined {
-    return this.templates.get(key);
+  get(key: string, locale: AppLocaleCode): MailTemplateCopy | undefined {
+    return this.templates.get(key)?.[locale];
   }
 
   has(key: string): boolean {

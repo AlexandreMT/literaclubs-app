@@ -7,7 +7,7 @@ import {
 } from '@literaclubs/club';
 import { DbModule } from '../../db/db.module';
 import {
-  type MailTemplateCopy,
+  type LocalizedMailTemplates,
   MailTemplateRegistry,
   NotificationModule,
 } from '../notification';
@@ -33,7 +33,9 @@ import {
   OpenClubDraftPrisma,
 } from './provider/club-read.prisma';
 import clubMailSamples from './mail-samples.json';
-import clubMailTemplates from './messages/pt-BR.json';
+import clubMailTemplatesEn from './messages/en.json';
+import clubMailTemplatesEs from './messages/es.json';
+import clubMailTemplatesPtBr from './messages/pt-BR.json';
 import { MembershipPrisma } from './provider/membership.prisma';
 
 @Module({
@@ -99,7 +101,11 @@ export class ClubModule implements OnModuleInit {
   onModuleInit(): void {
     // JSON imports widen `tone` to string; the registry's type is the contract.
     this.mailTemplates.register(
-      clubMailTemplates as Record<string, MailTemplateCopy>,
+      {
+        'pt-BR': clubMailTemplatesPtBr,
+        en: clubMailTemplatesEn,
+        es: clubMailTemplatesEs,
+      } as LocalizedMailTemplates,
       clubMailSamples,
     );
   }

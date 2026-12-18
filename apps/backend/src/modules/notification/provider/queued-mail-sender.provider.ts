@@ -34,7 +34,12 @@ export class QueuedMailSender implements MailSenderProvider {
     if (rendered.isFailure) return Result.fail(rendered.errors);
     const queued = await this.queue.enqueue<MailMessage>(
       MAIL_SEND_QUEUE,
-      { to: message.to, template: message.template, params: message.params },
+      {
+        to: message.to,
+        template: message.template,
+        locale: message.locale,
+        params: message.params,
+      },
       MAIL_SEND_JOB_OPTIONS,
     );
     if (queued.isFailure) {

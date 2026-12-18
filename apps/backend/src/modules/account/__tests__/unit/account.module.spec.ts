@@ -5,7 +5,7 @@ import {
   ACCOUNT_MAIL_TEMPLATES,
   ACCOUNT_PASSWORD_CHANGED_EVENT,
 } from '@literaclubs/account';
-import { Result } from '@literaclubs/shared';
+import { APP_LOCALES, Result } from '@literaclubs/shared';
 import { InProcessEventBus } from '../../../../shared/events';
 import {
   MailRenderer,
@@ -20,7 +20,7 @@ const FULL_PARAMS = {
   name: 'Ana Souza',
   link: 'http://localhost:3000/confirm-email?token=abc',
   maskedEmail: 'a•••@exemplo.com',
-  changedAt: '15 de dezembro de 2026 às 14:32',
+  changedAt: '15 de dezembro de 2026 às 14:32 BRT',
   expiresInMinutes: '60',
 };
 
@@ -33,7 +33,7 @@ describe('AccountModule', () => {
     expect(exportsList).toEqual([AccountDirectoryPrisma]);
   });
 
-  test('onModuleInit registers all account mail templates and subscribes mail event listeners', async () => {
+  test('onModuleInit registers all account mail templates across APP_LOCALES and subscribes mail event listeners', async () => {
     const registry = new MailTemplateRegistry();
     const eventBus = new InProcessEventBus();
     const send = jest.fn().mockResolvedValue(Result.ok());
@@ -54,10 +54,17 @@ describe('AccountModule', () => {
       registry,
     );
 
-    for (const template of Object.values(ACCOUNT_MAIL_TEMPLATES)) {
-      expect(
-        renderer.render({ to: 'a@b.co', template, params: FULL_PARAMS }).isOk,
-      ).toBe(true);
+    for (const locale of APP_LOCALES) {
+      for (const template of Object.values(ACCOUNT_MAIL_TEMPLATES)) {
+        const rendered = renderer.render({
+          to: 'a@b.co',
+          template,
+          locale,
+          params: FULL_PARAMS,
+        });
+        expect(rendered.isOk).toBe(true);
+        expect(rendered.instance.html).toContain(`<html lang="${locale}"`);
+      }
     }
 
     await eventBus.publish({
@@ -67,6 +74,7 @@ describe('AccountModule', () => {
         userId: 'u-1',
         email: 'ana@exemplo.com',
         name: 'Ana Souza',
+        locale: 'en',
       },
     });
     await eventBus.publish({
@@ -78,6 +86,7 @@ describe('AccountModule', () => {
         currentEmail: 'ana@exemplo.com',
         maskedNewEmail: 'n•••@exemplo.com',
         name: 'Ana Souza',
+        locale: 'es',
       },
     });
 
@@ -85,8 +94,10 @@ describe('AccountModule', () => {
     expect(send.mock.calls[0][0].template).toBe(
       ACCOUNT_MAIL_TEMPLATES.PASSWORD_CHANGED_NOTICE,
     );
+    expect(send.mock.calls[0][0].locale).toBe('en');
     expect(send.mock.calls[1][0].template).toBe(
       ACCOUNT_MAIL_TEMPLATES.EMAIL_CHANGE_NOTICE,
     );
+    expect(send.mock.calls[1][0].locale).toBe('es');
   });
 });

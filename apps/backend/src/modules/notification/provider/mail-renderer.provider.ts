@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MailMessage } from '@literaclubs/notification';
-import { Result } from '@literaclubs/shared';
-import layoutCopy from '../messages/pt-BR.json';
+import {
+  type AppLocaleCode,
+  DEFAULT_APP_LOCALE,
+  resolveAppLocale,
+  Result,
+} from '@literaclubs/shared';
+import enLayoutCopy from '../messages/en.json';
+import esLayoutCopy from '../messages/es.json';
+import ptBrLayoutCopy from '../messages/pt-BR.json';
 import {
   type FilledMail,
+  type MailLayoutCopy,
   renderMailHtml,
   renderMailText,
 } from './mail-layout.provider';
@@ -12,6 +20,12 @@ import { MailTemplateRegistry } from './mail-template-registry.provider';
 
 export const MAIL_TEMPLATE_NOT_FOUND = 'MAIL_TEMPLATE_NOT_FOUND';
 export const MAIL_TEMPLATE_PARAM_MISSING = 'MAIL_TEMPLATE_PARAM_MISSING';
+
+const LAYOUT_COPY: Record<AppLocaleCode, MailLayoutCopy> = {
+  'pt-BR': ptBrLayoutCopy,
+  en: enLayoutCopy,
+  es: esLayoutCopy,
+};
 
 export interface RenderedMail {
   subject: string;
@@ -46,8 +60,11 @@ export class MailRenderer {
     this.supportUrl = configService.get<string>('SUPPORT_URL') || undefined;
   }
 
-  render(message: MailMessage): Result<RenderedMail> {
-    const template = this.templates.get(message.template);
+  render(
+    message: Omit<MailMessage, 'locale'> & { locale?: AppLocaleCode },
+  ): Result<RenderedMail> {
+    const locale = resolveAppLocale(message.locale, DEFAULT_APP_LOCALE);
+    const template = this.templates.get(message.template, locale);
     if (!template) return Result.fail(MAIL_TEMPLATE_NOT_FOUND);
     const params: Record<string, string> = {
       appUrl: this.appUrl,
@@ -91,6 +108,7 @@ export class MailRenderer {
     if (missing) return Result.fail(MAIL_TEMPLATE_PARAM_MISSING);
 
     const links = { supportUrl: this.supportUrl };
+    const layoutCopy = LAYOUT_COPY[locale];
     return Result.ok({
       subject: mail.subject,
       text: renderMailText(mail, layoutCopy, links),

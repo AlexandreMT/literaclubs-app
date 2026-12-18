@@ -1,0 +1,106 @@
+{
+  "account.emailChangeConfirmation": {
+    "subject": "Confirma tu nuevo correo en LiteraClubs",
+    "preheader": "Abre el enlace y confirma en la página. Es válido por 24 horas.",
+    "overline": "Tu cuenta",
+    "title": "Confirma tu nuevo correo",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "Pediste usar esta dirección en tu cuenta de LiteraClubs. Abre el enlace de abajo y confirma en la página; es válido por 24 horas y solo se puede usar una vez.",
+      "Hasta entonces, seguirás entrando con tu correo habitual."
+    ],
+    "action": {
+      "label": "Confirmar nuevo correo",
+      "url": "{link}"
+    },
+    "after": "Si no fuiste tú, ignora este mensaje: nada cambia en tu cuenta.",
+    "footer": "Recibiste este correo porque alguien pidió usar esta dirección en una cuenta de LiteraClubs."
+  },
+  "account.emailChangeNotice": {
+    "subject": "Solicitud de cambio de correo en tu cuenta de LiteraClubs",
+    "preheader": "Esta dirección sigue vigente hasta confirmar la nueva.",
+    "overline": "Seguridad",
+    "tone": "security",
+    "title": "Pidieron cambiar el correo de tu cuenta",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "Recibimos una solicitud para cambiar el correo de tu cuenta a {maskedEmail}. Esta dirección sigue vigente hasta confirmar la nueva.",
+      "¿Fuiste tú? Entonces no necesitas hacer nada."
+    ],
+    "alert": "¿No fuiste tú? Alguien puede conocer tu contraseña. Cámbiala ahora; la solicitud no tiene efecto sin confirmación en la nueva dirección.",
+    "action": {
+      "label": "Cambiar mi contraseña",
+      "url": "{appUrl}/profile"
+    },
+    "footer": "Recibiste este correo porque es la dirección de tu cuenta en LiteraClubs."
+  },
+  "account.emailInUseNotice": {
+    "subject": "Intentaron usar tu correo en otra cuenta de LiteraClubs",
+    "preheader": "Nada cambió en tu cuenta y no necesitas hacer nada.",
+    "overline": "Tu cuenta",
+    "title": "Nada cambió en tu cuenta",
+    "greeting": "Hola.",
+    "paragraphs": [
+      "Alguien pidió usar esta dirección en otra cuenta de LiteraClubs. Como ya es el correo de tu cuenta, la solicitud fue rechazada.",
+      "Puede haber sido un error de escritura. No necesitas hacer nada."
+    ],
+    "secondary": {
+      "text": "¿Quieres revisar tu cuenta?",
+      "label": "Entrar en LiteraClubs",
+      "url": "{appUrl}/sign-in"
+    },
+    "footer": "Recibiste este correo porque esta dirección tiene una cuenta en LiteraClubs."
+  },
+  "account.passwordChangedNotice": {
+    "subject": "Tu contraseña de LiteraClubs fue cambiada",
+    "preheader": "Fue el {changedAt}. Si no fuiste tú, contáctanos.",
+    "overline": "Seguridad",
+    "tone": "security",
+    "title": "Tu contraseña fue cambiada",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "La contraseña de tu cuenta fue cambiada el {changedAt}.",
+      "¿Fuiste tú? Entonces no necesitas hacer nada."
+    ],
+    "alert": "¿No fuiste tú? Tu cuenta puede estar en riesgo: contacta con soporte cuanto antes.",
+    "footer": "Recibiste este correo porque es la dirección de tu cuenta en LiteraClubs."
+  },
+  "account.emailVerification": {
+    "subject": "Te damos la bienvenida a LiteraClubs: confirma tu correo",
+    "preheader": "Falta un paso para unirte a los clubes. El enlace es válido por 24 horas.",
+    "overline": "Bienvenida",
+    "title": "Qué bueno tenerte por aquí",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "Tu cuenta en LiteraClubs fue creada. Para unirte a clubes y crear el tuyo, confirma que este correo es tuyo; el enlace es válido por 24 horas."
+    ],
+    "action": {
+      "label": "Confirmar mi correo",
+      "url": "{link}"
+    },
+    "secondary": {
+      "text": "Mientras tanto, descubre quién está leyendo qué.",
+      "label": "Encontrar un club",
+      "url": "{appUrl}/clubs"
+    },
+    "after": "Si no creaste una cuenta en LiteraClubs, ignora este mensaje.",
+    "footer": "Recibiste este correo porque esta dirección se usó para crear una cuenta en LiteraClubs."
+  },
+  "account.passwordReset": {
+    "subject": "Crea una contraseña nueva para LiteraClubs",
+    "preheader": "El enlace es válido por {expiresInMinutes} minutos y solo se puede usar una vez.",
+    "overline": "Tu cuenta",
+    "title": "Crea una contraseña nueva",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "Recibimos una solicitud para crear una contraseña nueva para tu cuenta. El enlace es válido por {expiresInMinutes} minutos y solo se puede usar una vez.",
+      "Al guardar la nueva contraseña, se cerrará tu sesión en todos los dispositivos y podrás volver a entrar con ella."
+    ],
+    "action": {
+      "label": "Crear nueva contraseña",
+      "url": "{link}"
+    },
+    "after": "Si no fuiste tú, ignora este mensaje: tu contraseña actual sigue vigente.",
+    "footer": "Recibiste este correo porque solicitaron una contraseña nueva para la cuenta de esta dirección en LiteraClubs."
+  }
+}

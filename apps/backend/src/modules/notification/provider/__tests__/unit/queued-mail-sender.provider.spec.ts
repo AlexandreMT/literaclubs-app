@@ -9,6 +9,17 @@ import {
 } from '../../queued-mail-sender.provider';
 import { FakeJobQueue } from '../mock/fake-job-queue.provider';
 
+const NOTICE_ENTRY = {
+  'test.notice': {
+    subject: 'Aviso para {name}',
+    preheader: 'Algo aconteceu',
+    overline: 'Sua conta',
+    title: 'Um aviso',
+    paragraphs: ['Olá, {name}.'],
+    footer: 'Rodapé',
+  },
+};
+
 describe('QueuedMailSender', () => {
   let queue: FakeJobQueue;
   let sender: QueuedMailSender;
@@ -17,14 +28,9 @@ describe('QueuedMailSender', () => {
     const registry = new MailTemplateRegistry();
     registry.register(
       {
-        'test.notice': {
-          subject: 'Aviso para {name}',
-          preheader: 'Algo aconteceu',
-          overline: 'Sua conta',
-          title: 'Um aviso',
-          paragraphs: ['Olá, {name}.'],
-          footer: 'Rodapé',
-        },
+        'pt-BR': NOTICE_ENTRY,
+        en: NOTICE_ENTRY,
+        es: NOTICE_ENTRY,
       },
       { 'test.notice': { name: 'Ana' } },
     );
@@ -37,6 +43,7 @@ describe('QueuedMailSender', () => {
     const result = await sender.send({
       to: 'a@b.co',
       template: 'test.unknown',
+      locale: 'pt-BR',
       params: {},
     });
     expect(result.errors).toEqual(['MAIL_TEMPLATE_NOT_FOUND']);
@@ -47,16 +54,18 @@ describe('QueuedMailSender', () => {
     const result = await sender.send({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: {},
     });
     expect(result.errors).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);
     expect(queue.enqueued).toEqual([]);
   });
 
-  test('a valid message is queued with the retry policy', async () => {
+  test('a valid message is queued with locale and the retry policy', async () => {
     const result = await sender.send({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'es',
       params: { name: 'Ana' },
     });
     expect(result.isOk).toBe(true);
@@ -66,6 +75,7 @@ describe('QueuedMailSender', () => {
         payload: {
           to: 'a@b.co',
           template: 'test.notice',
+          locale: 'es',
           params: { name: 'Ana' },
         },
         options: MAIL_SEND_JOB_OPTIONS,
@@ -86,6 +96,7 @@ describe('QueuedMailSender', () => {
     const result = await sender.send({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: { name: 'Ana' },
     });
     expect(result.errors).toEqual(['MAIL_SEND_FAILED']);

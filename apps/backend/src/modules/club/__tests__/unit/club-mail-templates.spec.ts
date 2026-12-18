@@ -1,17 +1,25 @@
 import { ConfigService } from '@nestjs/config';
 import { CLUB_MAIL_TEMPLATES } from '@literaclubs/club';
+import { APP_LOCALES } from '@literaclubs/shared';
 import {
+  type LocalizedMailTemplates,
   MailRenderer,
   MailTemplateRegistry,
   type MailTemplateCopy,
 } from '../../../notification';
-import clubMailTemplates from '../../messages/pt-BR.json';
+import enTemplates from '../../messages/en.json';
+import esTemplates from '../../messages/es.json';
+import ptBrTemplates from '../../messages/pt-BR.json';
 import clubMailSamples from '../../mail-samples.json';
 
 function build(): { renderer: MailRenderer } {
   const registry = new MailTemplateRegistry();
   registry.register(
-    clubMailTemplates as Record<string, MailTemplateCopy>,
+    {
+      'pt-BR': ptBrTemplates as Record<string, MailTemplateCopy>,
+      en: enTemplates as Record<string, MailTemplateCopy>,
+      es: esTemplates as Record<string, MailTemplateCopy>,
+    } as LocalizedMailTemplates,
     clubMailSamples,
   );
   const config = {
@@ -21,12 +29,19 @@ function build(): { renderer: MailRenderer } {
 }
 
 describe('club mail templates', () => {
-  test.each(Object.values(CLUB_MAIL_TEMPLATES))(
-    '%s renders with its samples and leaves no {param}',
-    (template) => {
+  const cases = APP_LOCALES.flatMap((locale) =>
+    Object.values(CLUB_MAIL_TEMPLATES).map(
+      (template) => [locale, template] as const,
+    ),
+  );
+
+  test.each(cases)(
+    '%s / %s renders with its samples, leaves no {param}, and sets <html lang>',
+    (locale, template) => {
       const rendered = build().renderer.render({
         to: 'a@b.co',
         template,
+        locale,
         params: clubMailSamples[template],
       });
 
@@ -38,6 +53,7 @@ describe('club mail templates', () => {
       ]) {
         expect(part).not.toMatch(/\{\w+\}/);
       }
+      expect(rendered.instance.html).toContain(`<html lang="${locale}"`);
     },
   );
 
@@ -51,6 +67,7 @@ describe('club mail templates', () => {
     const rendered = build().renderer.render({
       to: 'a@b.co',
       template: CLUB_MAIL_TEMPLATES.JOIN_REQUEST_APPROVED,
+      locale: 'pt-BR',
       params: clubMailSamples['club.joinRequestApproved'],
     });
 

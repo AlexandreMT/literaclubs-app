@@ -11,6 +11,7 @@ import { MailDeliveryWorker } from '../../mail-delivery.worker';
 const MESSAGE: MailMessage = {
   to: 'a@b.co',
   template: 'test.notice',
+  locale: 'pt-BR',
   params: { name: 'Ana' },
 };
 
@@ -25,13 +26,35 @@ describe('MailDeliveryWorker', () => {
     registry = new MailTemplateRegistry();
     registry.register(
       {
-        'test.notice': {
-          subject: 'Aviso para {name}',
-          preheader: 'Algo aconteceu',
-          overline: 'Sua conta',
-          title: 'Um aviso',
-          paragraphs: ['Olá, {name}.'],
-          footer: 'Rodapé',
+        'pt-BR': {
+          'test.notice': {
+            subject: 'Aviso para {name}',
+            preheader: 'Algo aconteceu',
+            overline: 'Sua conta',
+            title: 'Um aviso',
+            paragraphs: ['Olá, {name}.'],
+            footer: 'Rodapé',
+          },
+        },
+        en: {
+          'test.notice': {
+            subject: 'Notice for {name}',
+            preheader: 'Something happened',
+            overline: 'Your account',
+            title: 'A notice',
+            paragraphs: ['Hi, {name}.'],
+            footer: 'Footer',
+          },
+        },
+        es: {
+          'test.notice': {
+            subject: 'Aviso para {name}',
+            preheader: 'Algo pasó',
+            overline: 'Tu cuenta',
+            title: 'Un aviso',
+            paragraphs: ['Hola, {name}.'],
+            footer: 'Pie',
+          },
         },
       },
       { 'test.notice': { name: 'Ana' } },
@@ -62,15 +85,35 @@ describe('MailDeliveryWorker', () => {
     await expect(worker.onApplicationBootstrap()).rejects.toThrow();
   });
 
-  test('delivers the rendered mail once', async () => {
+  test('delivers the rendered mail once in the message locale', async () => {
     await worker.deliver({ id: 'j1', payload: MESSAGE });
     expect(deliver).toHaveBeenCalledTimes(1);
     const [to, rendered] = deliver.mock.calls[0] as [
       string,
-      { subject: string },
+      { subject: string; html: string },
     ];
     expect(to).toBe('a@b.co');
     expect(rendered.subject).toBe('Aviso para Ana');
+    expect(rendered.html).toContain('<html lang="pt-BR"');
+  });
+
+  test('delivers a legacy queued payload without locale in default en locale', async () => {
+    const legacyPayload = {
+      to: 'a@b.co',
+      template: 'test.notice',
+      params: { name: 'Ana' },
+    } as MailMessage;
+
+    await worker.deliver({ id: 'j-legacy', payload: legacyPayload });
+
+    expect(deliver).toHaveBeenCalledTimes(1);
+    const [to, rendered] = deliver.mock.calls[0] as [
+      string,
+      { subject: string; html: string },
+    ];
+    expect(to).toBe('a@b.co');
+    expect(rendered.subject).toBe('Notice for Ana');
+    expect(rendered.html).toContain('<html lang="en"');
   });
 
   test('rethrows the transport error unchanged and logs nothing itself', async () => {

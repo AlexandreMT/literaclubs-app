@@ -1,0 +1,37 @@
+{
+  "club.joinRequestReceived": {
+    "subject": "{requesterName} quiere unirse a {clubName}",
+    "preheader": "Revisa la solicitud y responde en LiteraClubs.",
+    "overline": "Moderación",
+    "title": "{requesterName} quiere unirse al club",
+    "greeting": "Hola, {moderatorName}.",
+    "paragraphs": [
+      "{requesterName} pidió unirse a {clubName}. Puedes aprobar o rechazar la solicitud en LiteraClubs.",
+      "La solicitud queda pendiente hasta que alguien de la moderación responda."
+    ],
+    "action": {
+      "label": "Ver solicitud",
+      "url": "{link}"
+    },
+    "footer": "Recibiste este correo porque moderas {clubName} en LiteraClubs."
+  },
+  "club.joinRequestApproved": {
+    "subject": "Tu solicitud fue aprobada: ya formas parte de {clubName}",
+    "preheader": "La moderación aprobó tu solicitud. El club ya te espera.",
+    "overline": "Club",
+    "title": "Ahora formas parte de {clubName}",
+    "greeting": "Hola, {name}.",
+    "paragraphs": [
+      "La moderación aprobó tu solicitud. Ahora puedes seguir las lecturas, los encuentros y las conversaciones del club."
+    ],
+    "cover": {
+      "url": "{clubCoverUrl}",
+      "alt": "Portada del club {clubName}"
+    },
+    "action": {
+      "label": "Ir al club",
+      "url": "{link}"
+    },
+    "footer": "Recibiste este correo porque pediste unirte a {clubName} en LiteraClubs."
+  }
+}

@@ -1,11 +1,13 @@
 import { ConfigService } from '@nestjs/config';
+import type { MailMessage } from '@literaclubs/notification';
 import {
+  type LocalizedMailTemplates,
   MailTemplateRegistry,
   type MailTemplateCopy,
 } from '../../mail-template-registry.provider';
 import { MailRenderer } from '../../mail-renderer.provider';
 
-const TEST_TEMPLATES: Record<string, MailTemplateCopy> = {
+const PT_TEMPLATES: Record<string, MailTemplateCopy> = {
   'test.notice': {
     subject: 'Aviso para {name}',
     preheader: 'Algo aconteceu, {name}',
@@ -51,6 +53,104 @@ const TEST_TEMPLATES: Record<string, MailTemplateCopy> = {
   },
 };
 
+const EN_TEMPLATES: Record<string, MailTemplateCopy> = {
+  'test.notice': {
+    subject: 'Notice for {name}',
+    preheader: 'Something happened, {name}',
+    overline: 'Your account',
+    title: 'A notice',
+    paragraphs: ['Hi, {name}.', 'Something happened on your account.'],
+    footer: 'You received this e-mail because you have an account.',
+  },
+  'test.action': {
+    subject: 'Confirm your action',
+    preheader: 'The link is valid for 24 hours.',
+    overline: 'Your account',
+    title: 'Confirm your action',
+    paragraphs: ['Hi, {name}.', 'Use the button below to continue.'],
+    action: { label: 'Confirm action', url: '{link}' },
+    footer: 'You received this e-mail because you asked.',
+  },
+  'test.security': {
+    subject: 'Security notice',
+    preheader: 'Check this',
+    overline: 'Security',
+    tone: 'security',
+    title: 'Your password was changed',
+    paragraphs: ['Was this you?'],
+    alert: "Wasn't you? Change your password.",
+    action: { label: 'Change my password', url: '{appUrl}/profile' },
+    secondary: {
+      text: 'Need help?',
+      label: 'Sign in',
+      url: '{appUrl}/sign-in',
+    },
+    after: "If this wasn't you, ignore.",
+    footer: 'You received this e-mail because it is your account address.',
+  },
+  'test.cover': {
+    subject: 'Invite',
+    preheader: 'Invite',
+    overline: 'Club',
+    title: 'Invite',
+    paragraphs: ['Hi.'],
+    cover: { url: '{coverUrl}', alt: 'Cover of {clubName}' },
+    footer: 'Footer.',
+  },
+};
+
+const ES_TEMPLATES: Record<string, MailTemplateCopy> = {
+  'test.notice': {
+    subject: 'Aviso para {name}',
+    preheader: 'Algo pasó, {name}',
+    overline: 'Tu cuenta',
+    title: 'Un aviso',
+    paragraphs: ['Hola, {name}.', 'Algo pasó en tu cuenta.'],
+    footer: 'Recibiste este correo porque tienes una cuenta.',
+  },
+  'test.action': {
+    subject: 'Confirma tu acción',
+    preheader: 'El enlace es válido por 24 horas.',
+    overline: 'Tu cuenta',
+    title: 'Confirma tu acción',
+    paragraphs: ['Hola, {name}.', 'Usa el botón de abajo para continuar.'],
+    action: { label: 'Confirmar acción', url: '{link}' },
+    footer: 'Recibiste este correo porque lo pediste.',
+  },
+  'test.security': {
+    subject: 'Aviso de seguridad',
+    preheader: 'Revisa esto',
+    overline: 'Seguridad',
+    tone: 'security',
+    title: 'Tu contraseña fue cambiada',
+    paragraphs: ['¿Fuiste tú?'],
+    alert: '¿No fuiste tú? Cambia tu contraseña.',
+    action: { label: 'Cambiar mi contraseña', url: '{appUrl}/profile' },
+    secondary: {
+      text: '¿Necesitas ayuda?',
+      label: 'Entrar',
+      url: '{appUrl}/sign-in',
+    },
+    after: 'Si no fuiste tú, ignora.',
+    footer: 'Recibiste este correo porque es la dirección de tu cuenta.',
+  },
+  'test.cover': {
+    subject: 'Invitación',
+    preheader: 'Invitación',
+    overline: 'Club',
+    title: 'Invitación',
+    paragraphs: ['Hola.'],
+    cover: { url: '{coverUrl}', alt: 'Portada de {clubName}' },
+    footer: 'Pie.',
+  },
+};
+
+const TEST_TEMPLATES: LocalizedMailTemplates = {
+  'pt-BR': PT_TEMPLATES,
+  en: EN_TEMPLATES,
+  es: ES_TEMPLATES,
+};
+
 function build(env: Record<string, string> = {}): MailRenderer {
   const values: Record<string, string> = {
     APP_URL: 'https://app.test/',
@@ -59,7 +159,7 @@ function build(env: Record<string, string> = {}): MailRenderer {
   const registry = new MailTemplateRegistry();
   registry.register(
     TEST_TEMPLATES,
-    Object.fromEntries(Object.keys(TEST_TEMPLATES).map((key) => [key, {}])),
+    Object.fromEntries(Object.keys(PT_TEMPLATES).map((key) => [key, {}])),
   );
   return new MailRenderer(
     { get: (key: string) => values[key] } as unknown as ConfigService,
@@ -72,15 +172,75 @@ describe('MailRenderer', () => {
     const result = build().render({
       to: 'a@b.co',
       template: 'unknown.template',
+      locale: 'pt-BR',
       params: {},
     });
     expect(result.errors).toEqual(['MAIL_TEMPLATE_NOT_FOUND']);
+  });
+
+  test('renders each locale with its own <html lang> and layout copy', () => {
+    const renderer = build({ SUPPORT_URL: 'https://app.test/help' });
+
+    const pt = renderer.render({
+      to: 'a@b.co',
+      template: 'test.action',
+      locale: 'pt-BR',
+      params: { name: 'Ana', link: 'https://app.test/go' },
+    }).instance;
+    expect(pt.subject).toBe('Confirme sua ação');
+    expect(pt.html).toContain('<html lang="pt-BR"');
+    expect(pt.html).toContain('Se o botão não funcionar');
+    expect(pt.html).toContain('não responda');
+    expect(pt.html).toContain('Fale com o suporte');
+    expect(pt.html).toContain('Leitura em companhia');
+
+    const en = renderer.render({
+      to: 'a@b.co',
+      template: 'test.action',
+      locale: 'en',
+      params: { name: 'Ana', link: 'https://app.test/go' },
+    }).instance;
+    expect(en.subject).toBe('Confirm your action');
+    expect(en.html).toContain('<html lang="en"');
+    expect(en.html).toContain('If the button does not work');
+    expect(en.html).toContain('please do not reply');
+    expect(en.html).toContain('Contact support');
+    expect(en.html).toContain('Reading in good company');
+
+    const es = renderer.render({
+      to: 'a@b.co',
+      template: 'test.action',
+      locale: 'es',
+      params: { name: 'Ana', link: 'https://app.test/go' },
+    }).instance;
+    expect(es.subject).toBe('Confirma tu acción');
+    expect(es.html).toContain('<html lang="es"');
+    expect(es.html).toContain('Si el botón no funciona');
+    expect(es.html).toContain('no respondas');
+    expect(es.html).toContain('Habla con soporte');
+    expect(es.html).toContain('Lectura en compañía');
+  });
+
+  test('renders legacy jobs missing locale in default en locale without error', () => {
+    const legacyMessage = {
+      to: 'a@b.co',
+      template: 'test.notice',
+      params: { name: 'Ana' },
+    } as MailMessage;
+
+    const result = build().render(legacyMessage);
+
+    expect(result.isOk).toBe(true);
+    expect(result.instance.subject).toBe('Notice for Ana');
+    expect(result.instance.html).toContain('<html lang="en"');
+    expect(result.instance.text).toContain('Hi, Ana.');
   });
 
   test('fills params into text and escapes them in html', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: { name: '<Ana & "Bia">' },
     }).instance;
     expect(r.text).toContain('Olá, <Ana & "Bia">.');
@@ -91,6 +251,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.action',
+      locale: 'pt-BR',
       params: { name: 'Ana', link: 'http://x/confirm?token=t%2B' },
     }).instance;
     expect(r.html).toContain('href="http://x/confirm?token=t%2B"');
@@ -103,6 +264,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.action',
+      locale: 'pt-BR',
       params: { name: 'Ana', link: 'http://x/confirm?token=abc' },
     }).instance;
     expect(r.html).toMatch(/^<!doctype html>/);
@@ -125,6 +287,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.security',
+      locale: 'pt-BR',
       params: {},
     }).instance;
     expect(r.html).toContain('border-top:3px solid #b12d29');
@@ -140,6 +303,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.security',
+      locale: 'pt-BR',
       params: {},
     }).instance;
     expect(r.html).toContain('href="https://app.test/profile"');
@@ -147,9 +311,10 @@ describe('MailRenderer', () => {
   });
 
   test('the footer links to support only when SUPPORT_URL is set', () => {
-    const message = {
+    const message: MailMessage = {
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: { name: 'Ana' },
     };
     const without = build().render(message).instance;
@@ -169,6 +334,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: { name: 'Ana' },
     }).instance;
     expect(r.html).toContain('<span style="white-space:nowrap">e-mail</span>');
@@ -178,6 +344,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.action',
+      locale: 'pt-BR',
       params: { name: 'Ana', link: 'http://x/?a=1&b="2"' },
     }).instance;
     expect(r.html).toContain('href="http://x/?a=1&amp;b=&quot;2&quot;"');
@@ -188,6 +355,7 @@ describe('MailRenderer', () => {
       build().render({
         to: 'a@b.co',
         template: 'test.notice',
+        locale: 'pt-BR',
         params: {},
       }).errors,
     ).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);
@@ -197,6 +365,7 @@ describe('MailRenderer', () => {
     const result = build().render({
       to: 'a@b.co',
       template: 'test.notice',
+      locale: 'pt-BR',
       params: { name: 'Ana {link} & <b>"Bia"</b>' },
     });
     expect(result.isOk).toBe(true);
@@ -213,6 +382,7 @@ describe('MailRenderer', () => {
     const r = build().render({
       to: 'a@b.co',
       template: 'test.cover',
+      locale: 'pt-BR',
       params: {
         coverUrl: 'https://app.test/c.jpg?a=1&b=2',
         clubName: 'Leituras & <Clássicos> "{link}"',
@@ -235,6 +405,7 @@ describe('MailRenderer', () => {
       build().render({
         to: 'a@b.co',
         template: 'test.cover',
+        locale: 'pt-BR',
         params: { clubName: 'Leituras' },
       }).errors,
     ).toEqual(['MAIL_TEMPLATE_PARAM_MISSING']);

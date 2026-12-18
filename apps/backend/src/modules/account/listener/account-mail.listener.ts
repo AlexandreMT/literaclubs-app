@@ -4,14 +4,24 @@ import {
   type AccountEmailChangeRequestedEvent,
   type AccountPasswordChangedEvent,
 } from '@literaclubs/account';
+import type { AppLocaleCode } from '@literaclubs/shared';
 import { QueuedMailSender } from '../../notification';
 
-/** The mail copy is pt-BR only for now; instants are shown in Brasília time (stored in UTC). */
-const CHANGED_AT_FORMAT = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo',
-  dateStyle: 'long',
-  timeStyle: 'short',
-});
+function formatChangedAt(
+  occurredAt: Date,
+  locale: AppLocaleCode,
+  timeZone?: string,
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: timeZone ?? 'UTC',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  }).format(occurredAt);
+}
 
 /** Sends the account notices when the account use cases publish their domain events. */
 @Injectable()
@@ -24,9 +34,14 @@ export class AccountMailListener {
     const sent = await this.mailSender.send({
       to: event.payload.email,
       template: ACCOUNT_MAIL_TEMPLATES.PASSWORD_CHANGED_NOTICE,
+      locale: event.payload.locale,
       params: {
         name: event.payload.name,
-        changedAt: CHANGED_AT_FORMAT.format(event.occurredAt),
+        changedAt: formatChangedAt(
+          event.occurredAt,
+          event.payload.locale,
+          event.payload.timeZone,
+        ),
       },
     });
     if (sent.isFailure) {
@@ -46,6 +61,7 @@ export class AccountMailListener {
       const inUseSent = await this.mailSender.send({
         to: payload.targetEmail,
         template: ACCOUNT_MAIL_TEMPLATES.EMAIL_IN_USE_NOTICE,
+        locale: payload.targetLocale,
         params: {},
       });
       if (inUseSent.isFailure) allDelivered = false;
@@ -54,6 +70,7 @@ export class AccountMailListener {
     const requesterSent = await this.mailSender.send({
       to: payload.currentEmail,
       template: ACCOUNT_MAIL_TEMPLATES.EMAIL_CHANGE_NOTICE,
+      locale: payload.locale,
       params: { name: payload.name, maskedEmail: payload.maskedNewEmail },
     });
     if (requesterSent.isFailure) allDelivered = false;

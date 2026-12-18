@@ -59,7 +59,7 @@
     "title": "Sua senha foi alterada",
     "greeting": "Olá, {name}.",
     "paragraphs": [
-      "A senha da sua conta foi alterada em {changedAt}, horário de Brasília.",
+      "A senha da sua conta foi alterada em {changedAt}.",
       "Foi você? Então não precisa fazer nada."
     ],
     "alert": "Não foi você? Sua conta pode estar em risco: fale com a gente pelo suporte o quanto antes.",
