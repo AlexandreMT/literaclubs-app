@@ -2,8 +2,9 @@ import {
   CLUB_READING_MATERIAL_DESCRIPTION_MAX_LENGTH,
   CLUB_READING_MATERIAL_TITLE_MAX_LENGTH,
   ClubErrors,
+  ClubReadingVideoRole,
 } from '@literaclubs/club';
-import { Result, Text } from '@literaclubs/shared';
+import { EmbeddedVideo, Result, Text } from '@literaclubs/shared';
 import { v } from '@/shared/components/form/validator';
 
 const TitleField = {
@@ -47,6 +48,31 @@ export const clubReadingMaterialSchema = v.defineObject({
   url: { vo: LinkField, optional: true },
 });
 export type ClubReadingMaterialFormData = v.infer<typeof clubReadingMaterialSchema>;
+
+export const CLUB_READING_VIDEO_ROLES = [
+  ClubReadingVideoRole.Support,
+  ClubReadingVideoRole.Live,
+  ClubReadingVideoRole.Recording,
+] as const;
+
+export type ClubReadingVideoRoleValue = (typeof CLUB_READING_VIDEO_ROLES)[number];
+
+const VideoRoleField = {
+  tryCreate(raw: string): Result<{ value: ClubReadingVideoRoleValue }> {
+    return CLUB_READING_VIDEO_ROLES.includes(raw as ClubReadingVideoRoleValue)
+      ? Result.ok({ value: raw as ClubReadingVideoRoleValue })
+      : Result.fail(ClubErrors.CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID);
+  },
+};
+
+/** The fields of an embedded video material (URL, role, title, and optional description). */
+export const clubReadingVideoMaterialSchema = v.defineObject({
+  title: TitleField,
+  url: EmbeddedVideo,
+  videoRole: VideoRoleField,
+  description: { vo: DescriptionField, optional: true },
+});
+export type ClubReadingVideoMaterialFormData = v.infer<typeof clubReadingVideoMaterialSchema>;
 
 /** The title a picked file gets: its name without the extension, cut to the title limit ("Mapa do Rio.pdf" → "Mapa do Rio"). */
 export function materialTitleOf(fileName: string): string {

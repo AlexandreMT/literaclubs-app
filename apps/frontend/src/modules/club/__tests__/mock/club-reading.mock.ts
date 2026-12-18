@@ -7,6 +7,7 @@ import {
   type ClubReadingViewDTO,
   type CurrentClubReadingsDTO,
 } from '@literaclubs/club';
+import type { VideoProvider } from '@literaclubs/shared';
 
 /** The PDF of stage 2 in `b-membro.html`: 1,2 MB, added by Lúcia Ramos. */
 export function fileMaterial(overrides: Partial<ClubReadingMaterialViewDTO> = {}): ClubReadingMaterialViewDTO {
@@ -17,6 +18,8 @@ export function fileMaterial(overrides: Partial<ClubReadingMaterialViewDTO> = {}
     description: null,
     url: null,
     file: { mimeType: 'application/pdf', byteSize: 1_258_291 },
+    videoRole: null,
+    video: null,
     addedBy: { id: 'account-lucia', name: 'Lúcia Ramos' },
     availableOn: null,
     createdAt: '2026-12-07T12:00:00.000Z',
@@ -33,9 +36,36 @@ export function linkMaterial(overrides: Partial<ClubReadingMaterialViewDTO> = {}
     description: 'Podcast, 32 min · sem spoiler',
     url: 'https://example.com/podcast',
     file: null,
+    videoRole: null,
+    video: null,
     addedBy: { id: 'account-lucia', name: 'Lúcia Ramos' },
     availableOn: null,
     createdAt: '2026-11-20T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** An embedded live video material of "Da leitura toda". */
+export function videoMaterial(overrides: Partial<ClubReadingMaterialViewDTO> = {}): ClubReadingMaterialViewDTO {
+  return {
+    id: 'material-live',
+    kind: 'video',
+    title: 'Live de discussão',
+    description: 'Encontro com a mediadora',
+    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    file: null,
+    videoRole: 'live',
+    video: {
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      provider: 'youtube' as VideoProvider,
+      videoId: 'dQw4w9WgXcQ',
+      embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+      watchUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    },
+    addedBy: { id: 'account-lucia', name: 'Lúcia Ramos' },
+    availableOn: null,
+    createdAt: '2026-12-08T12:00:00.000Z',
     ...overrides,
   };
 }

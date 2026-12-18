@@ -75,3 +75,20 @@ test('POST without a file or a link answers 400 and never calls the backend', as
   expect(response.status).toBe(400);
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test('POST forwards kind=video and videoRole with url', async () => {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ materialId: 'm3' }), { status: 201 }));
+  const response = await POST(
+    postRequest({
+      kind: 'video',
+      videoRole: 'live',
+      title: 'Live',
+      url: 'https://www.youtube.com/live/dQw4w9WgXcQ',
+    }),
+    { params },
+  );
+  const [, init] = fetchMock.mock.lastCall ?? [];
+  expect((init?.body as FormData).get('kind')).toBe('video');
+  expect((init?.body as FormData).get('videoRole')).toBe('live');
+  expect(response.status).toBe(200);
+});

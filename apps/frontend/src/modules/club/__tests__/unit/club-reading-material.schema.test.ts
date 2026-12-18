@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClubErrors } from '@literaclubs/club';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
-import { clubReadingMaterialSchema } from '../../data/club-reading-material.schema';
+import { clubReadingMaterialSchema, clubReadingVideoMaterialSchema } from '../../data/club-reading-material.schema';
 
 const run = (values: object) =>
   v.resolver(clubReadingMaterialSchema)(
@@ -43,5 +43,40 @@ describe('clubReadingMaterialSchema', () => {
     expect((await run({ title: 'Guia', url: 'https://exemplo.com/guia' })).errors).toEqual({});
     expect((await run({ title: 'Guia', url: 'http://exemplo.com' })).errors).toEqual({});
     expect((await run({ title: 'Guia', url: 'not a url' })).errors.url).toBeTruthy();
+  });
+});
+
+describe('clubReadingVideoMaterialSchema', () => {
+  const runVideo = (values: object) =>
+    v.resolver(clubReadingVideoMaterialSchema)(
+      values as never,
+      {},
+      { shouldUseNativeValidation: false, fields: {} },
+    ) as Promise<{ errors: Record<string, { message?: string }> }>;
+
+  test('accepts a valid video url and role, and rejects unsupported provider or invalid role', async () => {
+    expect(
+      (
+        await runVideo({
+          title: 'Encontro 1',
+          url: 'https://www.youtube.com/live/dQw4w9WgXcQ',
+          videoRole: 'live',
+        })
+      ).errors,
+    ).toEqual({});
+
+    const badProvider = await runVideo({
+      title: 'Encontro 1',
+      url: 'https://example.com/video',
+      videoRole: 'support',
+    });
+    expect(badProvider.errors.url?.message).toBe(ptBR.errors.VIDEO_PROVIDER_UNSUPPORTED);
+
+    const badRole = await runVideo({
+      title: 'Encontro 1',
+      url: 'https://youtu.be/dQw4w9WgXcQ',
+      videoRole: 'invalid',
+    });
+    expect(badRole.errors.videoRole?.message).toBe(ptBR.errors.CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID);
   });
 });

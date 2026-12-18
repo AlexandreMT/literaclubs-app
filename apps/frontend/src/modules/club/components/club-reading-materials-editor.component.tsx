@@ -3,22 +3,28 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ClubReadingMaterialViewDTO } from '@literaclubs/club';
+import { EmbeddedVideo } from '@literaclubs/shared';
 import { v } from '@/shared/components/form/validator';
 import { Button } from '@/shared/components/ui/button';
+import { EmbeddedVideoPlayer } from '@/shared/components/ui/embedded-video-player.component';
 import { FormField } from '@/shared/components/ui/form-field.component';
 import { Input } from '@/shared/components/ui/input';
 import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { getMessage } from '@/shared/i18n';
+import { cn } from '@/shared/lib/class-name.util';
 import { removeMaterialAction } from '../data/club-reading.actions';
 import { CLUB_READING_DOCUMENT_MAX_BYTES, CLUB_READING_DOCUMENT_TYPES } from '../data/club.constant';
 import { clubReadingErrorMessage } from '../data/club-reading-error.util';
 import {
+  CLUB_READING_VIDEO_ROLES,
   clubReadingMaterialSchema,
+  clubReadingVideoMaterialSchema,
   materialTitleOf,
   type ClubReadingMaterialFormData,
+  type ClubReadingVideoMaterialFormData,
 } from '../data/club-reading-material.schema';
 import { formatDocumentSize } from '../data/club-reading-schedule.util';
 import { useMaterialUpload } from '../hooks/use-material-upload';
@@ -40,6 +46,7 @@ export type ClubReadingMaterialsEditorProps = {
 type Failure = { errors: string[]; details: unknown[] };
 
 const LINK_DEFAULTS: ClubReadingMaterialFormData = { title: '', url: '', description: '' };
+const VIDEO_DEFAULTS: ClubReadingVideoMaterialFormData = { title: '', url: '', videoRole: 'support', description: '' };
 
 /**
  * "Materiais desta etapa" inside the stage editor, or the materials of the whole reading: each material saves (or goes away) on its own, apart from the
@@ -63,25 +70,40 @@ export function ClubReadingMaterialsEditor({
   const linkTitleId = useId();
   const linkUrlId = useId();
   const linkDescriptionId = useId();
+  const videoUrlId = useId();
+  const videoRoleId = useId();
+  const videoTitleId = useId();
+  const videoDescriptionId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { upload, progress } = useMaterialUpload(clubSlug, readingSlug);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [linkOpen, setLinkOpen] = useState(false);
+  const [openForm, setOpenForm] = useState<'link' | 'video' | null>(null);
+  const [roleTouched, setRoleTouched] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const form = useForm<ClubReadingMaterialFormData>({
     resolver: v.resolver(clubReadingMaterialSchema),
     defaultValues: LINK_DEFAULTS,
   });
+  const videoForm = useForm<ClubReadingVideoMaterialFormData>({
+    resolver: v.resolver(clubReadingVideoMaterialSchema),
+    defaultValues: VIDEO_DEFAULTS,
+  });
   const { errors, isSubmitting } = form.formState;
+  const { errors: videoErrors, isSubmitting: videoSubmitting } = videoForm.formState;
+  const [videoUrl, videoRole] = useWatch({ control: videoForm.control, name: ['url', 'videoRole'] });
+  const parsedVideo = videoUrl.trim() === '' ? null : EmbeddedVideo.tryCreate(videoUrl);
+  const previewVideo = parsedVideo !== null && parsedVideo.isOk ? parsedVideo.instance.toView() : null;
 
-  // The page may stay mounted and hidden: leaving it discards the open link draft and the last refusal.
+  // The page may stay mounted and hidden: leaving it discards the open draft and the last refusal.
   useEffect(
     () => () => {
       form.reset(LINK_DEFAULTS);
-      setLinkOpen(false);
+      videoForm.reset(VIDEO_DEFAULTS);
+      setRoleTouched(false);
+      setOpenForm(null);
       setRefusal(null);
     },
-    [form],
+    [form, videoForm],
   );
 
   /** A new material's form: the stage it goes to, or none for the whole reading. */
@@ -115,9 +137,24 @@ export function ClubReadingMaterialsEditor({
     else setRefusal(messageOf(result));
   };
 
-  const closeLink = () => {
+  const openLinkForm = () => {
+    videoForm.reset(VIDEO_DEFAULTS);
+    setRoleTouched(false);
+    setOpenForm('link');
+  };
+
+  const openVideoForm = () => {
     form.reset(LINK_DEFAULTS);
-    setLinkOpen(false);
+    videoForm.reset(VIDEO_DEFAULTS);
+    setRoleTouched(false);
+    setOpenForm('video');
+  };
+
+  const closeForms = () => {
+    form.reset(LINK_DEFAULTS);
+    videoForm.reset(VIDEO_DEFAULTS);
+    setRoleTouched(false);
+    setOpenForm(null);
   };
 
   const addLink = form.handleSubmit(async (values) => {
@@ -134,7 +171,25 @@ export function ClubReadingMaterialsEditor({
     if (values.description) body.set('description', values.description);
     const result = await upload(body);
     if (result.ok) {
-      closeLink();
+      closeForms();
+      router.refresh();
+    } else {
+      setRefusal(messageOf(result));
+    }
+  });
+
+  const addVideo = videoForm.handleSubmit(async (values) => {
+    if (disabled) return;
+    setRefusal(null);
+    const body = materialForm();
+    body.set('kind', 'video');
+    body.set('videoRole', values.videoRole);
+    body.set('title', values.title);
+    body.set('url', values.url.trim());
+    if (values.description) body.set('description', values.description);
+    const result = await upload(body);
+    if (result.ok) {
+      closeForms();
       router.refresh();
     } else {
       setRefusal(messageOf(result));
@@ -200,7 +255,7 @@ export function ClubReadingMaterialsEditor({
         }}
       />
 
-      {linkOpen && !disabled ? (
+      {openForm === 'link' && !disabled ? (
         <form onSubmit={addLink} noValidate className="mt-3 grid gap-3 rounded-sm border bg-background p-4">
           <FormField id={linkTitleId} label={t('link.title')} labelVariant="overline" error={errors.title?.message}>
             {(control) => <Input {...control} {...form.register('title')} />}
@@ -217,11 +272,117 @@ export function ClubReadingMaterialsEditor({
             {(control) => <Input {...control} {...form.register('description')} />}
           </FormField>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={closeLink} disabled={isSubmitting}>
+            <Button type="button" variant="outline" size="sm" onClick={closeForms} disabled={isSubmitting}>
               {t('link.cancel')}
             </Button>
             <Button type="submit" size="sm" disabled={isSubmitting}>
               {isSubmitting ? t('link.saving') : t('link.save')}
+            </Button>
+          </div>
+        </form>
+      ) : openForm === 'video' && !disabled ? (
+        <form onSubmit={addVideo} noValidate className="mt-3 grid gap-3 rounded-sm border bg-background p-4">
+          <FormField
+            id={videoUrlId}
+            label={t('video.url')}
+            labelVariant="overline"
+            hint={t('video.hint')}
+            error={videoErrors.url?.message}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                placeholder={t('video.urlPlaceholder')}
+                {...videoForm.register('url', {
+                  onChange: (event) => {
+                    if (!roleTouched) {
+                      const parsed = EmbeddedVideo.tryCreate(event.target.value);
+                      if (parsed.isOk && parsed.instance.isLiveUrl) {
+                        videoForm.setValue('videoRole', 'live');
+                      }
+                    }
+                  },
+                })}
+              />
+            )}
+          </FormField>
+
+          <fieldset className="grid gap-1.5">
+            <legend className="overline-label text-muted-foreground">{t('video.role')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {CLUB_READING_VIDEO_ROLES.map((role) => {
+                const checked = videoRole === role;
+                return (
+                  <label
+                    key={role}
+                    className={cn(
+                      'inline-flex cursor-pointer items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                      checked
+                        ? 'border-primary bg-primary/10 text-foreground'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={videoRoleId}
+                      value={role}
+                      checked={checked}
+                      onChange={() => {
+                        setRoleTouched(true);
+                        videoForm.setValue('videoRole', role);
+                      }}
+                      className="sr-only"
+                    />
+                    <span>{t(`video.roles.${role}`)}</span>
+                  </label>
+                );
+              })}
+            </div>
+            {videoErrors.videoRole?.message ? (
+              <p role="alert" className="text-xs text-destructive">
+                {videoErrors.videoRole.message}
+              </p>
+            ) : null}
+          </fieldset>
+
+          <FormField
+            id={videoTitleId}
+            label={t('video.title')}
+            labelVariant="overline"
+            error={videoErrors.title?.message}
+          >
+            {(control) => <Input {...control} {...videoForm.register('title')} />}
+          </FormField>
+
+          <FormField
+            id={videoDescriptionId}
+            label={t('video.description')}
+            labelVariant="overline"
+            error={videoErrors.description?.message}
+          >
+            {(control) => <Input {...control} {...videoForm.register('description')} />}
+          </FormField>
+
+          {previewVideo !== null ? (
+            <div className="max-w-md">
+              <EmbeddedVideoPlayer
+                key={previewVideo.embedUrl}
+                video={previewVideo}
+                title={t('video.previewLabel')}
+                badge={t(`video.roles.${videoRole}`)}
+              />
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={closeForms} disabled={videoSubmitting}>
+              {t('video.cancel')}
+            </Button>
+            <Button type="submit" size="sm" disabled={videoSubmitting}>
+              {videoSubmitting ? t('video.saving') : t('video.save')}
             </Button>
           </div>
         </form>
@@ -236,8 +397,11 @@ export function ClubReadingMaterialsEditor({
           >
             {t('upload')}
           </Button>
-          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => setLinkOpen(true)}>
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={openLinkForm}>
             {t('addLink')}
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={openVideoForm}>
+            {t('video.add')}
           </Button>
         </div>
       )}

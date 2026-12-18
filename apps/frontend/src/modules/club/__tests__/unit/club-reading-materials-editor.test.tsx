@@ -269,3 +269,52 @@ describe('the whole reading (no stage)', () => {
     expect(router.refresh).toHaveBeenCalled();
   });
 });
+
+test('"Adicionar vídeo" auto-selects live for youtube.com/live/, shows preview and sends kind=video and videoRole', async () => {
+  renderEditor();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar vídeo' }));
+  await userEvent.type(
+    screen.getByLabelText('Link do vídeo ou transmissão'),
+    'https://www.youtube.com/live/dQw4w9WgXcQ',
+  );
+
+  expect((screen.getByRole('radio', { name: 'Transmissão ao vivo' }) as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByRole('button', { name: /Reproduzir Pré-visualização do vídeo \(YouTube\)/ })).toBeTruthy();
+
+  await userEvent.type(screen.getByLabelText('Título'), 'Live da etapa 2');
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
+
+  const request = FakeXhr.instances[0]!;
+  expect(request.body?.get('kind')).toBe('video');
+  expect(request.body?.get('videoRole')).toBe('live');
+  expect(request.body?.get('title')).toBe('Live da etapa 2');
+  // v.resolver returns EmbeddedVideo.instance.value, canonicalizing /live/ to /watch?v=.
+  expect(request.body?.get('url')).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  expect(request.body?.get('stageId')).toBe('stage-2');
+});
+
+test('manual videoRole choice is preserved when pasting a /live/ URL afterwards', async () => {
+  renderEditor();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar vídeo' }));
+  await userEvent.click(screen.getByRole('radio', { name: 'Gravação de encontro' }));
+  await userEvent.type(
+    screen.getByLabelText('Link do vídeo ou transmissão'),
+    'https://www.youtube.com/live/dQw4w9WgXcQ',
+  );
+
+  expect((screen.getByRole('radio', { name: 'Gravação de encontro' }) as HTMLInputElement).checked).toBe(true);
+});
+
+test('an unsupported video link is refused in the browser without sending', async () => {
+  renderEditor();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar vídeo' }));
+  await userEvent.type(screen.getByLabelText('Link do vídeo ou transmissão'), 'https://example.com/video');
+  await userEvent.type(screen.getByLabelText('Título'), 'Vídeo');
+  await userEvent.click(screen.getByRole('button', { name: 'Adicionar' }));
+
+  expect(await screen.findByText(ptBR.errors.VIDEO_PROVIDER_UNSUPPORTED)).toBeTruthy();
+  expect(FakeXhr.instances).toHaveLength(0);
+});

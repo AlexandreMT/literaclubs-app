@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useTransition, type ReactNode } from 'react';
-import { FileText, Link2 } from 'lucide-react';
+import { useId, useState, useTransition, type ReactNode } from 'react';
+import { FileText, Link2, Play, Radio, Video } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ClubReadingMaterialViewDTO } from '@literaclubs/club';
+import { EmbeddedVideoPlayer } from '@/shared/components/ui/embedded-video-player.component';
 import { cn } from '@/shared/lib/class-name.util';
 import { FOCUS_CLASS } from '@/shared/template';
 import { materialDownloadAction } from '../data/club-reading.actions';
@@ -26,15 +27,21 @@ const ROW_CLASS = cn(
 );
 
 /**
- * A material: a link opens in a new tab; a file asks the server for a short-lived address and goes there. The line
- * below reads "PDF, 1,2 MB · Lúcia Ramos", with the description first when there is one.
+ * A material: a link opens in a new tab; a video expands an inline click-to-load player; a file asks the server for a
+ * short-lived address and goes there. The line below reads "PDF, 1,2 MB · Lúcia Ramos", with the description first
+ * when there is one.
  */
 export function ClubReadingMaterialRow({ clubSlug, readingSlug, material, trailing }: ClubReadingMaterialRowProps) {
   const t = useTranslations('club.reading.page.material');
   const locale = useLocale();
   const dates = useReadingDates();
+  const playerId = useId();
+  const [videoOpen, setVideoOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const video = material.kind === 'video' ? material.video : null;
+  const isVideo = video !== null;
+  const roleBadge = isVideo && material.videoRole !== null ? t(`video.roles.${material.videoRole}`) : null;
   const size = (bytes: number) => formatDocumentSize(bytes, locale);
   const meta = [
     material.description,
@@ -51,13 +58,26 @@ export function ClubReadingMaterialRow({ clubSlug, readingSlug, material, traili
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-sm border bg-background text-muted-foreground">
         {material.kind === 'link' ? (
           <Link2 className="size-4" aria-hidden />
+        ) : isVideo ? (
+          material.videoRole === 'live' ? (
+            <Radio className="size-4" aria-hidden />
+          ) : material.videoRole === 'recording' ? (
+            <Video className="size-4" aria-hidden />
+          ) : (
+            <Play className="size-4" aria-hidden />
+          )
         ) : (
           <FileText className="size-4" aria-hidden />
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-primary underline underline-offset-[3px]">
-          {material.title}
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-primary underline underline-offset-[3px]">{material.title}</span>
+          {roleBadge !== null ? (
+            <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground no-underline">
+              {roleBadge}
+            </span>
+          ) : null}
         </span>
         {meta !== '' ? <span className="mt-0.5 block text-xs text-muted-foreground">{meta}</span> : null}
       </span>
@@ -84,6 +104,17 @@ export function ClubReadingMaterialRow({ clubSlug, readingSlug, material, traili
             {content}
             <span className="sr-only">{t('newTab')}</span>
           </a>
+        ) : isVideo ? (
+          <button
+            type="button"
+            aria-expanded={videoOpen}
+            aria-controls={videoOpen ? playerId : undefined}
+            onClick={() => setVideoOpen((current) => !current)}
+            className={ROW_CLASS}
+          >
+            {content}
+            <span className="sr-only">{videoOpen ? t('video.hide') : t('video.watch')}</span>
+          </button>
         ) : (
           <button type="button" onClick={openFile} disabled={pending} className={ROW_CLASS}>
             {content}
@@ -96,6 +127,11 @@ export function ClubReadingMaterialRow({ clubSlug, readingSlug, material, traili
         ) : null}
         {trailing}
       </div>
+      {video !== null && videoOpen ? (
+        <div id={playerId} className="mt-3">
+          <EmbeddedVideoPlayer video={video} title={material.title} badge={roleBadge ?? undefined} initialPlaying />
+        </div>
+      ) : null}
       {error !== null ? (
         <p role="alert" className="mt-1.5 text-xs text-destructive">
           {error}

@@ -13,6 +13,7 @@ import {
   memberReadingView,
   nonMemberReadingView,
   pagesOnlyReadingView,
+  videoMaterial,
 } from '../mock/club-reading.mock';
 
 vi.mock('../../data/club-reading.actions', () => ({ materialDownloadAction: vi.fn() }));
@@ -169,4 +170,24 @@ test('without the editing slots, or once concluded, a manager reads only', () =>
   expect(screen.queryByRole('button', { name: /Editar a etapa/ })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Concluir leitura' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Adicionar etapa/ })).toBeNull();
+});
+
+test('a video material renders its role badge, expands an active iframe on click, and unmounts it on collapse', async () => {
+  const reading = memberReadingView({ wholeReadingMaterials: [videoMaterial()] });
+  renderPage(reading);
+
+  expect(document.querySelector('iframe')).toBeNull();
+  const toggle = screen.getByRole('button', { name: /Live de discussão/ });
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByText('Transmissão ao vivo')).toBeTruthy();
+
+  await userEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  const iframe = document.querySelector('iframe');
+  expect(iframe).not.toBeNull();
+  expect(iframe?.getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0');
+
+  await userEvent.click(toggle);
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  expect(document.querySelector('iframe')).toBeNull();
 });
