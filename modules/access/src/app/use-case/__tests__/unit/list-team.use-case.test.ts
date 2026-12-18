@@ -59,7 +59,13 @@ describe('ListTeam', () => {
     assign(MARINA, MODERATOR_ROLE, HELENA);
     const marina = await memberOf(JOANA, MARINA);
     expect(marina).toEqual({
-      account: { id: MARINA, name: 'Marina', email: 'marina@exemplo.com', createdAt: NOW.toISOString() },
+      account: {
+        id: MARINA,
+        name: 'Marina',
+        email: 'marina@exemplo.com',
+        createdAt: NOW.toISOString(),
+        locale: 'pt-BR',
+      },
       roles: [
         {
           role: { ref: 'moderator', id: MODERATOR_ROLE, key: 'moderator', name: 'Moderação' },

@@ -1,4 +1,16 @@
-import { Email, Id, PersonName, Result, StrongPassword, TransactionManager, UseCase } from '@literaclubs/shared';
+import {
+  AppLocale,
+  type AppLocaleCode,
+  AppLocaleErrors,
+  DEFAULT_APP_LOCALE,
+  Email,
+  Id,
+  PersonName,
+  Result,
+  StrongPassword,
+  TransactionManager,
+  UseCase,
+} from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
 import { Profile, ProfileRepository } from '../../profile';
 import { User, UserErrors, UserRepository } from '../../user';
@@ -6,6 +18,7 @@ import { AccountDTO } from '../dto';
 
 export const CreateUserErrors = {
   EMAIL_ALREADY_IN_USE: UserErrors.EMAIL_ALREADY_IN_USE,
+  ...AppLocaleErrors,
 } as const;
 
 export interface CreateUserInput {
@@ -14,6 +27,7 @@ export interface CreateUserInput {
   email: string;
   password: string;
   avatarUrl?: string;
+  locale?: string;
 }
 
 export type CreateUserOutput = AccountDTO;
@@ -34,12 +48,14 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     if (name.isFailure) return Result.fail(name.errors!);
     const password = this.validatePassword(input.password);
     if (password.isFailure) return Result.fail(password.errors!);
+    const locale = this.validateLocale(input.locale);
+    if (locale.isFailure) return Result.fail(locale.errors!);
 
     const hash = await this.hashPassword(password.instance);
     if (hash.isFailure) return Result.fail(hash.errors!);
     const passwordEntity = this.buildPassword(input.id, hash.instance);
     if (passwordEntity.isFailure) return Result.fail(passwordEntity.errors!);
-    const user = this.buildUser(input);
+    const user = this.buildUser(input, locale.instance);
     if (user.isFailure) return Result.fail(user.errors!);
     const profile = this.buildProfile(input);
     if (profile.isFailure) return Result.fail(profile.errors!);
@@ -66,6 +82,13 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     return StrongPassword.tryCreate(typeof value === 'string' ? value : '');
   }
 
+  private validateLocale(value?: unknown): Result<AppLocaleCode> {
+    if (value === undefined) return Result.ok(DEFAULT_APP_LOCALE);
+    const parsed = AppLocale.tryCreate(value);
+    if (parsed.isFailure) return Result.fail(parsed.errors!);
+    return Result.ok(parsed.instance.value);
+  }
+
   private hashPassword(password: StrongPassword): Promise<Result<string>> {
     return this.passwordCrypto.hash(password.value);
   }
@@ -74,8 +97,8 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
     return Password.tryCreate({ id: Id.createUUID(), userId, value: hash });
   }
 
-  private buildUser(input: CreateUserInput): Result<User> {
-    return User.tryCreate({ id: input.id, email: input.email });
+  private buildUser(input: CreateUserInput, locale: AppLocaleCode): Result<User> {
+    return User.tryCreate({ id: input.id, email: input.email, locale });
   }
 
   private buildProfile(input: CreateUserInput): Result<Profile> {
@@ -98,6 +121,7 @@ export class CreateUser implements UseCase<CreateUserInput, CreateUserOutput> {
       name: profile.name,
       email: user.email,
       avatarUrl: profile.avatarUrl,
+      locale: user.locale,
     });
   }
 }

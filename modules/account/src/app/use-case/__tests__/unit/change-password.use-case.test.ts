@@ -9,7 +9,7 @@ import { InMemoryTransactionManager } from '../mock/in-memory-transaction.manage
 import { InMemoryUserRepository } from '../mock/in-memory-user.repository';
 
 const USER_ID = '7d0f3a52-9c1e-4b8a-a6f4-2e5d8c9b1a30';
-const INPUT = { id: USER_ID, name: 'Ana Souza', email: 'ana.souza@exemplo.com', password: '#Senha123' };
+const INPUT = { id: USER_ID, name: 'Ana Souza', email: 'ana.souza@exemplo.com', password: '#Senha123', locale: 'es' };
 const NEW_PASSWORD = '#NovaSenha456';
 
 describe('ChangePassword', () => {
@@ -32,8 +32,8 @@ describe('ChangePassword', () => {
     useCase = new ChangePassword(users, passwords, profiles, crypto, events);
   });
 
-  const run = (currentPassword: unknown, newPassword: unknown = NEW_PASSWORD, userId = USER_ID) =>
-    useCase.execute({ userId, currentPassword, newPassword } as never);
+  const run = (currentPassword: unknown, newPassword: unknown = NEW_PASSWORD, userId = USER_ID, timeZone?: unknown) =>
+    useCase.execute({ userId, currentPassword, newPassword, timeZone } as never);
 
   const userPasswords = () => [...passwords.items.values()].filter((password) => password.userId === USER_ID);
 
@@ -45,14 +45,38 @@ describe('ChangePassword', () => {
     expect(current.instance!.value).toBe((await crypto.hash(NEW_PASSWORD)).instance);
   });
 
-  test('publishes account.password_changed with userId, email and name', async () => {
+  test('publishes account.password_changed with userId, email, name, locale and undefined timeZone when omitted', async () => {
     await run('#Senha123');
     expect(events.published).toHaveLength(1);
     expect(events.published[0]).toMatchObject({
       name: ACCOUNT_PASSWORD_CHANGED_EVENT,
-      payload: { userId: USER_ID, email: 'ana.souza@exemplo.com', name: 'Ana Souza' },
+      payload: {
+        userId: USER_ID,
+        email: 'ana.souza@exemplo.com',
+        name: 'Ana Souza',
+        locale: 'es',
+        timeZone: undefined,
+      },
     });
     expect(events.published[0].occurredAt).toBeInstanceOf(Date);
+  });
+
+  test('publishes validated timeZone when provided on password change', async () => {
+    await run('#Senha123', NEW_PASSWORD, USER_ID, 'America/New_York');
+    expect(events.published).toHaveLength(1);
+    expect(events.published[0].payload).toMatchObject({
+      locale: 'es',
+      timeZone: 'America/New_York',
+    });
+  });
+
+  test('drops invalid timeZone to undefined on password change event', async () => {
+    await run('#Senha123', NEW_PASSWORD, USER_ID, 'Invalid/Zone');
+    expect(events.published).toHaveLength(1);
+    expect(events.published[0].payload).toMatchObject({
+      locale: 'es',
+      timeZone: undefined,
+    });
   });
 
   test('still changes the password when the profile cannot be loaded for the event', async () => {

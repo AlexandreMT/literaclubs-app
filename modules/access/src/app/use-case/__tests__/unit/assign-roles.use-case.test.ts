@@ -121,7 +121,13 @@ describe('AssignRoles', () => {
 
   test('an account id in capitals is the same account, roles she holds included', async () => {
     const ana = 'abcdef00-0000-4000-8000-00000000000a';
-    world.directory.add({ id: ana, name: 'Ana', email: 'ana@exemplo.com', createdAt: NOW.toISOString() });
+    world.directory.add({
+      id: ana,
+      name: 'Ana',
+      email: 'ana@exemplo.com',
+      createdAt: NOW.toISOString(),
+      locale: 'pt-BR',
+    });
     await assign.execute({ ...base, accountId: ana, roleRefs: ['moderator'] });
     const out = await assign.execute({ ...base, accountId: ana.toUpperCase(), roleRefs: ['moderator', CURADORIA] });
     expect(out.instance).toEqual({ accountId: ana, permissionCount: 9, sensitivePermissionCount: 0, opensPanel: true });

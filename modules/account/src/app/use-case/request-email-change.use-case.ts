@@ -1,5 +1,13 @@
 import type { MailSenderProvider } from '@literaclubs/notification';
-import { type DomainEventPublisher, Email, EmailErrors, Id, Result, UseCase } from '@literaclubs/shared';
+import {
+  type AppLocaleCode,
+  type DomainEventPublisher,
+  Email,
+  EmailErrors,
+  Id,
+  Result,
+  UseCase,
+} from '@literaclubs/shared';
 import { EmailChange, EmailChangeRepository, SecureTokenProvider } from '../../email-change';
 import { PasswordCryptoProvider, PasswordRepository } from '../../password';
 import { ProfileRepository } from '../../profile';
@@ -58,7 +66,7 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void
 
     const holder = await this.userRepository.findByEmail(email.instance.value);
     if (holder.isFailure) return Result.fail(holder.errors!);
-    if (holder.instance) return this.notifyInUse(user.instance, email.instance, name.instance, now);
+    if (holder.instance) return this.notifyInUse(user.instance, holder.instance, email.instance, name.instance, now);
     return this.requestChange(user.instance, email.instance, name.instance, input.confirmationUrl, now);
   }
 
@@ -86,7 +94,7 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void
   }
 
   // No row and no link: best-effort notices go through the domain event listener.
-  private async notifyInUse(user: User, email: Email, name: string, now: Date): Promise<Result<void>> {
+  private async notifyInUse(user: User, holder: User, email: Email, name: string, now: Date): Promise<Result<void>> {
     await this.eventPublisher.publish({
       name: ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
       occurredAt: now,
@@ -97,6 +105,8 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void
         targetEmail: email.value,
         maskedNewEmail: email.masked,
         name,
+        locale: user.locale,
+        targetLocale: holder.locale,
       },
     });
     return Result.ok();
@@ -121,12 +131,19 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void
     if (change.isFailure) return Result.fail(change.errors!);
     const saved = await this.emailChangeRepository.create(change.instance);
     if (saved.isFailure) return Result.fail(saved.errors!);
-    const link = await this.sendLink(email, name, this.buildLink(confirmationUrl, token.instance.token));
+    const link = await this.sendLink(email, name, this.buildLink(confirmationUrl, token.instance.token), user.locale);
     if (link.isFailure) return Result.fail(link.errors!);
     await this.eventPublisher.publish({
       name: ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT,
       occurredAt: now,
-      payload: { kind: 'pending', userId: user.id, currentEmail: user.email, maskedNewEmail: email.masked, name },
+      payload: {
+        kind: 'pending',
+        userId: user.id,
+        currentEmail: user.email,
+        maskedNewEmail: email.masked,
+        name,
+        locale: user.locale,
+      },
     });
     return Result.ok();
   }
@@ -135,10 +152,11 @@ export class RequestEmailChange implements UseCase<RequestEmailChangeInput, void
     return `${confirmationUrl}?token=${encodeURIComponent(token)}`;
   }
 
-  private async sendLink(email: Email, name: string, link: string): Promise<Result<void>> {
+  private async sendLink(email: Email, name: string, link: string, locale: AppLocaleCode): Promise<Result<void>> {
     const sent = await this.mailSender.send({
       to: email.value,
       template: ACCOUNT_MAIL_TEMPLATES.EMAIL_CHANGE_CONFIRMATION,
+      locale,
       params: { name, link },
     });
     if (sent.isFailure) return Result.fail(RequestEmailChangeErrors.MAIL_DELIVERY_FAILED);

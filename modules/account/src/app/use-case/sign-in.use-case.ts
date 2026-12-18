@@ -1,7 +1,8 @@
-import { AuthenticatedUser, Email, Result, UseCase } from '@literaclubs/shared';
+import { Email, Result, UseCase } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
 import { Profile, ProfileRepository } from '../../profile';
 import { User, UserRepository } from '../../user';
+import { AccountDTO } from '../dto';
 
 export const SignInErrors = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
@@ -13,7 +14,7 @@ export interface SignInInput {
   password: string;
 }
 
-export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
+export class SignIn implements UseCase<SignInInput, AccountDTO> {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly passwordRepository: PasswordRepository,
@@ -21,7 +22,7 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
     private readonly passwordCrypto: PasswordCryptoProvider,
   ) {}
 
-  async execute(input: SignInInput): Promise<Result<AuthenticatedUser>> {
+  async execute(input: SignInInput): Promise<Result<AccountDTO>> {
     const candidate = typeof input.password === 'string' ? input.password : '';
     const user = await this.loadUser(input.email, candidate);
     if (user.isFailure) return Result.fail(user.errors!);
@@ -72,7 +73,7 @@ export class SignIn implements UseCase<SignInInput, AuthenticatedUser> {
     return Result.ok();
   }
 
-  private toOutput(user: User, profile: Profile): Result<AuthenticatedUser> {
-    return Result.ok({ id: user.id, name: profile.name, email: user.email });
+  private toOutput(user: User, profile: Profile): Result<AccountDTO> {
+    return Result.ok({ id: user.id, name: profile.name, email: user.email, locale: user.locale });
   }
 }

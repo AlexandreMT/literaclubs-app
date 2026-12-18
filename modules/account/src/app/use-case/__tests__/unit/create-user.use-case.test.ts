@@ -30,14 +30,41 @@ describe('CreateUser', () => {
       name: 'Ana Souza',
       email: 'ana.souza@exemplo.com',
       avatarUrl: undefined,
+      locale: 'en',
     });
     expect(users.items.get(INPUT.id)?.email).toBe('ana.souza@exemplo.com');
+    expect(users.items.get(INPUT.id)?.locale).toBe('en');
     expect(profiles.items.get(INPUT.id)?.name).toBe('Ana Souza');
     const [password] = [...passwords.items.values()];
     expect(passwords.items.size).toBe(1);
     expect(password.id).not.toBe(INPUT.id);
     expect(password.userId).toBe(INPUT.id);
     expect(password.value).not.toBe('#Senha123');
+  });
+
+  test('persists and returns the normalized locale when provided', async () => {
+    const { users, useCase } = setup();
+    const result = await useCase.execute({ ...INPUT, locale: 'pt-PT' });
+    expect(result.isOk).toBe(true);
+    expect(result.instance.locale).toBe('pt-BR');
+    expect(users.items.get(INPUT.id)?.locale).toBe('pt-BR');
+
+    const second = await useCase.execute({
+      ...INPUT,
+      id: 'a3c1e0b2-4d5f-4e6a-8b7c-9d0e1f2a3b4c',
+      email: 'other@exemplo.com',
+      locale: 'es-AR',
+    });
+    expect(second.isOk).toBe(true);
+    expect(second.instance.locale).toBe('es');
+    expect(users.items.get('a3c1e0b2-4d5f-4e6a-8b7c-9d0e1f2a3b4c')?.locale).toBe('es');
+  });
+
+  test('fails INVALID_APP_LOCALE when an unsupported locale is given and saves nothing', async () => {
+    const { users, passwords, profiles, useCase } = setup();
+    const result = await useCase.execute({ ...INPUT, locale: 'fr-FR' });
+    expect(result.errors).toEqual(['INVALID_APP_LOCALE']);
+    expect(users.items.size + passwords.items.size + profiles.items.size).toBe(0);
   });
 
   test('refuses an email already in use, whatever its case', async () => {

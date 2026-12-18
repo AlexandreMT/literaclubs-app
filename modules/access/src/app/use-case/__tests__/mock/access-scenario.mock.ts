@@ -87,7 +87,13 @@ export function buildAccessScenario() {
   roles.items.set(curation.id, curation);
 
   PEOPLE.forEach(({ id, name }) => {
-    const summary: AccountSummaryDTO = { id, name, email: emailOf(name), createdAt: NOW.toISOString() };
+    const summary: AccountSummaryDTO = {
+      id,
+      name,
+      email: emailOf(name),
+      createdAt: NOW.toISOString(),
+      locale: 'pt-BR',
+    };
     directory.add(summary);
   });
 

@@ -6,7 +6,13 @@ export class FakeAccountDirectoryQuery implements AccountDirectoryQuery {
   readonly accounts = new Map<string, AccountSummaryDTO>();
 
   add(id: string, name: string): void {
-    this.accounts.set(id, { id, name, email: `${id.slice(0, 8)}@example.com`, createdAt: '2026-01-01T00:00:00.000Z' });
+    this.accounts.set(id, {
+      id,
+      name,
+      email: `${id.slice(0, 8)}@example.com`,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      locale: 'pt-BR',
+    });
   }
 
   async findByIds(ids: readonly string[]): Promise<Result<AccountSummaryDTO[]>> {

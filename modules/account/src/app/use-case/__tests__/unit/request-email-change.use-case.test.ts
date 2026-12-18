@@ -34,8 +34,20 @@ describe('RequestEmailChange', () => {
     events = new FakeEventPublisher();
     const tx = new InMemoryTransactionManager([users, passwords, profiles]);
     const create = new CreateUser(users, passwords, profiles, crypto, tx);
-    await create.execute({ id: USER_ID, name: 'Ana Souza', email: 'ana.souza@exemplo.com', password: '#Senha123' });
-    await create.execute({ id: OTHER_ID, name: 'Bia Lima', email: OTHER_ACCOUNT_EMAIL, password: '#Senha123' });
+    await create.execute({
+      id: USER_ID,
+      name: 'Ana Souza',
+      email: 'ana.souza@exemplo.com',
+      password: '#Senha123',
+      locale: 'pt-BR',
+    });
+    await create.execute({
+      id: OTHER_ID,
+      name: 'Bia Lima',
+      email: OTHER_ACCOUNT_EMAIL,
+      password: '#Senha123',
+      locale: 'es',
+    });
     useCase = new RequestEmailChange(users, passwords, profiles, changes, crypto, new FakeSecureToken(), mail, events);
   });
 
@@ -52,6 +64,7 @@ describe('RequestEmailChange', () => {
       {
         to: 'nova@exemplo.com',
         template: ACCOUNT_MAIL_TEMPLATES.EMAIL_CHANGE_CONFIRMATION,
+        locale: 'pt-BR',
         params: { name: 'Ana Souza', link: 'http://localhost:3000/confirm-email?token=token-1' },
       },
     ]);
@@ -64,6 +77,7 @@ describe('RequestEmailChange', () => {
         currentEmail: 'ana.souza@exemplo.com',
         maskedNewEmail: 'n•••@exemplo.com',
         name: 'Ana Souza',
+        locale: 'pt-BR',
       },
     });
   });
@@ -83,6 +97,8 @@ describe('RequestEmailChange', () => {
         targetEmail: OTHER_ACCOUNT_EMAIL,
         maskedNewEmail: 'b•••@exemplo.com',
         name: 'Ana Souza',
+        locale: 'pt-BR',
+        targetLocale: 'es',
       },
     });
   });

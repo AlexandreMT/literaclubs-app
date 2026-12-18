@@ -4,6 +4,7 @@ import {
   Result,
   StrongPassword,
   StrongPasswordErrors,
+  TimeZone,
   UseCase,
 } from '@literaclubs/shared';
 import { Password, PasswordCryptoProvider, PasswordRepository } from '../../password';
@@ -23,6 +24,7 @@ export interface ChangePasswordInput {
   userId: string;
   currentPassword: string;
   newPassword: string;
+  timeZone?: string;
 }
 
 export class ChangePassword implements UseCase<ChangePasswordInput, void> {
@@ -52,7 +54,7 @@ export class ChangePassword implements UseCase<ChangePasswordInput, void> {
     if (entity.isFailure) return Result.fail(entity.errors!);
     const saved = await this.passwordRepository.create(entity.instance);
     if (saved.isFailure) return Result.fail(saved.errors!);
-    await this.publishPasswordChanged(user.instance);
+    await this.publishPasswordChanged(user.instance, input.timeZone);
     return Result.ok();
   }
 
@@ -78,14 +80,22 @@ export class ChangePassword implements UseCase<ChangePasswordInput, void> {
     return Password.tryCreate({ id: Id.createUUID(), userId, value: hash });
   }
 
-  private async publishPasswordChanged(user: User): Promise<void> {
+  private async publishPasswordChanged(user: User, rawTimeZone?: string): Promise<void> {
     const profile = await this.profileRepository.findById(user.id);
     // The event carries the profile name; without a profile the best-effort notice is skipped, never the change.
     if (profile.isFailure || !profile.instance) return;
+    const parsedZone = typeof rawTimeZone === 'string' ? TimeZone.tryCreate(rawTimeZone) : undefined;
+    const timeZone = parsedZone?.isOk ? parsedZone.instance.value : undefined;
     await this.eventPublisher.publish({
       name: ACCOUNT_PASSWORD_CHANGED_EVENT,
       occurredAt: new Date(),
-      payload: { userId: user.id, email: user.email, name: profile.instance.name },
+      payload: {
+        userId: user.id,
+        email: user.email,
+        name: profile.instance.name,
+        locale: user.locale,
+        timeZone,
+      },
     });
   }
 }

@@ -35,7 +35,26 @@ describe('SignIn', () => {
 
   test('answers the authenticated user for the right password, whatever the email case', async () => {
     const result = await signIn.execute({ email: '  ANA.Souza@exemplo.com ', password: '#Senha123' });
-    expect(result.instance).toEqual({ id: INPUT.id, name: 'Ana Souza', email: 'ana.souza@exemplo.com' });
+    expect(result.instance).toEqual({
+      id: INPUT.id,
+      name: 'Ana Souza',
+      email: 'ana.souza@exemplo.com',
+      locale: 'en',
+    });
+  });
+
+  test('returns the account locale on sign-in', async () => {
+    const tx = new InMemoryTransactionManager([users, passwords, profiles]);
+    const otherId = 'a3c1e0b2-4d5f-4e6a-8b7c-9d0e1f2a3b4c';
+    await new CreateUser(users, passwords, profiles, crypto, tx).execute({
+      ...INPUT,
+      id: otherId,
+      email: 'carlos@exemplo.com',
+      locale: 'es',
+    });
+    const result = await signIn.execute({ email: 'carlos@exemplo.com', password: '#Senha123' });
+    expect(result.isOk).toBe(true);
+    expect(result.instance.locale).toBe('es');
   });
 
   test.each([

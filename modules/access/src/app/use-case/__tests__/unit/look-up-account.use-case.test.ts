@@ -24,7 +24,7 @@ describe('LookUpAccount', () => {
   test('look-up by e-mail ignores case and lists current roles', async () => {
     const found = (await lookUp.execute({ email: 'JOANA@EXEMPLO.COM' })).instance;
     expect(found).toEqual({
-      account: { id: JOANA, name: 'Joana', email: 'joana@exemplo.com', createdAt: NOW.toISOString() },
+      account: { id: JOANA, name: 'Joana', email: 'joana@exemplo.com', createdAt: NOW.toISOString(), locale: 'pt-BR' },
       roles: [{ ref: 'moderator', id: MODERATOR_ROLE, key: 'moderator', name: 'Moderação' }],
     });
   });

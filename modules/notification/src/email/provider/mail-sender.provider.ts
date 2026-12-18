@@ -1,8 +1,9 @@
-import type { Result } from '@literaclubs/shared';
+import type { AppLocaleCode, Result } from '@literaclubs/shared';
 
 export interface MailMessage {
   to: string;
   template: string;
+  locale: AppLocaleCode;
   params: Record<string, string>;
 }
 

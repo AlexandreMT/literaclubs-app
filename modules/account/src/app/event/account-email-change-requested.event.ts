@@ -1,4 +1,4 @@
-import type { DomainEvent } from '@literaclubs/shared';
+import type { AppLocaleCode, DomainEvent } from '@literaclubs/shared';
 
 export const ACCOUNT_EMAIL_CHANGE_REQUESTED_EVENT = 'account.email_change_requested' as const;
 
@@ -9,6 +9,7 @@ export type AccountEmailChangeRequestedPayload =
       readonly currentEmail: string;
       readonly maskedNewEmail: string;
       readonly name: string;
+      readonly locale: AppLocaleCode;
     }
   | {
       readonly kind: 'in_use';
@@ -17,6 +18,8 @@ export type AccountEmailChangeRequestedPayload =
       readonly targetEmail: string;
       readonly maskedNewEmail: string;
       readonly name: string;
+      readonly locale: AppLocaleCode;
+      readonly targetLocale: AppLocaleCode;
     };
 
 export type AccountEmailChangeRequestedEvent = DomainEvent<
