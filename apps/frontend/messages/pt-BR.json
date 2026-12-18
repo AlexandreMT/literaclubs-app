@@ -635,6 +635,14 @@
         "uploading": "Enviando capa… {percent}%",
         "preview": "Capa do clube"
       },
+      "introVideo": {
+        "label": "Vídeo de apresentação",
+        "placeholder": "https://www.youtube.com/watch?v=...",
+        "hint": "Aceita links do YouTube, Vimeo ou Panda Video.",
+        "privacyNote": "Vídeos não listados podem ser acessados por quem tiver o link.",
+        "previewLabel": "Pré-visualização do vídeo de apresentação",
+        "clear": "Limpar vídeo"
+      },
       "clubType": {
         "label": "Tipo de clube",
         "required": "Escolha o tipo de clube."
@@ -783,6 +791,7 @@
       "accessValue": "{visibility, select, public {Público} private {Privado} other {Não informado}}, {joinPolicy, select, open {livre} approval {com aprovação} invite_only {só por convite} other {não informado}}{hasLimit, select, yes { · até {limit, plural, =1 {1 pessoa} other {# pessoas}}} other {}} · gratuito",
       "rules": "Regras",
       "rulesCount": "{count, plural, =1 {1 regra} other {# regras}}",
+      "introVideo": "Apresentação",
       "saveDraft": "Guardar rascunho",
       "saving": "Salvando…",
       "publish": "Publicar clube",
@@ -814,6 +823,7 @@
       "draftNotice": "Só você vê este rascunho até publicar.",
       "continueEditing": "Continuar editando",
       "about": "Sobre o clube",
+      "introVideo": "Apresentação",
       "genres": "Gêneros",
       "formatAndCity": "Modalidade e cidade",
       "cadence": "Periodicidade",
@@ -856,7 +866,16 @@
         "material": {
           "file": "{type}, {size}",
           "availableFrom": "Visível a partir de {date}",
-          "newTab": "(abre em nova aba)"
+          "newTab": "(abre em nova aba)",
+          "video": {
+            "roles": {
+              "support": "Vídeo",
+              "live": "Transmissão ao vivo",
+              "recording": "Gravação"
+            },
+            "watch": "Assistir",
+            "hide": "Ocultar vídeo"
+          }
         },
         "sidebar": {
           "nextDiscussion": "Próxima discussão",
@@ -932,6 +951,24 @@
             "title": "Título",
             "url": "Link",
             "description": "Descrição",
+            "save": "Adicionar",
+            "saving": "Adicionando…",
+            "cancel": "Cancelar"
+          },
+          "video": {
+            "add": "Adicionar vídeo",
+            "url": "Link do vídeo ou transmissão",
+            "urlPlaceholder": "https://www.youtube.com/watch?v=...",
+            "role": "Tipo",
+            "roles": {
+              "support": "Vídeo de apoio",
+              "live": "Transmissão ao vivo",
+              "recording": "Gravação de encontro"
+            },
+            "title": "Título",
+            "description": "Descrição",
+            "hint": "Aceita links do YouTube (vídeos e lives), Vimeo ou Panda Video.",
+            "previewLabel": "Pré-visualização do vídeo",
             "save": "Adicionar",
             "saving": "Adicionando…",
             "cancel": "Cancelar"
@@ -1131,6 +1168,15 @@
     },
     "sidebarMenu": {
       "goHome": "Ir para o início"
+    },
+    "videoPlayer": {
+      "providers": {
+        "youtube": "YouTube",
+        "vimeo": "Vimeo",
+        "panda_video": "Panda Video"
+      },
+      "playAriaLabel": "Reproduzir {title} ({provider})",
+      "openExternal": "Abrir no {provider}"
     }
   },
   "access": {
@@ -1655,6 +1701,7 @@
     "CLUB_READING_MATERIAL_TITLE_REQUIRED": "Dê um título ao material.",
     "CLUB_READING_MATERIAL_TITLE_TOO_LONG": "O título passa de 120 caracteres.",
     "CLUB_READING_MATERIAL_URL_INVALID": "Informe um link que comece com http:// ou https://.",
+    "CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID": "Escolha o tipo do vídeo (apoio, transmissão ao vivo ou gravação).",
     "CLUB_READING_NOT_FOUND": "Não encontramos esta leitura.",
     "CLUB_READING_NOT_SCHEDULED": "A leitura já começou, então o livro não pode mais ser trocado.",
     "CLUB_READING_PAGES_INVALID": "Informe páginas a partir de 1, com a primeira antes da última (ou igual a ela).",
@@ -1806,6 +1853,7 @@
     "UNKNOWN_ERROR_CODE": "Erro desconhecido: {code}",
     "URL_INVALID": "URL inválida.",
     "USER_ROLE_LOCKED": "Este é o papel base de toda conta: não dá para mudar as permissões dele, nem atribuí-lo ou removê-lo.",
+    "VIDEO_PROVIDER_UNSUPPORTED": "Use um link de YouTube, Vimeo ou Panda Video.",
     "VISIBILITY_INVALID": "A visibilidade escolhida é inválida.",
     "WEAK_PASSWORD": "A senha é muito fraca.",
     "WORK_ALREADY_EXISTS": "Esta obra já existe no catálogo.",

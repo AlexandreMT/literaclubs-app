@@ -635,6 +635,14 @@
         "uploading": "Uploading cover… {percent}%",
         "preview": "Club cover"
       },
+      "introVideo": {
+        "label": "Intro video",
+        "placeholder": "https://www.youtube.com/watch?v=...",
+        "hint": "Accepts YouTube, Vimeo, or Panda Video links.",
+        "privacyNote": "Unlisted videos can be accessed by anyone with the link.",
+        "previewLabel": "Intro video preview",
+        "clear": "Clear video"
+      },
       "clubType": {
         "label": "Club type",
         "required": "Choose the club type."
@@ -783,6 +791,7 @@
       "accessValue": "{visibility, select, public {Public} private {Private} other {Not specified}}, {joinPolicy, select, open {open} approval {with approval} invite_only {invite only} other {not specified}}{hasLimit, select, yes { · up to {limit, plural, =1 {1 person} other {# people}}} other {}} · free",
       "rules": "Rules",
       "rulesCount": "{count, plural, =1 {1 rule} other {# rules}}",
+      "introVideo": "Intro video",
       "saveDraft": "Save draft",
       "saving": "Saving…",
       "publish": "Publish club",
@@ -814,6 +823,7 @@
       "draftNotice": "Only you can see this draft until it is published.",
       "continueEditing": "Continue editing",
       "about": "About the club",
+      "introVideo": "Intro video",
       "genres": "Genres",
       "formatAndCity": "Format and city",
       "cadence": "Cadence",
@@ -856,7 +866,16 @@
         "material": {
           "file": "{type}, {size}",
           "availableFrom": "Visible from {date}",
-          "newTab": "(opens in new tab)"
+          "newTab": "(opens in new tab)",
+          "video": {
+            "roles": {
+              "support": "Video",
+              "live": "Live stream",
+              "recording": "Recording"
+            },
+            "watch": "Watch",
+            "hide": "Hide video"
+          }
         },
         "sidebar": {
           "nextDiscussion": "Next discussion",
@@ -932,6 +951,24 @@
             "title": "Title",
             "url": "Link",
             "description": "Description",
+            "save": "Add",
+            "saving": "Adding…",
+            "cancel": "Cancel"
+          },
+          "video": {
+            "add": "Add video",
+            "url": "Video or live stream link",
+            "urlPlaceholder": "https://www.youtube.com/watch?v=...",
+            "role": "Type",
+            "roles": {
+              "support": "Support video",
+              "live": "Live stream",
+              "recording": "Meeting recording"
+            },
+            "title": "Title",
+            "description": "Description",
+            "hint": "Accepts YouTube (videos and live streams), Vimeo, or Panda Video links.",
+            "previewLabel": "Video preview",
             "save": "Add",
             "saving": "Adding…",
             "cancel": "Cancel"
@@ -1131,6 +1168,15 @@
     },
     "sidebarMenu": {
       "goHome": "Go to home"
+    },
+    "videoPlayer": {
+      "providers": {
+        "youtube": "YouTube",
+        "vimeo": "Vimeo",
+        "panda_video": "Panda Video"
+      },
+      "playAriaLabel": "Play {title} ({provider})",
+      "openExternal": "Open on {provider}"
     }
   },
   "access": {
@@ -1655,6 +1701,7 @@
     "CLUB_READING_MATERIAL_TITLE_REQUIRED": "Give the material a title.",
     "CLUB_READING_MATERIAL_TITLE_TOO_LONG": "The title exceeds 120 characters.",
     "CLUB_READING_MATERIAL_URL_INVALID": "Enter a link starting with http:// or https://.",
+    "CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID": "Choose the video type (support, live stream, or recording).",
     "CLUB_READING_NOT_FOUND": "We couldn't find this reading.",
     "CLUB_READING_NOT_SCHEDULED": "The reading has already started, so the book can no longer be changed.",
     "CLUB_READING_PAGES_INVALID": "Enter pages starting at 1, with the first page before (or equal to) the last page.",
@@ -1806,6 +1853,7 @@
     "UNKNOWN_ERROR_CODE": "Unknown error: {code}",
     "URL_INVALID": "Invalid URL.",
     "USER_ROLE_LOCKED": "This is the base role for every account: its permissions cannot be changed, and it cannot be assigned or removed.",
+    "VIDEO_PROVIDER_UNSUPPORTED": "Use a YouTube, Vimeo, or Panda Video link.",
     "VISIBILITY_INVALID": "The chosen visibility is invalid.",
     "WEAK_PASSWORD": "The password is too weak.",
     "WORK_ALREADY_EXISTS": "This work already exists in the catalog.",
