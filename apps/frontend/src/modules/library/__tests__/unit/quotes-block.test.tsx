@@ -2,7 +2,7 @@ import { Activity, type ReactNode } from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { BookPageQuoteDTO, BookPageReadingDTO, ReadingStatus, Visibility } from '@literaclubs/library';
 import type { ActionResult } from '../../data/library.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
@@ -94,6 +94,7 @@ const sampleQuotes: BookPageQuoteDTO[] = [
 ];
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   saveQuoteAction.mockReset();
   updateQuoteAction.mockReset();
   deleteQuoteAction.mockReset();
@@ -101,6 +102,10 @@ beforeEach(() => {
   router.refresh.mockReset();
   toast.mockReset();
   toastError.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderQuotes(props?: {

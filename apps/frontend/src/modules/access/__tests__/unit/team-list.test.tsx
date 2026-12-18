@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { TeamMemberDTO, UnassignRoleOutput } from '@literaclubs/access';
 import type { ConfirmationRequest } from '../../data/access-api.client';
 import type { ActionResult } from '../../data/access.actions';
@@ -32,10 +32,15 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   unassignRoleAction.mockReset();
   router.replace.mockReset();
   router.refresh.mockReset();
   toast.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderTeam(team: TeamMemberDTO[], search = '') {

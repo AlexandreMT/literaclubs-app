@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   LibraryErrors,
   QUOTE_TEXT_MAX_LENGTH,
@@ -31,6 +31,14 @@ async function runQuoteResolver(values: Partial<QuoteFormData>, options?: { tota
     { shouldUseNativeValidation: false, fields: {} },
   );
 }
+
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
 
 describe('quoteSchema constants and parseQuotePage', () => {
   test('re-exports domain constants without leaking runtime domain imports to client components', () => {

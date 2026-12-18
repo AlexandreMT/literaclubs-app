@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClubErrors } from '@literaclubs/club';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -12,6 +12,14 @@ const run = (values: object) =>
   ) as Promise<{
     errors: Record<string, { message?: string }>;
   }>;
+
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
 
 describe('clubReadingMaterialSchema', () => {
   test('requires a title of at most 120 characters', async () => {

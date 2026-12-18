@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { MyProfileDTO } from '@literaclubs/account';
 import type { ActionResult } from '../../data/profile.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
@@ -19,8 +19,13 @@ vi.mock('@/modules/account/data/profile.actions', () => ({ updateLocationAction 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   updateLocationAction.mockReset();
   onSaved.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const TEN_LANGUAGES = ['pt', 'es', 'en', 'fr', 'de', 'it', 'ja', 'ru', 'nl', 'sv'];

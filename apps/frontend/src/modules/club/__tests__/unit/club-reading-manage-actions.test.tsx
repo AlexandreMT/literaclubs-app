@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ClubReadingState, type ClubReadingViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -23,10 +23,15 @@ const conclude = vi.mocked(concludeReadingAction);
 const removeReading = vi.mocked(removeReadingAction);
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   conclude.mockReset();
   removeReading.mockReset();
   router.refresh.mockReset();
   router.push.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderActions(reading: ClubReadingViewDTO, changeBook: React.ReactNode = null) {

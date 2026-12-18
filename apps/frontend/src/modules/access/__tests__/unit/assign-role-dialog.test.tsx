@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AccountLookupDTO, AssignRolesOutput, RoleDetailDTO } from '@literaclubs/access';
 import type { AssignRolesRequest } from '../../data/access-api.client';
 import type { ActionResult } from '../../data/access.actions';
@@ -23,10 +23,15 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   lookUpAccountAction.mockReset();
   assignRolesAction.mockReset();
   router.refresh.mockReset();
   toast.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 /** Opens the dialog and finds the account by its e-mail. */

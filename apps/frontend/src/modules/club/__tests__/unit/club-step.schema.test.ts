@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClubErrors } from '@literaclubs/club';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -12,6 +12,14 @@ const run = (schema: Parameters<typeof v.resolver>[0], values: object) =>
     errors: Record<string, { message?: string }>;
     values: Record<string, unknown>;
   }>;
+
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
 
 describe('clubIdentitySchema', () => {
   test('requires the name and caps it at 60 characters', async () => {

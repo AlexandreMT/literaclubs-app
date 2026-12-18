@@ -68,6 +68,7 @@ class FakeXhr {
 const originalXhr = globalThis.XMLHttpRequest;
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   FakeXhr.instances = [];
   globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
   removeMaterial.mockReset();
@@ -75,6 +76,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   globalThis.XMLHttpRequest = originalXhr;
 });
 

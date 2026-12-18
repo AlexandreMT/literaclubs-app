@@ -1,5 +1,8 @@
 import 'server-only';
 
+import { cookies } from 'next/headers';
+import { AppLocale } from '@literaclubs/shared';
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS } from '@/i18n/locales';
 import { DEFAULT_API_ERROR } from '@/shared/api/api.constant';
 import { setSessionCookie } from '@/shared/session/session';
 import { decodeSessionToken } from '@/shared/session/session-token';
@@ -21,5 +24,14 @@ export async function establishSession(input: EstablishSessionInput): Promise<Es
   if (decodeSessionToken(result.data.accessToken) === null) return { ok: false, errors: [DEFAULT_API_ERROR] };
 
   await setSessionCookie(result.data.accessToken, input.rememberMe === true);
+  const parsedLocale = AppLocale.tryCreate(result.data.user.locale);
+  if (parsedLocale.isOk) {
+    const cookieStore = await cookies();
+    cookieStore.set(LOCALE_COOKIE, parsedLocale.instance.value, {
+      path: '/',
+      maxAge: LOCALE_COOKIE_MAX_AGE_SECONDS,
+      sameSite: 'lax',
+    });
+  }
   return { ok: true, token: result.data.accessToken };
 }

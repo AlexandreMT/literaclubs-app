@@ -30,7 +30,10 @@ test('the Server Actions file exposes no sign-in action that could hand a token 
 });
 
 test('sign-up answers only ok or the error codes', async () => {
-  mockSignUp.mockResolvedValue({ ok: true, data: { id: 'u-1', name: 'Ana Souza', email: 'ana@exemplo.com' } });
+  mockSignUp.mockResolvedValue({
+    ok: true,
+    data: { id: 'u-1', name: 'Ana Souza', email: 'ana@exemplo.com', locale: 'pt-BR' },
+  });
   expect(await authActions.signUpAction({ name: 'Ana Souza', email: 'ana@exemplo.com', password: 'secret' })).toEqual({
     ok: true,
   });

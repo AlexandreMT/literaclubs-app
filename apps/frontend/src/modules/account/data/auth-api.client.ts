@@ -1,10 +1,10 @@
 import 'server-only';
 
-import type { AuthenticatedUser } from '@literaclubs/shared';
+import { AppLocale, type AppLocaleCode, type AuthenticatedUser } from '@literaclubs/shared';
 import type { AccountDTO } from '@literaclubs/account';
 import { postPublicJson, type ApiResult } from '@/shared/api/authenticated-api.client';
 
-export type SignInData = { accessToken: string; user: AuthenticatedUser };
+export type SignInData = { accessToken: string; user: AuthenticatedUser & { locale: AppLocaleCode } };
 
 export async function signUpRequest(body: {
   name: string;
@@ -33,8 +33,17 @@ function isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
   );
 }
 
+function isSignInUser(value: unknown): value is AuthenticatedUser & { locale: AppLocaleCode } {
+  return (
+    isAuthenticatedUser(value) &&
+    'locale' in value &&
+    typeof value.locale === 'string' &&
+    AppLocale.tryCreate(value.locale).isOk
+  );
+}
+
 function isAccountDTO(value: unknown): value is AccountDTO {
-  return isAuthenticatedUser(value) && (!('avatarUrl' in value) || typeof value.avatarUrl === 'string');
+  return isSignInUser(value) && (!('avatarUrl' in value) || typeof value.avatarUrl === 'string');
 }
 
 function isUserIdData(value: unknown): value is { userId: string } {
@@ -42,5 +51,5 @@ function isUserIdData(value: unknown): value is { userId: string } {
 }
 
 function isSignInData(value: unknown): value is SignInData {
-  return isRecord(value) && typeof value.accessToken === 'string' && isAuthenticatedUser(value.user);
+  return isRecord(value) && typeof value.accessToken === 'string' && isSignInUser(value.user);
 }

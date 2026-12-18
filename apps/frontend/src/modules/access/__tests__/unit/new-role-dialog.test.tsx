@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { RoleRefDTO } from '@literaclubs/access';
 import type { RoleTextRequest } from '../../data/access-api.client';
 import type { ActionResult } from '../../data/access.actions';
@@ -23,8 +23,13 @@ vi.mock('next/navigation', () => ({
 }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   createRoleAction.mockReset();
   push.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderDialog() {

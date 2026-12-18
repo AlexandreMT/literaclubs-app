@@ -12,11 +12,13 @@ import {
 const NOW = new Date(Date.UTC(2026, 11, 8, 12, 0, 0));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

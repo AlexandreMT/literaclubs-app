@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { PersonEffectDTO, ReviseRoleOutput, RoleChangePreviewDTO, RoleDetailDTO } from '@literaclubs/access';
 import type { PlatformPermission } from '@literaclubs/shared';
 import type { ReviseRoleRequest, RoleDraftRequest } from '../../data/access-api.client';
@@ -55,8 +55,13 @@ vi.mock('../../components/role-draft-provider.component', async (importOriginal)
 });
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   for (const spy of [previewRoleChangeAction, reviseRoleAction, toast, rebaseSpy, markAppliedSpy]) spy.mockReset();
   for (const spy of Object.values(router)) spy.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const superAdmin = {
@@ -115,6 +120,7 @@ function person(name: string, index: number, effect: Partial<PersonEffectDTO>): 
       id: `00000000-0000-4000-8000-00000000010${index}`,
       name,
       email: `p${index}@exemplo.com`,
+      locale: 'pt-BR',
       createdAt: '2025-03-01T12:00:00.000Z',
     },
     gains: [],

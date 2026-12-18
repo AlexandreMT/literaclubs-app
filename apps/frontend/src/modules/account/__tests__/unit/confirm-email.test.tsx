@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ConfirmEmailChangeResult } from '../../data/profile.actions';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { ConfirmEmail } from '../../components/confirm-email.component';
@@ -13,7 +13,12 @@ const { confirmEmailChangeAction } = vi.hoisted(() => ({
 vi.mock('@/modules/account/data/profile.actions', () => ({ confirmEmailChangeAction }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   confirmEmailChangeAction.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderConfirm(token: string | null = 'abc') {

@@ -55,6 +55,7 @@ const joana: TeamMemberDTO = {
     id: '00000000-0000-4000-8000-000000000001',
     name: 'Joana Bastos',
     email: 'joana@exemplo.com',
+    locale: 'pt-BR',
     createdAt: '2026-03-01T12:00:00.000Z',
   },
   roles: [{ role: moderator, assignedAt: '2026-06-04T12:00:00.000Z', assignedBy: null, lock: null }],

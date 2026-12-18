@@ -20,6 +20,7 @@ const addManual = vi.mocked(addManualBookAction);
 const onPick = vi.fn();
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   search.mockReset();
   importCandidate.mockReset();
   addManual.mockReset();
@@ -27,6 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

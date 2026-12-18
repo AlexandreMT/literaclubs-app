@@ -225,17 +225,17 @@ describe('error translations in pt-BR', () => {
 describe('error messages with parameters', () => {
   test('the discussion order picks its wording from mustBe', () => {
     const params = { stage: 2, neighborDate: '20/12/2026' };
-    expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { params: { ...params, mustBe: 'after' } })).toBe(
-      'A discussão da etapa 2 precisa ser depois de 20/12/2026.',
-    );
-    expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { params: { ...params, mustBe: 'before' } })).toBe(
-      'A discussão da etapa 2 precisa ser antes de 20/12/2026.',
-    );
+    expect(
+      getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { locale: 'pt-BR', params: { ...params, mustBe: 'after' } }),
+    ).toBe('A discussão da etapa 2 precisa ser depois de 20/12/2026.');
+    expect(
+      getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { locale: 'pt-BR', params: { ...params, mustBe: 'before' } }),
+    ).toBe('A discussão da etapa 2 precisa ser antes de 20/12/2026.');
   });
 
   test('stage 1 against the reading start may fall on that day (mustBe onOrAfter)', () => {
     const params = { stage: 1, neighborDate: '20/12/2026', mustBe: 'onOrAfter' };
-    expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { params })).toBe(
+    expect(getMessage('CLUB_READING_DISCUSSION_OUT_OF_ORDER', { locale: 'pt-BR', params })).toBe(
       'A discussão da etapa 1 precisa ser no dia 20/12/2026 ou depois.',
     );
     expect(
@@ -252,6 +252,7 @@ describe('error messages with parameters', () => {
   test('the overlap names the page to start at', () => {
     expect(
       getMessage('CLUB_READING_STAGE_OVERLAP', {
+        locale: 'pt-BR',
         params: { stage: 2, previousStage: 1, previousPageTo: 148, next: 149 },
       }),
     ).toBe('A etapa 1 vai até a página 148. Comece a etapa 2 na 149.');

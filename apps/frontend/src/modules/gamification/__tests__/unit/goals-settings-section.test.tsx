@@ -2,7 +2,7 @@ import { Activity, type ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import type { ActionResult } from '../../data/goals.actions';
@@ -17,8 +17,13 @@ vi.mock('@/modules/gamification/data/goals.actions', () => ({ setGoalsEnabledAct
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   setGoalsEnabledAction.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 test('the profile switch turns goals back on', async () => {

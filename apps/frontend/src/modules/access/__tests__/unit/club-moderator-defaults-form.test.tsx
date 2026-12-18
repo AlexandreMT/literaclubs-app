@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Link from 'next/link';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ClubModeratorDefaultsDTO } from '@literaclubs/access';
 import type { ClubModeratorDefaultsRequest } from '../../data/access-api.client';
 import type { ActionResult } from '../../data/access.actions';
@@ -23,10 +23,15 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   saveClubModeratorDefaultsAction.mockReset();
   router.push.mockReset();
   router.refresh.mockReset();
   toast.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderForm(defaults: ClubModeratorDefaultsDTO = savedDefaults) {

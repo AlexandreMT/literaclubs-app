@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { GOAL_TARGET_MAX, GOAL_TARGET_MIN, GOAL_YEAR_MIN, GoalTarget, GoalYear } from '@literaclubs/gamification';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -27,6 +27,14 @@ async function runResolver(values: Partial<ReadingGoalFormData>, now: () => Date
     { shouldUseNativeValidation: false, fields: {} },
   );
 }
+
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
 
 describe('reading-goal.schema constants and parsers', () => {
   test('mirrors domain limits without forcing client components to import runtime domain packages', () => {

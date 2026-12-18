@@ -2,7 +2,7 @@ import { Activity, type ReactNode } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { MyProfileDTO } from '@literaclubs/account';
 import type { ActionResult } from '../../data/profile.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
@@ -22,10 +22,15 @@ vi.mock('@/modules/account/data/profile.actions', () => ({ requestEmailChangeAct
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   requestEmailChangeAction.mockReset();
   changePasswordAction.mockReset();
   toast.success.mockReset();
   toast.error.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const editIn = (name: string) => within(screen.getByRole('region', { name })).getByRole('button', { name: 'Editar' });

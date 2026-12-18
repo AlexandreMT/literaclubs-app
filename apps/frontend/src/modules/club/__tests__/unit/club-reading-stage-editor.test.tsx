@@ -2,7 +2,7 @@ import { Activity } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ClubReadingStageViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -25,9 +25,14 @@ const save = vi.mocked(saveStageAction);
 const removeStage = vi.mocked(removeStageAction);
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   save.mockReset();
   removeStage.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const MANAGE: ClubReadingStageManage = {

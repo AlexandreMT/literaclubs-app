@@ -16,12 +16,14 @@ const assign = vi.fn();
 const originalLocation = window.location;
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   download.mockReset();
   assign.mockReset();
   Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, assign } });
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
 });
 

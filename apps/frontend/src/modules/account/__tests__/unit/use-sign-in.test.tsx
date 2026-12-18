@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { SignInForm } from '../../components/sign-in-form.component';
 import type { SignInSubmitAction } from '../../data/auth.actions';
@@ -24,10 +24,15 @@ vi.mock('sonner', () => ({
 const mockSignInAction = vi.fn<SignInSubmitAction>();
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   replace.mockReset();
   toastSuccess.mockReset();
   toastError.mockReset();
   mockSignInAction.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 async function submitCredentials() {

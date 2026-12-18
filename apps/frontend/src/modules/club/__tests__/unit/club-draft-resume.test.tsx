@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
 import type { ClubActionResult } from '../../data/club.actions';
@@ -17,9 +17,14 @@ vi.mock('@/modules/club/data/club.actions', () => ({ discardDraftAction }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   discardDraftAction.mockReset();
   router.push.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderResume() {

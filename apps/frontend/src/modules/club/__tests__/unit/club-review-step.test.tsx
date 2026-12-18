@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ClubDraftSaveDTO, ClubViewDTO } from '@literaclubs/club';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -25,8 +25,13 @@ vi.mock('@/modules/club/data/club.actions', () => actions);
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   for (const action of Object.values(actions)) action.mockReset();
   for (const method of Object.values(router)) method.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderReview(draft: ClubViewDTO = completeDraftView()) {

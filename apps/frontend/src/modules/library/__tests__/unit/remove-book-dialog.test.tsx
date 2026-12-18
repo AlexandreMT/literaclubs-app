@@ -2,7 +2,7 @@ import { Activity, useState, type ReactNode } from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ActionResult } from '../../data/library.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -19,9 +19,14 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   removeBookAction.mockReset();
   router.refresh.mockReset();
   toast.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function ControlledHost({

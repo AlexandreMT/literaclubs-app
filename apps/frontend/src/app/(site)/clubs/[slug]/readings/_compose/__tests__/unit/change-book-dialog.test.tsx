@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import { changeBookAction } from '@/modules/club/data/club-reading.actions';
 import ptBR from '../../../../../../../../../messages/pt-BR.json';
@@ -35,8 +35,13 @@ vi.mock('../../club-book-search.component', () => ({
 const changeBook = vi.mocked(changeBookAction);
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   changeBook.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderDialog() {

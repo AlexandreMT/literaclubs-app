@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClubErrors } from '@literaclubs/club';
 import ptBR from '../../../../../messages/pt-BR.json';
 import { stepBodyOf, validateStep, valuesOfDraft, type ClubWizardValues } from '../../data/club-wizard-form.util';
@@ -15,14 +15,25 @@ function accessValues(memberLimit: string): ClubWizardValues {
   };
 }
 
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
+
 describe('the member limit as typed', () => {
-  test('pt-BR group separators are read as grouping, not as decimals', async () => {
+  test('pt-BR, en, and es group separators are read as grouping, not as decimals', async () => {
     expect(stepBodyOf('access', accessValues('10.000')).memberLimit).toBe(10000);
+    expect(stepBodyOf('access', accessValues('10,000')).memberLimit).toBe(10000);
     expect(stepBodyOf('access', accessValues('1.000')).memberLimit).toBe(1000);
+    expect(stepBodyOf('access', accessValues('1,000')).memberLimit).toBe(1000);
     expect(stepBodyOf('access', accessValues(' 1 000 ')).memberLimit).toBe(1000);
     expect(stepBodyOf('access', accessValues('40')).memberLimit).toBe(40);
     expect(stepBodyOf('access', accessValues('  ')).memberLimit).toBeNull();
     expect(await validateStep('access', accessValues('10.000'))).toEqual([]);
+    expect(await validateStep('access', accessValues('10,000'))).toEqual([]);
   });
 
   test.each(['1e3', 'abc', '10,5', '-5', '0x10', '1.5', '1.5.', '10.00'])(

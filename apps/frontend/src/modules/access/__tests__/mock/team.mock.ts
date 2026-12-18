@@ -102,6 +102,7 @@ export const paulo: AccountLookupDTO = {
     id: PAULO_ID,
     name: 'Paulo Mendes',
     email: 'paulo.mendes@exemplo.com.br',
+    locale: 'pt-BR',
     createdAt: '2025-03-10T15:00:00.000Z',
   },
   roles: [],
@@ -114,6 +115,7 @@ export const helena: TeamMemberDTO = {
     id: HELENA_ID,
     name: 'Helena Duarte',
     email: 'helena@literaclubs.com.br',
+    locale: 'pt-BR',
     createdAt: '2025-01-01T12:00:00.000Z',
   },
   roles: [
@@ -131,6 +133,7 @@ export const tomas: TeamMemberDTO = {
     id: TOMAS_ID,
     name: 'Tomás Ribeiro',
     email: 'tomas@literaclubs.com.br',
+    locale: 'pt-BR',
     createdAt: '2025-01-01T12:00:00.000Z',
   },
   roles: [
@@ -144,6 +147,7 @@ export const joana: TeamMemberDTO = {
     id: JOANA_ID,
     name: 'Joana Bastos',
     email: 'joana.bastos@literaclubs.com.br',
+    locale: 'pt-BR',
     createdAt: '2025-01-01T12:00:00.000Z',
   },
   roles: [

@@ -34,6 +34,7 @@ function person(name: string, index: number, effect: Partial<PersonEffectDTO>): 
       id: `00000000-0000-4000-8000-00000000010${index}`,
       name,
       email: `p${index}@exemplo.com`,
+      locale: 'pt-BR',
       createdAt: '2025-03-01T12:00:00.000Z',
     },
     gains: [],

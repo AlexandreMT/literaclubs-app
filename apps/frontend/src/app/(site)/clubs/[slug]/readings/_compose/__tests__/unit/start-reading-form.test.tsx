@@ -43,6 +43,7 @@ vi.mock('../../club-book-search.component', () => ({
 const start = vi.mocked(startReadingAction);
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   start.mockReset();
   router.push.mockReset();
   // 02:00 UTC on the 16th is still the 15th in São Paulo: the start is the club's day, not the machine's.
@@ -51,6 +52,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

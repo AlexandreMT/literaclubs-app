@@ -2,7 +2,7 @@ import { Activity, type ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Visibility } from '@literaclubs/library';
 import type { ActionResult } from '../../data/library.actions';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
@@ -23,8 +23,13 @@ vi.mock('@/modules/library/data/library.actions', () => ({
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   rateReadingAction.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 function renderRating(

@@ -3,6 +3,10 @@ import { setSessionCookie } from '@/shared/session/session';
 import { signInRequest } from '../../data/auth-api.client';
 import { establishSession } from '../../data/establish-session';
 
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ set: vi.fn() }),
+}));
+
 vi.mock('../../data/auth-api.client', () => ({
   signInRequest: vi.fn(),
 }));
@@ -20,7 +24,7 @@ function tokenFor(sub: string): string {
   return `${encode({ alg: 'HS256' })}.${encode({ sub, name: 'Ana Souza', email: 'ana@exemplo.com', exp })}.sig`;
 }
 
-const user = { id: 'u-1', name: 'Ana Souza', email: 'ana@exemplo.com' };
+const user = { id: 'u-1', name: 'Ana Souza', email: 'ana@exemplo.com', locale: 'pt-BR' as const };
 
 beforeEach(() => {
   mockSignIn.mockReset();

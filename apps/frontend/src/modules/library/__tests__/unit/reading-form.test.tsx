@@ -96,6 +96,7 @@ let onSavedMock: ReturnType<typeof vi.fn<() => void>>;
 let onDeletedMock: ReturnType<typeof vi.fn<() => void>>;
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   updateReadingAction.mockReset();
   deleteReadingAction.mockReset();
   router.refresh.mockReset();
@@ -118,6 +119,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

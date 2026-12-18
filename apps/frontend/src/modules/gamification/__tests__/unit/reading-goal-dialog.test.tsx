@@ -2,7 +2,7 @@ import { Activity, useState, type ReactNode } from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ReadingGoalProgressDTO } from '@literaclubs/gamification';
 import { DISPLAY_TIME_ZONE } from '@/i18n/locales';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -24,10 +24,15 @@ vi.mock('@/modules/gamification/data/goals.actions', () => ({
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   setGoalAction.mockReset();
   removeGoalAction.mockReset();
   setGoalsEnabledAction.mockReset();
   router.refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const defaultProgress: ReadingGoalProgressDTO = {

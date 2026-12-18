@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { LibraryChangeDTO, LibraryUndoValue } from '@literaclubs/library';
 import type { ActionResult } from '../../data/library.actions';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -27,9 +27,14 @@ vi.mock('sonner', () => ({ toast }));
 vi.mock('@/modules/library/data/library.actions', () => ({ undoAction }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   toast.mockReset();
   toastError.mockReset();
   undoAction.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const restoreShelfUndo: LibraryUndoValue = {

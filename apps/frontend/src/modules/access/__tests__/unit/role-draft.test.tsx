@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { DeleteRoleOutput, PersonEffectDTO, RoleChangePreviewDTO, RoleDetailDTO } from '@literaclubs/access';
 import { PLATFORM_PERMISSIONS, type PlatformPermission } from '@literaclubs/shared';
 import type { ConfirmationRequest, RoleDraftRequest } from '../../data/access-api.client';
@@ -25,10 +25,15 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }));
 vi.mock('sonner', () => ({ toast: vi.fn() }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   previewRoleChangeAction.mockReset();
   deleteRoleAction.mockReset();
   push.mockReset();
   refresh.mockReset();
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
 });
 
 const MODERATOR_PERMISSIONS: PlatformPermission[] = [
@@ -90,6 +95,7 @@ function person(name: string, index: number, effect: Partial<PersonEffectDTO>): 
       id: `00000000-0000-4000-8000-00000000010${index}`,
       name,
       email: `p${index}@exemplo.com`,
+      locale: 'pt-BR',
       createdAt: '2025-03-01T12:00:00.000Z',
     },
     gains: [],

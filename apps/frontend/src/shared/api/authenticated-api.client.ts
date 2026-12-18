@@ -3,6 +3,7 @@ import 'server-only';
 import { TimeZone } from '@literaclubs/shared';
 import { cookies } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 import { SIGN_IN_ROUTE, SIGN_OUT_ROUTE } from '../routes.constant';
 import { getSessionToken } from '../session/session';
 import { DEFAULT_API_ERROR, TIME_ZONE_COOKIE, TIME_ZONE_HEADER } from './api.constant';
@@ -27,6 +28,7 @@ export async function authenticatedFetch(path: string, init?: RequestInit): Prom
   const headers = new Headers(init?.headers);
   headers.set('Authorization', `Bearer ${token}`);
   await attachTimeZoneHeader(headers);
+  await attachLocaleHeader(headers);
 
   const response = await fetch(apiUrl(path), { ...init, headers });
   if (response.status === UNAUTHORIZED_STATUS) redirect(SIGN_OUT_ROUTE);
@@ -69,6 +71,7 @@ export async function optionalAuthenticatedJson<T>(
   const token = await getSessionToken();
   if (token !== null) headers.set('Authorization', `Bearer ${token}`);
   await attachTimeZoneHeader(headers);
+  await attachLocaleHeader(headers);
 
   let response: Response;
   try {
@@ -88,6 +91,7 @@ export async function postPublicJson<T>(
 ): Promise<ApiResult<T>> {
   const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
   await attachTimeZoneHeader(headers);
+  await attachLocaleHeader(headers);
   let response: Response;
   try {
     response = await fetch(apiUrl(path), {
@@ -174,5 +178,15 @@ async function attachTimeZoneHeader(headers: Headers): Promise<void> {
     headers.set(TIME_ZONE_HEADER, timeZone);
   } catch {
     // Fail open: ignore invalid header values from untrusted client cookies.
+  }
+}
+
+async function attachLocaleHeader(headers: Headers): Promise<void> {
+  if (headers.has('Accept-Language')) return;
+  try {
+    const locale = await getLocale();
+    if (locale) headers.set('Accept-Language', locale);
+  } catch {
+    // Fail open outside a Next.js request context.
   }
 }

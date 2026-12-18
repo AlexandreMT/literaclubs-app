@@ -152,6 +152,7 @@ const editionPicker: EditionPickerActions = {
 };
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   updateReadingProgressAction.mockReset();
   updateReadingAction.mockReset();
   updateReadingNotesAction.mockReset();
@@ -179,6 +180,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

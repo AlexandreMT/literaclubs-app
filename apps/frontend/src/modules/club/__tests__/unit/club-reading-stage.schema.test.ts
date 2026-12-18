@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClubErrors } from '@literaclubs/club';
 import { v } from '@/shared/components/form/validator';
 import ptBR from '../../../../../messages/pt-BR.json';
@@ -12,6 +12,14 @@ const run = (totalPages: number | null, values: object) =>
   ) as Promise<{ errors: Record<string, { message?: string }>; values: Record<string, unknown> }>;
 
 const valid = { pageFrom: '1', pageTo: '148', discussionDate: '2026-12-20', discussionTime: '19:00' };
+
+beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
+});
+
+afterEach(() => {
+  document.documentElement.lang = '';
+});
 
 describe('clubReadingStageSchema', () => {
   test('accepts pages, a discussion day and a time', async () => {

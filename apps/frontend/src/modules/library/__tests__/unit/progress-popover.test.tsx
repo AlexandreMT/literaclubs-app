@@ -37,6 +37,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('sonner', () => ({ toast }));
 
 beforeEach(() => {
+  document.documentElement.lang = 'pt-BR';
   updateReadingProgressAction.mockReset();
   changeStatusAction.mockReset();
   markReadAction.mockReset();
@@ -47,6 +48,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  document.documentElement.lang = '';
   vi.useRealTimers();
 });
 

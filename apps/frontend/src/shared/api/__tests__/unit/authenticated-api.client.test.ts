@@ -2,15 +2,19 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { TIME_ZONE_COOKIE, TIME_ZONE_HEADER } from '../../api.constant';
 
 const cookieStore = vi.hoisted(() => ({ get: vi.fn() }));
+const getLocale = vi.hoisted(() => vi.fn<() => Promise<string>>());
 vi.mock('next/headers', () => ({ cookies: async () => cookieStore }));
+vi.mock('next-intl/server', () => ({ getLocale }));
 vi.mock('@/shared/session/session', () => ({ getSessionToken: async (): Promise<string> => 'session-token' }));
 
-import { authenticatedFetch, postPublicJson } from '../../authenticated-api.client';
+import { authenticatedFetch, optionalAuthenticatedJson, postPublicJson } from '../../authenticated-api.client';
 
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   cookieStore.get.mockReset();
+  getLocale.mockReset();
+  getLocale.mockResolvedValue('en');
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   vi.stubEnv('API_URL', 'http://api.test/api/v1');
@@ -74,3 +78,34 @@ test.each(['America/Sao_Paulo%0AEvil', '%E6%9D%B1%E4%BA%AC'])(
     expect(publicHeaders.has(TIME_ZONE_HEADER)).toBe(false);
   },
 );
+
+test('authenticatedFetch, optionalAuthenticatedJson, and postPublicJson forward Accept-Language and respect an explicit caller header', async () => {
+  getLocale.mockResolvedValue('es');
+  fetchMock.mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 })));
+
+  await authenticatedFetch('/library');
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get('Accept-Language')).toBe('es');
+
+  await authenticatedFetch('/library', { headers: { 'Accept-Language': 'pt-BR' } });
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get('Accept-Language')).toBe('pt-BR');
+
+  await optionalAuthenticatedJson('/clubs', undefined, (v): v is { ok: boolean } => Boolean(v));
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get('Accept-Language')).toBe('es');
+
+  await optionalAuthenticatedJson('/clubs', { headers: { 'accept-language': 'en' } }, (v): v is { ok: boolean } =>
+    Boolean(v),
+  );
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get('Accept-Language')).toBe('en');
+
+  await postPublicJson('/auth/sign-in', { email: 'a@b.com' }, (v): v is { ok: boolean } => Boolean(v));
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get('Accept-Language')).toBe('es');
+});
+
+test('authenticatedFetch fails open on Accept-Language when getLocale throws outside a request context', async () => {
+  getLocale.mockRejectedValue(new Error('No request context'));
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+  await authenticatedFetch('/library');
+
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).has('Accept-Language')).toBe(false);
+});
