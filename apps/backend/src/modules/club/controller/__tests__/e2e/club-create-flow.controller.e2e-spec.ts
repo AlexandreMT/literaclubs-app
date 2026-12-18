@@ -23,6 +23,7 @@ describe('Club creation API (e2e)', () => {
   let prisma: PrismaService;
   let a: TestAccount;
   let b: TestAccount;
+  let c: TestAccount;
   const genreIds: string[] = [];
   const genreNames: string[] = [];
   const word = uniqueWord();
@@ -38,6 +39,7 @@ describe('Club creation API (e2e)', () => {
     prisma = app.get(PrismaService);
     a = await createTestAccount(app, `club-flow-a-${randomUUID()}`);
     b = await createTestAccount(app, `club-flow-b-${randomUUID()}`);
+    c = await createTestAccount(app, `club-flow-c-${randomUUID()}`);
     for (const name of [`Romance ${word}`, `Fantasia ${word}`]) {
       genreNames.push(name);
       genreIds.push(await seedGenre(prisma, name));
@@ -45,7 +47,7 @@ describe('Club creation API (e2e)', () => {
   });
 
   afterAll(async () => {
-    await cleanupClub(prisma, [a.id, b.id], genreIds);
+    await cleanupClub(prisma, [a.id, b.id, c.id], genreIds);
     await app.close();
   });
 
@@ -361,5 +363,56 @@ describe('Club creation API (e2e)', () => {
     expect(Object.keys(cover?.responses ?? {})).toEqual(
       expect.arrayContaining(['200', '400', '401', '404', '409', '500']),
     );
+  });
+
+  test('identity step saves, clears and exposes introVideo on GET /clubs/:slug', async () => {
+    const server = app.getHttpServer();
+    const clubWord = uniqueWord();
+    const name = `Video ${clubWord}`;
+    const slug = `video-${clubWord}`;
+    const started = await request(server)
+      .post('/api/v1/clubs/drafts')
+      .set(bearer(c))
+      .send({ name })
+      .expect(201);
+    const clubId = String(started.body.draft.id);
+
+    const saved = await request(server)
+      .patch(`/api/v1/clubs/drafts/${clubId}/steps/identity`)
+      .set(bearer(c))
+      .send({ introVideoUrl: 'https://youtu.be/dQw4w9WgXcQ' })
+      .expect(200);
+    expect(saved.body.draft.introVideoUrl).toBe(
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(saved.body.draft.introVideo).toEqual({
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      provider: 'youtube',
+      videoId: 'dQw4w9WgXcQ',
+      embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+      watchUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    });
+
+    const shown = await request(server)
+      .get(`/api/v1/clubs/${slug}`)
+      .set(bearer(c))
+      .expect(200);
+    expect(shown.body.introVideo).toEqual(saved.body.draft.introVideo);
+
+    const bad = await request(server)
+      .patch(`/api/v1/clubs/drafts/${clubId}/steps/identity`)
+      .set(bearer(c))
+      .send({ introVideoUrl: 'https://example.com/video' })
+      .expect(400);
+    expect(bad.body.message).toEqual(['VIDEO_PROVIDER_UNSUPPORTED']);
+
+    const cleared = await request(server)
+      .patch(`/api/v1/clubs/drafts/${clubId}/steps/identity`)
+      .set(bearer(c))
+      .send({ introVideoUrl: null })
+      .expect(200);
+    expect(cleared.body.draft.introVideoUrl).toBeNull();
+    expect(cleared.body.draft.introVideo).toBeNull();
   });
 });

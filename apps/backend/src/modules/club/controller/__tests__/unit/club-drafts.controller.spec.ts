@@ -237,4 +237,35 @@ describe('ClubDraftsController', () => {
       'en',
     );
   });
+
+  test('saveStep maps INVALID_URL and VIDEO_PROVIDER_UNSUPPORTED to 400 BadRequest', async () => {
+    const draft = draftWithoutRules();
+    const controller = createController({
+      clubs: { findById: jest.fn().mockResolvedValue(Result.ok(draft)) },
+    });
+
+    const invalidUrl = await thrownBy(
+      controller.saveStep(
+        draft.id,
+        'identity',
+        { introVideoUrl: 'not-a-url' },
+        USER,
+      ),
+    );
+    expect(invalidUrl).toBeInstanceOf(BadRequestException);
+    expect(invalidUrl.getResponse()).toEqual({ message: ['INVALID_URL'] });
+
+    const unsupported = await thrownBy(
+      controller.saveStep(
+        draft.id,
+        'identity',
+        { introVideoUrl: 'https://example.com/v' },
+        USER,
+      ),
+    );
+    expect(unsupported).toBeInstanceOf(BadRequestException);
+    expect(unsupported.getResponse()).toEqual({
+      message: ['VIDEO_PROVIDER_UNSUPPORTED'],
+    });
+  });
 });

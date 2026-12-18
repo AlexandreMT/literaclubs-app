@@ -2,6 +2,8 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   CLUB_READING_MATERIAL_DESCRIPTION_MAX_LENGTH,
   CLUB_READING_MATERIAL_TITLE_MAX_LENGTH,
+  ClubReadingMaterialKind,
+  ClubReadingVideoRole,
 } from '@literaclubs/club';
 
 /** A stage as a person types it; the discussion is a day and a time in the club's zone. */
@@ -136,6 +138,25 @@ export class AddClubReadingMaterialBody {
     description: 'A link material; exclusive with file',
   })
   url?: string;
+
+  @ApiProperty({
+    enum: ClubReadingMaterialKind,
+    enumName: 'ClubReadingMaterialKind',
+    example: ClubReadingMaterialKind.Video,
+    required: false,
+    description:
+      'Explicit kind; omitted infers file when file is present and link when url is present',
+  })
+  kind?: ClubReadingMaterialKind;
+
+  @ApiProperty({
+    enum: ClubReadingVideoRole,
+    enumName: 'ClubReadingVideoRole',
+    example: ClubReadingVideoRole.Live,
+    required: false,
+    description: 'Required when kind is video',
+  })
+  videoRole?: ClubReadingVideoRole;
 
   @ApiProperty({
     example: '5a1b7c10-0000-4000-8000-000000000051',

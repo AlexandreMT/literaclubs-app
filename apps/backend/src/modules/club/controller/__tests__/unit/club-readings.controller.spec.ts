@@ -6,7 +6,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import {
+  AddClubReadingMaterial,
   type ClubReadingAccess,
+  ClubReadingMaterialKind,
+  ClubReadingVideoRole,
   type ClubReadingViewAssembler,
   GetClubReadingMaterialDownload,
   RemoveClubReadingStage,
@@ -157,5 +160,51 @@ describe('ClubReadingsController', () => {
       expect.objectContaining({ stageId: STAGE, expectedUpdatedAt: VERSION }),
     );
     expect(logWarn).toHaveBeenCalledWith(expect.stringContaining(MATERIAL));
+  });
+
+  test('addMaterial forwards kind and videoRole and maps VIDEO_PROVIDER_UNSUPPORTED to 400', async () => {
+    const execute = jest
+      .spyOn(AddClubReadingMaterial.prototype, 'execute')
+      .mockResolvedValueOnce(Result.ok({ materialId: MATERIAL }))
+      .mockResolvedValueOnce(Result.fail('VIDEO_PROVIDER_UNSUPPORTED'));
+
+    const created = await createController().addMaterial(
+      'clube',
+      'leitura',
+      undefined,
+      {
+        title: 'Live',
+        kind: ClubReadingMaterialKind.Video,
+        videoRole: ClubReadingVideoRole.Live,
+        url: 'https://www.youtube.com/live/dQw4w9WgXcQ',
+      },
+      USER,
+    );
+    expect(created).toEqual({ materialId: MATERIAL });
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: ClubReadingMaterialKind.Video,
+        videoRole: ClubReadingVideoRole.Live,
+      }),
+    );
+
+    const error = await thrownBy(
+      createController().addMaterial(
+        'clube',
+        'leitura',
+        undefined,
+        {
+          title: 'Video',
+          kind: ClubReadingMaterialKind.Video,
+          videoRole: ClubReadingVideoRole.Support,
+          url: 'https://example.com/video',
+        },
+        USER,
+      ),
+    );
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error.getResponse()).toEqual({
+      message: ['VIDEO_PROVIDER_UNSUPPORTED'],
+    });
   });
 });

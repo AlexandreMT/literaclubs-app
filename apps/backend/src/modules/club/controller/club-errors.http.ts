@@ -25,6 +25,7 @@ import {
 } from '@literaclubs/media';
 import {
   CountryCodeErrors,
+  EmbeddedVideoErrors,
   LanguageCodeErrors,
   Result,
 } from '@literaclubs/shared';
@@ -36,6 +37,8 @@ const SHARED_CODES: readonly string[] = [
   LanguageCodeErrors.INVALID_LANGUAGE_CODE,
   CountryCodeErrors.INVALID_COUNTRY_CODE,
   'INVALID_TIME_ZONE',
+  EmbeddedVideoErrors.INVALID_URL,
+  EmbeddedVideoErrors.VIDEO_PROVIDER_UNSUPPORTED,
 ];
 
 const STATUS_OF: Partial<Record<string, HttpStatus>> = {

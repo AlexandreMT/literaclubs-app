@@ -405,7 +405,7 @@ export class ClubReadingsController {
   )
   @ApiOperation({
     summary:
-      'Add a file (PDF, JPEG or PNG) or a link to a stage or to the whole reading',
+      'Add a file (PDF, JPEG or PNG), a link, or an embedded video to a stage or to the whole reading',
   })
   @ApiParam(CLUB_SLUG_PARAM)
   @ApiParam(READING_SLUG_PARAM)
@@ -415,9 +415,10 @@ export class ClubReadingsController {
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
     description:
-      'CLUB_READING_MATERIAL_KIND_INVALID (neither or both of file and url), CLUB_READING_MATERIAL_TITLE_REQUIRED, ' +
-      'CLUB_READING_MATERIAL_TITLE_TOO_LONG, CLUB_READING_MATERIAL_DESCRIPTION_TOO_LONG, CLUB_READING_MATERIAL_URL_INVALID, ' +
-      'CLUB_READING_MATERIAL_LIMIT (details [{ max }]), DOCUMENT_INVALID_TYPE, ' +
+      'CLUB_READING_MATERIAL_KIND_INVALID (neither or both of file and url), CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID, ' +
+      'CLUB_READING_MATERIAL_TITLE_REQUIRED, CLUB_READING_MATERIAL_TITLE_TOO_LONG, ' +
+      'CLUB_READING_MATERIAL_DESCRIPTION_TOO_LONG, CLUB_READING_MATERIAL_URL_INVALID, INVALID_URL, ' +
+      'VIDEO_PROVIDER_UNSUPPORTED, CLUB_READING_MATERIAL_LIMIT (details [{ max }]), DOCUMENT_INVALID_TYPE, ' +
       'DOCUMENT_TOO_LARGE (details [{ maxBytes, actualBytes }], or [{ maxBytes }] when the upload was cut)',
   })
   @ApiUnauthorizedResponse({
@@ -455,6 +456,8 @@ export class ClubReadingsController {
       readingSlug,
       // An empty multipart field is a material of the whole reading.
       stageId: body?.stageId ? body.stageId : null,
+      kind: body?.kind ? body.kind : undefined,
+      videoRole: body?.videoRole ? body.videoRole : null,
       title: body?.title,
       description: body?.description,
       url: body?.url,

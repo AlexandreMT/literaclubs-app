@@ -67,6 +67,15 @@ export class SaveClubDraftStepBody {
   description?: string | null;
 
   @ApiProperty({
+    example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    required: false,
+    nullable: true,
+    description:
+      'identity step: optional YouTube, Vimeo, or Panda Video URL; null or blank clears it',
+  })
+  introVideoUrl?: string | null;
+
+  @ApiProperty({
     enum: ClubType,
     enumName: 'ClubType',
     example: ClubType.GENERAL,

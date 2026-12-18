@@ -3,7 +3,9 @@ import {
   ClubReadingMaterialKind,
   ClubReadingStageStatus,
   ClubReadingState,
+  ClubReadingVideoRole,
 } from '@literaclubs/club';
+import { EmbeddedVideoResponse } from './club.response';
 
 export class StartClubReadingResponse {
   @ApiProperty({ example: 'dom-casmurro' })
@@ -123,6 +125,22 @@ export class ClubReadingMaterialViewResponse {
       'Type and size of a file; null for a link or a file no longer stored',
   })
   file!: ClubReadingMaterialFileResponse | null;
+
+  @ApiProperty({
+    enum: ClubReadingVideoRole,
+    enumName: 'ClubReadingVideoRole',
+    example: ClubReadingVideoRole.Support,
+    nullable: true,
+    description: 'Set for a video material',
+  })
+  videoRole!: ClubReadingVideoRole | null;
+
+  @ApiProperty({
+    type: EmbeddedVideoResponse,
+    nullable: true,
+    description: 'Parsed embedded video data; null for files and links',
+  })
+  video!: EmbeddedVideoResponse | null;
 
   @ApiProperty({ type: ClubReadingMaterialAuthorResponse })
   addedBy!: ClubReadingMaterialAuthorResponse;

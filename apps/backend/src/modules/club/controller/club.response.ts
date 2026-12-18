@@ -10,6 +10,39 @@ import {
   JoinPolicy,
   MeetingCadence,
 } from '@literaclubs/club';
+import { VideoProvider } from '@literaclubs/shared';
+
+export class EmbeddedVideoResponse {
+  @ApiProperty({ example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })
+  url!: string;
+
+  @ApiProperty({
+    enum: VideoProvider,
+    enumName: 'VideoProvider',
+    example: VideoProvider.YOUTUBE,
+  })
+  provider!: VideoProvider;
+
+  @ApiProperty({ example: 'dQw4w9WgXcQ' })
+  videoId!: string;
+
+  @ApiProperty({
+    example: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+  })
+  embedUrl!: string;
+
+  @ApiProperty({
+    example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    nullable: true,
+  })
+  watchUrl!: string | null;
+
+  @ApiProperty({
+    example: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    nullable: true,
+  })
+  thumbnailUrl!: string | null;
+}
 
 export class ClubGenreResponse {
   @ApiProperty({
@@ -51,6 +84,15 @@ export class ClubViewResponse {
     nullable: true,
   })
   coverUrl!: string | null;
+
+  @ApiProperty({
+    example: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    nullable: true,
+  })
+  introVideoUrl!: string | null;
+
+  @ApiProperty({ type: EmbeddedVideoResponse, nullable: true })
+  introVideo!: EmbeddedVideoResponse | null;
 
   @ApiProperty({
     enum: ClubType,

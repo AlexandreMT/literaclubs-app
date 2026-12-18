@@ -150,4 +150,58 @@ describe('Club reading materials API (e2e)', () => {
       .expect(404);
     expect(missing.body.message).toEqual(['CLUB_READING_MATERIAL_NOT_FOUND']);
   });
+
+  test('video material returns parsed video to authorized viewers and stays hidden on upcoming stage for members and non-members', async () => {
+    const server = app.getHttpServer();
+    const member = { Authorization: `Bearer ${cast.member.token}` };
+
+    const badRole = await request(server)
+      .post(`${reading}/materials`)
+      .set(owner())
+      .field('kind', 'video')
+      .field('title', 'Live sem tipo')
+      .field('url', 'https://www.youtube.com/live/dQw4w9WgXcQ')
+      .expect(400);
+    expect(badRole.body.message).toEqual([
+      'CLUB_READING_MATERIAL_VIDEO_ROLE_INVALID',
+    ]);
+
+    const added = await request(server)
+      .post(`${reading}/materials`)
+      .set(owner())
+      .field('stageId', stageIds[0])
+      .field('kind', 'video')
+      .field('videoRole', 'live')
+      .field('title', 'Live de abertura')
+      .field('url', 'https://www.youtube.com/live/dQw4w9WgXcQ')
+      .expect(201);
+    const materialId = String(added.body.materialId);
+
+    const ownerView = await request(server)
+      .get(reading)
+      .set(owner())
+      .expect(200);
+    const ownerVideo = ownerView.body.stages[0].materials.find(
+      (m: { id: string }) => m.id === materialId,
+    );
+    expect(ownerVideo).toMatchObject({
+      kind: 'video',
+      videoRole: 'live',
+      video: {
+        provider: 'youtube',
+        videoId: 'dQw4w9WgXcQ',
+        embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0',
+      },
+    });
+
+    // Stage 1 starts tomorrow (`clubDay(1)`), so an active member sees no materials yet, and a visitor sees null.
+    const memberView = await request(server)
+      .get(reading)
+      .set(member)
+      .expect(200);
+    expect(memberView.body.stages[0].materials).toEqual([]);
+
+    const visitorView = await request(server).get(reading).expect(200);
+    expect(visitorView.body.stages[0].materials).toBeNull();
+  });
 });
