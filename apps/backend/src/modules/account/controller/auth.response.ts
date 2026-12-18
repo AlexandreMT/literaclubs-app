@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { APP_LOCALES, type AppLocaleCode } from '@literaclubs/shared';
 
 export class UserResponse {
   @ApiProperty({
@@ -18,6 +19,9 @@ export class UserResponse {
     required: false,
   })
   avatarUrl?: string;
+
+  @ApiProperty({ enum: APP_LOCALES, example: 'en' })
+  locale!: AppLocaleCode;
 }
 
 export class AuthenticatedUserResponse {
@@ -32,6 +36,9 @@ export class AuthenticatedUserResponse {
 
   @ApiProperty({ example: 'ana.souza@exemplo.com', format: 'email' })
   email!: string;
+
+  @ApiProperty({ enum: APP_LOCALES, example: 'en' })
+  locale!: AppLocaleCode;
 }
 
 export class SignInResponse {

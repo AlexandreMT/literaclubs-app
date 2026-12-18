@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { APP_LOCALES } from '@literaclubs/shared';
 
 export class SignUpBody {
   @ApiProperty({ example: 'Ana Souza' })
@@ -9,6 +10,15 @@ export class SignUpBody {
 
   @ApiProperty({ example: '#Senha123', format: 'password' })
   password!: string;
+
+  @ApiProperty({
+    enum: APP_LOCALES,
+    example: 'en',
+    required: false,
+    description:
+      'Preferred interface and e-mail locale; falls back to the Accept-Language header when omitted',
+  })
+  locale?: string;
 }
 
 export class SignInBody {

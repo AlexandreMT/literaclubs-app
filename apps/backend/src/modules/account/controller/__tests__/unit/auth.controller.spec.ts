@@ -27,6 +27,7 @@ const USER = {
   id: 'user-1',
   name: 'Ana Souza',
   email: 'ana.souza@exemplo.com',
+  locale: 'en' as const,
 };
 const BODY = { name: USER.name, email: USER.email, password: '#Senha123' };
 const CREDENTIALS = { email: USER.email, password: '#Senha123' };
@@ -61,6 +62,43 @@ describe('AuthController', () => {
       .spyOn(CreateUser.prototype, 'execute')
       .mockResolvedValue(Result.ok(USER));
     expect(await controller.signUp(BODY)).toEqual(USER);
+  });
+
+  test('signUp forwards Accept-Language resolved locale when body.locale is omitted', async () => {
+    const execute = jest
+      .spyOn(CreateUser.prototype, 'execute')
+      .mockResolvedValue(Result.ok({ ...USER, locale: 'es' }));
+    await controller.signUp(BODY, 'es-ES,en;q=0.7');
+    expect(execute).toHaveBeenCalledWith({
+      id: expect.any(String),
+      name: BODY.name,
+      email: BODY.email,
+      password: BODY.password,
+      locale: 'es',
+    });
+  });
+
+  test('signUp forwards explicit body.locale instead of Accept-Language header', async () => {
+    const execute = jest
+      .spyOn(CreateUser.prototype, 'execute')
+      .mockResolvedValue(Result.ok({ ...USER, locale: 'pt-BR' }));
+    await controller.signUp({ ...BODY, locale: 'pt-BR' }, 'es-ES,en;q=0.7');
+    expect(execute).toHaveBeenCalledWith({
+      id: expect.any(String),
+      name: BODY.name,
+      email: BODY.email,
+      password: BODY.password,
+      locale: 'pt-BR',
+    });
+  });
+
+  test('signUp maps INVALID_APP_LOCALE to 400', async () => {
+    jest
+      .spyOn(CreateUser.prototype, 'execute')
+      .mockResolvedValue(Result.fail('INVALID_APP_LOCALE'));
+    await expect(
+      controller.signUp({ ...BODY, locale: 'fr' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   test('signUp maps EMAIL_ALREADY_IN_USE to 409', async () => {
@@ -108,12 +146,14 @@ describe('AuthController', () => {
     );
   });
 
-  test('signIn signs { sub, name, email } and answers the token with the user', async () => {
+  test('signIn signs { sub, name, email } and answers the token with the user including locale', async () => {
     jest.spyOn(SignIn.prototype, 'execute').mockResolvedValue(Result.ok(USER));
-    expect(await controller.signIn(CREDENTIALS)).toEqual({
+    const res = await controller.signIn(CREDENTIALS);
+    expect(res).toEqual({
       accessToken: 'signed-token',
       user: USER,
     });
+    expect(res.user.locale).toBe('en');
     expect(sign).toHaveBeenCalledWith({
       sub: USER.id,
       name: USER.name,

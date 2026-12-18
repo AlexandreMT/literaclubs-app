@@ -10,10 +10,11 @@ import {
 interface UserRow {
   id: string;
   email: string;
+  locale: string;
 }
 
 function toDomain(row: UserRow): Result<User> {
-  return User.tryCreate({ id: row.id, email: row.email });
+  return User.tryCreate({ id: row.id, email: row.email, locale: row.locale });
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -34,7 +35,7 @@ export class UserPrisma implements UserRepository {
     return Result.tryAsync(async () => {
       try {
         await client.user.create({
-          data: { id: user.id, email: user.email },
+          data: { id: user.id, email: user.email, locale: user.locale },
         });
         return Result.ok();
       } catch (error: unknown) {
@@ -72,7 +73,7 @@ export class UserPrisma implements UserRepository {
       try {
         await client.user.update({
           where: { id: user.id },
-          data: { email: user.email },
+          data: { email: user.email, locale: user.locale },
         });
         return Result.ok();
       } catch (error: unknown) {

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  ChangeAccountLocale,
   ChangePassword,
   RequestEmailChange,
   UpdateProfile,
@@ -209,14 +210,82 @@ describe('MeProfileController', () => {
     });
   });
 
-  describe('changePassword', () => {
-    test('answers nothing', async () => {
+  describe('changeLocale', () => {
+    test('answers nothing and forwards userId and locale', async () => {
+      const execute = jest
+        .spyOn(ChangeAccountLocale.prototype, 'execute')
+        .mockResolvedValue(Result.ok());
+      await expect(
+        controller.changeLocale({ locale: 'es' }, USER),
+      ).resolves.toBeUndefined();
+      expect(execute).toHaveBeenCalledWith({
+        userId: USER.id,
+        locale: 'es',
+      });
+    });
+
+    test('maps INVALID_APP_LOCALE to 400', async () => {
       jest
+        .spyOn(ChangeAccountLocale.prototype, 'execute')
+        .mockResolvedValue(Result.fail('INVALID_APP_LOCALE'));
+      await expect(
+        controller.changeLocale({ locale: 'fr' }, USER),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    test('maps ACCOUNT_NOT_FOUND to 401', async () => {
+      jest
+        .spyOn(ChangeAccountLocale.prototype, 'execute')
+        .mockResolvedValue(Result.fail('ACCOUNT_NOT_FOUND'));
+      await expect(
+        controller.changeLocale({ locale: 'es' }, USER),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    test('maps an unknown code to 500', async () => {
+      jest
+        .spyOn(ChangeAccountLocale.prototype, 'execute')
+        .mockResolvedValue(Result.fail('boom'));
+      await expect(
+        controller.changeLocale({ locale: 'es' }, USER),
+      ).rejects.toBeInstanceOf(InternalServerErrorException);
+    });
+  });
+
+  describe('changePassword', () => {
+    test('answers nothing and forwards valid X-Time-Zone', async () => {
+      const execute = jest
         .spyOn(ChangePassword.prototype, 'execute')
         .mockResolvedValue(Result.ok());
       await expect(
-        controller.changePassword(PASSWORD_BODY, USER),
+        controller.changePassword(PASSWORD_BODY, USER, 'America/Sao_Paulo'),
       ).resolves.toBeUndefined();
+      expect(execute).toHaveBeenCalledWith({
+        userId: USER.id,
+        currentPassword: PASSWORD_BODY.currentPassword,
+        newPassword: PASSWORD_BODY.newPassword,
+        timeZone: 'America/Sao_Paulo',
+      });
+    });
+
+    test('forwards timeZone as undefined when header is absent or invalid', async () => {
+      const execute = jest
+        .spyOn(ChangePassword.prototype, 'execute')
+        .mockResolvedValue(Result.ok());
+      await controller.changePassword(PASSWORD_BODY, USER, undefined);
+      await controller.changePassword(PASSWORD_BODY, USER, 'Mars/Olympus');
+      expect(execute).toHaveBeenNthCalledWith(1, {
+        userId: USER.id,
+        currentPassword: PASSWORD_BODY.currentPassword,
+        newPassword: PASSWORD_BODY.newPassword,
+        timeZone: undefined,
+      });
+      expect(execute).toHaveBeenNthCalledWith(2, {
+        userId: USER.id,
+        currentPassword: PASSWORD_BODY.currentPassword,
+        newPassword: PASSWORD_BODY.newPassword,
+        timeZone: undefined,
+      });
     });
 
     test('maps ACCOUNT_NOT_FOUND to 401', async () => {

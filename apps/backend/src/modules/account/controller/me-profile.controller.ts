@@ -16,6 +16,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -25,6 +26,8 @@ import {
   ApiInternalServerErrorResponse,
 } from '@nestjs/swagger';
 import {
+  ChangeAccountLocale,
+  ChangeAccountLocaleErrors,
   ChangePassword,
   ChangePasswordErrors,
   RequestEmailChange,
@@ -34,8 +37,8 @@ import {
   UpdateProfileInput,
   UserErrors,
 } from '@literaclubs/account';
-import type { AuthenticatedUser } from '@literaclubs/shared';
-import { CurrentUser } from '../../../shared/decorators';
+import { type AuthenticatedUser, TimeZone } from '@literaclubs/shared';
+import { ClientTimeZone, CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
 import { InProcessEventBus } from '../../../shared/events';
 import { QueuedMailSender } from '../../notification';
@@ -47,6 +50,7 @@ import { PasswordPrisma } from '../provider/password.prisma';
 import { ProfilePrisma } from '../provider/profile.prisma';
 import { UserPrisma } from '../provider/user.prisma';
 import {
+  ChangeLocaleBody,
   ChangePasswordBody,
   RequestEmailChangeBody,
   UpdateProfileBody,
@@ -69,6 +73,7 @@ const badRequestCodes = (errors: Record<string, string>): string =>
 const UPDATE_PROFILE_CODES = knownCodes(UpdateProfileErrors);
 const REQUEST_EMAIL_CHANGE_CODES = knownCodes(RequestEmailChangeErrors);
 const CHANGE_PASSWORD_CODES = knownCodes(ChangePasswordErrors);
+const CHANGE_LOCALE_CODES = knownCodes(ChangeAccountLocaleErrors);
 
 @ApiTags('auth')
 @ApiBearerAuth()
@@ -202,9 +207,51 @@ export class MeProfileController {
     }
   }
 
+  @Patch('locale')
+  @HttpCode(204)
+  @ApiOperation({
+    summary:
+      'Update the signed-in person preferred interface and e-mail locale',
+  })
+  @ApiNoContentResponse({ description: 'Locale updated, empty body' })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: badRequestCodes(ChangeAccountLocaleErrors),
+  })
+  @ApiUnauthorizedResponse({
+    type: ApiErrorResponse,
+    description: 'Missing or invalid token, or ACCOUNT_NOT_FOUND',
+  })
+  @ApiInternalServerErrorResponse({
+    type: ApiErrorResponse,
+    description: 'Unexpected error',
+  })
+  async changeLocale(
+    @Body() body: ChangeLocaleBody,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    const result = await new ChangeAccountLocale(this.userPrisma).execute({
+      userId: user.id,
+      locale: body?.locale,
+    });
+    if (result.isFailure) {
+      throw this.exceptionOf(
+        result.errors ?? [],
+        CHANGE_LOCALE_CODES,
+        'Could not update the account locale',
+      );
+    }
+  }
+
   @Put('password')
   @HttpCode(204)
   @ApiOperation({ summary: 'Change the signed-in person password' })
+  @ApiHeader({
+    name: 'X-Time-Zone',
+    required: false,
+    description:
+      'Client IANA time zone used to format the password change notice (defaults to UTC)',
+  })
   @ApiNoContentResponse({ description: 'Password changed, empty body' })
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
@@ -221,7 +268,13 @@ export class MeProfileController {
   async changePassword(
     @Body() body: ChangePasswordBody,
     @CurrentUser() user: AuthenticatedUser,
+    @ClientTimeZone() rawTimeZone?: string,
   ): Promise<void> {
+    const parsedTimeZone =
+      rawTimeZone !== undefined ? TimeZone.tryCreate(rawTimeZone) : undefined;
+    const timeZone = parsedTimeZone?.isOk
+      ? parsedTimeZone.instance.value
+      : undefined;
     const result = await new ChangePassword(
       this.userPrisma,
       this.passwordPrisma,
@@ -232,6 +285,7 @@ export class MeProfileController {
       userId: user.id,
       currentPassword: body?.currentPassword,
       newPassword: body?.newPassword,
+      timeZone,
     });
     if (result.isFailure) {
       throw this.exceptionOf(

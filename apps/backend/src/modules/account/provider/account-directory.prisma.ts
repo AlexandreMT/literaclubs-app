@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AccountDirectoryQuery, AccountSummaryDTO } from '@literaclubs/account';
-import { Email, Result } from '@literaclubs/shared';
+import { Email, Result, resolveAppLocale } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 
 interface AccountRow {
   id: string;
   email: string;
+  locale: string;
   createdAt: Date;
   profile: { name: string } | null;
 }
@@ -17,6 +18,7 @@ function toDTO(row: AccountRow): AccountSummaryDTO {
     id: row.id,
     name: row.profile?.name ?? '',
     email: row.email,
+    locale: resolveAppLocale(row.locale),
     createdAt: row.createdAt.toISOString(),
   };
 }

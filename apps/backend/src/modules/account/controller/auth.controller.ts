@@ -36,6 +36,7 @@ import type { AuthenticatedUser } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser, Public } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
+import { resolveRequestLocale } from '../../../shared/http';
 import { JwtPayload } from '../../../shared/types/jwt-payload.type';
 import { AccountDirectoryPrisma } from '../provider/account-directory.prisma';
 import { BcryptPasswordCrypto } from '../provider/bcrypt-password-crypto.provider';
@@ -79,7 +80,7 @@ export class AuthController {
   @ApiBadRequestResponse({
     type: ApiErrorResponse,
     description:
-      'Invalid input: error codes such as INVALID_EMAIL, NAME_TOO_SHORT, WEAK_PASSWORD',
+      'Invalid input: error codes such as INVALID_EMAIL, NAME_TOO_SHORT, WEAK_PASSWORD, INVALID_APP_LOCALE',
   })
   @ApiConflictResponse({
     type: ApiErrorResponse,
@@ -89,7 +90,14 @@ export class AuthController {
     type: ApiErrorResponse,
     description: 'Unexpected error',
   })
-  async signUp(@Body() body: SignUpBody): Promise<UserResponse> {
+  async signUp(
+    @Body() body: SignUpBody,
+    @Headers('accept-language') acceptLanguage?: string,
+  ): Promise<UserResponse> {
+    const locale =
+      body?.locale !== undefined
+        ? body.locale
+        : resolveRequestLocale(acceptLanguage);
     const result = await new CreateUser(
       this.userPrisma,
       this.passwordPrisma,
@@ -101,6 +109,7 @@ export class AuthController {
       name: body?.name,
       email: body?.email,
       password: body?.password,
+      locale,
     });
     if (result.isFailure) {
       const errors = result.errors ?? [];

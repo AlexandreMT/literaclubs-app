@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { APP_LOCALES } from '@literaclubs/shared';
 
 export class UpdateProfileBody {
   @ApiProperty({
@@ -84,4 +85,13 @@ export class ChangePasswordBody {
       'The new password; it must be strong and differ from the current one',
   })
   newPassword!: string;
+}
+
+export class ChangeLocaleBody {
+  @ApiProperty({
+    enum: APP_LOCALES,
+    example: 'en',
+    description: 'Preferred interface and e-mail locale for the account',
+  })
+  locale!: string;
 }

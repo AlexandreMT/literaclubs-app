@@ -68,6 +68,8 @@ describe('MeProfileController (e2e)', () => {
     http().get('/api/v1/me/profile').set(as(token));
   const patchProfile = (token: string, body: object) =>
     http().patch('/api/v1/me/profile').set(as(token)).send(body);
+  const patchLocale = (token: string, body: object) =>
+    http().patch('/api/v1/me/locale').set(as(token)).send(body);
   const requestChange = (
     token: string,
     newEmail: string,
@@ -448,9 +450,30 @@ describe('MeProfileController (e2e)', () => {
     await http().post('/api/v1/auth/token').expect(401);
   });
 
+  test('PATCH /me/locale updates the account locale and reflects it on sign-in', async () => {
+    const a = await createAccount();
+    await patchLocale(a.token, { locale: 'pt-BR' }).expect(204);
+    const session = await http()
+      .post('/api/v1/auth/sign-in')
+      .send({ email: a.email, password: PASSWORD })
+      .expect(200);
+    expect(session.body.user.locale).toBe('pt-BR');
+  });
+
+  test('PATCH /me/locale rejects an unsupported locale with 400 INVALID_APP_LOCALE', async () => {
+    const a = await createAccount();
+    const res = await patchLocale(a.token, { locale: 'fr-FR' }).expect(400);
+    expect(res.body.message).toEqual(['INVALID_APP_LOCALE']);
+  });
+
+  test('PATCH /me/locale answers 401 without a token', async () => {
+    await http().patch('/api/v1/me/locale').send({ locale: 'es' }).expect(401);
+  });
+
   test('every /me route answers 401 without a token', async () => {
     await http().get('/api/v1/me/profile').expect(401);
     await http().patch('/api/v1/me/profile').send({}).expect(401);
+    await http().patch('/api/v1/me/locale').send({}).expect(401);
     await http().post('/api/v1/me/email-change').send({}).expect(401);
     await http().put('/api/v1/me/password').send({}).expect(401);
   });

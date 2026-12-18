@@ -47,9 +47,17 @@ describe('AuthController (e2e)', () => {
       email: `  ${email.toUpperCase()} `,
       password: PASSWORD,
     }).expect(201);
-    expect(res.body).toMatchObject({ name: 'Ana Souza', email });
+    expect(res.body).toMatchObject({
+      name: 'Ana Souza',
+      email,
+      locale: 'en',
+    });
     expect(res.body.id).toEqual(expect.any(String));
     expect(res.body).not.toHaveProperty('password');
+    const user = await prisma.client.user.findUnique({
+      where: { id: res.body.id },
+    });
+    expect(user?.locale).toBe('en');
     const profile = await prisma.client.profile.findUnique({
       where: { id: res.body.id },
     });
@@ -105,11 +113,48 @@ describe('AuthController (e2e)', () => {
       email: email.toUpperCase(),
       password: PASSWORD,
     }).expect(200);
-    expect(res.body.user).toMatchObject({ name: 'Ana Souza', email });
+    expect(res.body.user).toMatchObject({
+      name: 'Ana Souza',
+      email,
+      locale: 'en',
+    });
     await request(app.getHttpServer())
       .get('/api/v1')
       .set('Authorization', `Bearer ${res.body.accessToken}`)
       .expect(200);
+  });
+
+  test('sign-up resolves Accept-Language when body.locale is omitted and sign-in returns it', async () => {
+    const email = emailFor('accept-lang');
+    const createdRes = await signUp({
+      name: 'Ana Souza',
+      email,
+      password: PASSWORD,
+    })
+      .set('Accept-Language', 'es-AR,en;q=0.7')
+      .expect(201);
+    expect(createdRes.body.locale).toBe('es');
+    const signInRes = await signIn({ email, password: PASSWORD }).expect(200);
+    expect(signInRes.body.user.locale).toBe('es');
+  });
+
+  test('sign-up normalizes explicit body.locale and rejects unsupported locales with 400 INVALID_APP_LOCALE', async () => {
+    const email = emailFor('explicit-locale');
+    const createdRes = await signUp({
+      name: 'Ana Souza',
+      email,
+      password: PASSWORD,
+      locale: 'pt-PT',
+    }).expect(201);
+    expect(createdRes.body.locale).toBe('pt-BR');
+
+    const badRes = await signUp({
+      name: 'Ana Souza',
+      email: emailFor('bad-locale'),
+      password: PASSWORD,
+      locale: 'fr',
+    }).expect(400);
+    expect(badRes.body.message).toContain('INVALID_APP_LOCALE');
   });
 
   test('sign-in with a wrong password answers 401 INVALID_CREDENTIALS', async () => {

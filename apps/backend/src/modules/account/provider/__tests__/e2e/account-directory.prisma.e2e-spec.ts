@@ -55,9 +55,10 @@ describe('AccountDirectoryPrisma (e2e)', () => {
     await moduleRef.close();
   });
 
-  test('findByIds answers both accounts with their names', async () => {
+  test('findByIds answers both accounts with their names and locales', async () => {
     const found = (await directory.findByIds([a.id, b.id])).instance;
     expect(found.map((x) => x.name).sort()).toEqual([a.name, b.name].sort());
+    expect(found[0].locale).toBe('en');
     expect(found[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/);
   });
 
