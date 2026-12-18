@@ -6,6 +6,7 @@ import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { AppLogo } from '@/shared/components/branding/app-logo.component';
 import { Button } from '@/shared/components/ui/button';
+import { LocaleSwitcher } from '@/shared/components/ui/locale-switcher.component';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/shared/components/ui/sheet';
 import { cn } from '@/shared/lib/class-name.util';
 import { SIGN_IN_ROUTE, SIGN_UP_ROUTE } from '@/shared/routes.constant';
@@ -75,6 +76,8 @@ export function SiteHeader({ isSignedIn, signOutAction, adminPanelHref }: SiteHe
             </Button>
           )}
 
+          <LocaleSwitcher />
+
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label={t('openMenu')} className="md:hidden">
@@ -121,6 +124,9 @@ export function SiteHeader({ isSignedIn, signOutAction, adminPanelHref }: SiteHe
                     </form>
                   </>
                 )}
+                <div className="border-t border-border pt-4">
+                  <LocaleSwitcher showLabel />
+                </div>
               </div>
             </SheetContent>
           </Sheet>

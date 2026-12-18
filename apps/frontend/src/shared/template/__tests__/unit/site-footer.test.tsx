@@ -30,3 +30,9 @@ test('the legal links point to their English routes', () => {
   expect(hrefOf('Privacidade e LGPD')).toBe('/privacy');
   expect(hrefOf('Regras de trocas e vendas')).toBe('/marketplace-rules');
 });
+
+test('the footer does not render the language switcher', () => {
+  renderFooter();
+
+  expect(screen.queryByRole('button', { name: /Idioma/ })).toBeNull();
+});

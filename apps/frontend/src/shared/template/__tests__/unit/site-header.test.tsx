@@ -9,6 +9,9 @@ vi.mock('next/navigation', () => ({
   usePathname: () => pathname,
   useRouter: () => ({ refresh: vi.fn<() => void>() }),
 }));
+vi.mock('@/i18n/locale.actions', () => ({
+  setLocale: vi.fn(async () => ({ ok: true as const })),
+}));
 
 beforeEach(() => {
   pathname = '/';
@@ -148,4 +151,21 @@ test('a signed-in person with adminPanelHref gets Painel in the bar and Painel a
 
   fireEvent.click(within(dialog).getByRole('link', { name: 'Painel administrativo' }));
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('the top bar renders the language switcher', () => {
+  renderHeader(false);
+
+  const trigger = screen.getByRole('button', { name: 'Idioma: Português (Brasil)' });
+  expect(trigger.querySelector('span')?.className).toContain('hidden sm:inline');
+});
+
+test('the phone menu renders the language switcher with a visible label', () => {
+  renderHeader(false);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+
+  const dialog = screen.getByRole('dialog', { name: 'Menu' });
+  const switcher = within(dialog).getByRole('button', { name: 'Idioma: Português (Brasil)' });
+  expect(switcher.querySelector('span')?.className ?? '').not.toContain('hidden');
 });

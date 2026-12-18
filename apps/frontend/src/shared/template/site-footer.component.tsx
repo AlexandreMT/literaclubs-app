@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { LocaleSwitcher } from '@/shared/components/ui/locale-switcher.component';
 import { LEGAL_LINKS, QUIET_LINK_CLASS } from './site-navigation.constant';
 
 export function SiteFooter() {
@@ -18,7 +17,6 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <LocaleSwitcher />
       </div>
     </footer>
   );

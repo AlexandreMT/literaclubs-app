@@ -4,6 +4,7 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Languages } from 'lucide-react';
+import { toast } from 'sonner';
 import { setLocale } from '@/i18n/locale.actions';
 import { LOCALES } from '@/i18n/locales';
 import { Button } from '@/shared/components/ui/button';
@@ -14,6 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
+import { getErrorMessage } from '@/shared/i18n';
 import { cn } from '@/shared/lib/class-name.util';
 
 /** Language name written in that language itself (e.g. "English" for en). */
@@ -24,13 +26,15 @@ function languageName(locale: string): string {
 
 type LocaleSwitcherProps = {
   className?: string;
+  /** Always display the active language label (e.g. inside the mobile navigation drawer). */
+  showLabel?: boolean;
 };
 
 /**
  * Language switcher. Renders nothing while the project has a single locale, so
  * adding a language (config-i18n) needs no component change.
  */
-export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
+export function LocaleSwitcher({ className, showLabel = false }: LocaleSwitcherProps) {
   const t = useTranslations();
   const currentLocale = useLocale();
   const router = useRouter();
@@ -42,8 +46,12 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
     if (locale === currentLocale) return;
 
     startTransition(async () => {
-      await setLocale(locale);
-      router.refresh();
+      const result = await setLocale(locale);
+      if (result.ok) {
+        router.refresh();
+      } else {
+        toast.error(getErrorMessage({ errors: result.errors }, { locale: currentLocale }));
+      }
     });
   }
 
@@ -60,7 +68,7 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
           aria-label={`${label}: ${languageName(currentLocale)}`}
         >
           <Languages className="size-4" />
-          <span className="hidden sm:inline">{languageName(currentLocale)}</span>
+          <span className={cn(!showLabel && 'hidden sm:inline')}>{languageName(currentLocale)}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
