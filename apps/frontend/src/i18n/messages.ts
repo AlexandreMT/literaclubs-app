@@ -1,7 +1,11 @@
+import en from '../../messages/en.json';
+import es from '../../messages/es.json';
 import ptBR from '../../messages/pt-BR.json';
 
 export const MESSAGES = {
   'pt-BR': ptBR,
+  en,
+  es,
 };
 
 /**

@@ -1,0 +1,1845 @@
+{
+  "metadata": {
+    "title": "LiteraClubs"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "loading": "Cargando...",
+    "back": "Volver"
+  },
+  "landing": {
+    "metadata": {
+      "title": "LiteraClubs — la red social de los clubes de lectura",
+      "description": "Únete o crea clubes de lectura, organiza tu biblioteca en leídos, deseados y lista del año, e intercambia libros con otros lectores."
+    },
+    "hero": {
+      "overline": "Lectura en compañía",
+      "title": "Leer es solo el comienzo. Hay un club esperándote.",
+      "lead": "LiteraClubs reúne clubes de lectura, biblioteca personal, reseñas en video e intercambios de libros en la misma estantería.",
+      "imageAlt": "Lectores de distintas generaciones compartiendo libros y una conversación cálida en una biblioteca",
+      "findClub": "Encontrar un club",
+      "exploreMap": "Explorar en el mapamundi"
+    },
+    "pillars": {
+      "courses": {
+        "title": "Clubes que parecen cursos",
+        "body": "Quienes crean organizan videos, textos y encuentros en vivo en el orden que prefieran. Los miembros comentan, dan me gusta y siguen el progreso etapa por etapa."
+      },
+      "library": {
+        "title": "Tu biblioteca, por capas",
+        "body": "Leídos, sin leer, deseados y disponibles para intercambio. La lista del año se puede reordenar y se divide en metas mensuales, semanales y diarias."
+      },
+      "trades": {
+        "title": "Intercambios con reputación",
+        "body": "Anuncios de venta e intercambio con valoración pública de quien anuncia, historial y denuncia en un clic. El acuerdo es entre lectores."
+      }
+    },
+    "clubs": {
+      "title": "Clubes leyendo ahora",
+      "seeAll": "Ver todos",
+      "reading": "Leyendo <highlight>{book}</highlight>",
+      "members": "{count, plural, =1 {1 miembro} other {# miembros}}",
+      "items": {
+        "cafe-com-clarice": {
+          "genre": "Literatura brasileña",
+          "name": "Café com Clarice",
+          "description": "Lectura pausada de la obra completa de Clarice Lispector, un cuento por semana.",
+          "book": "La hora de la estrella"
+        },
+        "orbita-scifi": {
+          "genre": "Ciencia ficción",
+          "name": "Órbita Sci-Fi",
+          "description": "Space opera y ficción especulativa con encuentros en vivo cada quince días.",
+          "book": "Dune"
+        },
+        "midnight-classics": {
+          "genre": "Clásicos",
+          "name": "Midnight Classics",
+          "description": "Lectura en voz alta del canon del siglo XIX, en inglés, al caer la noche.",
+          "book": "Middlemarch"
+        }
+      }
+    }
+  },
+  "auth": {
+    "tagline": "Lectura en compañía",
+    "tabsLabel": "Entrar o crear cuenta",
+    "tabs": {
+      "signIn": "Entrar",
+      "signUp": "Crear cuenta"
+    },
+    "fields": {
+      "name": "Nombre completo",
+      "email": "Correo",
+      "password": "Contraseña"
+    },
+    "signIn": {
+      "rememberMe": "Mantener la sesión iniciada en este dispositivo",
+      "submit": "Entrar",
+      "submitting": "Entrando...",
+      "welcome": "¡Qué bueno verte de nuevo!",
+      "credentialsHint": "Revisa ambos campos o crea una cuenta nueva."
+    },
+    "signUp": {
+      "title": "Abre tu <em>estantería</em>",
+      "description": "Solo lo esencial por ahora. Tu perfil lo armas después, con calma.",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta...",
+      "success": "Cuenta creada. Ahora solo queda entrar."
+    }
+  },
+  "confirmEmail": {
+    "title": "Confirmar nuevo correo",
+    "description": "Pulsa el botón para empezar a usar esta dirección en tu cuenta.",
+    "submit": "Confirmar correo",
+    "submitting": "Confirmando...",
+    "done": "Correo confirmado.",
+    "toProfile": "Ir al perfil",
+    "toSignIn": "Entrar",
+    "invalidTitle": "Este enlace ya no es válido",
+    "invalidDescription": "Ya fue usado, caducó o fue reemplazado por una solicitud más reciente. Pide otro desde tu perfil."
+  },
+  "profile": {
+    "overline": "Configuración",
+    "title": "Tu perfil",
+    "cover": "Portada",
+    "edit": "Editar",
+    "editing": "Editando",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "saved": "“{section}” guardado.",
+    "pending": {
+      "question": "¿Guardar los cambios en “{section}”?",
+      "save": "Guardar",
+      "discard": "Descartar"
+    },
+    "about": {
+      "title": "Sobre ti",
+      "name": "Nombre visible",
+      "bio": "Presentación",
+      "count": "{count} / 300",
+      "empty": "Cuenta en pocas líneas cómo te gusta leer."
+    },
+    "location": {
+      "title": "Dónde y en qué idiomas",
+      "country": "País",
+      "noCountry": "Prefiero no indicarlo",
+      "city": "Ciudad",
+      "languages": "Idiomas",
+      "addLanguage": "Agregar idioma",
+      "removeLanguage": "Quitar {language}",
+      "readsIn": "lee en {languages}",
+      "empty": "Cuenta de dónde eres y en qué idiomas lees."
+    },
+    "account": {
+      "title": "Cuenta y seguridad",
+      "email": "Correo",
+      "password": "Contraseña",
+      "change": "Cambiar",
+      "changeEmail": "Cambiar correo",
+      "changePassword": "Cambiar contraseña",
+      "passwordSaved": "Contraseña cambiada.",
+      "passwordChangedOn": "Cambiada el {date}",
+      "changingEmail": "Cambiando correo",
+      "currentEmail": "Actual: {email}",
+      "newEmail": "Nuevo correo",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "emailHint": "Enviamos un enlace al nuevo correo. El actual sigue funcionando hasta que confirmes.",
+      "sendConfirmation": "Enviar confirmación",
+      "emailChangeSent": "Enviamos un enlace a tu nuevo correo. Confírmalo para hacer el cambio.",
+      "changingPassword": "Cambiando contraseña"
+    }
+  },
+  "library": {
+    "shelves": {
+      "metadata": {
+        "title": "Mi biblioteca"
+      },
+      "overline": "Mi biblioteca",
+      "title": "Tu <em>estantería</em>",
+      "yearFinished": "{count, plural, =1 {1 libro leído en {year}} other {# libros leídos en {year}}}",
+      "links": {
+        "allBooks": "Ver todos",
+        "wishlist": "Deseados ({count})",
+        "paused": "En pausa ({count})"
+      },
+      "empty": {
+        "title": "Tu estantería aún está vacía",
+        "description": "Agrega un libro que estés leyendo, que quieras leer o que ya hayas terminado para armar tu biblioteca."
+      },
+      "reading": {
+        "title": "Leyendo ahora",
+        "emptySuggestion": "Ningún libro abierto ahora. El siguiente de tu estantería Por leer es <strong>{title}</strong>.",
+        "emptySuggestionAction": "Abrir libro",
+        "empty": "Ningún libro abierto ahora. Elige un título de tu estantería Por leer para empezar.",
+        "startedSince": "Desde el {date}",
+        "progressLabel": "Progreso",
+        "pageOfTotal": "Página <b>{page}</b> de {total}",
+        "pageOnly": "Página <b>{page}</b>",
+        "progressPercent": "Progreso"
+      },
+      "toRead": {
+        "title": "Por leer",
+        "count": "{count, plural, =0 {0} =1 {1 en la estantería} other {# en la estantería}}",
+        "seeAll": "{count, plural, =1 {Ver 1 libro de la estantería} other {Ver los # libros de la estantería}}",
+        "empty": "No hay libros en la estantería Por leer. Guarda aquí lo que planeas leer a continuación."
+      },
+      "finished": {
+        "title": "Leídos",
+        "recentLabel": "Más recientes",
+        "seeAll": "{count, plural, =1 {Ver 1 leído} other {Ver los # leídos}}",
+        "undated": "Sin fecha",
+        "empty": "Ningún libro terminado aún. Cuando concluyas una lectura, aparecerá aquí."
+      },
+      "moreActions": "Más acciones para {title}",
+      "removeFromLibrary": "Quitar de la biblioteca",
+      "names": {
+        "reading": "Leyendo",
+        "paused": "En pausa",
+        "to_read": "Por leer",
+        "wishlist": "Deseados",
+        "finished": "Leídos",
+        "abandoned": "Abandonados"
+      }
+    },
+    "add": {
+      "trigger": "Agregar libro",
+      "title": "Agregar libro",
+      "description": "Busca por título, autoría o ISBN para guardar el libro en tu biblioteca.",
+      "addAction": "Agregar",
+      "inLibrary": "En tu estantería: {shelf}",
+      "shelfLabel": "Guardar en",
+      "shelfGroupLabel": "Elegir estantería para {title}",
+      "choices": {
+        "to_read": "Por leer",
+        "reading": "Leyendo",
+        "read": "Ya lo leí…",
+        "readShelf": "Leídos",
+        "wishlist": "Deseados"
+      },
+      "readDate": {
+        "heading": "{title} · Leídos",
+        "finishedOn": "Lo terminé el",
+        "finishedOnPlaceholder": "dd/mm/aaaa",
+        "finishedOnHint": "Déjalo en blanco para guardar sin fecha. Acepta mes y año.",
+        "readMoreThanOnce": "Ya lo leí más de una vez",
+        "back": "Volver",
+        "submit": "Guardar en Leídos",
+        "submitting": "Guardando…"
+      },
+      "toast": {
+        "added": "{title} pasó a {shelf}.",
+        "open": "Abrir"
+      },
+      "alreadyInLibraryOpen": "Abrir libro"
+    },
+    "remove": {
+      "title": "¿Quitar {title}?",
+      "description": "Se eliminan también todas las lecturas, con las calificaciones y las observaciones de cada una, y las citas. Esto no se puede deshacer.",
+      "descriptionWithCounts": "{shape, select, both {Se eliminan también {readings}, con sus calificaciones y observaciones, y {quotes}. Esto no se puede deshacer.} readings {Se eliminan también {readings}, con sus calificaciones y observaciones. Esto no se puede deshacer.} quotes {Se eliminan también {quotes} y el historial de este libro. Esto no se puede deshacer.} other {El libro sale de tu estantería. Esto no se puede deshacer.}}",
+      "readings": "{count, plural, =0 {ninguna lectura} =1 {la lectura} other {las # lecturas}}",
+      "quotes": "{count, plural, =0 {ninguna cita} =1 {la cita} other {las # citas}}",
+      "cancel": "Cancelar",
+      "submit": "Quitar",
+      "submitting": "Quitando…",
+      "removed": "{title} salió de tu biblioteca."
+    },
+    "menu": {
+      "triggerLabel": "Más acciones para {title}",
+      "moveToLabel": "Mover a",
+      "pause": "En pausa",
+      "resume": "Retomar",
+      "abandon": "Abandonar",
+      "finish": "Leído…",
+      "startReading": "Empezar a leer",
+      "reread": "Volver a leer",
+      "toRead": "Por leer",
+      "wishlist": "Deseados",
+      "remove": "Quitar de la biblioteca"
+    },
+    "finish": {
+      "overline": "Mover a Leídos",
+      "title": "Terminaste <em>{title}</em>",
+      "description": "Indica cuándo terminaste la lectura de {title} para mover el libro a Leídos.",
+      "finishedOn": "Lo terminé el",
+      "finishedOnPlaceholder": "dd/mm/aaaa",
+      "finishedOnHintOptional": "Déjalo en blanco para guardar sin fecha. Acepta mes y año.",
+      "finishedOnHintRequired": "Acepta día, mes y año o solo mes y año.",
+      "cancel": "Cancelar",
+      "submit": "Mover a Leídos",
+      "submitting": "Moviendo…"
+    },
+    "toast": {
+      "moved": "{title} pasó a {shelf}.",
+      "undo": "Deshacer"
+    },
+    "books": {
+      "metadata": {
+        "title": "Todos los libros"
+      },
+      "backToLibrary": "Mi biblioteca",
+      "overline": "Mi biblioteca",
+      "title": "Todos los <em>libros</em>",
+      "toolbar": {
+        "yearLabel": "Año de finalización",
+        "allYears": "Todos los años",
+        "yearOption": "Leídos en {year}",
+        "viewLabel": "Vista",
+        "grid": "Cuadrícula",
+        "list": "Lista"
+      },
+      "chips": {
+        "navLabel": "Estanterías",
+        "all": "Todos"
+      },
+      "yearHeading": "{count, plural, =1 {1 libro leído en {year}} other {# libros leídos en {year}}}",
+      "undated": "Sin fecha",
+      "rereadTag": "relectura",
+      "rereadCount": "{count, plural, =1 {Releído 1 vez} other {Releído # veces}}",
+      "pagination": {
+        "booksLabel": "{count, plural, =1 {libro} other {libros}}"
+      },
+      "row": {
+        "finished": "Leído",
+        "finishedRange": "{start} al {end}",
+        "reading": "Leyendo",
+        "readingSince": "Desde el {date}",
+        "pageOfTotal": "Página {page} de {total}",
+        "pageOnly": "Página {page}",
+        "paused": "En pausa",
+        "pausedSince": "En pausa desde el {date}",
+        "stoppedPageOfTotal": "se detuvo en la página {page} de {total}",
+        "stoppedPageOnly": "se detuvo en la página {page}",
+        "stoppedPercent": "se detuvo en {percent}",
+        "resume": "Retomar",
+        "abandoned": "Abandonado",
+        "abandonedSince": "Abandonado desde el {date}"
+      },
+      "empty": {
+        "all": "Tu biblioteca aún no tiene libros. Agrega un título para empezar tu estantería.",
+        "reading": "Ningún libro en lectura ahora. Elige un título de la estantería Por leer para empezar.",
+        "paused": "Ningún libro en pausa. Cuando necesites pausar una lectura, quedará aquí en la página donde la dejaste.",
+        "to_read": "Ningún libro en la estantería Por leer. Guarda aquí los títulos que planeas leer a continuación.",
+        "wishlist": "Ningún libro en deseados. Anota aquí los títulos que quieres encontrar o comprar después.",
+        "finished": "Ningún libro leído aún. Cuando termines una lectura, aparecerá aquí.",
+        "abandoned": "Ningún libro abandonado. Cuando dejes uno, quedará aquí con la página en la que te detuviste.",
+        "year": "Ningún libro terminado en {year}. Las lecturas sin fecha no cuentan en el total del año.",
+        "pageOutOfRange": "Ningún libro en esta página.",
+        "backToFirstPage": "Volver a la primera página"
+      }
+    },
+    "book": {
+      "metadata": {
+        "title": "Libro"
+      },
+      "backToLibrary": "Mi biblioteca",
+      "status": {
+        "reading": "Leyendo",
+        "paused": "En pausa",
+        "to_read": "Por leer",
+        "wishlist": "Deseados",
+        "finished": "Leído",
+        "abandoned": "Abandonado"
+      },
+      "statusButtonLabel": "Estantería: {shelf}. Cambiar",
+      "rereadCount": "{count, plural, =1 {Releído 1 vez} other {Releído # veces}}",
+      "individualReading": "lectura individual",
+      "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+      "actions": {
+        "finish": "Lo terminé",
+        "resume": "Retomar",
+        "startReading": "Empezar a leer",
+        "reread": "Volver a leer"
+      },
+      "readingName": "{number, plural, =1 {primera lectura} =2 {segunda lectura} =3 {tercera lectura} =4 {cuarta lectura} =5 {quinta lectura} other {lectura #}}",
+      "reading": {
+        "currentOverline": "Esta lectura",
+        "previousOverline": "Lectura anterior",
+        "title": "{number}ª lectura",
+        "edit": "Editar",
+        "editing": "Editando",
+        "progressLabel": "Progreso",
+        "pageOfTotal": "Página {page} de {total}",
+        "pageOnly": "Página {page}",
+        "startedOn": "Empecé",
+        "finishedOn": "Terminé",
+        "duration": "Duración",
+        "days": "{count, plural, =0 {El mismo día} =1 {1 día} other {# días}}",
+        "pagesPerDay": "{count, plural, =1 {1 página/día} other {# páginas/día}}",
+        "undated": "Sin fecha",
+        "withClub": "Con el club",
+        "individual": "Lectura individual",
+        "backToLatest": "Volver a la lectura más reciente",
+        "noReadings": "Aún no hay ninguna lectura iniciada."
+      },
+      "form": {
+        "trackByLabel": "Seguir por",
+        "modePage": "Página",
+        "modePercent": "Porcentaje",
+        "currentPage": "Página actual",
+        "percent": "Porcentaje",
+        "percentHint": "De 0 a 100",
+        "totalPages": "Total de páginas",
+        "edition": "Edición",
+        "editionEmpty": "Sin especificar",
+        "editionLoading": "Cargando ediciones…",
+        "editionLoadError": "No pudimos cargar las ediciones.",
+        "editionPages": "{count} p.",
+        "otherEdition": "Otra edición…",
+        "isbnLabel": "Buscar por ISBN",
+        "isbnPlaceholder": "978-84-376-0494-7",
+        "isbnSearch": "Buscar",
+        "isbnSearching": "Buscando…",
+        "isbnSelectHint": "Busca una edición por ISBN o elige una de la lista.",
+        "startedOn": "Empecé el",
+        "finishedOn": "Terminé el",
+        "datePlaceholder": "dd/mm/aaaa",
+        "deleteReading": "Eliminar esta lectura",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Lectura actualizada.",
+        "deleteConfirm": {
+          "title": "¿Eliminar la {number}ª lectura?",
+          "description": "La {readingName}, sus observaciones y su calificación salen de la biblioteca. Las citas guardadas del libro se mantienen. Esto no se puede deshacer.",
+          "cancel": "Cancelar",
+          "submit": "Eliminar lectura",
+          "submitting": "Eliminando…",
+          "deleted": "Lectura eliminada."
+        }
+      },
+      "list": {
+        "title": "Lecturas de este libro",
+        "empty": "Aún no hay ninguna lectura registrada para este libro.",
+        "ordinalShort": "{number}ª",
+        "view": "Ver",
+        "undated": "Sin fecha",
+        "dateRange": "{start} – {end}",
+        "startedSince": "Desde el {date}",
+        "reread": "Relectura",
+        "individual": "Lectura individual",
+        "withClub": "con el club",
+        "rating": "calificación {rating}",
+        "status": {
+          "reading": "Leyendo",
+          "paused": "En pausa",
+          "abandoned": "Abandonada"
+        },
+        "recordPast": "Registrar una lectura anterior"
+      },
+      "notes": {
+        "title": "Observaciones de la {number}ª lectura",
+        "private": "Solo para ti",
+        "empty": "Registra tus impresiones sobre la {readingName}. Solo tú las ves.",
+        "add": "Escribir observaciones",
+        "edit": "Editar observaciones",
+        "fieldLabel": "Observaciones",
+        "placeholder": "¿Qué te llamó la atención en esta lectura?",
+        "count": "{count} / {max}",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Observaciones guardadas."
+      },
+      "reread": {
+        "overline": "Relectura",
+        "title": "Empezar la {number}ª lectura de <em>{title}</em>",
+        "description": "Indica cuándo estás empezando la {readingName} de {title}.",
+        "startedOn": "Empecé el",
+        "startedOnPlaceholder": "dd/mm/aaaa",
+        "hint": "El libro vuelve a Leyendo, en la página 1.",
+        "cancel": "Cancelar",
+        "submit": "Empezar",
+        "submitting": "Empezando…"
+      },
+      "past": {
+        "title": "Lectura anterior",
+        "description": "Registra una lectura terminada en el pasado. Con el mes y el año basta.",
+        "startedOn": "Empecé",
+        "finishedOn": "Terminé",
+        "datePlaceholder": "mm/aaaa",
+        "dateHint": "Acepta día, mes y año o solo mes y año.",
+        "undated": "No recuerdo las fechas",
+        "cancel": "Cancelar",
+        "submit": "Registrar",
+        "submitting": "Registrando…",
+        "recorded": "Lectura anterior registrada."
+      },
+      "progress": {
+        "trigger": "Actualizar página",
+        "pageLabel": "Página",
+        "percentLabel": "Porcentaje",
+        "ofTotal": "de {total}",
+        "percentSymbol": "%",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "cancel": "Cancelar"
+      }
+    },
+    "visibility": {
+      "label": "Quién ve",
+      "private": "Solo para ti",
+      "public": "Público",
+      "publicHint": "Público: aparecerá en tu perfil y en el feed."
+    },
+    "rating": {
+      "title": "Tu calificación en esta lectura",
+      "groupLabel": "Calificación de la {readingName}, de 1 a 5",
+      "emptyHint": "Califica cuando quieras, incluso antes de terminar",
+      "clear": "Quitar calificación",
+      "visibilityLabel": "{visibility, select, public {Calificación pública: aparecerá en tu perfil y en el feed. Cambiar} other {Calificación solo para ti. Cambiar}}",
+      "privateBadge": "Solo para ti",
+      "publicBadge": "Pública"
+    },
+    "quotes": {
+      "title": "Citas",
+      "count": "{count}",
+      "countAllReadings": "{count}, de todas las lecturas",
+      "newQuote": "Nueva cita",
+      "empty": "Guarda fragmentos con la página para encontrarlos después.",
+      "page": "Página {page}",
+      "pageWithReading": "Página {page} · {readingName}",
+      "visibility": {
+        "private": "Solo para ti",
+        "public": "Público"
+      },
+      "form": {
+        "textLabel": "Fragmento",
+        "textPlaceholder": "Copia o escribe el fragmento que quieres guardar…",
+        "pageLabel": "Página",
+        "cancel": "Cancelar",
+        "saveNew": "Guardar cita",
+        "saveEdit": "Guardar",
+        "savingNew": "Guardando…",
+        "savingEdit": "Guardando…"
+      },
+      "menu": {
+        "triggerLabel": "Más acciones para la cita de la página {page}",
+        "edit": "Editar",
+        "makePublic": "Hacer pública",
+        "makePrivate": "Dejar solo para ti",
+        "delete": "Eliminar cita"
+      },
+      "deletedToast": "Cita de la página {page} eliminada."
+    }
+  },
+  "catalog": {
+    "search": {
+      "placeholder": "Título, autoría o ISBN",
+      "ariaLabel": "Buscar libro",
+      "hint": "El ISBN está en la contraportada del libro, cerca del código de barras.",
+      "loading": "Buscando en las estanterías…",
+      "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+      "empty": "No hay ningún libro con “{query}” en el catálogo.",
+      "unavailable": "No pudimos buscar en el catálogo ahora.",
+      "retry": "Intentar de nuevo",
+      "notFoundPrompt": "¿No lo encontraste?",
+      "manualAction": "Registrar manualmente"
+    },
+    "manual": {
+      "title": "Registrar libro",
+      "description": "Indica título y autoría para registrar el libro en tu biblioteca.",
+      "fields": {
+        "title": "Título",
+        "authors": "Autoría",
+        "authorsHint": "Si hay más de una persona autora, sepáralas con comas.",
+        "pageCount": "Páginas",
+        "pageCountPlaceholder": "Opcional",
+        "isbn": "ISBN",
+        "isbnPlaceholder": "Opcional"
+      },
+      "back": "Volver a la búsqueda",
+      "submit": "Agregar",
+      "submitting": "Agregando…"
+    }
+  },
+  "club": {
+    "wizard": {
+      "metadata": {
+        "title": "Nuevo club"
+      },
+      "overline": "Nuevo club",
+      "later": "Seguir después",
+      "railLabel": "Pasos",
+      "stepper": "Paso {number} de 4 · {title}",
+      "saved": "Borrador guardado",
+      "saveFailed": "No se pudo guardar",
+      "retry": "Intentar de nuevo",
+      "continue": "Continuar",
+      "review": "Revisar",
+      "back": "Volver",
+      "cancel": "Cancelar",
+      "saveAndReview": "Guardar y volver a la revisión",
+      "saving": "Guardando…"
+    },
+    "resume": {
+      "title": "Tienes un club en borrador: <b>{name}</b>.",
+      "stoppedAt": "Se quedó en el paso {number}, {step}. Editado el {date}.",
+      "stoppedAtReview": "Se quedó en la revisión. Editado el {date}.",
+      "continue": "Seguir donde lo dejé",
+      "discard": "Descartar y empezar otro",
+      "discarding": "Descartando…"
+    },
+    "steps": {
+      "identity": {
+        "title": "Identidad",
+        "heading": "¿Cómo se <em>llama</em> tu club?",
+        "lead": "Es lo primero que leen las personas al buscar. Después se puede cambiar todo."
+      },
+      "audience": {
+        "title": "Para quién",
+        "heading": "¿Quién va a <em>leer en compañía</em>?",
+        "lead": "Esto ayuda a que el club llegue a las personas indicadas."
+      },
+      "meetings": {
+        "title": "Encuentros",
+        "heading": "¿Dónde y cada cuánto <em>se encuentran</em>?",
+        "lead": "Las fechas de cada encuentro las fijas después, en la agenda del club."
+      },
+      "access": {
+        "title": "Quién entra",
+        "heading": "¿Quién puede <em>entrar</em>?",
+        "lead": "La participación es gratuita."
+      },
+      "review": {
+        "title": "Revisar y publicar"
+      }
+    },
+    "fields": {
+      "optional": "(opcional)",
+      "counter": "{count}/{max}",
+      "name": {
+        "label": "Nombre del club",
+        "required": "Ponle nombre al club para continuar.",
+        "address": "literaclubs.com/clubs/<b>{slug}</b>",
+        "slugTaken": "La dirección literaclubs.com/clubs/{slug} ya pertenece a otro club.",
+        "suggestion": "Sugerencia: <action>{suggestion}</action>",
+        "useSuggestion": "Usar sugerencia {suggestion}"
+      },
+      "description": {
+        "label": "Descripción",
+        "hint": "Cuenta qué se lee y cómo es el ambiente."
+      },
+      "cover": {
+        "label": "Imagen de portada",
+        "choose": "Elegir imagen",
+        "chooseAnother": "Elegir otra",
+        "drop": "O arrástrala aquí. Horizontal, JPG o PNG, hasta 5 MB.",
+        "hint": "Horizontal, JPG o PNG, hasta 5 MB. Sin portada, usamos una predeterminada.",
+        "change": "Cambiar",
+        "remove": "Quitar",
+        "uploading": "Subiendo portada… {percent}%",
+        "preview": "Portada del club"
+      },
+      "clubType": {
+        "label": "Tipo de club",
+        "required": "Elige el tipo de club."
+      },
+      "genres": {
+        "label": "Géneros literarios",
+        "add": "Agregar género",
+        "hint": "Hasta 5.",
+        "remove": "Quitar {genre}",
+        "empty": "No se encontraron géneros."
+      },
+      "primaryLanguage": {
+        "label": "Idioma principal",
+        "placeholder": "Elige el idioma",
+        "required": "Elige el idioma principal."
+      },
+      "countryCode": {
+        "label": "País",
+        "placeholder": "Elige el país",
+        "required": "Elige el país."
+      },
+      "city": {
+        "label": "Ciudad"
+      },
+      "audience": {
+        "label": "Para quién es"
+      },
+      "ageRange": {
+        "label": "Rango de edad"
+      },
+      "format": {
+        "label": "Modalidad",
+        "required": "Elige la modalidad de los encuentros."
+      },
+      "meetingCadence": {
+        "label": "Periodicidad",
+        "placeholder": "Elige la periodicidad",
+        "hint": "Semanal, quincenal, mensual o sin fecha fija.",
+        "required": "Elige la periodicidad."
+      },
+      "timeZone": {
+        "label": "Zona horaria",
+        "hint": "Quienes estén en otra zona ven los horarios convertidos automáticamente.",
+        "detected": "Detectada por tu dispositivo.",
+        "option": "{name} ({city}, UTC{offset})",
+        "required": "Elige la zona horaria."
+      },
+      "visibility": {
+        "label": "Visibilidad",
+        "required": "Elige quién puede ver el club."
+      },
+      "joinPolicy": {
+        "label": "Ingreso",
+        "required": "Elige cómo entran las personas."
+      },
+      "memberLimit": {
+        "label": "Límite de personas",
+        "hint": "Cuando se llene el cupo, las nuevas solicitudes esperan una vacante."
+      },
+      "rules": {
+        "label": "Reglas de participación",
+        "required": "Escribe las reglas de participación."
+      },
+      "slug": {
+        "label": "Dirección del club"
+      }
+    },
+    "options": {
+      "clubType": {
+        "general": "General",
+        "thematic": "Temático",
+        "academic": "Académico",
+        "corporate": "Corporativo"
+      },
+      "ageRange": {
+        "all": "Todas (18+)",
+        "18_29": "18 a 29",
+        "30_59": "30 a 59",
+        "60_plus": "60+"
+      },
+      "format": {
+        "in_person": {
+          "label": "Presencial",
+          "hint": "En un lugar de la ciudad"
+        },
+        "online": {
+          "label": "En línea",
+          "hint": "Por video, desde cualquier lugar"
+        },
+        "hybrid": {
+          "label": "Híbrido",
+          "hint": "Presencial con transmisión"
+        }
+      },
+      "meetingCadence": {
+        "weekly": "Semanal",
+        "biweekly": "Quincenal",
+        "monthly": "Mensual",
+        "no_fixed_date": "Sin fecha fija"
+      },
+      "visibility": {
+        "public": {
+          "label": "Público",
+          "hint": "Aparece en la búsqueda y en el mapa"
+        },
+        "private": {
+          "label": "Privado",
+          "hint": "Solo quien tenga el enlace o una invitación lo encuentra"
+        }
+      },
+      "joinPolicy": {
+        "open": {
+          "label": "Libre",
+          "hint": "Se entra al instante"
+        },
+        "approval": {
+          "label": "Con aprobación",
+          "hint": "Tú aceptas cada solicitud"
+        },
+        "invite_only": {
+          "label": "Solo por invitación",
+          "hint": "Nadie puede pedir ingreso"
+        }
+      }
+    },
+    "card": {
+      "overline": "{hasType, select, yes {{type}{hasGenre, select, yes { · {genre}} other {}}} other {{genre}}}",
+      "formatAndCity": "{hasCity, select, yes {{format} · {city}} other {{format}}}",
+      "cover": "Portada de {name}"
+    },
+    "review": {
+      "heading": "¿Todo listo con <em>{name}</em>?",
+      "lead": "El club queda en borrador hasta que lo publiques. Solo tú lo ves.",
+      "cardCaption": "Así aparece el club en la búsqueda.",
+      "edit": "Editar",
+      "editSection": "Editar {section}",
+      "empty": "Sin especificar",
+      "genres": "Géneros",
+      "languageAndPlace": "Idioma y lugar",
+      "languageAndPlaceValue": "{language} · {hasCity, select, yes {{city}, {country}} other {{country}}}",
+      "audience": "Público",
+      "audienceValue": "{hasAudience, select, yes {{audience} · {ageRange}} other {{ageRange}}}",
+      "formatAndCadence": "Modalidad y ritmo",
+      "formatAndCadenceValue": "{format, select, in_person {Presencial} online {En línea} hybrid {Híbrido} other {Sin especificar}}, {cadence, select, weekly {semanal} biweekly {quincenal} monthly {mensual} no_fixed_date {sin fecha fija} other {sin especificar}}{hasTimeZone, select, yes { · {timeZone}} other {}}",
+      "access": "Acceso",
+      "accessValue": "{visibility, select, public {Público} private {Privado} other {Sin especificar}}, {joinPolicy, select, open {libre} approval {con aprobación} invite_only {solo por invitación} other {sin especificar}}{hasLimit, select, yes { · hasta {limit, plural, =1 {1 persona} other {# personas}}} other {}} · gratuito",
+      "rules": "Reglas",
+      "rulesCount": "{count, plural, =1 {1 regla} other {# reglas}}",
+      "saveDraft": "Guardar borrador",
+      "saving": "Guardando…",
+      "publish": "Publicar club",
+      "publishing": "Publicando…",
+      "incomplete": "Faltan datos para publicar. Completa:"
+    },
+    "published": {
+      "heading": "<em>{name}</em> está abierto",
+      "lead": "Ahora faltan lectores y el primer libro.",
+      "goToClub": "Ir al club",
+      "linkLabel": "Enlace del club",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "soon": "Pronto",
+      "firstReading": {
+        "title": "Elegir la primera lectura",
+        "hint": "Libro, etapas y fechas de discusión"
+      },
+      "invite": {
+        "title": "Invitar personas",
+        "hint": "Por correo o desde el perfil"
+      }
+    },
+    "page": {
+      "metadata": {
+        "title": "Club"
+      },
+      "draft": "Borrador",
+      "draftNotice": "Solo tú ves este borrador hasta publicarlo.",
+      "continueEditing": "Seguir editando",
+      "about": "Sobre el club",
+      "genres": "Géneros",
+      "formatAndCity": "Modalidad y ciudad",
+      "cadence": "Periodicidad",
+      "joinPolicy": "Ingreso",
+      "rules": "Reglas"
+    },
+    "reading": {
+      "dates": {
+        "range": "{start} al {end}",
+        "rangeSameMonth": "{startDay} al {end}",
+        "time": "{minute, select, 00 {{hour}:00} other {{hour}:{minute}}}",
+        "dayAtTime": "{day} a las {time}"
+      },
+      "page": {
+        "metadata": {
+          "title": "Lectura del club"
+        },
+        "back": "Volver al club",
+        "overline": "{state, select, scheduled {Lectura del club · empieza el {startsOn}} concluded {Lectura del club · finalizada el {concludedOn}} other {Lectura del club · en curso}}",
+        "pages": "{count, plural, =1 {1 página} other {# páginas}}",
+        "progress": "Etapa {position} de {total} · <strong>{range}</strong>",
+        "stageCount": "{total, plural, =1 {1 etapa} other {# etapas}} · <strong>{range}</strong>",
+        "strip": "{total, plural, =1 {1 etapa} other {# etapas}}: {discussed, plural, =0 {ninguna discutida} =1 {1 discutida} other {# discutidas}}{hasCurrent, select, yes {, la etapa {current} en curso} other {}}",
+        "membersOnly": "Los materiales están disponibles para quienes participan del club",
+        "stages": "Etapas",
+        "stage": {
+          "titleChapters": "Capítulos {from} al {to}",
+          "titlePages": "Páginas {from} al {to}",
+          "discussion": "discusión el {when}",
+          "now": "Ahora",
+          "discussed": "Discutida",
+          "upcoming": "Próxima",
+          "materials": "Materiales",
+          "noMaterials": "No hay materiales en esta etapa.",
+          "materialCount": "{count, plural, =0 {Sin materiales} =1 {1 material} other {# materiales}}",
+          "open": "Abrir etapa",
+          "close": "Cerrar etapa",
+          "locked": "Los comentarios y materiales abren el {date}"
+        },
+        "material": {
+          "file": "{type}, {size}",
+          "availableFrom": "Visible a partir del {date}",
+          "newTab": "(abre en pestaña nueva)"
+        },
+        "sidebar": {
+          "nextDiscussion": "Próxima discusión",
+          "upToPage": "hasta la página {page}",
+          "wholeReading": "De toda la lectura"
+        },
+        "shelf": {
+          "overline": "En tu estantería",
+          "statusWithPercent": "{status} · {percent}%",
+          "updated": "Actualizado el {date}",
+          "update": "Actualizar página",
+          "add": "Agregar a la estantería"
+        }
+      },
+      "current": {
+        "heading": "Leyendo ahora",
+        "newReading": "Nueva lectura",
+        "stageOf": "Etapa {position} de {total}",
+        "excerptChapters": "capítulos {from} al {to}",
+        "excerptPages": "páginas {from} al {to}",
+        "discussionOn": "discusión el {date}",
+        "startsOn": "Empieza el {date}",
+        "open": "Abrir la lectura"
+      },
+      "edit": {
+        "notice": "Tú organizas esta lectura. Los cambios aparecen para el club en cuanto guardas cada etapa.",
+        "edit": "Editar",
+        "editStage": "Editar etapa {position}",
+        "editing": "Editando",
+        "stageTitle": "Etapa {position}",
+        "excerpt": "Fragmento",
+        "pageFrom": "Desde la página",
+        "pageTo": "Hasta la página",
+        "chapters": "Capítulos",
+        "optional": "(opcional)",
+        "chapterFrom": "Desde el capítulo",
+        "chapterTo": "Hasta el capítulo",
+        "chaptersHint": "Con capítulos, el club ve “Capítulos {chapterFrom} al {chapterTo}”; sin ellos, “Páginas {pageFrom} al {pageTo}”.",
+        "discussion": "Discusión",
+        "date": "Fecha",
+        "time": "Hora",
+        "timeZone": "{name} ({city}, UTC{offset})",
+        "spanHint": "La etapa va desde el día siguiente a la discusión anterior ({date}) hasta esta.",
+        "suggestedHint": "Sugerida según la periodicidad del club ({cadence, select, weekly {semanal} biweekly {quincenal} other {mensual}}).",
+        "startsOn": "Inicio de la lectura",
+        "cancel": "Cancelar",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "reload": "Recargar",
+        "removeStage": "Quitar etapa",
+        "removeStageDialog": {
+          "title": "¿Quitar la etapa {position}?",
+          "description": "Los materiales de esta etapa se eliminan con ella y las etapas siguientes se renumeran. Esto no se puede deshacer.",
+          "confirm": "Quitar etapa",
+          "pending": "Quitando…"
+        },
+        "add": {
+          "label": "Agregar etapa",
+          "suggestion": "Sugerencia: discusión el {date}, {cadence, select, weekly {una semana después} biweekly {quince días después} other {un mes después}}"
+        },
+        "materials": {
+          "heading": "Materiales de esta etapa",
+          "empty": "No hay materiales en esta etapa.",
+          "wholeEmpty": "No hay materiales de toda la lectura.",
+          "upload": "Subir archivo",
+          "fileLabel": "Archivo del material",
+          "addLink": "Agregar enlace",
+          "hint": "PDF, JPEG o PNG, hasta 10 MB. Sube solo lo que puedas compartir con el club.",
+          "unsaved": "Guarda la etapa para agregar materiales",
+          "uploading": "Subiendo archivo… {percent}%",
+          "remove": "Quitar {title}",
+          "link": {
+            "title": "Título",
+            "url": "Enlace",
+            "description": "Descripción",
+            "save": "Agregar",
+            "saving": "Agregando…",
+            "cancel": "Cancelar"
+          }
+        },
+        "manage": {
+          "wholeMaterials": "Materiales de toda la lectura",
+          "wholeMaterialsDescription": "Aplican a toda la lectura y aparecen para el club en “De toda la lectura”, junto a las etapas.",
+          "conclude": "Finalizar lectura",
+          "remove": "Eliminar lectura",
+          "reminder": "La discusión final fue el {date}. ¿Finalizar la lectura?",
+          "concludeDialog": {
+            "title": "¿Finalizar la lectura?",
+            "description": "Una lectura finalizada ya no cambia: las etapas y los materiales quedan tal como están, abiertos para el club.",
+            "confirm": "Finalizar lectura",
+            "pending": "Finalizando…"
+          },
+          "removeDialog": {
+            "title": "¿Eliminar la lectura?",
+            "description": "La lectura, las etapas y los materiales salen del club. Esto no se puede deshacer.",
+            "confirm": "Eliminar lectura",
+            "pending": "Eliminando…"
+          },
+          "cancel": "Cancelar"
+        }
+      },
+      "start": {
+        "metadata": {
+          "title": "Nueva lectura del club"
+        },
+        "back": "Volver al club",
+        "title": "Nueva lectura del club",
+        "description": "Busca el libro en el catálogo por título, autoría o ISBN. Nada se publica hasta que guardes la primera etapa.",
+        "choose": "Elegir",
+        "chooseBook": "Elegir {title}",
+        "choosing": "Eligiendo…",
+        "chosen": "Libro elegido",
+        "otherBook": "Elegir otro libro",
+        "splitHint": "¿Quieres dividirla? Guarda esta etapa con menos páginas y agrega la siguiente.",
+        "publish": "Guardar y publicar",
+        "publishing": "Publicando…",
+        "changeBook": {
+          "trigger": "Cambiar libro",
+          "title": "Cambiar libro",
+          "description": "Las etapas y las fechas siguen iguales; solo cambia el libro de la lectura.",
+          "pending": "Cambiando el libro…"
+        }
+      }
+    }
+  },
+  "goals": {
+    "shelves": {
+      "count": "{count, plural, =1 {1 libro leído en {year}} other {# libros leídos en {year}}}",
+      "setGoal": "Fijar meta",
+      "editGoal": "Editar meta",
+      "progress": "{target, plural, =1 {En {year}: <strong>{finished} de 1</strong> libro} other {En {year}: <strong>{finished} de #</strong> libros}}",
+      "reached": "{target, plural, =1 {En {year}: <strong>{finished} de 1</strong> libro. Meta cumplida.} other {En {year}: <strong>{finished} de #</strong> libros. Meta cumplida.}}"
+    },
+    "books": {
+      "progress": "Meta: <strong>{finished} de {target}</strong>",
+      "reached": "Meta: <strong>{finished} de {target}</strong>. Meta cumplida."
+    },
+    "progressBarLabel": "Meta del año",
+    "dialog": {
+      "title": "Meta personal",
+      "description": "Lleva la cuenta de cuántos libros quieres leer en el año.",
+      "targetLabel": "Libros",
+      "targetPlaceholder": "24",
+      "yearLabel": "Año",
+      "hint": "Cuenta cada lectura terminada con fecha dentro del año elegido, incluidas las relecturas.",
+      "hintCount": "{count, plural, =1 {Ya llevas 1 en {year}.} other {Ya llevas # en {year}.}}",
+      "remove": "Quitar meta",
+      "removing": "Quitando…",
+      "cancel": "Cancelar",
+      "save": "Guardar meta",
+      "saving": "Guardando…",
+      "disable": "No quiero seguir metas",
+      "disabling": "Desactivando…"
+    },
+    "settings": {
+      "title": "Metas de lectura",
+      "description": "Muestra tu meta anual en tu estantería y en Todos los libros. Cuando está desactivada, aparece solo la cuenta de libros leídos en el año."
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "description": "Resumen general de la aplicación.",
+    "metrics": {
+      "a": "Métrica A",
+      "b": "Métrica B",
+      "c": "Métrica C"
+    },
+    "period": {
+      "lastMonths": "{count, plural, one {Último mes} other {Últimos # meses}}"
+    },
+    "ranking": {
+      "limit": "{count, plural, one {# elemento} other {# elementos}}"
+    }
+  },
+  "shell": {
+    "toggleSidebar": "Alternar menú lateral",
+    "defaultUserName": "Usuario",
+    "avatarAlt": "Avatar de {name}",
+    "profile": "Perfil",
+    "logout": "Salir",
+    "userMenu": "Menú de usuario"
+  },
+  "components": {
+    "appLogo": {
+      "label": "Logo de {name}"
+    },
+    "chart": {
+      "empty": "No hay datos disponibles para mostrar en el gráfico.",
+      "bars": "Barras",
+      "line": "Línea"
+    },
+    "colorInput": {
+      "pick": "Elegir color"
+    },
+    "combobox": {
+      "placeholder": "Seleccionar...",
+      "empty": "No se encontraron elementos.",
+      "filter": "Filtrar..."
+    },
+    "dashboardCard": {
+      "refresh": "Actualizar {title}",
+      "loading": "Cargando {title}...",
+      "limitPlaceholder": "Cant. elementos"
+    },
+    "datePickerInput": {
+      "placeholder": "Elegir fecha"
+    },
+    "deleteConfirmationDialog": {
+      "title": "Eliminar registro",
+      "description": "Esta acción elimina el registro seleccionado de forma permanente.",
+      "confirmWord": "eliminar",
+      "deleting": "Eliminando...",
+      "typeToConfirm": "Escribe <strong>{word}</strong> para confirmar"
+    },
+    "dialog": {
+      "close": "Cerrar"
+    },
+    "emptyDashboardState": {
+      "emptyTitle": "Panel vacío",
+      "moduleTitle": "Panel <highlight>{name}</highlight>",
+      "description": "Esta área está lista para recibir los widgets e indicadores de la aplicación.",
+      "imageAlt": "Ilustración de panel vacío esperando contenido"
+    },
+    "emptyListState": {
+      "imageAlt": "Ilustración de lista vacía"
+    },
+    "iconCombobox": {
+      "placeholder": "Seleccionar icono...",
+      "empty": "No se encontraron iconos.",
+      "search": "Buscar icono por nombre...",
+      "clear": "Sin icono"
+    },
+    "localeSwitcher": {
+      "label": "Idioma"
+    },
+    "passwordInput": {
+      "show": "Mostrar contraseña",
+      "hide": "Ocultar contraseña",
+      "showText": "Mostrar",
+      "hideText": "Ocultar"
+    },
+    "passwordRequirements": {
+      "minLength": "Al menos {min} caracteres",
+      "uppercase": "Una letra mayúscula",
+      "lowercase": "Una letra minúscula",
+      "number": "Un número",
+      "symbol": "Un símbolo",
+      "met": "cumplido",
+      "unmet": "pendiente"
+    },
+    "orderableObjectList": {
+      "empty": "Ningún elemento agregado.",
+      "itemTitle": "Elemento {number}",
+      "moveUp": "Subir elemento",
+      "moveUpShort": "Subir",
+      "moveDown": "Bajar elemento",
+      "moveDownShort": "Bajar",
+      "remove": "Eliminar elemento"
+    },
+    "paginationControls": {
+      "summary": "Página {page} de {totalPages}",
+      "totalItems": "{count, plural, one {Total: # elemento} other {Total: # elementos}}",
+      "total": "Total: {count} {label}",
+      "first": "Ir a la primera página",
+      "previous": "Ir a la página anterior",
+      "page": "Ir a la página {page}",
+      "next": "Ir a la página siguiente",
+      "last": "Ir a la última página"
+    },
+    "readonlyTextField": {
+      "copy": "Copiar valor"
+    },
+    "sidebarMenu": {
+      "goHome": "Ir al inicio"
+    }
+  },
+  "access": {
+    "permissions": {
+      "reports": {
+        "review": {
+          "name": "Revisar denuncias",
+          "description": "Abrir la cola de denuncias, ver el contenido denunciado y cerrar cada caso."
+        }
+      },
+      "content": {
+        "hide": {
+          "name": "Ocultar contenido",
+          "description": "Quitar de la vista publicaciones, comentarios y reseñas. Se avisa a quien escribió."
+        }
+      },
+      "account": {
+        "warn": {
+          "name": "Advertir cuentas",
+          "description": "Enviar una advertencia formal, que queda en el historial de la cuenta."
+        },
+        "suspend": {
+          "name": "Suspender cuentas temporalmente",
+          "description": "Bloquear el acceso de una cuenta por un plazo definido."
+        },
+        "ban": {
+          "name": "Suspender cuentas de forma permanente",
+          "description": "Cerrar una cuenta definitivamente. Solo quien tiene este permiso puede revertirlo."
+        },
+        "view_personal": {
+          "name": "Ver datos personales",
+          "description": "Ver el correo y la fecha de nacimiento de cualquier cuenta."
+        }
+      },
+      "club": {
+        "suspend": {
+          "name": "Suspender clubes",
+          "description": "Retirar un club de línea mientras se analiza un caso."
+        },
+        "members": {
+          "approve": {
+            "name": "Aprobar solicitudes de ingreso",
+            "description": "Aceptar o rechazar a quienes piden unirse al club."
+          },
+          "invite": {
+            "name": "Invitar personas",
+            "description": "Enviar invitaciones al club."
+          },
+          "remove": {
+            "name": "Quitar y suspender miembros",
+            "description": "Quitar a alguien del club o suspenderle por un plazo."
+          }
+        },
+        "content": {
+          "moderate": {
+            "name": "Moderar publicaciones y comentarios",
+            "description": "Ocultar y fijar publicaciones y comentarios del club."
+          }
+        },
+        "meetings": {
+          "manage": {
+            "name": "Gestionar encuentros",
+            "description": "Crear, cambiar y cancelar encuentros en vivo."
+          }
+        },
+        "readings": {
+          "manage": {
+            "name": "Gestionar lecturas colectivas y etapas",
+            "description": "Armar la lectura, las etapas y el ritmo de cada etapa."
+          }
+        },
+        "announcements": {
+          "post": {
+            "name": "Publicar avisos y fijarlos",
+            "description": "Enviar avisos a todo el club y fijarlos arriba."
+          }
+        },
+        "settings": {
+          "edit": {
+            "name": "Editar configuración del club",
+            "description": "Cambiar nombre, descripción, portada y reglas de ingreso."
+          }
+        },
+        "moderators": {
+          "manage": {
+            "name": "Gestionar la moderación",
+            "description": "Nombrar y quitar personas de la moderación, y ajustar qué puede hacer cada una."
+          }
+        },
+        "transfer": {
+          "name": "Transferir el club",
+          "description": "Pasar el club a otra persona."
+        },
+        "delete": {
+          "name": "Eliminar el club",
+          "description": "Cerrar el club y todo lo que hay en él."
+        }
+      },
+      "links": {
+        "manage": {
+          "name": "Gestionar enlaces verificados",
+          "description": "Otorgar y retirar la insignia de enlace verificado en perfiles y clubes."
+        }
+      },
+      "data_requests": {
+        "handle": {
+          "name": "Atender solicitudes de datos",
+          "description": "Generar la exportación de datos de una persona y ejecutar solicitudes de eliminación."
+        }
+      },
+      "catalog": {
+        "review": {
+          "name": "Revisar sugerencias del catálogo",
+          "description": "Aceptar o rechazar obras y ediciones sugeridas por las personas usuarias."
+        },
+        "edit": {
+          "name": "Editar obras y ediciones",
+          "description": "Corregir título, autoría, portada y datos de cualquier obra."
+        }
+      },
+      "genres": {
+        "manage": {
+          "name": "Gestionar géneros",
+          "description": "Crear, renombrar y fusionar géneros literarios."
+        }
+      },
+      "legal_docs": {
+        "publish": {
+          "name": "Publicar términos y política de privacidad",
+          "description": "Publicar una nueva versión que entra en vigor para todas las cuentas."
+        }
+      },
+      "metrics": {
+        "view": {
+          "name": "Ver métricas de la plataforma",
+          "description": "Ver las cifras de uso, clubes e intercambios."
+        }
+      },
+      "audit": {
+        "view": {
+          "name": "Ver registro de auditoría",
+          "description": "Ver quién hizo qué en el panel, junto con los datos de las cuentas involucradas."
+        }
+      },
+      "roles": {
+        "manage": {
+          "name": "Gestionar roles y permisos",
+          "description": "Abrir esta área: crear roles, cambiar permisos y asignar roles a personas."
+        }
+      }
+    },
+    "areas": {
+      "moderation": "Moderación",
+      "accounts_privacy": "Cuentas y privacidad",
+      "catalog": "Catálogo",
+      "legal_docs": "Documentos legales",
+      "administration": "Administración",
+      "club": "Club"
+    },
+    "flags": {
+      "sensitive": "Datos personales",
+      "critical": "Crítica"
+    },
+    "roles": {
+      "head": {
+        "overline": "Plataforma",
+        "title": "Roles y permisos",
+        "lead": "Quién puede hacer qué en el panel y en los clubes. Todo cambio entra en vigor al instante y queda en el registro de auditoría.",
+        "tabsLabel": "Secciones de roles y permisos",
+        "tabs": {
+          "roles": "Roles",
+          "people": "Personas del equipo",
+          "clubModerators": "Moderación de clubes"
+        }
+      },
+      "list": {
+        "groups": {
+          "system": {
+            "title": "Del sistema",
+            "description": "Se pueden editar, no eliminar."
+          },
+          "team": {
+            "title": "Creados por el equipo",
+            "description": "Se pueden eliminar."
+          }
+        },
+        "columns": {
+          "role": "Rol",
+          "permissions": "Permisos",
+          "people": "Personas",
+          "lastChange": "Último cambio"
+        },
+        "systemTag": "Sistema",
+        "permissions": {
+          "all": "Todos",
+          "allDetail": "{count, plural, =1 {# permiso} other {# permisos}}",
+          "none": "administrativos",
+          "some": "{count, plural, =1 {permiso} other {permisos}}"
+        },
+        "people": "{count, plural, =1 {persona} other {personas}}",
+        "changedBy": "por <b>{name}</b>",
+        "system": "Sistema",
+        "removedAccount": "cuenta eliminada",
+        "emptyTeam": {
+          "title": "Ningún rol creado por el equipo",
+          "description": "Los cuatro roles del sistema cubren lo básico. Crea un rol cuando alguien necesite una combinación distinta, como encargarse solo del catálogo."
+        }
+      },
+      "loading": "Cargando roles…",
+      "loadError": {
+        "title": "No pudimos cargar los roles.",
+        "description": "Puede ser la conexión o el servidor. No se cambió nada.",
+        "retry": "Intentar de nuevo"
+      },
+      "newRole": {
+        "open": "Nuevo rol",
+        "title": "Nuevo rol",
+        "description": "Dale un nombre y di para qué sirve. Los permisos los eliges después, en el borrador del rol.",
+        "name": "Nombre",
+        "namePlaceholder": "Ej.: Curaduría de catálogo",
+        "descriptionLabel": "Descripción",
+        "descriptionPlaceholder": "Ej.: Mantiene obras, ediciones y géneros en orden.",
+        "cancel": "Cancelar",
+        "submit": "Crear rol",
+        "submitting": "Creando…"
+      }
+    },
+    "draft": {
+      "crumbsLabel": "Ruta",
+      "crumbsRoot": "Roles y permisos",
+      "systemTag": "Sistema",
+      "meta": "{count, plural, =1 {1 persona} other {# personas}} · modificado el {date} por {name}",
+      "system": "Sistema",
+      "removedAccount": "cuenta eliminada",
+      "name": "Nombre",
+      "description": "Descripción",
+      "systemKeyHint": "Clave del sistema: <code>{key}</code>. Los roles del sistema no se pueden eliminar.",
+      "permissionsTitle": "Permisos",
+      "marksLabel": "Marcas",
+      "marks": {
+        "sensitive": "da acceso a datos de cuentas",
+        "critical": "controla esta área"
+      },
+      "noPermissionsNotice": "Este rol no recibe permisos administrativos. Solo pueden cambiar el nombre y la descripción.",
+      "groupCount": "{checked} de {total}",
+      "effectHeading": "Efecto del cambio",
+      "locked": "Bloqueado",
+      "lockedNote": "Siempre activo en este rol, para que nadie pierda acceso a esta área.",
+      "unavailableNote": "Este permiso no puede entrar en este rol.",
+      "added": "+ Agregado",
+      "removed": "− Quitado",
+      "bar": {
+        "title": "Borrador: {changes}",
+        "added": "{count, plural, =1 {Entra 1} other {Entran #}}",
+        "removed": "{count, plural, =1 {Sale 1} other {Salen #}}",
+        "textOnly": "nombre o descripción modificados",
+        "people": "{changing, plural, =0 {ninguna de las {total} personas cambia de acceso} =1 {1 de las {total} personas cambia de acceso} other {# de las {total} personas cambian de acceso}}",
+        "onePerson": "{changing, plural, =0 {la única persona con este rol no cambia de acceso} other {la única persona con este rol cambia de acceso}}",
+        "noPeople": "nadie tiene este rol",
+        "calculating": "calculando el efecto…",
+        "nothingSaved": "no se guardó nada aún",
+        "clean": "Sin cambios en el borrador",
+        "discard": "Descartar",
+        "review": "Revisar cambios"
+      }
+    },
+    "effect": {
+      "added": "{count, plural, =0 {Nadie pasa a tener “{permission}”.} =1 {<b>+1 persona</b> pasa a tener “{permission}”.} other {<b>+# personas</b> pasan a tener “{permission}”.}}",
+      "removed": "{count, plural, =0 {Nadie deja de tener “{permission}”.} =1 {<b>−1 persona</b> deja de tener “{permission}”.} other {<b>−# personas</b> dejan de tener “{permission}”.}}",
+      "alreadyHad": "{count, plural, =1 {{names} ya lo tenía, por {roles}.} other {{names} ya lo tenían, por {roles}.}}",
+      "keeps": "{count, plural, =1 {{names} lo conserva, por {roles}.} other {{names} lo conservan, por {roles}.}}",
+      "confirmation": "Pide confirmación en la revisión.",
+      "calculating": "Calculando el efecto…"
+    },
+    "leave": {
+      "title": "¿Salir y descartar el borrador?",
+      "description": "{count, plural, =1 {El cambio en {role} aún no se aplicó y se perderá.} other {Los # cambios en {role} aún no se aplicaron y se perderán.}}",
+      "leave": "Salir y descartar",
+      "stay": "Seguir editando"
+    },
+    "deleteRole": {
+      "sectionTitle": "Eliminar este rol",
+      "sectionDescription": "{count, plural, =0 {Nadie tiene este rol.} =1 {1 persona pierde el rol. Lo que tenga por otros roles se mantiene.} other {# personas pierden el rol. Lo que tengan por otros roles se mantiene.}}",
+      "open": "Eliminar rol",
+      "title": "¿Eliminar {role}?",
+      "loading": "Calculando quién pierde el rol…",
+      "people": "{count, plural, =0 {Nadie tiene este rol.} =1 {1 persona pierde el rol: {names}.} other {# personas pierden el rol: {names}.}}",
+      "stopsPanel": "{count, plural, =1 {{names} deja de abrir el panel.} other {{names} dejan de abrir el panel.}}",
+      "sensitive": "{count, plural, =1 {{names} deja de tener {permissions}.} other {{names} dejan de tener {permissions}.}}",
+      "irreversible": "No se puede deshacer; el historial queda en el registro de auditoría.",
+      "cancel": "Cancelar",
+      "submit": "Eliminar rol",
+      "submitting": "Eliminando…",
+      "deleted": "Rol {role} eliminado."
+    },
+    "review": {
+      "crumb": "Revisar",
+      "title": "Revisar cambios en <em>{role}</em>",
+      "sentence": {
+        "layout": "{shape, select, both {<add>{added}</add>, <rem>{removed}</rem>. {people}} added {<add>{added}</add>. {people}} removed {<rem>{removed}</rem>. {people}} other {No cambia ningún permiso, solo el nombre o la descripción. {people}}}",
+        "added": "{count, plural, =1 {Entra 1 permiso} other {Entran # permisos}}",
+        "removedAfterAdded": "{count, plural, =1 {sale 1} other {salen #}}",
+        "removed": "{count, plural, =1 {Sale 1 permiso} other {Salen # permisos}}",
+        "people": "{count, plural, =0 {Nadie cambia de acceso.} =1 {1 persona cambia de acceso.} other {# personas cambian de acceso.}}",
+        "peopleLose": "{count, plural, =0 {Nadie pierde el acceso.} =1 {1 persona pierde el acceso.} other {# personas pierden el acceso.}}"
+      },
+      "remaining": "Después de esto, “{permission}” queda solo en {roles}: {count, plural, =1 {1 persona} other {# personas}}.",
+      "nothingSaved": "Todavía no se guardó nada. Al aplicar, entra en vigor al instante.",
+      "loading": "Calculando el efecto de los cambios…",
+      "changes": {
+        "title": "Qué cambia",
+        "meta": "Tienen acceso: contando todos los roles",
+        "permission": "Permiso",
+        "grantedBy": "Hoy en",
+        "holders": "Tienen acceso",
+        "noRole": "Ningún rol",
+        "added": "Entra:",
+        "removed": "Sale:",
+        "holdersChange": "{before} → <b>{after}</b>"
+      },
+      "people": {
+        "title": "Para cada persona",
+        "meta": "{count, plural, =0 {Nadie tiene el rol {role}} =1 {1 persona tiene el rol {role}} other {# personas tienen el rol {role}}}",
+        "effect": "{shape, select, both {<g>Gana</g> {gains}. <l>Pierde</l> {losses}.} gains {<g>Gana</g> {gains}.} other {<l>Pierde</l> {losses}.}}",
+        "alreadyHas": "{count, plural, =1 {No cambia nada: ya tiene todo esto por el rol {roles}.} other {No cambia nada: ya tiene todo esto por los roles {roles}.}}",
+        "keeps": "{count, plural, =1 {No cambia nada: sigue por el rol {roles}.} other {No cambia nada: sigue por los roles {roles}.}}",
+        "unchanged": "No cambia nada."
+      },
+      "confirm": {
+        "title": "Confirmaciones",
+        "lead": "Confirmo que {clauses}.",
+        "gain": "{count, plural, =1 {{names} pasa a tener {permissions}} other {{names} pasan a tener {permissions}}}",
+        "lose": "{count, plural, =1 {{names} deja de tener {permissions}} other {{names} dejan de tener {permissions}}}",
+        "roleGains": "el rol {role} pasa a otorgar {permissions}",
+        "roleLoses": "el rol {role} deja de otorgar {permissions}"
+      },
+      "reason": {
+        "label": "Motivo (opcional)",
+        "hint": "Va al registro de auditoría junto con los cambios."
+      },
+      "auditNote": "Queda en el registro de auditoría con tu nombre y el motivo.",
+      "back": "Volver y editar",
+      "apply": "{count, plural, =1 {Aplicar 1 cambio} other {Aplicar # cambios}}",
+      "applyAndRemove": "Aplicar y quitar",
+      "applying": "Aplicando…"
+    },
+    "conflict": {
+      "title": "<b>{name} modificó {role} a las {time}</b>, mientras editabas.",
+      "added": "{count, plural, =1 {Entró {permissions}.} other {Entraron {permissions}.}}",
+      "removed": "{count, plural, =1 {Salió {permissions}.} other {Salieron {permissions}.}}",
+      "textChanged": "El nombre o la descripción cambió.",
+      "draftKept": "{count, plural, =1 {Tu borrador, con 1 cambio, sigue aquí.} other {Tu borrador, con # cambios, sigue aquí.}} Carga la versión nueva con tu borrador encima y revisa la vista previa otra vez antes de aplicar.",
+      "rebase": "Cargar versión nueva con mi borrador",
+      "discard": "Descartar mi borrador"
+    },
+    "applied": "Cambios aplicados en {role}. {count, plural, =0 {Nadie cambió de acceso.} =1 {1 persona ya tiene el acceso actualizado.} other {# personas ya tienen el acceso actualizado.}}",
+    "team": {
+      "searchLabel": "Buscar por nombre o correo",
+      "count": "{count, plural, =1 {1 persona} other {# personas}}",
+      "you": "Tú",
+      "rolesOf": "Roles de {name}",
+      "assigned": "{date} · por {name}",
+      "system": "Sistema",
+      "removedAccount": "cuenta eliminada",
+      "remove": "Quitar {role} a {name}",
+      "locks": {
+        "CANNOT_REMOVE_OWN_SUPER_ADMIN": "No puedes quitar tu propio rol de {role}. Otra persona con {role} sí puede.",
+        "LAST_SUPER_ADMIN": "Única persona con {role}. Sin ella, nadie abre esta área. Asigna {role} a otra persona antes."
+      },
+      "emptySearch": {
+        "title": "Nadie del equipo coincide con “{search}”",
+        "description": "La búsqueda solo mira a quienes ya tienen algún rol. Para darle un rol a otra cuenta, usa Asignar rol.",
+        "clear": "Limpiar búsqueda"
+      }
+    },
+    "assign": {
+      "open": "Asignar rol",
+      "title": "Asignar rol",
+      "description": "Busca la cuenta por su correo y elige uno o más roles. El efecto se muestra antes de confirmar.",
+      "email": "Correo de la cuenta",
+      "emailPlaceholder": "nombre@ejemplo.com",
+      "emailHint": "Pulsa Enter para buscar la cuenta.",
+      "looking": "Buscando la cuenta…",
+      "notFound": "Ninguna cuenta con este correo.",
+      "since": "Cuenta desde el {date}",
+      "onlyBase": "hoy solo {role}",
+      "holds": "hoy con {roles}",
+      "roles": "Roles",
+      "allPermissions": "Todos los permisos, incluida esta área",
+      "permissions": "{count, plural, =0 {Ningún permiso} =1 {1 permiso} other {# permisos}}",
+      "sensitive": "{count, plural, =1 {, 1 con datos personales} other {, # con datos personales}}",
+      "nothingLeft": "{name} ya tiene todos los roles que se pueden asignar.",
+      "effect": "{panel, select, starts {{name} pasa a abrir el panel, con {count, plural, =1 {1 permiso} other {# permisos}}.} keeps {{name} queda con {count, plural, =1 {1 permiso} other {# permisos}} en el panel.} other {{name} sigue sin abrir el panel: los roles elegidos no otorgan permisos.}}",
+      "personal": "{count, plural, =0 {Ninguno da acceso a datos personales.} =1 {1 da acceso a datos personales.} other {# dan acceso a datos personales.}}",
+      "confirm": "Confirmo que {name} pasa a tener {permissions}.",
+      "cancel": "Cancelar",
+      "submit": "{count, plural, =0 {Asignar rol} =1 {Asignar 1 rol} other {Asignar # roles}}",
+      "submitting": "Asignando…",
+      "assigned": "{name} ahora tiene {roles}."
+    },
+    "remove": {
+      "title": "¿Quitar {role} a {name}?",
+      "lead": "{shape, select, all {{name} pierde {count, plural, =1 {el único permiso} other {los # permisos}} de {role}{panel, select, stops { y deja de poder abrir el panel, porque no tiene otro rol.} other {.}}} some {{name} pierde {count, plural, =1 {1 permiso} other {# permisos}} de {role}; los demás siguen por otro rol.} kept {{name} no pierde ningún permiso: otro rol ya otorga todo lo que da {role}.} empty {{role} no otorga ningún permiso; nada cambia para {name}.} other {{name} pierde el rol {role}.}}",
+      "cancel": "Cancelar",
+      "submit": "Quitar rol",
+      "submitting": "Quitando…",
+      "removed": "Rol {role} quitado a {name}."
+    },
+    "clubModerators": {
+      "intro": "Lo que recibe una persona cuando es nombrada para la moderación de un club. Cada persona dueña de un club puede ajustarlo para su propia moderación; aquí queda solo el punto de partida.",
+      "delegable": {
+        "title": "Pueden pasar a la moderación",
+        "label": "Activo por defecto"
+      },
+      "ownerOnly": {
+        "title": "Solo de la persona dueña del club",
+        "label": "Nunca para la moderación"
+      },
+      "ownerCanGrant": "La persona dueña puede concederlo",
+      "turnedOn": "Desactivado → activo",
+      "turnedOff": "Activo → desactivado",
+      "reach": "Aplica a quienes sean nombrados para la moderación de aquí en adelante. La moderación actual de cada club no cambia.",
+      "switchLabel": "{permission}: activo por defecto",
+      "lockedLabel": "{permission}: no disponible",
+      "future": "Los planes y las finanzas del club entrarán en esta lista en una fase futura.",
+      "bar": {
+        "changed": "{count, plural, =1 {1 valor predeterminado cambiado} other {# valores predeterminados cambiados}}",
+        "reach": "aplica a nuevos nombramientos",
+        "clean": "Sin cambios en los valores predeterminados",
+        "discard": "Descartar",
+        "save": "Guardar valores"
+      },
+      "saved": "Valores predeterminados de moderación guardados. Aplican a nuevos nombramientos.",
+      "leave": {
+        "title": "¿Salir sin guardar los cambios?",
+        "description": "{count, plural, =1 {El valor predeterminado cambiado aún no se guardó y se perderá.} other {Los # valores predeterminados cambiados aún no se guardaron y se perderán.}}"
+      }
+    }
+  },
+  "admin": {
+    "badge": "Panel",
+    "backToSite": "Volver al sitio",
+    "navigation": {
+      "sections": {
+        "moderation": "Moderación",
+        "catalog": "Catálogo",
+        "platform": "Plataforma"
+      },
+      "items": {
+        "dashboard": "Resumen",
+        "roles": "Roles y permisos"
+      }
+    },
+    "empty": {
+      "title": "Todavía no hay nada para ti aquí",
+      "description": "Las áreas que usan tus permisos aún no están listas. Aparecerán aquí en cuanto lo estén."
+    }
+  },
+  "notFound": {
+    "title": "Esta página no está en la estantería",
+    "description": "Puede que la dirección haya cambiado o que la página haya salido de circulación.",
+    "home": "Volver al inicio"
+  },
+  "errorPage": {
+    "title": "Algo se salió de lugar",
+    "description": "La página no abrió esta vez. Inténtalo de nuevo en unos instantes.",
+    "retry": "Intentar de nuevo",
+    "home": "Volver al inicio"
+  },
+  "errors": {
+    "ACCESS_CHANGE_ACTION_INVALID": "No se reconoce este cambio de acceso.",
+    "ACCESS_CHANGE_REASON_TOO_LONG": "El motivo supera los 500 caracteres.",
+    "ACCOUNT_NOT_FOUND": "No encontramos esta cuenta.",
+    "ADD_CHOICE_INVALID": "Opción inválida para agregar el libro a la estantería.",
+    "ALIAS_INVALID": "Alias inválido.",
+    "ASSIGNMENT_NOT_FOUND": "Esta persona ya no tiene este rol.",
+    "AUTHOR_NAME_TOO_LONG": "El nombre de la persona autora supera los 200 caracteres.",
+    "AUTHOR_NAME_TOO_SHORT": "Escribe el nombre de la persona autora.",
+    "BIO_TOO_LONG": "La presentación supera los 300 caracteres.",
+    "BIO_TOO_SHORT": "Escribe la presentación con texto.",
+    "BOOK_ALREADY_IN_LIBRARY": "Este libro ya está en tu biblioteca.",
+    "BOOK_EMPTY": "El libro no puede quedar sin estantería y sin lecturas.",
+    "BOOK_NOT_FOUND": "No encontramos este libro en tu biblioteca.",
+    "CANNOT_REMOVE_OWN_SUPER_ADMIN": "No puedes quitar este rol de tu propia cuenta. Otra persona con el mismo rol sí puede.",
+    "CATALOG_SOURCE_UNAVAILABLE": "Las fuentes externas del catálogo no están disponibles ahora. Inténtalo de nuevo en unos instantes.",
+    "CITY_TOO_LONG": "El nombre de la ciudad supera los 100 caracteres.",
+    "CITY_TOO_SHORT": "Escribe el nombre de la ciudad con texto.",
+    "CLUB_AGE_RANGE_INVALID": "Elige un rango de edad de la lista.",
+    "CLUB_AUDIENCE_TOO_LONG": "El texto sobre el público supera los 200 caracteres.",
+    "CLUB_CITY_TOO_LONG": "El nombre de la ciudad supera los 80 caracteres.",
+    "CLUB_DESCRIPTION_TOO_LONG": "La descripción supera los 600 caracteres.",
+    "CLUB_DRAFT_EXISTS": "Ya tienes un club en creación. Sigue donde lo dejaste.",
+    "CLUB_FORMAT_INVALID": "Elige una modalidad de encuentro de la lista.",
+    "CLUB_GENRE_DUPLICATE": "Este género ya fue elegido.",
+    "CLUB_GENRE_LIMIT": "Elige hasta 5 géneros.",
+    "CLUB_INCOMPLETE": "Faltan datos para publicar el club. Revisa los pasos anteriores.",
+    "CLUB_JOIN_POLICY_INVALID": "Elige cómo entran las personas al club.",
+    "CLUB_LINK_INVALID": "El vínculo con el club de lectura está incompleto.",
+    "CLUB_MEETING_CADENCE_INVALID": "Elige una periodicidad de encuentros de la lista.",
+    "CLUB_MEMBER_LIMIT_INVALID": "El límite de miembros debe ser un número entre 2 y 10.000.",
+    "CLUB_MODERATOR_DEFAULT_INVALID": "No se pudo guardar el valor predeterminado de moderación. Recarga la página e inténtalo de nuevo.",
+    "CLUB_NAME_TOO_LONG": "El nombre del club supera los 60 caracteres.",
+    "CLUB_NAME_TOO_SHORT": "Ponle un nombre al club.",
+    "CLUB_NOT_DRAFT": "Este club ya fue publicado y no puede seguir editándose como borrador.",
+    "CLUB_NOT_FOUND": "No encontramos este club.",
+    "CLUB_READING_BOOK_NOT_FOUND": "No encontramos este libro en el catálogo.",
+    "CLUB_READING_CHAPTERS_INVALID": "Indica el capítulo inicial y el final juntos, desde 1, con el inicial antes del final (o igual a él).",
+    "CLUB_READING_CHAPTER_OVERLAP": "Los capítulos de la etapa {stage} se repiten en la etapa {otherStage}. Cada capítulo va en una sola etapa.",
+    "CLUB_READING_CONCLUDED": "Esta lectura ya fue finalizada y no puede cambiarse más.",
+    "CLUB_READING_CONFLICT": "Otra persona cambió esta lectura mientras editabas. Recarga la página e inténtalo de nuevo.",
+    "CLUB_READING_DISCUSSION_INVALID": "Elige el día y la hora de la discusión.",
+    "CLUB_READING_DISCUSSION_OUT_OF_ORDER": "La discusión de la etapa {stage} debe ser {mustBe, select, after {después del} onOrAfter {el} other {antes del}} {neighborDate}{mustBe, select, onOrAfter { o después} other {}}.",
+    "CLUB_READING_FORBIDDEN": "No puedes hacer eso en esta lectura.",
+    "CLUB_READING_HAS_HISTORY": "Esta lectura ya tuvo discusiones y no puede eliminarse. Finaliza la lectura en su lugar.",
+    "CLUB_READING_INVALID": "Los datos de esta lectura no son válidos. Revísalos e inténtalo de nuevo.",
+    "CLUB_READING_LAST_STAGE": "La lectura debe tener al menos una etapa. Para deshacerla, elimina la lectura.",
+    "CLUB_READING_MATERIAL_DESCRIPTION_TOO_LONG": "La descripción supera los 120 caracteres.",
+    "CLUB_READING_MATERIAL_KIND_INVALID": "Sube un archivo o indica un enlace, no ambos.",
+    "CLUB_READING_MATERIAL_LIMIT": "Cada etapa, así como toda la lectura, admite hasta {max} materiales.",
+    "CLUB_READING_MATERIAL_NOT_FOUND": "No encontramos este material.",
+    "CLUB_READING_MATERIAL_NOT_YET_AVAILABLE": "Este material abre para el club el {availableOn}, cuando comienza la etapa.",
+    "CLUB_READING_MATERIAL_TITLE_REQUIRED": "Ponle un título al material.",
+    "CLUB_READING_MATERIAL_TITLE_TOO_LONG": "El título supera los 120 caracteres.",
+    "CLUB_READING_MATERIAL_URL_INVALID": "Indica un enlace que empiece con http:// o https://.",
+    "CLUB_READING_NOT_FOUND": "No encontramos esta lectura.",
+    "CLUB_READING_NOT_SCHEDULED": "La lectura ya empezó, así que el libro no puede cambiarse más.",
+    "CLUB_READING_PAGES_INVALID": "Indica páginas desde 1, con la primera antes de la última (o igual a ella).",
+    "CLUB_READING_PAGE_BEYOND_END": "Este libro tiene {totalPages} páginas. La etapa puede llegar hasta la página {totalPages}.",
+    "CLUB_READING_SLUG_TAKEN": "Ya existe una lectura con esta dirección en este club. Inténtalo de nuevo.",
+    "CLUB_READING_STAGE_NOT_FOUND": "No encontramos esta etapa.",
+    "CLUB_READING_STAGE_OVERLAP": "La etapa {previousStage} llega hasta la página {previousPageTo}. Empieza la etapa {stage} en la {next}.",
+    "CLUB_READING_STAGE_OVERLAP_NEXT": "La etapa {nextStage} empieza en la página {nextPageFrom}. Termina la etapa {stage} antes de esa.",
+    "CLUB_READING_STARTS_ON_INVALID": "Elige una fecha de inicio válida para la lectura.",
+    "CLUB_RULES_TOO_LONG": "Las reglas superan los 1.000 caracteres.",
+    "CLUB_SLUG_INVALID": "La dirección debe tener entre 3 y 60 caracteres, solo con letras minúsculas, números y guiones.",
+    "CLUB_SLUG_TAKEN": "Esta dirección ya está en uso. Elige otra.",
+    "CLUB_STEP_INVALID": "Este paso no existe.",
+    "CLUB_TYPE_INVALID": "Elige un tipo de club de la lista.",
+    "CLUB_VISIBILITY_INVALID": "Elige quién puede ver el club.",
+    "CONFIRMATION_REQUIRED": "Este cambio implica un permiso sensible o crítico. Marca la confirmación para continuar.",
+    "CRITICAL_PERMISSION_LOCKED": "Este permiso crítico siempre está activo en este rol.",
+    "CRITICAL_PERMISSION_SUPER_ADMIN_ONLY": "Este permiso controla esta área y solo puede estar en el rol de acceso total del sistema.",
+    "DAY_OF_MONTH_OUT_OF_RANGE": "El día está fuera del rango del mes.",
+    "DB_ERROR": "Ocurrió un error al acceder a la base de datos.",
+    "DEFAULT_API_ERROR": "Ocurrió un error inesperado al comunicarnos con el servidor.",
+    "DESCRIPTION_TOO_LONG": "La descripción es demasiado larga.",
+    "DESCRIPTION_TOO_SHORT": "La descripción es demasiado corta.",
+    "DOCUMENT_INVALID_TYPE": "No se acepta este tipo de archivo. Sube un PDF, JPEG o PNG.",
+    "DOCUMENT_TOO_LARGE": "El archivo es demasiado grande. Sube uno de hasta {max}.",
+    "DURATION_NEGATIVE": "La duración no puede ser negativa.",
+    "EDITION_NOT_OF_WORK": "Esta edición no pertenece a la obra seleccionada.",
+    "EDITION_PAGE_COUNT_INVALID": "El total de páginas debe ser un número entre 1 y 20.000.",
+    "EMAIL_CHANGE_LINK_INVALID": "Este enlace ya no es válido.",
+    "EMAIL_UNCHANGED": "Ese ya es el correo de tu cuenta.",
+    "EMAIL_ALREADY_IN_USE": "Este correo ya tiene una cuenta.",
+    "EMAIL_INVALID": "Correo inválido.",
+    "EMAIL_IS_REQUIRED": "Indica un correo.",
+    "ENCRYPTED_PASSWORD_INVALID": "Contraseña cifrada inválida.",
+    "ENTITY_CLONE_ERROR": "No se pudo clonar la entidad.",
+    "EXTERNAL_BOOK_INCOMPLETE": "El libro encontrado en la fuente externa no tiene título o autoría completos.",
+    "EXTERNAL_BOOK_NOT_FOUND": "No encontramos este libro en la fuente externa.",
+    "EXTERNAL_ID_INVALID": "Identificador externo inválido.",
+    "EXTERNAL_PROVIDER_INVALID": "Fuente externa inválida.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "GENRE_NOT_FOUND": "No encontramos este género.",
+    "GENRE_SEARCH_LIMIT_INVALID": "La cantidad de géneros solicitada no es válida.",
+    "GENRE_SEARCH_QUERY_TOO_LONG": "La búsqueda de géneros es demasiado larga.",
+    "GOAL_TARGET_INVALID": "La meta debe ser un número entre 1 y 1.000 libros.",
+    "GOAL_YEAR_INVALID": "El año elegido para la meta no es válido.",
+    "HEXCOLOR_INVALID": "Color hexadecimal inválido.",
+    "ID_INVALID": "ID inválido. Revisa los datos e inténtalo de nuevo.",
+    "IMAGE_INVALID_TYPE": "Sube una imagen JPG o PNG.",
+    "IMAGE_NOT_LANDSCAPE": "La imagen debe ser horizontal, más ancha que alta.",
+    "IMAGE_TOO_LARGE": "La imagen pesa {actual}. Sube una de hasta {max}.",
+    "INVALID_ALIAS": "Alias inválido.",
+    "INVALID_APP_LOCALE": "Elige un idioma compatible.",
+    "INVALID_ARRAY": "El valor debe ser una lista.",
+    "INVALID_COUNTRY_CODE": "Elige un país de la lista.",
+    "INVALID_CURRENT_PASSWORD": "La contraseña actual no coincide.",
+    "INVALID_CREDENTIALS": "El correo o la contraseña no coinciden.",
+    "INVALID_DATE_ONLY": "Fecha inválida.",
+    "INVALID_DAY_OF_MONTH": "Día del mes inválido.",
+    "INVALID_EMAIL": "Correo inválido.",
+    "INVALID_HASH_PASSWORD": "Hash de contraseña inválido.",
+    "INVALID_HEX_COLOR": "Color hexadecimal inválido.",
+    "INVALID_ID": "ID inválido. Revisa los datos e inténtalo de nuevo.",
+    "INVALID_ISBN": "ISBN inválido. Revisa los números e inténtalo de nuevo.",
+    "INVALID_ITEM": "Elemento inválido.",
+    "INVALID_LANGUAGE_CODE": "Elige un idioma de la lista.",
+    "INVALID_OBJECT": "El valor debe ser un objeto.",
+    "INVALID_PARTIAL_DATE": "Fecha inválida. Indica mes y año o la fecha completa.",
+    "INVALID_POSITIVE_INTEGER": "El valor debe ser un número entero positivo.",
+    "INVALID_PROFILE_SECTION": "No se pudo guardar esta sección.",
+    "INVALID_TIME_ZONE": "Elige una zona horaria de la lista.",
+    "INVALID_URL": "URL inválida.",
+    "INVALID_VALUE": "Valor inválido.",
+    "ISBN_NOT_FOUND": "No encontramos ningún libro con este ISBN.",
+    "LAST_SUPER_ADMIN": "Solo una persona tiene este rol. Sin él, nadie abre esta área. Asigna el rol a otra persona antes.",
+    "MAIL_DELIVERY_FAILED": "No pudimos enviar el correo ahora. Inténtalo de nuevo en unos instantes.",
+    "MAX_ITEMS": "Máximo de {max} elementos.",
+    "MEDIA_ASSET_INVALID": "No se pudo guardar esta imagen. Prueba con otra.",
+    "MEDIA_NOT_FOUND": "No encontramos esta imagen.",
+    "MEMBERSHIP_INVALID": "No se pudo registrar la participación en el club.",
+    "MIN_ITEMS": "Mínimo de {min} elementos.",
+    "MUST_HAVE_FIRST_AND_LAST_NAME": "Indica nombre y apellido.",
+    "NAME_TOO_LONG": "El nombre es demasiado largo.",
+    "NAME_TOO_SHORT": "El nombre es demasiado corto.",
+    "NON_NEGATIVE_INVALID": "El valor no puede ser negativo.",
+    "NOT_FOUND": "Registro no encontrado.",
+    "NOTES_TOO_LONG": "Las observaciones superan los 10.000 caracteres.",
+    "NUMBER_INVALID": "Número inválido.",
+    "OPEN_READING_EXISTS": "Ya existe una lectura en curso o en pausa para este libro.",
+    "ORDER_NEGATIVE": "El orden no puede ser negativo.",
+    "OWNERSHIP_TOO_MANY_WORKS": "Pediste comprobar demasiadas obras de una sola vez.",
+    "PASSWORD_EMPTY": "La contraseña no puede quedar vacía.",
+    "PASSWORD_INVALID_FORMAT": "Formato de contraseña inválido.",
+    "PASSWORD_UNCHANGED": "La nueva contraseña es igual a la actual.",
+    "PASSWORD_WEAK": "La contraseña es muy débil.",
+    "PERMISSION_NOT_DELEGABLE": "Este permiso es exclusivo de la persona dueña del club y no pasa a la moderación.",
+    "PERMISSION_UNKNOWN": "Este permiso ya no existe. Recarga la página.",
+    "PERSON_NAME_SURNAME_MISSING": "Indica nombre y apellido.",
+    "PROGRESS_INVALID": "El progreso indicado no es válido.",
+    "PROGRESS_PAGE_NEEDS_TOTAL": "Indica el total de páginas para registrar el avance por página.",
+    "PROGRESS_PAGE_OVER_TOTAL": "La página actual no puede superar el total de páginas.",
+    "QUOTE_NOT_FOUND": "No encontramos esta cita.",
+    "QUOTE_PAGE_INVALID": "El número de página de la cita no es válido.",
+    "QUOTE_PAGE_OVER_TOTAL": "La página de la cita no puede superar el total de páginas.",
+    "QUOTE_TEXT_REQUIRED": "Escribe el texto de la cita.",
+    "QUOTE_TEXT_TOO_LONG": "La cita supera los 2.000 caracteres.",
+    "RATING_INVALID": "La calificación debe estar entre 1 y 5 estrellas.",
+    "READING_DATES_OUT_OF_ORDER": "La fecha de finalización no puede ser anterior a la de inicio.",
+    "READING_DATE_IN_FUTURE": "La fecha de la lectura no puede estar en el futuro.",
+    "READING_DATE_PRECISION_INVALID": "Indica la fecha con mes y año, o el día completo.",
+    "READING_FINISH_DATE_REQUIRED": "Indica cuándo terminaste la lectura.",
+    "READING_NOT_FOUND": "No encontramos esta lectura.",
+    "READING_NUMBER_INVALID": "El número de lectura no es válido.",
+    "READING_OVERLAP": "Las fechas de esta lectura se superponen con las de otra lectura del mismo libro.",
+    "READING_REOPEN_NOT_ALLOWED": "No se puede reabrir esta lectura porque ya hay otra abierta.",
+    "READING_START_REQUIRED": "Indica cuándo empezaste a leer.",
+    "READING_STATUS_INVALID": "El estado de la lectura no es válido.",
+    "REQUIRED_FIELD": "Campo obligatorio.",
+    "RESULT_EXPRESSION_FALSE": "La expresión debería ser falsa.",
+    "RESULT_EXPRESSION_TRUE": "La expresión debería ser verdadera.",
+    "RESULT_FAILED": "La operación falló.",
+    "RESULT_INSTANCE_EMPTY": "La instancia no puede estar vacía.",
+    "RESULT_INSTANCE_NOT_EMPTY": "La instancia debería estar vacía.",
+    "RESULT_INSTANCE_NOT_NULL": "La instancia debería ser nula.",
+    "RESULT_INSTANCE_NULL": "La instancia no puede ser nula.",
+    "RESULT_UNDEFINED": "El resultado está indefinido.",
+    "ROLES_REQUIRED": "Elige al menos un rol.",
+    "ROLE_DESCRIPTION_TOO_LONG": "La descripción del rol es demasiado larga.",
+    "ROLE_DESCRIPTION_TOO_SHORT": "La descripción del rol es demasiado corta.",
+    "ROLE_NAME_TOO_LONG": "El nombre del rol es demasiado largo.",
+    "ROLE_NAME_TOO_SHORT": "El nombre del rol es demasiado corto.",
+    "ROLE_NOT_FOUND": "No encontramos este rol. Puede que haya sido eliminado.",
+    "ROLE_VERSION_CONFLICT": "Otra persona cambió este rol mientras editabas.",
+    "ROLE_VERSION_INVALID": "No se pudo verificar la versión del rol. Recarga la página e inténtalo de nuevo.",
+    "SEARCH_QUERY_TOO_SHORT": "Escribe al menos 3 caracteres para buscar.",
+    "SHELF_INVALID": "La estantería elegida no es válida.",
+    "SHELF_WITH_OPEN_READING": "Los libros en lectura o en pausa no pueden quedar en las estanterías Por leer o Deseados.",
+    "SHELL_CONTEXT_PROVIDER_REQUIRED": "useShellContext debe usarse dentro de ShellProvider.",
+    "SHORT_DESCRIPTION_TOO_LONG": "La descripción corta es demasiado larga.",
+    "SHORT_DESCRIPTION_TOO_SHORT": "La descripción corta es demasiado corta.",
+    "STRONG_PASSWORD_TOO_WEAK": "La contraseña es muy débil.",
+    "SYSTEM_ROLE_NOT_DELETABLE": "Los roles del sistema no se pueden eliminar.",
+    "TEXT_INVALID": "Texto inválido.",
+    "TEXT_TOO_LONG": "El texto es demasiado largo.",
+    "TEXT_TOO_SHORT": "El texto es demasiado corto.",
+    "TOO_MANY_LANGUAGES": "Elige hasta 10 idiomas.",
+    "TOTAL_PAGES_INVALID": "El total de páginas debe ser un número entre 1 y 20.000.",
+    "UNDO_INVALID": "No se pudo deshacer esta acción.",
+    "UNEXPECTED_ERROR": "Algo salió mal de nuestro lado. Inténtalo de nuevo en unos instantes.",
+    "UNKNOWN_ERROR_CODE": "Error desconocido: {code}",
+    "URL_INVALID": "URL inválida.",
+    "USER_ROLE_LOCKED": "Este es el rol base de toda cuenta: no se pueden cambiar sus permisos, ni asignarlo o quitarlo.",
+    "VISIBILITY_INVALID": "La visibilidad elegida no es válida.",
+    "WEAK_PASSWORD": "La contraseña es muy débil.",
+    "WORK_ALREADY_EXISTS": "Esta obra ya existe en el catálogo.",
+    "WORK_AUTHORS_TOO_MANY": "Indica hasta 20 personas autoras.",
+    "WORK_AUTHOR_REQUIRED": "Indica al menos una persona autora.",
+    "WORK_NOT_FOUND": "No encontramos esta obra en el catálogo.",
+    "WORK_TITLE_TOO_LONG": "El título supera los 500 caracteres.",
+    "WORK_TITLE_TOO_SHORT": "Indica el título del libro."
+  },
+  "siteHeader": {
+    "navLabel": "Principal",
+    "nav": {
+      "clubs": "Clubes",
+      "marketplace": "Intercambios y ventas",
+      "forCreators": "Para creadores"
+    },
+    "signIn": "Entrar",
+    "signUp": "Crear cuenta",
+    "profile": "Perfil",
+    "library": "Mi biblioteca",
+    "adminPanel": "Panel",
+    "adminPanelFull": "Panel de administración",
+    "signOut": "Salir",
+    "openMenu": "Abrir menú",
+    "menuTitle": "Menú"
+  },
+  "siteFooter": {
+    "brand": "LiteraClubs",
+    "disclaimer": "Los intercambios y las ventas son acuerdos directos entre personas usuarias. LiteraClubs no es parte de la negociación ni se responsabiliza por pagos, envíos o el estado de los ejemplares.",
+    "legalLabel": "Documentos legales",
+    "links": {
+      "terms": "Términos de uso",
+      "privacy": "Política de privacidad",
+      "marketplaceRules": "Reglas de intercambios y ventas"
+    }
+  }
+}

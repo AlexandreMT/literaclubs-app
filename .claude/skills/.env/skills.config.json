@@ -5,10 +5,8 @@
     "backendAppPath": "apps/backend",
     "displayName": "LiteraClubs",
     "namespace": "@literaclubs",
-    "locales": [
-      "pt-BR"
-    ],
-    "defaultLocale": "pt-BR",
+    "locales": ["pt-BR", "en", "es"],
+    "defaultLocale": "en",
     "auth": "jwt",
     "theme": {
       "mode": "source",

@@ -1,0 +1,1845 @@
+{
+  "metadata": {
+    "title": "LiteraClubs"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "back": "Back"
+  },
+  "landing": {
+    "metadata": {
+      "title": "LiteraClubs — the social network for book clubs",
+      "description": "Join or start book clubs, organize your library into read, wishlist, and yearly lists, and swap books with other readers."
+    },
+    "hero": {
+      "overline": "Reading in good company",
+      "title": "Reading is just the beginning. There is a club waiting for you.",
+      "lead": "LiteraClubs brings book clubs, your personal library, video reviews, and book swaps onto the same shelf.",
+      "imageAlt": "Readers of different generations sharing books and a warm conversation in a library",
+      "findClub": "Find a club",
+      "exploreMap": "Explore the world map"
+    },
+    "pillars": {
+      "courses": {
+        "title": "Clubs built like courses",
+        "body": "Creators organize videos, readings, and live meetings in any order they like. Members comment, react, and track progress stage by stage."
+      },
+      "library": {
+        "title": "Your library, in layers",
+        "body": "Read, unread, wishlist, and available to swap. Your yearly list is reorderable and breaks down into monthly, weekly, and daily goals."
+      },
+      "trades": {
+        "title": "Swaps with reputation",
+        "body": "Sale and swap listings with public seller ratings, history, and one-click reporting. Deals happen directly between readers."
+      }
+    },
+    "clubs": {
+      "title": "Clubs reading now",
+      "seeAll": "See all",
+      "reading": "Reading <highlight>{book}</highlight>",
+      "members": "{count, plural, =1 {1 member} other {# members}}",
+      "items": {
+        "cafe-com-clarice": {
+          "genre": "Brazilian literature",
+          "name": "Café com Clarice",
+          "description": "Slow reading of Clarice Lispector's complete works, one short story a week.",
+          "book": "The Hour of the Star"
+        },
+        "orbita-scifi": {
+          "genre": "Science fiction",
+          "name": "Órbita Sci-Fi",
+          "description": "Space opera and speculative fiction with live meetings every two weeks.",
+          "book": "Dune"
+        },
+        "midnight-classics": {
+          "genre": "Classics",
+          "name": "Midnight Classics",
+          "description": "Reading the 19th century canon out loud, in English, after dark.",
+          "book": "Middlemarch"
+        }
+      }
+    }
+  },
+  "auth": {
+    "tagline": "Reading in good company",
+    "tabsLabel": "Sign in or create an account",
+    "tabs": {
+      "signIn": "Sign in",
+      "signUp": "Create account"
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "password": "Password"
+    },
+    "signIn": {
+      "rememberMe": "Keep me signed in on this device",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "welcome": "Welcome back!",
+      "credentialsHint": "Check both fields or create a new account."
+    },
+    "signUp": {
+      "title": "Open your <em>shelf</em>",
+      "description": "Just the essentials for now. You can build out your profile later, at your own pace.",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "success": "Account created. Now just sign in."
+    }
+  },
+  "confirmEmail": {
+    "title": "Confirm new email",
+    "description": "Click the button to start using this address on your account.",
+    "submit": "Confirm email",
+    "submitting": "Confirming...",
+    "done": "Email confirmed.",
+    "toProfile": "Go to profile",
+    "toSignIn": "Sign in",
+    "invalidTitle": "This link is no longer valid",
+    "invalidDescription": "It has already been used, expired, or was replaced by a newer request. Request a new one from your profile."
+  },
+  "profile": {
+    "overline": "Settings",
+    "title": "Your profile",
+    "cover": "Cover",
+    "edit": "Edit",
+    "editing": "Editing",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "“{section}” saved.",
+    "pending": {
+      "question": "Save changes to “{section}”?",
+      "save": "Save",
+      "discard": "Discard"
+    },
+    "about": {
+      "title": "About you",
+      "name": "Display name",
+      "bio": "Bio",
+      "count": "{count} / 300",
+      "empty": "Share in a few lines how you like to read."
+    },
+    "location": {
+      "title": "Where and in which languages",
+      "country": "Country",
+      "noCountry": "Prefer not to say",
+      "city": "City",
+      "languages": "Languages",
+      "addLanguage": "Add language",
+      "removeLanguage": "Remove {language}",
+      "readsIn": "reads in {languages}",
+      "empty": "Share where you are from and which languages you read in."
+    },
+    "account": {
+      "title": "Account & security",
+      "email": "Email",
+      "password": "Password",
+      "change": "Change",
+      "changeEmail": "Change email",
+      "changePassword": "Change password",
+      "passwordSaved": "Password changed.",
+      "passwordChangedOn": "Changed on {date}",
+      "changingEmail": "Changing email",
+      "currentEmail": "Current: {email}",
+      "newEmail": "New email",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "emailHint": "We send a link to your new email. Your current one keeps working until you confirm.",
+      "sendConfirmation": "Send confirmation",
+      "emailChangeSent": "We sent a link to your new email. Confirm it to switch.",
+      "changingPassword": "Changing password"
+    }
+  },
+  "library": {
+    "shelves": {
+      "metadata": {
+        "title": "My library"
+      },
+      "overline": "My library",
+      "title": "Your <em>shelf</em>",
+      "yearFinished": "{count, plural, =1 {1 book read in {year}} other {# books read in {year}}}",
+      "links": {
+        "allBooks": "See all",
+        "wishlist": "Wishlist ({count})",
+        "paused": "Paused ({count})"
+      },
+      "empty": {
+        "title": "Your shelf is still empty",
+        "description": "Add a book you are reading, want to read, or have finished to start building your library."
+      },
+      "reading": {
+        "title": "Reading now",
+        "emptySuggestion": "No book open right now. Next up on your To read shelf is <strong>{title}</strong>.",
+        "emptySuggestionAction": "Open book",
+        "empty": "No book open right now. Pick a title from your To read shelf to begin.",
+        "startedSince": "Since {date}",
+        "progressLabel": "Progress",
+        "pageOfTotal": "Page <b>{page}</b> of {total}",
+        "pageOnly": "Page <b>{page}</b>",
+        "progressPercent": "Progress"
+      },
+      "toRead": {
+        "title": "To read",
+        "count": "{count, plural, =0 {0} =1 {1 on shelf} other {# on shelf}}",
+        "seeAll": "{count, plural, =1 {See 1 book on the shelf} other {See all # books on the shelf}}",
+        "empty": "No books on your To read shelf. Save here what you plan to read next."
+      },
+      "finished": {
+        "title": "Read",
+        "recentLabel": "Most recent",
+        "seeAll": "{count, plural, =1 {See 1 finished} other {See all # finished}}",
+        "undated": "Undated",
+        "empty": "No books finished yet. Once you complete a reading, it appears here."
+      },
+      "moreActions": "More actions for {title}",
+      "removeFromLibrary": "Remove from library",
+      "names": {
+        "reading": "Reading",
+        "paused": "Paused",
+        "to_read": "To read",
+        "wishlist": "Wishlist",
+        "finished": "Read",
+        "abandoned": "Abandoned"
+      }
+    },
+    "add": {
+      "trigger": "Add book",
+      "title": "Add book",
+      "description": "Search by title, author, or ISBN to save a book to your library.",
+      "addAction": "Add",
+      "inLibrary": "On your shelf: {shelf}",
+      "shelfLabel": "Save to",
+      "shelfGroupLabel": "Choose shelf for {title}",
+      "choices": {
+        "to_read": "To read",
+        "reading": "Reading",
+        "read": "Already read…",
+        "readShelf": "Read",
+        "wishlist": "Wishlist"
+      },
+      "readDate": {
+        "heading": "{title} · Read",
+        "finishedOn": "Finished on",
+        "finishedOnPlaceholder": "dd/mm/yyyy",
+        "finishedOnHint": "Leave blank to save without a date. Accepts month and year.",
+        "readMoreThanOnce": "I have read it more than once",
+        "back": "Back",
+        "submit": "Save to Read",
+        "submitting": "Saving…"
+      },
+      "toast": {
+        "added": "{title} moved to {shelf}.",
+        "open": "Open"
+      },
+      "alreadyInLibraryOpen": "Open book"
+    },
+    "remove": {
+      "title": "Remove {title}?",
+      "description": "This also removes all readings, along with their ratings and notes, and all quotes. This cannot be undone.",
+      "descriptionWithCounts": "{shape, select, both {This also removes {readings}, along with their ratings and notes, and {quotes}. This cannot be undone.} readings {This also removes {readings}, along with their ratings and notes. This cannot be undone.} quotes {This also removes {quotes} and this book's history. This cannot be undone.} other {The book leaves your shelf. This cannot be undone.}}",
+      "readings": "{count, plural, =0 {no readings} =1 {the reading} other {all # readings}}",
+      "quotes": "{count, plural, =0 {no quotes} =1 {the quote} other {all # quotes}}",
+      "cancel": "Cancel",
+      "submit": "Remove",
+      "submitting": "Removing…",
+      "removed": "{title} was removed from your library."
+    },
+    "menu": {
+      "triggerLabel": "More actions for {title}",
+      "moveToLabel": "Move to",
+      "pause": "Pause",
+      "resume": "Resume",
+      "abandon": "Abandon",
+      "finish": "Mark as read…",
+      "startReading": "Start reading",
+      "reread": "Read again",
+      "toRead": "To read",
+      "wishlist": "Wishlist",
+      "remove": "Remove from library"
+    },
+    "finish": {
+      "overline": "Move to Read",
+      "title": "You finished <em>{title}</em>",
+      "description": "Enter when you finished reading {title} to move the book to Read.",
+      "finishedOn": "Finished on",
+      "finishedOnPlaceholder": "dd/mm/yyyy",
+      "finishedOnHintOptional": "Leave blank to save without a date. Accepts month and year.",
+      "finishedOnHintRequired": "Accepts day, month, and year, or just month and year.",
+      "cancel": "Cancel",
+      "submit": "Move to Read",
+      "submitting": "Moving…"
+    },
+    "toast": {
+      "moved": "{title} moved to {shelf}.",
+      "undo": "Undo"
+    },
+    "books": {
+      "metadata": {
+        "title": "All books"
+      },
+      "backToLibrary": "My library",
+      "overline": "My library",
+      "title": "All <em>books</em>",
+      "toolbar": {
+        "yearLabel": "Year finished",
+        "allYears": "All years",
+        "yearOption": "Read in {year}",
+        "viewLabel": "View",
+        "grid": "Grid",
+        "list": "List"
+      },
+      "chips": {
+        "navLabel": "Shelves",
+        "all": "All"
+      },
+      "yearHeading": "{count, plural, =1 {1 book read in {year}} other {# books read in {year}}}",
+      "undated": "Undated",
+      "rereadTag": "reread",
+      "rereadCount": "{count, plural, =1 {Reread 1 time} other {Reread # times}}",
+      "pagination": {
+        "booksLabel": "{count, plural, =1 {book} other {books}}"
+      },
+      "row": {
+        "finished": "Finished",
+        "finishedRange": "{start} to {end}",
+        "reading": "Reading",
+        "readingSince": "Since {date}",
+        "pageOfTotal": "Page {page} of {total}",
+        "pageOnly": "Page {page}",
+        "paused": "Paused",
+        "pausedSince": "Paused since {date}",
+        "stoppedPageOfTotal": "stopped on page {page} of {total}",
+        "stoppedPageOnly": "stopped on page {page}",
+        "stoppedPercent": "stopped at {percent}",
+        "resume": "Resume",
+        "abandoned": "Abandoned",
+        "abandonedSince": "Abandoned since {date}"
+      },
+      "empty": {
+        "all": "Your library doesn't have any books yet. Add a title to start your shelf.",
+        "reading": "No books in progress right now. Pick a title from your To read shelf to begin.",
+        "paused": "No paused books. Whenever you need a break from a reading, it stays here on the page where you stopped.",
+        "to_read": "No books on your To read shelf. Save here the titles you plan to read next.",
+        "wishlist": "No books on your wishlist. Keep track here of titles you want to find or buy later.",
+        "finished": "No finished books yet. Once you complete a reading, it appears here.",
+        "abandoned": "No abandoned books. Whenever you put one down for good, it stays here at the page you reached.",
+        "year": "No books finished in {year}. Undated readings are not included in the yearly count.",
+        "pageOutOfRange": "No books on this page.",
+        "backToFirstPage": "Back to first page"
+      }
+    },
+    "book": {
+      "metadata": {
+        "title": "Book"
+      },
+      "backToLibrary": "My library",
+      "status": {
+        "reading": "Reading",
+        "paused": "Paused",
+        "to_read": "To read",
+        "wishlist": "Wishlist",
+        "finished": "Finished",
+        "abandoned": "Abandoned"
+      },
+      "statusButtonLabel": "Shelf: {shelf}. Change",
+      "rereadCount": "{count, plural, =1 {Reread 1 time} other {Reread # times}}",
+      "individualReading": "solo reading",
+      "pages": "{count, plural, =1 {1 page} other {# pages}}",
+      "actions": {
+        "finish": "Finished",
+        "resume": "Resume",
+        "startReading": "Start reading",
+        "reread": "Read again"
+      },
+      "readingName": "{number, plural, =1 {first reading} =2 {second reading} =3 {third reading} =4 {fourth reading} =5 {fifth reading} other {reading #}}",
+      "reading": {
+        "currentOverline": "This reading",
+        "previousOverline": "Previous reading",
+        "title": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} reading",
+        "edit": "Edit",
+        "editing": "Editing",
+        "progressLabel": "Progress",
+        "pageOfTotal": "Page {page} of {total}",
+        "pageOnly": "Page {page}",
+        "startedOn": "Started",
+        "finishedOn": "Finished",
+        "duration": "Duration",
+        "days": "{count, plural, =0 {Same day} =1 {1 day} other {# days}}",
+        "pagesPerDay": "{count, plural, =1 {1 page/day} other {# pages/day}}",
+        "undated": "Undated",
+        "withClub": "With the club",
+        "individual": "Solo reading",
+        "backToLatest": "Back to the latest reading",
+        "noReadings": "No reading started yet."
+      },
+      "form": {
+        "trackByLabel": "Track by",
+        "modePage": "Page",
+        "modePercent": "Percentage",
+        "currentPage": "Current page",
+        "percent": "Percentage",
+        "percentHint": "From 0 to 100",
+        "totalPages": "Total pages",
+        "edition": "Edition",
+        "editionEmpty": "Not specified",
+        "editionLoading": "Loading editions…",
+        "editionLoadError": "Could not load editions.",
+        "editionPages": "{count} p.",
+        "otherEdition": "Other edition…",
+        "isbnLabel": "Search by ISBN",
+        "isbnPlaceholder": "978-0-14-143951-8",
+        "isbnSearch": "Search",
+        "isbnSearching": "Searching…",
+        "isbnSelectHint": "Search for an edition by ISBN or pick one from the list.",
+        "startedOn": "Started on",
+        "finishedOn": "Finished on",
+        "datePlaceholder": "dd/mm/yyyy",
+        "deleteReading": "Delete this reading",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Reading updated.",
+        "deleteConfirm": {
+          "title": "Delete the {number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} reading?",
+          "description": "Your {readingName}, its notes, and its rating are removed from your library. Quotes saved for this book remain. This cannot be undone.",
+          "cancel": "Cancel",
+          "submit": "Delete reading",
+          "submitting": "Deleting…",
+          "deleted": "Reading deleted."
+        }
+      },
+      "list": {
+        "title": "Readings of this book",
+        "empty": "No readings recorded for this book yet.",
+        "ordinalShort": "{number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+        "view": "View",
+        "undated": "Undated",
+        "dateRange": "{start} – {end}",
+        "startedSince": "Since {date}",
+        "reread": "Reread",
+        "individual": "Solo reading",
+        "withClub": "with the club",
+        "rating": "rated {rating}",
+        "status": {
+          "reading": "Reading",
+          "paused": "Paused",
+          "abandoned": "Abandoned"
+        },
+        "recordPast": "Log a past reading"
+      },
+      "notes": {
+        "title": "Notes from the {number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} reading",
+        "private": "Only you",
+        "empty": "Record your thoughts on your {readingName}. Only you can see them.",
+        "add": "Write notes",
+        "edit": "Edit notes",
+        "fieldLabel": "Notes",
+        "placeholder": "What stood out to you in this reading?",
+        "count": "{count} / {max}",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Notes saved."
+      },
+      "reread": {
+        "overline": "Reread",
+        "title": "Start the {number, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} reading of <em>{title}</em>",
+        "description": "Enter when you are starting your {readingName} of {title}.",
+        "startedOn": "Started on",
+        "startedOnPlaceholder": "dd/mm/yyyy",
+        "hint": "The book moves back to Reading, on page 1.",
+        "cancel": "Cancel",
+        "submit": "Start",
+        "submitting": "Starting…"
+      },
+      "past": {
+        "title": "Past reading",
+        "description": "Log a reading completed in the past. Month and year are enough.",
+        "startedOn": "Started",
+        "finishedOn": "Finished",
+        "datePlaceholder": "mm/yyyy",
+        "dateHint": "Accepts day, month, and year, or just month and year.",
+        "undated": "I don't remember the dates",
+        "cancel": "Cancel",
+        "submit": "Log reading",
+        "submitting": "Logging…",
+        "recorded": "Past reading logged."
+      },
+      "progress": {
+        "trigger": "Update page",
+        "pageLabel": "Page",
+        "percentLabel": "Percentage",
+        "ofTotal": "of {total}",
+        "percentSymbol": "%",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel"
+      }
+    },
+    "visibility": {
+      "label": "Who can see",
+      "private": "Only you",
+      "public": "Public",
+      "publicHint": "Public: will appear on your profile and in the feed."
+    },
+    "rating": {
+      "title": "Your rating for this reading",
+      "groupLabel": "Rating for {readingName}, from 1 to 5",
+      "emptyHint": "Rate whenever you like, even before finishing",
+      "clear": "Clear rating",
+      "visibilityLabel": "{visibility, select, public {Public rating: will appear on your profile and in the feed. Change} other {Private rating: only for you. Change}}",
+      "privateBadge": "Only you",
+      "publicBadge": "Public"
+    },
+    "quotes": {
+      "title": "Quotes",
+      "count": "{count}",
+      "countAllReadings": "{count}, across all readings",
+      "newQuote": "New quote",
+      "empty": "Save passages with their page number to find them later.",
+      "page": "Page {page}",
+      "pageWithReading": "Page {page} · {readingName}",
+      "visibility": {
+        "private": "Only you",
+        "public": "Public"
+      },
+      "form": {
+        "textLabel": "Passage",
+        "textPlaceholder": "Copy or type the passage you want to save…",
+        "pageLabel": "Page",
+        "cancel": "Cancel",
+        "saveNew": "Save quote",
+        "saveEdit": "Save",
+        "savingNew": "Saving…",
+        "savingEdit": "Saving…"
+      },
+      "menu": {
+        "triggerLabel": "More actions for the quote on page {page}",
+        "edit": "Edit",
+        "makePublic": "Make public",
+        "makePrivate": "Make private",
+        "delete": "Delete quote"
+      },
+      "deletedToast": "Quote from page {page} deleted."
+    }
+  },
+  "catalog": {
+    "search": {
+      "placeholder": "Title, author, or ISBN",
+      "ariaLabel": "Search book",
+      "hint": "The ISBN is on the back of the book, near the barcode.",
+      "loading": "Searching the shelves…",
+      "pages": "{count, plural, =1 {1 page} other {# pages}}",
+      "empty": "No book matching “{query}” in the catalog.",
+      "unavailable": "We couldn't search the catalog right now.",
+      "retry": "Try again",
+      "notFoundPrompt": "Didn't find it?",
+      "manualAction": "Add manually"
+    },
+    "manual": {
+      "title": "Add book",
+      "description": "Enter title and author to add the book to your library.",
+      "fields": {
+        "title": "Title",
+        "authors": "Author",
+        "authorsHint": "For multiple authors, separate them with a comma.",
+        "pageCount": "Pages",
+        "pageCountPlaceholder": "Optional",
+        "isbn": "ISBN",
+        "isbnPlaceholder": "Optional"
+      },
+      "back": "Back to search",
+      "submit": "Add",
+      "submitting": "Adding…"
+    }
+  },
+  "club": {
+    "wizard": {
+      "metadata": {
+        "title": "New club"
+      },
+      "overline": "New club",
+      "later": "Continue later",
+      "railLabel": "Steps",
+      "stepper": "Step {number} of 4 · {title}",
+      "saved": "Draft saved",
+      "saveFailed": "Could not save",
+      "retry": "Try again",
+      "continue": "Continue",
+      "review": "Review",
+      "back": "Back",
+      "cancel": "Cancel",
+      "saveAndReview": "Save and return to review",
+      "saving": "Saving…"
+    },
+    "resume": {
+      "title": "You have a club in draft: <b>{name}</b>.",
+      "stoppedAt": "Stopped at step {number}, {step}. Edited on {date}.",
+      "stoppedAtReview": "Stopped at review. Edited on {date}.",
+      "continue": "Pick up where I left off",
+      "discard": "Discard and start another",
+      "discarding": "Discarding…"
+    },
+    "steps": {
+      "identity": {
+        "title": "Identity",
+        "heading": "What is your club <em>called</em>?",
+        "lead": "This is the first thing readers see in search. You can change everything later."
+      },
+      "audience": {
+        "title": "Audience",
+        "heading": "Who will <em>read together</em>?",
+        "lead": "This helps your club show up for the right readers."
+      },
+      "meetings": {
+        "title": "Meetings",
+        "heading": "Where and how often <em>do you meet</em>?",
+        "lead": "You can schedule exact dates for each meeting later, on the club calendar."
+      },
+      "access": {
+        "title": "Access",
+        "heading": "Who can <em>join</em>?",
+        "lead": "Membership is free."
+      },
+      "review": {
+        "title": "Review and publish"
+      }
+    },
+    "fields": {
+      "optional": "(optional)",
+      "counter": "{count}/{max}",
+      "name": {
+        "label": "Club name",
+        "required": "Give your club a name to continue.",
+        "address": "literaclubs.com/clubs/<b>{slug}</b>",
+        "slugTaken": "The address literaclubs.com/clubs/{slug} already belongs to another club.",
+        "suggestion": "Suggestion: <action>{suggestion}</action>",
+        "useSuggestion": "Use suggestion {suggestion}"
+      },
+      "description": {
+        "label": "Description",
+        "hint": "Share what you read and what the vibe is like."
+      },
+      "cover": {
+        "label": "Cover image",
+        "choose": "Choose image",
+        "chooseAnother": "Choose another",
+        "drop": "Or drag it here. Landscape, JPG or PNG, up to 5 MB.",
+        "hint": "Landscape, JPG or PNG, up to 5 MB. Without one, we use a default cover.",
+        "change": "Replace",
+        "remove": "Remove",
+        "uploading": "Uploading cover… {percent}%",
+        "preview": "Club cover"
+      },
+      "clubType": {
+        "label": "Club type",
+        "required": "Choose the club type."
+      },
+      "genres": {
+        "label": "Literary genres",
+        "add": "Add genre",
+        "hint": "Up to 5.",
+        "remove": "Remove {genre}",
+        "empty": "No genres found."
+      },
+      "primaryLanguage": {
+        "label": "Primary language",
+        "placeholder": "Choose a language",
+        "required": "Choose the primary language."
+      },
+      "countryCode": {
+        "label": "Country",
+        "placeholder": "Choose a country",
+        "required": "Choose a country."
+      },
+      "city": {
+        "label": "City"
+      },
+      "audience": {
+        "label": "Who it is for"
+      },
+      "ageRange": {
+        "label": "Age range"
+      },
+      "format": {
+        "label": "Format",
+        "required": "Choose the meeting format."
+      },
+      "meetingCadence": {
+        "label": "Cadence",
+        "placeholder": "Choose the cadence",
+        "hint": "Weekly, biweekly, monthly, or no fixed schedule.",
+        "required": "Choose the cadence."
+      },
+      "timeZone": {
+        "label": "Time zone",
+        "hint": "Viewers in other time zones see times converted automatically.",
+        "detected": "Detected from your device.",
+        "option": "{name} ({city}, UTC{offset})",
+        "required": "Choose a time zone."
+      },
+      "visibility": {
+        "label": "Visibility",
+        "required": "Choose who can see the club."
+      },
+      "joinPolicy": {
+        "label": "Joining",
+        "required": "Choose how people join."
+      },
+      "memberLimit": {
+        "label": "Member limit",
+        "hint": "Once full, new requests wait for an open spot."
+      },
+      "rules": {
+        "label": "Participation rules",
+        "required": "Write the participation rules."
+      },
+      "slug": {
+        "label": "Club address"
+      }
+    },
+    "options": {
+      "clubType": {
+        "general": "General",
+        "thematic": "Thematic",
+        "academic": "Academic",
+        "corporate": "Corporate"
+      },
+      "ageRange": {
+        "all": "All (18+)",
+        "18_29": "18 to 29",
+        "30_59": "30 to 59",
+        "60_plus": "60+"
+      },
+      "format": {
+        "in_person": {
+          "label": "In person",
+          "hint": "At a spot in town"
+        },
+        "online": {
+          "label": "Online",
+          "hint": "By video, from anywhere"
+        },
+        "hybrid": {
+          "label": "Hybrid",
+          "hint": "In person with livestream"
+        }
+      },
+      "meetingCadence": {
+        "weekly": "Weekly",
+        "biweekly": "Biweekly",
+        "monthly": "Monthly",
+        "no_fixed_date": "No fixed schedule"
+      },
+      "visibility": {
+        "public": {
+          "label": "Public",
+          "hint": "Appears in search and on the map"
+        },
+        "private": {
+          "label": "Private",
+          "hint": "Only people with the link or an invite can find it"
+        }
+      },
+      "joinPolicy": {
+        "open": {
+          "label": "Open",
+          "hint": "Join right away"
+        },
+        "approval": {
+          "label": "With approval",
+          "hint": "You review every request"
+        },
+        "invite_only": {
+          "label": "Invite only",
+          "hint": "No open join requests"
+        }
+      }
+    },
+    "card": {
+      "overline": "{hasType, select, yes {{type}{hasGenre, select, yes { · {genre}} other {}}} other {{genre}}}",
+      "formatAndCity": "{hasCity, select, yes {{format} · {city}} other {{format}}}",
+      "cover": "Cover of {name}"
+    },
+    "review": {
+      "heading": "Everything set for <em>{name}</em>?",
+      "lead": "The club stays in draft until you publish. Only you can see it.",
+      "cardCaption": "This is how the club appears in search.",
+      "edit": "Edit",
+      "editSection": "Edit {section}",
+      "empty": "Not specified",
+      "genres": "Genres",
+      "languageAndPlace": "Language and location",
+      "languageAndPlaceValue": "{language} · {hasCity, select, yes {{city}, {country}} other {{country}}}",
+      "audience": "Audience",
+      "audienceValue": "{hasAudience, select, yes {{audience} · {ageRange}} other {{ageRange}}}",
+      "formatAndCadence": "Format and cadence",
+      "formatAndCadenceValue": "{format, select, in_person {In person} online {Online} hybrid {Hybrid} other {Not specified}}, {cadence, select, weekly {weekly} biweekly {biweekly} monthly {monthly} no_fixed_date {no fixed schedule} other {not specified}}{hasTimeZone, select, yes { · {timeZone}} other {}}",
+      "access": "Access",
+      "accessValue": "{visibility, select, public {Public} private {Private} other {Not specified}}, {joinPolicy, select, open {open} approval {with approval} invite_only {invite only} other {not specified}}{hasLimit, select, yes { · up to {limit, plural, =1 {1 person} other {# people}}} other {}} · free",
+      "rules": "Rules",
+      "rulesCount": "{count, plural, =1 {1 rule} other {# rules}}",
+      "saveDraft": "Save draft",
+      "saving": "Saving…",
+      "publish": "Publish club",
+      "publishing": "Publishing…",
+      "incomplete": "Some details are still needed to publish. Complete:"
+    },
+    "published": {
+      "heading": "<em>{name}</em> is open",
+      "lead": "Now it just needs members and its first book.",
+      "goToClub": "Go to club",
+      "linkLabel": "Club link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "soon": "Soon",
+      "firstReading": {
+        "title": "Pick the first reading",
+        "hint": "Book, stages, and discussion dates"
+      },
+      "invite": {
+        "title": "Invite people",
+        "hint": "By email or profile"
+      }
+    },
+    "page": {
+      "metadata": {
+        "title": "Club"
+      },
+      "draft": "Draft",
+      "draftNotice": "Only you can see this draft until it is published.",
+      "continueEditing": "Continue editing",
+      "about": "About the club",
+      "genres": "Genres",
+      "formatAndCity": "Format and city",
+      "cadence": "Cadence",
+      "joinPolicy": "Joining",
+      "rules": "Rules"
+    },
+    "reading": {
+      "dates": {
+        "range": "{start} to {end}",
+        "rangeSameMonth": "{startDay} to {end}",
+        "time": "{minute, select, 00 {{hour}:00} other {{hour}:{minute}}}",
+        "dayAtTime": "{day}, at {time}"
+      },
+      "page": {
+        "metadata": {
+          "title": "Club reading"
+        },
+        "back": "Back to club",
+        "overline": "{state, select, scheduled {Club reading · starts {startsOn}} concluded {Club reading · concluded {concludedOn}} other {Club reading · in progress}}",
+        "pages": "{count, plural, =1 {1 page} other {# pages}}",
+        "progress": "Stage {position} of {total} · <strong>{range}</strong>",
+        "stageCount": "{total, plural, =1 {1 stage} other {# stages}} · <strong>{range}</strong>",
+        "strip": "{total, plural, =1 {1 stage} other {# stages}}: {discussed, plural, =0 {none discussed} =1 {1 discussed} other {# discussed}}{hasCurrent, select, yes {, stage {current} in progress} other {}}",
+        "membersOnly": "Materials are available to club members",
+        "stages": "Stages",
+        "stage": {
+          "titleChapters": "Chapters {from} to {to}",
+          "titlePages": "Pages {from} to {to}",
+          "discussion": "discussion on {when}",
+          "now": "Now",
+          "discussed": "Discussed",
+          "upcoming": "Up next",
+          "materials": "Materials",
+          "noMaterials": "No materials in this stage.",
+          "materialCount": "{count, plural, =0 {No materials} =1 {1 material} other {# materials}}",
+          "open": "Open stage",
+          "close": "Close stage",
+          "locked": "Comments and materials open on {date}"
+        },
+        "material": {
+          "file": "{type}, {size}",
+          "availableFrom": "Visible from {date}",
+          "newTab": "(opens in new tab)"
+        },
+        "sidebar": {
+          "nextDiscussion": "Next discussion",
+          "upToPage": "up to page {page}",
+          "wholeReading": "For the whole reading"
+        },
+        "shelf": {
+          "overline": "On your shelf",
+          "statusWithPercent": "{status} · {percent}%",
+          "updated": "Updated on {date}",
+          "update": "Update page",
+          "add": "Add to shelf"
+        }
+      },
+      "current": {
+        "heading": "Reading now",
+        "newReading": "New reading",
+        "stageOf": "Stage {position} of {total}",
+        "excerptChapters": "chapters {from} to {to}",
+        "excerptPages": "pages {from} to {to}",
+        "discussionOn": "discussion on {date}",
+        "startsOn": "Starts on {date}",
+        "open": "Open reading"
+      },
+      "edit": {
+        "notice": "You organize this reading. Changes appear to the club as soon as you save each stage.",
+        "edit": "Edit",
+        "editStage": "Edit stage {position}",
+        "editing": "Editing",
+        "stageTitle": "Stage {position}",
+        "excerpt": "Excerpt",
+        "pageFrom": "From page",
+        "pageTo": "To page",
+        "chapters": "Chapters",
+        "optional": "(optional)",
+        "chapterFrom": "From chapter",
+        "chapterTo": "To chapter",
+        "chaptersHint": "With chapters, the club sees “Chapters {chapterFrom} to {chapterTo}”; without them, “Pages {pageFrom} to {pageTo}”.",
+        "discussion": "Discussion",
+        "date": "Date",
+        "time": "Time",
+        "timeZone": "{name} ({city}, UTC{offset})",
+        "spanHint": "The stage runs from the day after the previous discussion ({date}) through this one.",
+        "suggestedHint": "Suggested from the club's cadence ({cadence, select, weekly {weekly} biweekly {biweekly} other {monthly}}).",
+        "startsOn": "Reading start",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…",
+        "reload": "Reload",
+        "removeStage": "Remove stage",
+        "removeStageDialog": {
+          "title": "Remove stage {position}?",
+          "description": "This stage's materials are removed with it, and the following stages are renumbered. This cannot be undone.",
+          "confirm": "Remove stage",
+          "pending": "Removing…"
+        },
+        "add": {
+          "label": "Add stage",
+          "suggestion": "Suggestion: discussion on {date}, {cadence, select, weekly {one week later} biweekly {two weeks later} other {one month later}}"
+        },
+        "materials": {
+          "heading": "Materials for this stage",
+          "empty": "No materials in this stage.",
+          "wholeEmpty": "No materials for the whole reading.",
+          "upload": "Upload file",
+          "fileLabel": "Material file",
+          "addLink": "Add link",
+          "hint": "PDF, JPEG, or PNG, up to 10 MB. Only upload what you have permission to share with the club.",
+          "unsaved": "Save the stage to add materials",
+          "uploading": "Uploading file… {percent}%",
+          "remove": "Remove {title}",
+          "link": {
+            "title": "Title",
+            "url": "Link",
+            "description": "Description",
+            "save": "Add",
+            "saving": "Adding…",
+            "cancel": "Cancel"
+          }
+        },
+        "manage": {
+          "wholeMaterials": "Materials for the whole reading",
+          "wholeMaterialsDescription": "Apply to the entire reading and appear to the club under “For the whole reading”, alongside the stages.",
+          "conclude": "Conclude reading",
+          "remove": "Remove reading",
+          "reminder": "The final discussion was on {date}. Conclude reading?",
+          "concludeDialog": {
+            "title": "Conclude this reading?",
+            "description": "A concluded reading can no longer change: its stages and materials stay as they are, open to the club.",
+            "confirm": "Conclude reading",
+            "pending": "Concluding…"
+          },
+          "removeDialog": {
+            "title": "Remove this reading?",
+            "description": "The reading, its stages, and its materials leave the club. This cannot be undone.",
+            "confirm": "Remove reading",
+            "pending": "Removing…"
+          },
+          "cancel": "Cancel"
+        }
+      },
+      "start": {
+        "metadata": {
+          "title": "New club reading"
+        },
+        "back": "Back to club",
+        "title": "New club reading",
+        "description": "Search the catalog by title, author, or ISBN. Nothing is published until you save the first stage.",
+        "choose": "Choose",
+        "chooseBook": "Choose {title}",
+        "choosing": "Choosing…",
+        "chosen": "Chosen book",
+        "otherBook": "Choose another book",
+        "splitHint": "Want to split it? Save this stage with fewer pages and add the next one.",
+        "publish": "Save and publish",
+        "publishing": "Publishing…",
+        "changeBook": {
+          "trigger": "Change book",
+          "title": "Change book",
+          "description": "The stages and dates stay the same; only the book for the reading changes.",
+          "pending": "Changing book…"
+        }
+      }
+    }
+  },
+  "goals": {
+    "shelves": {
+      "count": "{count, plural, =1 {1 book read in {year}} other {# books read in {year}}}",
+      "setGoal": "Set goal",
+      "editGoal": "Edit goal",
+      "progress": "{target, plural, =1 {In {year}: <strong>{finished} of 1</strong> book} other {In {year}: <strong>{finished} of #</strong> books}}",
+      "reached": "{target, plural, =1 {In {year}: <strong>{finished} of 1</strong> book. Goal reached.} other {In {year}: <strong>{finished} of #</strong> books. Goal reached.}}"
+    },
+    "books": {
+      "progress": "Goal: <strong>{finished} of {target}</strong>",
+      "reached": "Goal: <strong>{finished} of {target}</strong>. Goal reached."
+    },
+    "progressBarLabel": "Yearly goal",
+    "dialog": {
+      "title": "Personal goal",
+      "description": "Track how many books you want to read this year.",
+      "targetLabel": "Books",
+      "targetPlaceholder": "24",
+      "yearLabel": "Year",
+      "hint": "Counts every reading finished with a date in the chosen year, including rereads.",
+      "hintCount": "{count, plural, =1 {Already 1 in {year}.} other {Already # in {year}.}}",
+      "remove": "Remove goal",
+      "removing": "Removing…",
+      "cancel": "Cancel",
+      "save": "Save goal",
+      "saving": "Saving…",
+      "disable": "I don't want to track goals",
+      "disabling": "Turning off…"
+    },
+    "settings": {
+      "title": "Reading goals",
+      "description": "Shows your yearly goal on your shelf and in All books. When turned off, only the count of books read in the year is shown."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "description": "Application overview.",
+    "metrics": {
+      "a": "Metric A",
+      "b": "Metric B",
+      "c": "Metric C"
+    },
+    "period": {
+      "lastMonths": "{count, plural, one {Last month} other {Last # months}}"
+    },
+    "ranking": {
+      "limit": "{count, plural, one {# item} other {# items}}"
+    }
+  },
+  "shell": {
+    "toggleSidebar": "Toggle sidebar",
+    "defaultUserName": "User",
+    "avatarAlt": "Avatar of {name}",
+    "profile": "Profile",
+    "logout": "Sign out",
+    "userMenu": "User menu"
+  },
+  "components": {
+    "appLogo": {
+      "label": "{name} logo"
+    },
+    "chart": {
+      "empty": "No data available to display in the chart.",
+      "bars": "Bars",
+      "line": "Line"
+    },
+    "colorInput": {
+      "pick": "Pick color"
+    },
+    "combobox": {
+      "placeholder": "Select...",
+      "empty": "No items found.",
+      "filter": "Filter..."
+    },
+    "dashboardCard": {
+      "refresh": "Refresh {title}",
+      "loading": "Loading {title}...",
+      "limitPlaceholder": "Items"
+    },
+    "datePickerInput": {
+      "placeholder": "Select date"
+    },
+    "deleteConfirmationDialog": {
+      "title": "Delete record",
+      "description": "This action permanently removes the selected record.",
+      "confirmWord": "delete",
+      "deleting": "Deleting...",
+      "typeToConfirm": "Type <strong>{word}</strong> to confirm"
+    },
+    "dialog": {
+      "close": "Close"
+    },
+    "emptyDashboardState": {
+      "emptyTitle": "Empty dashboard",
+      "moduleTitle": "Dashboard <highlight>{name}</highlight>",
+      "description": "This area is ready for the application's widgets and metrics.",
+      "imageAlt": "Illustration of an empty dashboard waiting for content"
+    },
+    "emptyListState": {
+      "imageAlt": "Empty list illustration"
+    },
+    "iconCombobox": {
+      "placeholder": "Select icon...",
+      "empty": "No icons found.",
+      "search": "Search icon by name...",
+      "clear": "No icon"
+    },
+    "localeSwitcher": {
+      "label": "Language"
+    },
+    "passwordInput": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "showText": "Show",
+      "hideText": "Hide"
+    },
+    "passwordRequirements": {
+      "minLength": "At least {min} characters",
+      "uppercase": "One uppercase letter",
+      "lowercase": "One lowercase letter",
+      "number": "One number",
+      "symbol": "One symbol",
+      "met": "met",
+      "unmet": "pending"
+    },
+    "orderableObjectList": {
+      "empty": "No items added.",
+      "itemTitle": "Item {number}",
+      "moveUp": "Move item up",
+      "moveUpShort": "Move up",
+      "moveDown": "Move item down",
+      "moveDownShort": "Move down",
+      "remove": "Delete item"
+    },
+    "paginationControls": {
+      "summary": "Page {page} of {totalPages}",
+      "totalItems": "{count, plural, one {Total: # item} other {Total: # items}}",
+      "total": "Total: {count} {label}",
+      "first": "Go to first page",
+      "previous": "Go to previous page",
+      "page": "Go to page {page}",
+      "next": "Go to next page",
+      "last": "Go to last page"
+    },
+    "readonlyTextField": {
+      "copy": "Copy value"
+    },
+    "sidebarMenu": {
+      "goHome": "Go to home"
+    }
+  },
+  "access": {
+    "permissions": {
+      "reports": {
+        "review": {
+          "name": "Review reports",
+          "description": "Open the reports queue, view reported content, and close each case."
+        }
+      },
+      "content": {
+        "hide": {
+          "name": "Hide content",
+          "description": "Hide posts, comments, and reviews from view. The author is notified."
+        }
+      },
+      "account": {
+        "warn": {
+          "name": "Warn accounts",
+          "description": "Send a formal warning, which stays on the account's record."
+        },
+        "suspend": {
+          "name": "Suspend accounts temporarily",
+          "description": "Block an account's access for a set period."
+        },
+        "ban": {
+          "name": "Ban accounts",
+          "description": "Permanently close an account. Only people with this permission can undo it."
+        },
+        "view_personal": {
+          "name": "View personal data",
+          "description": "View the email and birth date of any account."
+        }
+      },
+      "club": {
+        "suspend": {
+          "name": "Suspend clubs",
+          "description": "Take a club offline while a case is under review."
+        },
+        "members": {
+          "approve": {
+            "name": "Approve join requests",
+            "description": "Accept or decline people who ask to join the club."
+          },
+          "invite": {
+            "name": "Invite people",
+            "description": "Send invitations to the club."
+          },
+          "remove": {
+            "name": "Remove and suspend members",
+            "description": "Remove someone from the club or suspend them for a period."
+          }
+        },
+        "content": {
+          "moderate": {
+            "name": "Moderate posts and comments",
+            "description": "Hide and pin club posts and comments."
+          }
+        },
+        "meetings": {
+          "manage": {
+            "name": "Manage meetings",
+            "description": "Create, update, and cancel live meetings."
+          }
+        },
+        "readings": {
+          "manage": {
+            "name": "Manage group readings and stages",
+            "description": "Set up the reading, its stages, and the pace of each stage."
+          }
+        },
+        "announcements": {
+          "post": {
+            "name": "Post and pin announcements",
+            "description": "Send announcements to the whole club and pin them to the top."
+          }
+        },
+        "settings": {
+          "edit": {
+            "name": "Edit club settings",
+            "description": "Change the club name, description, cover, and join rules."
+          }
+        },
+        "moderators": {
+          "manage": {
+            "name": "Manage moderation",
+            "description": "Appoint and remove club moderators, and adjust what each one can do."
+          }
+        },
+        "transfer": {
+          "name": "Transfer the club",
+          "description": "Hand ownership of the club over to another person."
+        },
+        "delete": {
+          "name": "Delete the club",
+          "description": "Shut down the club and everything inside it."
+        }
+      },
+      "links": {
+        "manage": {
+          "name": "Manage verified links",
+          "description": "Grant and remove the verified link badge on profiles and clubs."
+        }
+      },
+      "data_requests": {
+        "handle": {
+          "name": "Handle data requests",
+          "description": "Generate a user's data export and carry out deletion requests."
+        }
+      },
+      "catalog": {
+        "review": {
+          "name": "Review catalog suggestions",
+          "description": "Accept or decline books and editions suggested by users."
+        },
+        "edit": {
+          "name": "Edit works and editions",
+          "description": "Fix title, author, cover, and metadata for any work."
+        }
+      },
+      "genres": {
+        "manage": {
+          "name": "Manage genres",
+          "description": "Create, rename, and merge literary genres."
+        }
+      },
+      "legal_docs": {
+        "publish": {
+          "name": "Publish terms and privacy policy",
+          "description": "Publish a new version that takes effect for all accounts."
+        }
+      },
+      "metrics": {
+        "view": {
+          "name": "View platform metrics",
+          "description": "View usage, club, and swap numbers."
+        }
+      },
+      "audit": {
+        "view": {
+          "name": "View audit log",
+          "description": "See who did what in the panel, along with the details of the accounts involved."
+        }
+      },
+      "roles": {
+        "manage": {
+          "name": "Manage roles and permissions",
+          "description": "Open this area: create roles, change permissions, and assign roles to people."
+        }
+      }
+    },
+    "areas": {
+      "moderation": "Moderation",
+      "accounts_privacy": "Accounts & privacy",
+      "catalog": "Catalog",
+      "legal_docs": "Legal documents",
+      "administration": "Administration",
+      "club": "Club"
+    },
+    "flags": {
+      "sensitive": "Personal data",
+      "critical": "Critical"
+    },
+    "roles": {
+      "head": {
+        "overline": "Platform",
+        "title": "Roles & permissions",
+        "lead": "Who can do what in the admin panel and in clubs. Every change takes effect immediately and is recorded in the audit log.",
+        "tabsLabel": "Roles and permissions sections",
+        "tabs": {
+          "roles": "Roles",
+          "people": "Team members",
+          "clubModerators": "Club moderation"
+        }
+      },
+      "list": {
+        "groups": {
+          "system": {
+            "title": "System roles",
+            "description": "Can be edited, not deleted."
+          },
+          "team": {
+            "title": "Created by the team",
+            "description": "Can be deleted."
+          }
+        },
+        "columns": {
+          "role": "Role",
+          "permissions": "Permissions",
+          "people": "People",
+          "lastChange": "Last change"
+        },
+        "systemTag": "System",
+        "permissions": {
+          "all": "All",
+          "allDetail": "{count, plural, =1 {# permission} other {# permissions}}",
+          "none": "administrative",
+          "some": "{count, plural, =1 {permission} other {permissions}}"
+        },
+        "people": "{count, plural, =1 {person} other {people}}",
+        "changedBy": "by <b>{name}</b>",
+        "system": "System",
+        "removedAccount": "removed account",
+        "emptyTeam": {
+          "title": "No roles created by the team",
+          "description": "The four system roles cover the basics. Create a role when someone needs a different mix, such as managing the catalog only."
+        }
+      },
+      "loading": "Loading roles…",
+      "loadError": {
+        "title": "We couldn't load the roles.",
+        "description": "It could be the connection or the server. Nothing was changed.",
+        "retry": "Try again"
+      },
+      "newRole": {
+        "open": "New role",
+        "title": "New role",
+        "description": "Give it a name and say what it is for. You pick its permissions next, in the role draft.",
+        "name": "Name",
+        "namePlaceholder": "E.g., Catalog curation",
+        "descriptionLabel": "Description",
+        "descriptionPlaceholder": "E.g., Keeps works, editions, and genres in order.",
+        "cancel": "Cancel",
+        "submit": "Create role",
+        "submitting": "Creating…"
+      }
+    },
+    "draft": {
+      "crumbsLabel": "Breadcrumb",
+      "crumbsRoot": "Roles & permissions",
+      "systemTag": "System",
+      "meta": "{count, plural, =1 {1 person} other {# people}} · changed on {date} by {name}",
+      "system": "System",
+      "removedAccount": "removed account",
+      "name": "Name",
+      "description": "Description",
+      "systemKeyHint": "System key: <code>{key}</code>. System roles cannot be deleted.",
+      "permissionsTitle": "Permissions",
+      "marksLabel": "Flags",
+      "marks": {
+        "sensitive": "grants access to account data",
+        "critical": "controls this area"
+      },
+      "noPermissionsNotice": "This role receives no administrative permissions. Only its name and description can change.",
+      "groupCount": "{checked} of {total}",
+      "effectHeading": "Effect of change",
+      "locked": "Locked",
+      "lockedNote": "Always active in this role, so nobody loses access to this area.",
+      "unavailableNote": "This permission cannot be added to this role.",
+      "added": "+ Added",
+      "removed": "− Removed",
+      "bar": {
+        "title": "Draft: {changes}",
+        "added": "{count, plural, =1 {1 added} other {# added}}",
+        "removed": "{count, plural, =1 {1 removed} other {# removed}}",
+        "textOnly": "name or description changed",
+        "people": "{changing, plural, =0 {none of the {total} people change access} =1 {1 of the {total} people changes access} other {# of the {total} people change access}}",
+        "onePerson": "{changing, plural, =0 {the only person with this role keeps the same access} other {the only person with this role changes access}}",
+        "noPeople": "nobody has this role",
+        "calculating": "calculating effect…",
+        "nothingSaved": "nothing saved yet",
+        "clean": "No changes in draft",
+        "discard": "Discard",
+        "review": "Review changes"
+      }
+    },
+    "effect": {
+      "added": "{count, plural, =0 {Nobody gains “{permission}”.} =1 {<b>+1 person</b> gains “{permission}”.} other {<b>+# people</b> gain “{permission}”.}}",
+      "removed": "{count, plural, =0 {Nobody loses “{permission}”.} =1 {<b>−1 person</b> loses “{permission}”.} other {<b>−# people</b> lose “{permission}”.}}",
+      "alreadyHad": "{count, plural, =1 {{names} already had it, via {roles}.} other {{names} already had it, via {roles}.}}",
+      "keeps": "{count, plural, =1 {{names} keeps it, via {roles}.} other {{names} keep it, via {roles}.}}",
+      "confirmation": "Requires confirmation during review.",
+      "calculating": "Calculating effect…"
+    },
+    "leave": {
+      "title": "Leave and discard draft?",
+      "description": "{count, plural, =1 {The change to {role} has not been applied yet and will be lost.} other {The # changes to {role} have not been applied yet and will be lost.}}",
+      "leave": "Leave and discard",
+      "stay": "Keep editing"
+    },
+    "deleteRole": {
+      "sectionTitle": "Delete this role",
+      "sectionDescription": "{count, plural, =0 {Nobody has this role.} =1 {1 person loses this role. Anything they have from other roles remains.} other {# people lose this role. Anything they have from other roles remains.}}",
+      "open": "Delete role",
+      "title": "Delete {role}?",
+      "loading": "Checking who loses this role…",
+      "people": "{count, plural, =0 {Nobody has this role.} =1 {1 person loses this role: {names}.} other {# people lose this role: {names}.}}",
+      "stopsPanel": "{count, plural, =1 {{names} can no longer open the panel.} other {{names} can no longer open the panel.}}",
+      "sensitive": "{count, plural, =1 {{names} loses {permissions}.} other {{names} lose {permissions}.}}",
+      "irreversible": "This cannot be undone; the history stays in the audit log.",
+      "cancel": "Cancel",
+      "submit": "Delete role",
+      "submitting": "Deleting…",
+      "deleted": "Role {role} deleted."
+    },
+    "review": {
+      "crumb": "Review",
+      "title": "Review changes to <em>{role}</em>",
+      "sentence": {
+        "layout": "{shape, select, both {<add>{added}</add>, <rem>{removed}</rem>. {people}} added {<add>{added}</add>. {people}} removed {<rem>{removed}</rem>. {people}} other {No permissions change, only the name or description. {people}}}",
+        "added": "{count, plural, =1 {1 permission added} other {# permissions added}}",
+        "removedAfterAdded": "{count, plural, =1 {1 removed} other {# removed}}",
+        "removed": "{count, plural, =1 {1 permission removed} other {# permissions removed}}",
+        "people": "{count, plural, =0 {Nobody changes access.} =1 {1 person changes access.} other {# people change access.}}",
+        "peopleLose": "{count, plural, =0 {Nobody loses access.} =1 {1 person loses access.} other {# people lose access.}}"
+      },
+      "remaining": "After this, “{permission}” stays only with {roles}: {count, plural, =1 {1 person} other {# people}}.",
+      "nothingSaved": "Nothing has been saved yet. Once applied, it takes effect immediately.",
+      "loading": "Calculating the effect of these changes…",
+      "changes": {
+        "title": "What changes",
+        "meta": "Have access: counting all roles",
+        "permission": "Permission",
+        "grantedBy": "Currently in",
+        "holders": "Have access",
+        "noRole": "No role",
+        "added": "Added:",
+        "removed": "Removed:",
+        "holdersChange": "{before} → <b>{after}</b>"
+      },
+      "people": {
+        "title": "For each person",
+        "meta": "{count, plural, =0 {Nobody has the {role} role} =1 {1 person has the {role} role} other {# people have the {role} role}}",
+        "effect": "{shape, select, both {<g>Gains</g> {gains}. <l>Loses</l> {losses}.} gains {<g>Gains</g> {gains}.} other {<l>Loses</l> {losses}.}}",
+        "alreadyHas": "{count, plural, =1 {No change: already has all of these through the {roles} role.} other {No change: already has all of these through the {roles} roles.}}",
+        "keeps": "{count, plural, =1 {No change: keeps access through the {roles} role.} other {No change: keeps access through the {roles} roles.}}",
+        "unchanged": "No change."
+      },
+      "confirm": {
+        "title": "Confirmations",
+        "lead": "I confirm that {clauses}.",
+        "gain": "{count, plural, =1 {{names} gains {permissions}} other {{names} gain {permissions}}}",
+        "lose": "{count, plural, =1 {{names} loses {permissions}} other {{names} lose {permissions}}}",
+        "roleGains": "the {role} role starts granting {permissions}",
+        "roleLoses": "the {role} role stops granting {permissions}"
+      },
+      "reason": {
+        "label": "Reason (optional)",
+        "hint": "Added to the audit log along with the changes."
+      },
+      "auditNote": "Recorded in the audit log with your name and reason.",
+      "back": "Back to edit",
+      "apply": "{count, plural, =1 {Apply 1 change} other {Apply # changes}}",
+      "applyAndRemove": "Apply and remove",
+      "applying": "Applying…"
+    },
+    "conflict": {
+      "title": "<b>{name} changed {role} at {time}</b>, while you were editing.",
+      "added": "{count, plural, =1 {{permissions} was added.} other {{permissions} were added.}}",
+      "removed": "{count, plural, =1 {{permissions} was removed.} other {{permissions} were removed.}}",
+      "textChanged": "The name or description changed.",
+      "draftKept": "{count, plural, =1 {Your draft, with 1 change, is still here.} other {Your draft, with # changes, is still here.}} Load the latest version with your draft on top and review the preview again before applying.",
+      "rebase": "Load latest version with my draft",
+      "discard": "Discard my draft"
+    },
+    "applied": "Changes applied to {role}. {count, plural, =0 {Nobody changed access.} =1 {1 person now has updated access.} other {# people now have updated access.}}",
+    "team": {
+      "searchLabel": "Search by name or email",
+      "count": "{count, plural, =1 {1 person} other {# people}}",
+      "you": "You",
+      "rolesOf": "Roles for {name}",
+      "assigned": "{date} · by {name}",
+      "system": "System",
+      "removedAccount": "removed account",
+      "remove": "Remove {role} from {name}",
+      "locks": {
+        "CANNOT_REMOVE_OWN_SUPER_ADMIN": "You cannot remove your own {role} role. Another person with {role} can.",
+        "LAST_SUPER_ADMIN": "Only person with {role}. Without them, nobody can open this area. Assign {role} to someone else first."
+      },
+      "emptySearch": {
+        "title": "Nobody on the team matches “{search}”",
+        "description": "Search only looks through people who already have a role. To grant a role to another account, use Assign role.",
+        "clear": "Clear search"
+      }
+    },
+    "assign": {
+      "open": "Assign role",
+      "title": "Assign role",
+      "description": "Look up an account by email and pick one or more roles. You can preview the effect before confirming.",
+      "email": "Account email",
+      "emailPlaceholder": "name@example.com",
+      "emailHint": "Press Enter to search for the account.",
+      "looking": "Looking up account…",
+      "notFound": "No account with this email.",
+      "since": "Account since {date}",
+      "onlyBase": "currently only {role}",
+      "holds": "currently holds {roles}",
+      "roles": "Roles",
+      "allPermissions": "All permissions, including this area",
+      "permissions": "{count, plural, =0 {No permissions} =1 {1 permission} other {# permissions}}",
+      "sensitive": "{count, plural, =1 {, 1 with personal data} other {, # with personal data}}",
+      "nothingLeft": "{name} already holds every assignable role.",
+      "effect": "{panel, select, starts {{name} can now open the panel, with {count, plural, =1 {1 permission} other {# permissions}}.} keeps {{name} will have {count, plural, =1 {1 permission} other {# permissions}} in the panel.} other {{name} still cannot open the panel: the selected roles grant no permissions.}}",
+      "personal": "{count, plural, =0 {None grant access to personal data.} =1 {1 grants access to personal data.} other {# grant access to personal data.}}",
+      "confirm": "I confirm that {name} gains {permissions}.",
+      "cancel": "Cancel",
+      "submit": "{count, plural, =0 {Assign role} =1 {Assign 1 role} other {Assign # roles}}",
+      "submitting": "Assigning…",
+      "assigned": "{name} now holds {roles}."
+    },
+    "remove": {
+      "title": "Remove {role} from {name}?",
+      "lead": "{shape, select, all {{name} loses {count, plural, =1 {the only permission} other {all # permissions}} from {role}{panel, select, stops { and can no longer open the panel, as they have no other role.} other {.}}} some {{name} loses {count, plural, =1 {1 permission} other {# permissions}} from {role}; the others stay via another role.} kept {{name} loses no permissions: another role already grants everything {role} grants.} empty {{role} grants no permissions; nothing changes for {name}.} other {{name} loses the {role} role.}}",
+      "cancel": "Cancel",
+      "submit": "Remove role",
+      "submitting": "Removing…",
+      "removed": "Role {role} removed from {name}."
+    },
+    "clubModerators": {
+      "intro": "What someone receives when appointed to moderate a club. Each club owner can adjust this for their own moderation team; this sets the starting default.",
+      "delegable": {
+        "title": "Can be granted to moderation",
+        "label": "Active by default"
+      },
+      "ownerOnly": {
+        "title": "Club owner only",
+        "label": "Never for moderation"
+      },
+      "ownerCanGrant": "The owner can grant this",
+      "turnedOn": "Off → active",
+      "turnedOff": "Active → off",
+      "reach": "Applies to anyone appointed as a moderator from now on. Existing moderation teams in clubs stay unchanged.",
+      "switchLabel": "{permission}: active by default",
+      "lockedLabel": "{permission}: unavailable",
+      "future": "Club plans and finances will join this list in a future phase.",
+      "bar": {
+        "changed": "{count, plural, =1 {1 default changed} other {# defaults changed}}",
+        "reach": "applies to new appointments",
+        "clean": "No defaults changed",
+        "discard": "Discard",
+        "save": "Save defaults"
+      },
+      "saved": "Moderation defaults saved. They apply to new appointments.",
+      "leave": {
+        "title": "Leave without saving defaults?",
+        "description": "{count, plural, =1 {The changed default has not been saved and will be lost.} other {The # changed defaults have not been saved and will be lost.}}"
+      }
+    }
+  },
+  "admin": {
+    "badge": "Admin",
+    "backToSite": "Back to site",
+    "navigation": {
+      "sections": {
+        "moderation": "Moderation",
+        "catalog": "Catalog",
+        "platform": "Platform"
+      },
+      "items": {
+        "dashboard": "Overview",
+        "roles": "Roles & permissions"
+      }
+    },
+    "empty": {
+      "title": "Nothing here for you yet",
+      "description": "The areas using your permissions aren't ready yet. They will appear here as soon as they are."
+    }
+  },
+  "notFound": {
+    "title": "This page isn't on the shelf",
+    "description": "The address may have changed, or the page went out of print.",
+    "home": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something slipped out of place",
+    "description": "The page didn't open this time. Try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "errors": {
+    "ACCESS_CHANGE_ACTION_INVALID": "This access change is not recognized.",
+    "ACCESS_CHANGE_REASON_TOO_LONG": "The reason exceeds 500 characters.",
+    "ACCOUNT_NOT_FOUND": "We couldn't find this account.",
+    "ADD_CHOICE_INVALID": "Invalid choice for adding the book to your shelf.",
+    "ALIAS_INVALID": "Invalid alias.",
+    "ASSIGNMENT_NOT_FOUND": "This person no longer holds this role.",
+    "AUTHOR_NAME_TOO_LONG": "The author's name exceeds 200 characters.",
+    "AUTHOR_NAME_TOO_SHORT": "Enter the author's name.",
+    "BIO_TOO_LONG": "Your bio exceeds 300 characters.",
+    "BIO_TOO_SHORT": "Write your bio with text.",
+    "BOOK_ALREADY_IN_LIBRARY": "This book is already in your library.",
+    "BOOK_EMPTY": "A book cannot be left without a shelf and without readings.",
+    "BOOK_NOT_FOUND": "We couldn't find this book in your library.",
+    "CANNOT_REMOVE_OWN_SUPER_ADMIN": "You cannot remove this role from your own account. Another person with the same role can.",
+    "CATALOG_SOURCE_UNAVAILABLE": "External catalog sources are unavailable right now. Try again in a moment.",
+    "CITY_TOO_LONG": "The city name exceeds 100 characters.",
+    "CITY_TOO_SHORT": "Enter the city name with text.",
+    "CLUB_AGE_RANGE_INVALID": "Choose an age range from the list.",
+    "CLUB_AUDIENCE_TOO_LONG": "The audience description exceeds 200 characters.",
+    "CLUB_CITY_TOO_LONG": "The city name exceeds 80 characters.",
+    "CLUB_DESCRIPTION_TOO_LONG": "The description exceeds 600 characters.",
+    "CLUB_DRAFT_EXISTS": "You already have a club in draft. Pick up where you left off.",
+    "CLUB_FORMAT_INVALID": "Choose a meeting format from the list.",
+    "CLUB_GENRE_DUPLICATE": "This genre has already been selected.",
+    "CLUB_GENRE_LIMIT": "Choose up to 5 genres.",
+    "CLUB_INCOMPLETE": "Some details are missing to publish the club. Check the previous steps.",
+    "CLUB_JOIN_POLICY_INVALID": "Choose how people join the club.",
+    "CLUB_LINK_INVALID": "The link to the book club is incomplete.",
+    "CLUB_MEETING_CADENCE_INVALID": "Choose a meeting cadence from the list.",
+    "CLUB_MEMBER_LIMIT_INVALID": "Member limit must be a number between 2 and 10,000.",
+    "CLUB_MODERATOR_DEFAULT_INVALID": "Could not save the moderation default. Reload the page and try again.",
+    "CLUB_NAME_TOO_LONG": "The club name exceeds 60 characters.",
+    "CLUB_NAME_TOO_SHORT": "Give the club a name.",
+    "CLUB_NOT_DRAFT": "This club has already been published and can no longer be edited as a draft.",
+    "CLUB_NOT_FOUND": "We couldn't find this club.",
+    "CLUB_READING_BOOK_NOT_FOUND": "We couldn't find this book in the catalog.",
+    "CLUB_READING_CHAPTERS_INVALID": "Enter both the starting and ending chapters, starting at 1, with the starting chapter before (or equal to) the ending chapter.",
+    "CLUB_READING_CHAPTER_OVERLAP": "Chapters in stage {stage} overlap with stage {otherStage}. Each chapter belongs to a single stage.",
+    "CLUB_READING_CONCLUDED": "This reading has already concluded and can no longer be changed.",
+    "CLUB_READING_CONFLICT": "Someone else changed this reading while you were editing. Reload the page and try again.",
+    "CLUB_READING_DISCUSSION_INVALID": "Choose the day and time for the discussion.",
+    "CLUB_READING_DISCUSSION_OUT_OF_ORDER": "Stage {stage} discussion must be {mustBe, select, after {after} onOrAfter {on or after} other {before}} {neighborDate}.",
+    "CLUB_READING_FORBIDDEN": "You cannot do that on this reading.",
+    "CLUB_READING_HAS_HISTORY": "This reading already had discussions and cannot be removed. Conclude the reading instead.",
+    "CLUB_READING_INVALID": "The details for this reading are not valid. Check them and try again.",
+    "CLUB_READING_LAST_STAGE": "A reading must have at least one stage. To undo it, remove the reading instead.",
+    "CLUB_READING_MATERIAL_DESCRIPTION_TOO_LONG": "The description exceeds 120 characters.",
+    "CLUB_READING_MATERIAL_KIND_INVALID": "Upload a file or enter a link, not both.",
+    "CLUB_READING_MATERIAL_LIMIT": "Each stage, as well as the whole reading, accepts up to {max} materials.",
+    "CLUB_READING_MATERIAL_NOT_FOUND": "We couldn't find this material.",
+    "CLUB_READING_MATERIAL_NOT_YET_AVAILABLE": "This material opens to the club on {availableOn}, when the stage begins.",
+    "CLUB_READING_MATERIAL_TITLE_REQUIRED": "Give the material a title.",
+    "CLUB_READING_MATERIAL_TITLE_TOO_LONG": "The title exceeds 120 characters.",
+    "CLUB_READING_MATERIAL_URL_INVALID": "Enter a link starting with http:// or https://.",
+    "CLUB_READING_NOT_FOUND": "We couldn't find this reading.",
+    "CLUB_READING_NOT_SCHEDULED": "The reading has already started, so the book can no longer be changed.",
+    "CLUB_READING_PAGES_INVALID": "Enter pages starting at 1, with the first page before (or equal to) the last page.",
+    "CLUB_READING_PAGE_BEYOND_END": "This book has {totalPages} pages. The stage can go up to page {totalPages}.",
+    "CLUB_READING_SLUG_TAKEN": "A reading with this address already exists in this club. Try again.",
+    "CLUB_READING_STAGE_NOT_FOUND": "We couldn't find this stage.",
+    "CLUB_READING_STAGE_OVERLAP": "Stage {previousStage} goes up to page {previousPageTo}. Start stage {stage} on page {next}.",
+    "CLUB_READING_STAGE_OVERLAP_NEXT": "Stage {nextStage} starts on page {nextPageFrom}. End stage {stage} before it.",
+    "CLUB_READING_STARTS_ON_INVALID": "Choose a valid start date for the reading.",
+    "CLUB_RULES_TOO_LONG": "The rules exceed 1,000 characters.",
+    "CLUB_SLUG_INVALID": "The address must be 3 to 60 characters long, using only lowercase letters, numbers, and hyphens.",
+    "CLUB_SLUG_TAKEN": "This address is already in use. Choose another.",
+    "CLUB_STEP_INVALID": "This step does not exist.",
+    "CLUB_TYPE_INVALID": "Choose a club type from the list.",
+    "CLUB_VISIBILITY_INVALID": "Choose who can see the club.",
+    "CONFIRMATION_REQUIRED": "This change involves a sensitive or critical permission. Check the confirmation box to continue.",
+    "CRITICAL_PERMISSION_LOCKED": "This critical permission is always active in this role.",
+    "CRITICAL_PERMISSION_SUPER_ADMIN_ONLY": "This permission controls this area and can only belong to the full-access system role.",
+    "DAY_OF_MONTH_OUT_OF_RANGE": "The day is out of range for this month.",
+    "DB_ERROR": "An error occurred while accessing the database.",
+    "DEFAULT_API_ERROR": "An unexpected error occurred while communicating with the server.",
+    "DESCRIPTION_TOO_LONG": "The description is too long.",
+    "DESCRIPTION_TOO_SHORT": "The description is too short.",
+    "DOCUMENT_INVALID_TYPE": "This file type is not accepted. Upload a PDF, JPEG, or PNG.",
+    "DOCUMENT_TOO_LARGE": "The file is too large. Upload one up to {max}.",
+    "DURATION_NEGATIVE": "Duration cannot be negative.",
+    "EDITION_NOT_OF_WORK": "This edition does not belong to the selected work.",
+    "EDITION_PAGE_COUNT_INVALID": "Total pages must be a number between 1 and 20,000.",
+    "EMAIL_CHANGE_LINK_INVALID": "This link is no longer valid.",
+    "EMAIL_UNCHANGED": "This is already your account email.",
+    "EMAIL_ALREADY_IN_USE": "This email already has an account.",
+    "EMAIL_INVALID": "Invalid email.",
+    "EMAIL_IS_REQUIRED": "Enter an email.",
+    "ENCRYPTED_PASSWORD_INVALID": "Invalid encrypted password.",
+    "ENTITY_CLONE_ERROR": "Could not clone the entity.",
+    "EXTERNAL_BOOK_INCOMPLETE": "The book found in the external source is missing a complete title or author.",
+    "EXTERNAL_BOOK_NOT_FOUND": "We couldn't find this book in the external source.",
+    "EXTERNAL_ID_INVALID": "Invalid external identifier.",
+    "EXTERNAL_PROVIDER_INVALID": "Invalid external source.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "GENRE_NOT_FOUND": "We couldn't find this genre.",
+    "GENRE_SEARCH_LIMIT_INVALID": "The requested number of genres is invalid.",
+    "GENRE_SEARCH_QUERY_TOO_LONG": "The genre search query is too long.",
+    "GOAL_TARGET_INVALID": "The goal must be a number between 1 and 1,000 books.",
+    "GOAL_YEAR_INVALID": "The chosen year for the goal is invalid.",
+    "HEXCOLOR_INVALID": "Invalid hex color.",
+    "ID_INVALID": "Invalid ID. Check the details and try again.",
+    "IMAGE_INVALID_TYPE": "Upload a JPG or PNG image.",
+    "IMAGE_NOT_LANDSCAPE": "The image must be landscape, wider than it is tall.",
+    "IMAGE_TOO_LARGE": "The image is {actual}. Upload one up to {max}.",
+    "INVALID_ALIAS": "Invalid alias.",
+    "INVALID_APP_LOCALE": "Choose a supported language.",
+    "INVALID_ARRAY": "The value must be a list.",
+    "INVALID_COUNTRY_CODE": "Choose a country from the list.",
+    "INVALID_CURRENT_PASSWORD": "The current password does not match.",
+    "INVALID_CREDENTIALS": "Email or password do not match.",
+    "INVALID_DATE_ONLY": "Invalid date.",
+    "INVALID_DAY_OF_MONTH": "Invalid day of month.",
+    "INVALID_EMAIL": "Invalid email.",
+    "INVALID_HASH_PASSWORD": "Invalid password hash.",
+    "INVALID_HEX_COLOR": "Invalid hex color.",
+    "INVALID_ID": "Invalid ID. Check the details and try again.",
+    "INVALID_ISBN": "Invalid ISBN. Check the digits and try again.",
+    "INVALID_ITEM": "Invalid item.",
+    "INVALID_LANGUAGE_CODE": "Choose a language from the list.",
+    "INVALID_OBJECT": "The value must be an object.",
+    "INVALID_PARTIAL_DATE": "Invalid date. Enter month and year, or the full date.",
+    "INVALID_POSITIVE_INTEGER": "The value must be a positive integer.",
+    "INVALID_PROFILE_SECTION": "Could not save this section.",
+    "INVALID_TIME_ZONE": "Choose a time zone from the list.",
+    "INVALID_URL": "Invalid URL.",
+    "INVALID_VALUE": "Invalid value.",
+    "ISBN_NOT_FOUND": "We couldn't find any book with this ISBN.",
+    "LAST_SUPER_ADMIN": "Only one person holds this role. Without it, nobody can open this area. Assign the role to someone else first.",
+    "MAIL_DELIVERY_FAILED": "We couldn't send the email right now. Try again in a moment.",
+    "MAX_ITEMS": "Maximum of {max} items.",
+    "MEDIA_ASSET_INVALID": "Could not save this image. Try another.",
+    "MEDIA_NOT_FOUND": "We couldn't find this image.",
+    "MEMBERSHIP_INVALID": "Could not record club membership.",
+    "MIN_ITEMS": "Minimum of {min} items.",
+    "MUST_HAVE_FIRST_AND_LAST_NAME": "Enter first and last name.",
+    "NAME_TOO_LONG": "The name is too long.",
+    "NAME_TOO_SHORT": "The name is too short.",
+    "NON_NEGATIVE_INVALID": "The value cannot be negative.",
+    "NOT_FOUND": "Record not found.",
+    "NOTES_TOO_LONG": "Notes exceed 10,000 characters.",
+    "NUMBER_INVALID": "Invalid number.",
+    "OPEN_READING_EXISTS": "There is already an ongoing or paused reading for this book.",
+    "ORDER_NEGATIVE": "Order cannot be negative.",
+    "OWNERSHIP_TOO_MANY_WORKS": "You asked to check too many works at once.",
+    "PASSWORD_EMPTY": "Password cannot be empty.",
+    "PASSWORD_INVALID_FORMAT": "Invalid password format.",
+    "PASSWORD_UNCHANGED": "The new password is the same as your current one.",
+    "PASSWORD_WEAK": "The password is too weak.",
+    "PERMISSION_NOT_DELEGABLE": "This permission is for the club owner only and cannot be delegated to moderation.",
+    "PERMISSION_UNKNOWN": "This permission no longer exists. Reload the page.",
+    "PERSON_NAME_SURNAME_MISSING": "Enter first and last name.",
+    "PROGRESS_INVALID": "The progress entered is invalid.",
+    "PROGRESS_PAGE_NEEDS_TOTAL": "Enter the total pages to track progress by page.",
+    "PROGRESS_PAGE_OVER_TOTAL": "The current page cannot exceed total pages.",
+    "QUOTE_NOT_FOUND": "We couldn't find this quote.",
+    "QUOTE_PAGE_INVALID": "The quote page number is invalid.",
+    "QUOTE_PAGE_OVER_TOTAL": "The quote page cannot exceed total pages.",
+    "QUOTE_TEXT_REQUIRED": "Write the quote text.",
+    "QUOTE_TEXT_TOO_LONG": "The quote exceeds 2,000 characters.",
+    "RATING_INVALID": "Rating must be between 1 and 5 stars.",
+    "READING_DATES_OUT_OF_ORDER": "The finish date cannot be earlier than the start date.",
+    "READING_DATE_IN_FUTURE": "The reading date cannot be in the future.",
+    "READING_DATE_PRECISION_INVALID": "Enter the date with month and year, or the full day.",
+    "READING_FINISH_DATE_REQUIRED": "Enter when you finished reading.",
+    "READING_NOT_FOUND": "We couldn't find this reading.",
+    "READING_NUMBER_INVALID": "The reading number is invalid.",
+    "READING_OVERLAP": "This reading's dates overlap with another reading of the same book.",
+    "READING_REOPEN_NOT_ALLOWED": "Cannot reopen this reading because another reading is already open.",
+    "READING_START_REQUIRED": "Enter when you started reading.",
+    "READING_STATUS_INVALID": "The reading status is invalid.",
+    "REQUIRED_FIELD": "This field is required.",
+    "RESULT_EXPRESSION_FALSE": "The expression should be false.",
+    "RESULT_EXPRESSION_TRUE": "The expression should be true.",
+    "RESULT_FAILED": "The operation failed.",
+    "RESULT_INSTANCE_EMPTY": "The instance cannot be empty.",
+    "RESULT_INSTANCE_NOT_EMPTY": "The instance should be empty.",
+    "RESULT_INSTANCE_NOT_NULL": "The instance should be null.",
+    "RESULT_INSTANCE_NULL": "The instance cannot be null.",
+    "RESULT_UNDEFINED": "The result is undefined.",
+    "ROLES_REQUIRED": "Choose at least one role.",
+    "ROLE_DESCRIPTION_TOO_LONG": "The role description is too long.",
+    "ROLE_DESCRIPTION_TOO_SHORT": "The role description is too short.",
+    "ROLE_NAME_TOO_LONG": "The role name is too long.",
+    "ROLE_NAME_TOO_SHORT": "The role name is too short.",
+    "ROLE_NOT_FOUND": "We couldn't find this role. It may have been deleted.",
+    "ROLE_VERSION_CONFLICT": "Someone else changed this role while you were editing.",
+    "ROLE_VERSION_INVALID": "Could not verify the role version. Reload the page and try again.",
+    "SEARCH_QUERY_TOO_SHORT": "Enter at least 3 characters to search.",
+    "SHELF_INVALID": "The chosen shelf is invalid.",
+    "SHELF_WITH_OPEN_READING": "Books being read or paused cannot be placed on the To read or Wishlist shelves.",
+    "SHELL_CONTEXT_PROVIDER_REQUIRED": "useShellContext must be used inside ShellProvider.",
+    "SHORT_DESCRIPTION_TOO_LONG": "The short description is too long.",
+    "SHORT_DESCRIPTION_TOO_SHORT": "The short description is too short.",
+    "STRONG_PASSWORD_TOO_WEAK": "The password is too weak.",
+    "SYSTEM_ROLE_NOT_DELETABLE": "System roles cannot be deleted.",
+    "TEXT_INVALID": "Invalid text.",
+    "TEXT_TOO_LONG": "The text is too long.",
+    "TEXT_TOO_SHORT": "The text is too short.",
+    "TOO_MANY_LANGUAGES": "Choose up to 10 languages.",
+    "TOTAL_PAGES_INVALID": "Total pages must be a number between 1 and 20,000.",
+    "UNDO_INVALID": "Could not undo this action.",
+    "UNEXPECTED_ERROR": "Something went wrong on our end. Try again in a moment.",
+    "UNKNOWN_ERROR_CODE": "Unknown error: {code}",
+    "URL_INVALID": "Invalid URL.",
+    "USER_ROLE_LOCKED": "This is the base role for every account: its permissions cannot be changed, and it cannot be assigned or removed.",
+    "VISIBILITY_INVALID": "The chosen visibility is invalid.",
+    "WEAK_PASSWORD": "The password is too weak.",
+    "WORK_ALREADY_EXISTS": "This work already exists in the catalog.",
+    "WORK_AUTHORS_TOO_MANY": "Enter up to 20 authors.",
+    "WORK_AUTHOR_REQUIRED": "Enter at least one author.",
+    "WORK_NOT_FOUND": "We couldn't find this work in the catalog.",
+    "WORK_TITLE_TOO_LONG": "The title exceeds 500 characters.",
+    "WORK_TITLE_TOO_SHORT": "Enter the book title."
+  },
+  "siteHeader": {
+    "navLabel": "Primary",
+    "nav": {
+      "clubs": "Clubs",
+      "marketplace": "Swaps & Sales",
+      "forCreators": "For creators"
+    },
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "profile": "Profile",
+    "library": "My library",
+    "adminPanel": "Admin",
+    "adminPanelFull": "Admin panel",
+    "signOut": "Sign out",
+    "openMenu": "Open menu",
+    "menuTitle": "Menu"
+  },
+  "siteFooter": {
+    "brand": "LiteraClubs",
+    "disclaimer": "Swaps and sales are direct agreements between users. LiteraClubs is not a party to the transaction and assumes no responsibility for payments, shipping, or the condition of copies.",
+    "legalLabel": "Legal documents",
+    "links": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "marketplaceRules": "Swaps & sales rules"
+    }
+  }
+}

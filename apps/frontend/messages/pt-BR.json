@@ -1706,6 +1706,7 @@
     "IMAGE_NOT_LANDSCAPE": "A imagem deve ser horizontal, mais larga do que alta.",
     "IMAGE_TOO_LARGE": "A imagem tem {actual}. Envie uma de até {max}.",
     "INVALID_ALIAS": "Alias inválido.",
+    "INVALID_APP_LOCALE": "Escolha um idioma suportado.",
     "INVALID_ARRAY": "O valor deve ser uma lista.",
     "INVALID_COUNTRY_CODE": "Escolha um país da lista.",
     "INVALID_CURRENT_PASSWORD": "A senha atual não confere.",
