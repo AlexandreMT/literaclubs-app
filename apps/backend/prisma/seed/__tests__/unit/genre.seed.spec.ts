@@ -1,14 +1,17 @@
+import { APP_LOCALES } from '@literaclubs/shared';
 import { loadGenreSeedRows, toGenreSeeds } from '../../genre.seed';
 
 describe('genre seed', () => {
-  test('every row of genres.json passes Genre.tryCreate', () => {
+  test('every row of genres.json passes Genre.tryCreate across every APP_LOCALES', () => {
     const rows = loadGenreSeedRows();
     const genres = toGenreSeeds(rows);
 
     expect(genres).toHaveLength(rows.length);
     expect(genres.length).toBeGreaterThanOrEqual(20);
     for (const genre of genres) {
-      expect(genre.nameIn('pt-BR')).not.toBeNull();
+      for (const locale of APP_LOCALES) {
+        expect(genre.nameIn(locale)).not.toBeNull();
+      }
       expect(genre.active).toBe(true);
     }
   });
@@ -26,14 +29,18 @@ describe('genre seed', () => {
     }
   });
 
-  test('a refused row makes it throw, listing every refused row', () => {
+  test('a refused row or missing locale makes it throw, listing every refused row', () => {
     const [valid] = loadGenreSeedRows();
+    const { en: _omitted, ...missingEn } = valid!.translations;
 
     expect(() =>
       toGenreSeeds([
         { ...valid!, key: 'Not A Key' },
-        { ...valid!, name: '' },
+        { ...valid!, translations: { ...valid!.translations, en: '' } },
+        { ...valid!, key: 'missing-en', translations: missingEn },
       ]),
-    ).toThrow(/Invalid genre seed rows[\s\S]*\n[\s\S]*:/);
+    ).toThrow(
+      /Invalid genre seed rows:\nNot A Key: GENRE_KEY_INVALID\n.*: GENRE_NAME_TOO_SHORT\nmissing-en: missing translations \(en\)/,
+    );
   });
 });

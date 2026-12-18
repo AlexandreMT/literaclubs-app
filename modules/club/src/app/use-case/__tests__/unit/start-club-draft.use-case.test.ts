@@ -6,11 +6,12 @@ import { InMemoryClubRepository } from '../mock/in-memory-club.repository';
 
 describe('StartClubDraft', () => {
   let clubs: InMemoryClubRepository;
+  let views: ClubViewAssembler;
   let useCase: StartClubDraft;
 
   beforeEach(() => {
     clubs = new InMemoryClubRepository();
-    const views = new ClubViewAssembler(new FakeGenresByIdsQuery(), new FakeImageUrlsQuery(), 'pt-BR');
+    views = new ClubViewAssembler(new FakeGenresByIdsQuery(), new FakeImageUrlsQuery(), 'pt-BR');
     useCase = new StartClubDraft(clubs, new ClubSlugResolver(clubs), views, () => NOW);
   });
 
@@ -70,5 +71,11 @@ describe('StartClubDraft', () => {
     const result = await useCase.execute({ userId: CREATOR_ID, name: '' });
     expect(result.errors).toEqual([ClubErrors.CLUB_NAME_TOO_SHORT]);
     expect(clubs.items.size).toBe(0);
+  });
+
+  test('forwards input.locale to the view assembler', async () => {
+    const assembleSpy = jest.spyOn(views, 'assemble');
+    await useCase.execute({ userId: CREATOR_ID, name: 'Sertões e Veredas', locale: 'en' });
+    expect(assembleSpy).toHaveBeenCalledWith(expect.objectContaining({ name: 'Sertões e Veredas' }), 'en');
   });
 });

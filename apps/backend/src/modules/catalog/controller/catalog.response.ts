@@ -161,7 +161,8 @@ export class GenreResponse implements GenreDTO {
 
   @ApiProperty({
     example: 'Romance',
-    description: 'The genre name in the default locale (pt-BR)',
+    description:
+      'The genre name in the resolved request locale (falling back to en then pt-BR)',
   })
   name!: string;
 }

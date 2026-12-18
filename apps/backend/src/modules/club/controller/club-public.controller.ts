@@ -1,4 +1,4 @@
-import { Controller, Get, Logger, Param } from '@nestjs/common';
+import { Controller, Get, Headers, Logger, Param } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiInternalServerErrorResponse,
@@ -15,6 +15,7 @@ import {
 } from '@literaclubs/club';
 import { CurrentUser, OptionalAuth } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
+import { resolveRequestLocale } from '../../../shared/http';
 import { ClubBySlugPrisma } from '../provider/club-read.prisma';
 import { unwrapClubResult } from './club-errors.http';
 import { ClubViewResponse } from './club.response';
@@ -55,10 +56,12 @@ export class ClubPublicController {
   async bySlug(
     @Param('slug') slug: string,
     @CurrentUser('id') viewerId: string | undefined,
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<ClubViewDTO> {
     const result = await new GetClubBySlug(this.clubs, this.views).execute({
       slug,
       viewerId: viewerId ?? null,
+      locale: resolveRequestLocale(acceptLanguage),
     });
     return unwrapClubResult(this.logger, result);
   }

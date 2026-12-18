@@ -6,7 +6,7 @@ import { ClubCommandInput } from './club-command-input.service';
 import type { ClubSlugClaim, ClubSlugResolver } from './club-slug-resolver.service';
 import type { ClubViewAssembler } from './club-view-assembler.service';
 
-export type StartClubDraftInput = { userId: string; name: string };
+export type StartClubDraftInput = { userId: string; name: string; locale?: string };
 
 /** Starts the person's only open draft from its name, taking the address the name gives when it is free. */
 export class StartClubDraft implements UseCase<StartClubDraftInput, ClubDraftSaveDTO> {
@@ -27,7 +27,7 @@ export class StartClubDraft implements UseCase<StartClubDraftInput, ClubDraftSav
 
     const created = await this.clubs.create(claimed.instance.club);
     if (created.isFailure) return Result.fail(created.errors!);
-    return this.toOutput(claimed.instance);
+    return this.toOutput(claimed.instance, input.locale);
   }
 
   private async ensureNoOpenDraft(userId: string): Promise<Result<void>> {
@@ -44,8 +44,8 @@ export class StartClubDraft implements UseCase<StartClubDraftInput, ClubDraftSav
     return this.slugs.claim(draft, ClubSlug.fromName(draft.props.name), false, this.clock());
   }
 
-  private async toOutput(claim: ClubSlugClaim): Promise<Result<ClubDraftSaveDTO>> {
-    const view = await this.views.assemble(ClubCommandInput.toRecord(claim.club));
+  private async toOutput(claim: ClubSlugClaim, locale?: string): Promise<Result<ClubDraftSaveDTO>> {
+    const view = await this.views.assemble(ClubCommandInput.toRecord(claim.club), locale);
     if (view.isFailure) return Result.fail(view.errors!);
     return Result.ok({ draft: view.instance, slugConflict: claim.slugConflict });
   }

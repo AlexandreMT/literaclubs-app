@@ -4,6 +4,7 @@ import {
   ConflictException,
   Controller,
   Get,
+  Headers,
   HttpException,
   HttpStatus,
   Logger,
@@ -36,7 +37,6 @@ import {
   CatalogErrors,
   type ImportedBookDTO,
   ImportCandidate,
-  GENRE_DEFAULT_LOCALE,
   ImportEditionByIsbn,
   isCatalogErrorCode,
   SearchCatalog,
@@ -46,6 +46,7 @@ import { Id, Result } from '@literaclubs/shared';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse, unexpectedError } from '../../../shared/errors';
+import { resolveRequestLocale } from '../../../shared/http';
 import { AuthorPrisma } from '../provider/author.prisma';
 import { CachedBookMetadata } from '../provider/cached-book-metadata.provider';
 import { CatalogSearchPrisma } from '../provider/catalog-search.prisma';
@@ -141,7 +142,7 @@ export class CatalogController {
   @Get('genres')
   @ApiOperation({
     summary:
-      'Search the genres a club can pick, named in the default locale: names starting with the query first, then display order',
+      'Search the genres a club can pick, named in the resolved request locale: names starting with the query first, then display order',
   })
   @ApiOkResponse({
     type: GenreResponse,
@@ -155,12 +156,13 @@ export class CatalogController {
   })
   async searchGenres(
     @Query() params: GenreSearchQueryParams,
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<GenreResponse[]> {
     const limit = params?.limit;
     const result = await new SearchGenres(this.genreSearch).execute({
       query: typeof params?.query === 'string' ? params.query : undefined,
       limit: typeof limit === 'string' ? Number(limit) : undefined,
-      locale: GENRE_DEFAULT_LOCALE,
+      locale: resolveRequestLocale(acceptLanguage),
     });
     if (result.isFailure) throw this.exceptionOf(result.errors ?? []);
     return result.instance;

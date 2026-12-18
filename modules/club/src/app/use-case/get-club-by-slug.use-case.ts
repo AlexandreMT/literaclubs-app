@@ -4,7 +4,7 @@ import { ClubSlug, ClubStatus, type FindClubBySlugQuery } from '../../club';
 import type { ClubRecordDTO, ClubViewDTO } from '../dto';
 import type { ClubViewAssembler } from './club-view-assembler.service';
 
-export type GetClubBySlugInput = { slug: string; viewerId: string | null };
+export type GetClubBySlugInput = { slug: string; viewerId: string | null; locale?: string };
 
 /** A club by its address; a draft exists only for its creator. */
 export class GetClubBySlug implements UseCase<GetClubBySlugInput, ClubViewDTO> {
@@ -16,7 +16,7 @@ export class GetClubBySlug implements UseCase<GetClubBySlugInput, ClubViewDTO> {
   async execute(input: GetClubBySlugInput): Promise<Result<ClubViewDTO>> {
     const found = await this.findVisible(input);
     if (found.isFailure) return Result.fail(found.errors!);
-    return this.views.assemble(found.instance);
+    return this.views.assemble(found.instance, input.locale);
   }
 
   private async findVisible(input: GetClubBySlugInput): Promise<Result<ClubRecordDTO>> {

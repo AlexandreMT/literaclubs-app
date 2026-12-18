@@ -4,174 +4,274 @@
     "key": "brazilian-literature",
     "parentGenreId": null,
     "sortOrder": 10,
-    "name": "Literatura brasileira"
+    "translations": {
+      "pt-BR": "Literatura brasileira",
+      "en": "Brazilian literature",
+      "es": "Literatura brasileña"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000002",
     "key": "romance",
     "parentGenreId": null,
     "sortOrder": 20,
-    "name": "Romance"
+    "translations": {
+      "pt-BR": "Romance",
+      "en": "Fiction",
+      "es": "Novela"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000003",
     "key": "historical-romance",
     "parentGenreId": "6e1a7b20-0000-4000-8000-000000000002",
     "sortOrder": 30,
-    "name": "Romance histórico"
+    "translations": {
+      "pt-BR": "Romance histórico",
+      "en": "Historical fiction",
+      "es": "Novela histórica"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000004",
     "key": "crime-romance",
     "parentGenreId": "6e1a7b20-0000-4000-8000-000000000002",
     "sortOrder": 40,
-    "name": "Romance policial"
+    "translations": {
+      "pt-BR": "Romance policial",
+      "en": "Crime fiction",
+      "es": "Novela policíaca"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000005",
     "key": "fantasy",
     "parentGenreId": null,
     "sortOrder": 50,
-    "name": "Fantasia"
+    "translations": {
+      "pt-BR": "Fantasia",
+      "en": "Fantasy",
+      "es": "Fantasía"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000006",
     "key": "science-fiction",
     "parentGenreId": null,
     "sortOrder": 60,
-    "name": "Ficção científica"
+    "translations": {
+      "pt-BR": "Ficção científica",
+      "en": "Science fiction",
+      "es": "Ciencia ficción"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000007",
     "key": "horror",
     "parentGenreId": null,
     "sortOrder": 70,
-    "name": "Terror"
+    "translations": {
+      "pt-BR": "Terror",
+      "en": "Horror",
+      "es": "Terror"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000008",
     "key": "poetry",
     "parentGenreId": null,
     "sortOrder": 80,
-    "name": "Poesia"
+    "translations": {
+      "pt-BR": "Poesia",
+      "en": "Poetry",
+      "es": "Poesía"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000009",
     "key": "short-stories",
     "parentGenreId": null,
     "sortOrder": 90,
-    "name": "Contos"
+    "translations": {
+      "pt-BR": "Contos",
+      "en": "Short stories",
+      "es": "Cuentos"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000010",
     "key": "chronicles",
     "parentGenreId": null,
     "sortOrder": 100,
-    "name": "Crônicas"
+    "translations": {
+      "pt-BR": "Crônicas",
+      "en": "Chronicles",
+      "es": "Crónicas"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000011",
     "key": "biography",
     "parentGenreId": null,
     "sortOrder": 110,
-    "name": "Biografia"
+    "translations": {
+      "pt-BR": "Biografia",
+      "en": "Biography",
+      "es": "Biografía"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000012",
     "key": "essay",
     "parentGenreId": null,
     "sortOrder": 120,
-    "name": "Ensaio"
+    "translations": {
+      "pt-BR": "Ensaio",
+      "en": "Essays",
+      "es": "Ensayo"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000013",
     "key": "classics",
     "parentGenreId": null,
     "sortOrder": 130,
-    "name": "Clássicos"
+    "translations": {
+      "pt-BR": "Clássicos",
+      "en": "Classics",
+      "es": "Clásicos"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000014",
     "key": "regionalism",
     "parentGenreId": null,
     "sortOrder": 140,
-    "name": "Regionalismo"
+    "translations": {
+      "pt-BR": "Regionalismo",
+      "en": "Regionalism",
+      "es": "Regionalismo"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000015",
     "key": "children-young-adult",
     "parentGenreId": null,
     "sortOrder": 150,
-    "name": "Literatura infantojuvenil"
+    "translations": {
+      "pt-BR": "Literatura infantojuvenil",
+      "en": "Children's & young adult",
+      "es": "Literatura infantil y juvenil"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000016",
     "key": "comics",
     "parentGenreId": null,
     "sortOrder": 160,
-    "name": "Quadrinhos"
+    "translations": {
+      "pt-BR": "Quadrinhos",
+      "en": "Comics",
+      "es": "Cómics"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000017",
     "key": "manga",
     "parentGenreId": null,
     "sortOrder": 170,
-    "name": "Mangá"
+    "translations": {
+      "pt-BR": "Mangá",
+      "en": "Manga",
+      "es": "Manga"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000018",
     "key": "non-fiction",
     "parentGenreId": null,
     "sortOrder": 180,
-    "name": "Não ficção"
+    "translations": {
+      "pt-BR": "Não ficção",
+      "en": "Non-fiction",
+      "es": "No ficción"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000019",
     "key": "history",
     "parentGenreId": null,
     "sortOrder": 190,
-    "name": "História"
+    "translations": {
+      "pt-BR": "História",
+      "en": "History",
+      "es": "Historia"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000020",
     "key": "philosophy",
     "parentGenreId": null,
     "sortOrder": 200,
-    "name": "Filosofia"
+    "translations": {
+      "pt-BR": "Filosofia",
+      "en": "Philosophy",
+      "es": "Filosofía"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000021",
     "key": "self-help",
     "parentGenreId": null,
     "sortOrder": 210,
-    "name": "Autoajuda"
+    "translations": {
+      "pt-BR": "Autoajuda",
+      "en": "Self-help",
+      "es": "Autoayuda"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000022",
     "key": "african-literature",
     "parentGenreId": null,
     "sortOrder": 220,
-    "name": "Literatura africana"
+    "translations": {
+      "pt-BR": "Literatura africana",
+      "en": "African literature",
+      "es": "Literatura africana"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000023",
     "key": "latin-american-literature",
     "parentGenreId": null,
     "sortOrder": 230,
-    "name": "Literatura latino-americana"
+    "translations": {
+      "pt-BR": "Literatura latino-americana",
+      "en": "Latin American literature",
+      "es": "Literatura latinoamericana"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000024",
     "key": "theater",
     "parentGenreId": null,
     "sortOrder": 240,
-    "name": "Teatro"
+    "translations": {
+      "pt-BR": "Teatro",
+      "en": "Theater",
+      "es": "Teatro"
+    }
   },
   {
     "id": "6e1a7b20-0000-4000-8000-000000000025",
     "key": "dystopia",
     "parentGenreId": null,
     "sortOrder": 250,
-    "name": "Distopia"
+    "translations": {
+      "pt-BR": "Distopia",
+      "en": "Dystopia",
+      "es": "Distopía"
+    }
   }
 ]

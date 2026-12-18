@@ -103,4 +103,43 @@ describe('catalog genres (e2e)', () => {
 
     expect(response.body.message).toEqual(['GENRE_SEARCH_QUERY_TOO_LONG']);
   });
+
+  test('resolves Accept-Language (pt-BR, en, es, and unsupported ja -> en)', async () => {
+    const multiId = randomUUID();
+    genreIds.push(multiId);
+    const translations = [
+      { locale: 'pt-BR', name: `${word}multipt` },
+      { locale: 'en', name: `${word}multien` },
+      { locale: 'es', name: `${word}multies` },
+    ];
+    await prisma.client.genre.create({
+      data: {
+        id: multiId,
+        key: `${word}-multi`,
+        sortOrder: 999,
+        translations: {
+          create: translations.map(({ locale, name }) => ({
+            locale,
+            name,
+            normalizedName: CatalogTextNormalizer.title(name),
+          })),
+        },
+      },
+    });
+
+    const cases: Array<[string, string]> = [
+      ['pt-BR', `${word}multipt`],
+      ['en', `${word}multien`],
+      ['es', `${word}multies`],
+      ['ja', `${word}multien`],
+    ];
+    for (const [acceptLanguage, expectedName] of cases) {
+      const response = await get({ query: `${word}multi` })
+        .set('Accept-Language', acceptLanguage)
+        .expect(200);
+      expect(response.body).toEqual([
+        { id: multiId, key: `${word}-multi`, name: expectedName },
+      ]);
+    }
+  });
 });

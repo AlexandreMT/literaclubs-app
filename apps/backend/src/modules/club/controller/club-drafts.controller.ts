@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Logger,
@@ -53,11 +54,11 @@ import {
   type SlugAvailabilityDTO,
   StartClubDraft,
 } from '@literaclubs/club';
-import { GENRE_DEFAULT_LOCALE } from '@literaclubs/catalog';
 import { IMAGE_MAX_BYTES, MediaErrors } from '@literaclubs/media';
 import { PrismaService } from '../../../db/prisma.service';
 import { CurrentUser } from '../../../shared/decorators';
 import { ApiErrorResponse } from '../../../shared/errors';
+import { resolveRequestLocale } from '../../../shared/http';
 import { GenresByIdsPrisma } from '../../catalog';
 import { MediaImageStore } from '../../media';
 import { OpenClubDraftPrisma } from '../provider/club-read.prisma';
@@ -140,13 +141,15 @@ export class ClubDraftsController {
   async startDraft(
     @Body() body: StartClubDraftBody,
     @CurrentUser('id') userId: string,
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<ClubDraftSaveDTO> {
+    const locale = resolveRequestLocale(acceptLanguage);
     const result = await new StartClubDraft(
       this.clubs,
       this.slugResolver(),
       this.views,
       this.clock,
-    ).execute({ userId, name: body?.name });
+    ).execute({ userId, name: body?.name, locale });
     return unwrapClubResult(this.logger, result);
   }
 
@@ -157,11 +160,13 @@ export class ClubDraftsController {
   async currentDraft(
     @CurrentUser('id') userId: string,
     @Res({ passthrough: true }) res: Response,
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<ClubViewDTO | undefined> {
+    const locale = resolveRequestLocale(acceptLanguage);
     const result = await new GetCurrentClubDraft(
       this.openDrafts,
       this.views,
-    ).execute({ userId });
+    ).execute({ userId, locale });
     const draft = unwrapClubResult(this.logger, result);
     if (draft === null) {
       res.status(HttpStatus.NO_CONTENT);
@@ -201,7 +206,9 @@ export class ClubDraftsController {
     @Param('step') step: string,
     @Body() body: SaveClubDraftStepBody,
     @CurrentUser('id') userId: string,
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<ClubDraftSaveDTO> {
+    const locale = resolveRequestLocale(acceptLanguage);
     const { advance, slug, ...fields } = body ?? {};
     const changes: ClubStepFields = fields;
     const result = await new SaveClubDraftStep(
@@ -209,9 +216,9 @@ export class ClubDraftsController {
       this.genres,
       this.slugResolver(),
       this.views,
-      GENRE_DEFAULT_LOCALE,
+      locale,
       this.clock,
-    ).execute({ userId, clubId, step, advance, slug, changes });
+    ).execute({ userId, clubId, step, advance, slug, changes, locale });
     return unwrapClubResult(this.logger, result);
   }
 

@@ -11,8 +11,8 @@ export class ClubViewAssembler {
     private readonly locale: string,
   ) {}
 
-  async assemble(record: ClubRecordDTO): Promise<Result<ClubViewDTO>> {
-    const genres = await this.namedGenres(record.genreIds);
+  async assemble(record: ClubRecordDTO, locale?: string): Promise<Result<ClubViewDTO>> {
+    const genres = await this.namedGenres(record.genreIds, locale ?? this.locale);
     if (genres.isFailure) return Result.fail(genres.errors!);
     const coverUrl = await this.coverUrl(record.coverMediaId);
     if (coverUrl.isFailure) return Result.fail(coverUrl.errors!);
@@ -21,9 +21,9 @@ export class ClubViewAssembler {
     return Result.ok({ ...fields, genres: genres.instance, coverUrl: coverUrl.instance });
   }
 
-  private async namedGenres(genreIds: string[]): Promise<Result<{ id: string; name: string }[]>> {
+  private async namedGenres(genreIds: string[], locale: string): Promise<Result<{ id: string; name: string }[]>> {
     if (genreIds.length === 0) return Result.ok([]);
-    const found = await this.genres.execute(genreIds, this.locale);
+    const found = await this.genres.execute(genreIds, locale);
     if (found.isFailure) return Result.fail(found.errors!);
 
     const byId = new Map(found.instance.map((genre) => [genre.id, genre.name]));

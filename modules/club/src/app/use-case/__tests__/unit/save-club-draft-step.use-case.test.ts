@@ -241,6 +241,22 @@ describe('SaveClubDraftStep', () => {
     expect(genres.calls[0]).toEqual({ ids: [GENRE_B, GENRE_A], locale: 'pt-BR' });
   });
 
+  test('forwards input.locale to both genre validation and view assembly', async () => {
+    const result = await useCase.execute({
+      userId: CREATOR_ID,
+      clubId,
+      step: 'audience',
+      changes: { genreIds: [GENRE_A] },
+      locale: 'es',
+    });
+
+    expect(result.errors).toBeUndefined();
+    expect(genres.calls).toEqual([
+      { ids: [GENRE_A], locale: 'es' },
+      { ids: [GENRE_A], locale: 'es' },
+    ]);
+  });
+
   test('advance defaults to true and advance: false keeps furthestStep', async () => {
     const kept = await useCase.execute({ userId: CREATOR_ID, clubId, step: 'identity', advance: false, changes: {} });
     expect(kept.instance.draft.furthestStep).toBe('identity');

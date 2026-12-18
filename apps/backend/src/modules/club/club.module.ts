@@ -1,10 +1,10 @@
 import { Module, OnModuleInit } from '@nestjs/common';
-import { GENRE_DEFAULT_LOCALE } from '@literaclubs/catalog';
 import {
   ClubReadingAccess,
   ClubReadingViewAssembler,
   ClubViewAssembler,
 } from '@literaclubs/club';
+import { DEFAULT_APP_LOCALE } from '@literaclubs/shared';
 import { DbModule } from '../../db/db.module';
 import {
   type LocalizedMailTemplates,
@@ -84,7 +84,7 @@ import { MembershipPrisma } from './provider/membership.prisma';
     {
       provide: ClubViewAssembler,
       useFactory: (genres: GenresByIdsPrisma, images: ImageUrlsPrisma) =>
-        new ClubViewAssembler(genres, images, GENRE_DEFAULT_LOCALE),
+        new ClubViewAssembler(genres, images, DEFAULT_APP_LOCALE),
       inject: [GenresByIdsPrisma, ImageUrlsPrisma],
     },
   ],

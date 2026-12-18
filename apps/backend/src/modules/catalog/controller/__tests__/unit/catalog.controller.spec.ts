@@ -27,7 +27,10 @@ const RAW_PRISMA_TEXT =
   '\nInvalid `prisma.edition.findUnique()` invocation: connection refused';
 
 /** A controller whose edition lookup fails with `errors`, so the use case answers them. */
-const failingWith = (errors: string[]) =>
+const failingWith = (
+  errors: string[],
+  genreSearch?: Partial<SearchGenresPrisma>,
+) =>
   new CatalogController(
     {} as WorkPrisma,
     {
@@ -40,7 +43,7 @@ const failingWith = (errors: string[]) =>
     {} as PrismaService,
     {} as WorkEditionsPrisma,
     {} as CatalogSearchPrisma,
-    {} as SearchGenresPrisma,
+    (genreSearch ?? {}) as SearchGenresPrisma,
   );
 
 const response = () => {
@@ -117,5 +120,31 @@ describe('CatalogController', () => {
         response().res,
       ),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  test('searchGenres forwards resolved Accept-Language to SearchGenres', async () => {
+    const execute = jest
+      .fn()
+      .mockResolvedValue(
+        Result.ok([{ id: '1', key: 'fantasy', name: 'Fantasy' }]),
+      );
+    const controller = failingWith([], { execute });
+
+    await controller.searchGenres(
+      { query: 'fan', limit: '5' },
+      'es-ES,en;q=0.8',
+    );
+    expect(execute).toHaveBeenCalledWith({
+      query: 'fan',
+      limit: 5,
+      locale: 'es',
+    });
+
+    await controller.searchGenres({}, 'fr-FR');
+    expect(execute).toHaveBeenLastCalledWith({
+      query: '',
+      limit: 10,
+      locale: 'en',
+    });
   });
 });

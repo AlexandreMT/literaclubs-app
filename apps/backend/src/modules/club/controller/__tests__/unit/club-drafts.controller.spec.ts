@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ClubFormat,
   ClubType,
@@ -30,16 +31,19 @@ const RAW_PRISMA_TEXT =
 
 function createController(deps: {
   clubs?: Partial<ClubPrisma>;
+  openDrafts?: Partial<OpenClubDraftPrisma>;
+  genres?: Partial<GenresByIdsPrisma>;
   images?: Partial<MediaImageStore>;
+  views?: Partial<ClubViewAssembler>;
 }): ClubDraftsController {
   return new ClubDraftsController(
     (deps.clubs ?? {}) as ClubPrisma,
     {} as MembershipPrisma,
-    {} as OpenClubDraftPrisma,
-    {} as GenresByIdsPrisma,
+    (deps.openDrafts ?? {}) as OpenClubDraftPrisma,
+    (deps.genres ?? {}) as GenresByIdsPrisma,
     {} as PrismaService,
     (deps.images ?? {}) as MediaImageStore,
-    {} as ClubViewAssembler,
+    (deps.views ?? {}) as ClubViewAssembler,
   );
 }
 
@@ -180,5 +184,57 @@ describe('ClubDraftsController', () => {
       message: ['IMAGE_TOO_LARGE'],
       details: [{ maxBytes: 5242880, actualBytes: 10 }],
     });
+  });
+
+  test('startDraft, currentDraft, and saveStep forward resolved Accept-Language', async () => {
+    const draft = draftWithoutRules();
+    const assemble = jest.fn().mockResolvedValue(Result.ok({ id: draft.id }));
+    const genresExecute = jest.fn().mockResolvedValue(
+      Result.ok([
+        {
+          id: '00000000-0000-4000-8000-000000000010',
+          key: 'poetry',
+          name: 'Poesía',
+        },
+      ]),
+    );
+    const controller = createController({
+      clubs: {
+        findOpenDraftOf: jest.fn().mockResolvedValue(Result.ok(null)),
+        findSlugHolders: jest.fn().mockResolvedValue(Result.ok([])),
+        create: jest.fn().mockResolvedValue(Result.ok()),
+        findById: jest.fn().mockResolvedValue(Result.ok(draft)),
+        save: jest.fn().mockResolvedValue(Result.ok()),
+      },
+      openDrafts: {
+        execute: jest.fn().mockResolvedValue(Result.ok({ id: draft.id })),
+      },
+      genres: { execute: genresExecute },
+      views: { assemble },
+    });
+
+    await controller.startDraft({ name: 'Leitores' }, USER, 'es-ES');
+    expect(assemble).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: 'Leitores' }),
+      'es',
+    );
+
+    const res = { status: jest.fn() } as unknown as Response;
+    await controller.currentDraft(USER, res, 'pt-BR');
+    expect(assemble).toHaveBeenLastCalledWith({ id: draft.id }, 'pt-BR');
+
+    const genreId = '00000000-0000-4000-8000-000000000010';
+    await controller.saveStep(
+      draft.id,
+      'audience',
+      { genreIds: [genreId] },
+      USER,
+      'fr-FR',
+    );
+    expect(genresExecute).toHaveBeenCalledWith([genreId], 'en');
+    expect(assemble).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: draft.id }),
+      'en',
+    );
   });
 });

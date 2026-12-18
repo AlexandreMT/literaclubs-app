@@ -17,11 +17,12 @@ describe('genre read adapters (e2e)', () => {
   const word = `zq${randomUUID().replace(/-/g, '').slice(0, 10)}`;
 
   async function seedGenre(
-    name: string,
+    names: string | Record<string, string>,
     options: { active?: boolean; sortOrder?: number } = {},
   ): Promise<string> {
     const id = randomUUID();
     genreIds.push(id);
+    const translations = typeof names === 'string' ? { 'pt-BR': names } : names;
     await prisma.client.genre.create({
       data: {
         id,
@@ -29,11 +30,11 @@ describe('genre read adapters (e2e)', () => {
         active: options.active ?? true,
         sortOrder: options.sortOrder ?? 1000,
         translations: {
-          create: {
-            locale: 'pt-BR',
+          create: Object.entries(translations).map(([locale, name]) => ({
+            locale,
             name,
             normalizedName: CatalogTextNormalizer.title(name),
-          },
+          })),
         },
       },
     });
@@ -103,7 +104,7 @@ describe('genre read adapters (e2e)', () => {
     expect(result.instance.map((genre) => genre.id)).toEqual([active]);
   });
 
-  test('respects the limit and the locale', async () => {
+  test('respects the limit', async () => {
     await seedGenre(`${word}lim a`);
     await seedGenre(`${word}lim b`);
     await seedGenre(`${word}lim c`);
@@ -113,14 +114,74 @@ describe('genre read adapters (e2e)', () => {
       limit: 2,
       locale: 'pt-BR',
     });
-    const otherLocale = await search.execute({
-      query: `${word}lim`,
+
+    expect(limited.instance).toHaveLength(2);
+  });
+
+  test('multi-locale genre matches and returns the requested locale', async () => {
+    const id = await seedGenre({
+      'pt-BR': `${word}ptmulti`,
+      en: `${word}enmulti`,
+      es: `${word}esmulti`,
+    });
+
+    const inEn = await search.execute({
+      query: `${word}enmulti`,
       limit: 10,
       locale: 'en',
     });
+    const ptOnlyInEn = await search.execute({
+      query: `${word}ptmulti`,
+      limit: 10,
+      locale: 'en',
+    });
+    const inEs = await search.execute({
+      query: `${word}esmulti`,
+      limit: 10,
+      locale: 'es',
+    });
 
-    expect(limited.instance).toHaveLength(2);
-    expect(otherLocale.instance).toEqual([]);
+    expect(inEn.instance).toEqual([
+      { id, key: expect.any(String), name: `${word}enmulti` },
+    ]);
+    expect(ptOnlyInEn.instance).toEqual([]);
+    expect(inEs.instance).toEqual([
+      { id, key: expect.any(String), name: `${word}esmulti` },
+    ]);
+  });
+
+  test('falls back in order locale -> en -> pt-BR in both SearchGenresPrisma and GenresByIdsPrisma', async () => {
+    const ptOnlyId = await seedGenre({ 'pt-BR': `${word}fbpt` });
+    const enAndPtId = await seedGenre({
+      'pt-BR': `${word}fbentwo`,
+      en: `${word}fbenglish`,
+    });
+
+    const searchPtFromEn = await search.execute({
+      query: `${word}fbpt`,
+      limit: 10,
+      locale: 'en',
+    });
+    const searchEnFromEs = await search.execute({
+      query: `${word}fbenglish`,
+      limit: 10,
+      locale: 'es',
+    });
+    const byIdsEn = await byIds.execute([ptOnlyId, enAndPtId], 'en');
+    const byIdsEs = await byIds.execute([ptOnlyId, enAndPtId], 'es');
+
+    expect(searchPtFromEn.instance.map((g) => g.name)).toEqual([`${word}fbpt`]);
+    expect(searchEnFromEs.instance.map((g) => g.name)).toEqual([
+      `${word}fbenglish`,
+    ]);
+    expect(byIdsEn.instance.map((g) => g.name)).toEqual([
+      `${word}fbpt`,
+      `${word}fbenglish`,
+    ]);
+    expect(byIdsEs.instance.map((g) => g.name)).toEqual([
+      `${word}fbpt`,
+      `${word}fbenglish`,
+    ]);
   });
 
   test('an empty query lists the first genres by sortOrder', async () => {

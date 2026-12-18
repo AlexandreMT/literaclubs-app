@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  CatalogTextNormalizer,
-  Genre,
-  GENRE_DEFAULT_LOCALE,
-} from '@literaclubs/catalog';
+import { CatalogTextNormalizer, Genre } from '@literaclubs/catalog';
+import { APP_LOCALES, type AppLocaleCode } from '@literaclubs/shared';
 import { PrismaClient } from '@prisma/client';
 
 export type GenreSeedRow = {
@@ -12,7 +9,7 @@ export type GenreSeedRow = {
   key: string;
   parentGenreId: string | null;
   sortOrder: number;
-  name: string;
+  translations: Partial<Record<AppLocaleCode, string>>;
 };
 
 export function loadGenreSeedRows(): GenreSeedRow[] {
@@ -20,19 +17,32 @@ export function loadGenreSeedRows(): GenreSeedRow[] {
   return JSON.parse(content) as GenreSeedRow[];
 }
 
-/** Builds each row through Genre.tryCreate; stops listing every refused row. */
+/** Builds each row through Genre.tryCreate across every `APP_LOCALES`; stops listing every refused row. */
 export function toGenreSeeds(rows: GenreSeedRow[]): Genre[] {
   const genres: Genre[] = [];
   const refused: string[] = [];
 
   for (const row of rows) {
+    const missingLocales = APP_LOCALES.filter(
+      (locale) => typeof row.translations?.[locale] !== 'string',
+    );
+    if (missingLocales.length > 0) {
+      refused.push(
+        `${row.key}: missing translations (${missingLocales.join(', ')})`,
+      );
+      continue;
+    }
+
     const genre = Genre.tryCreate({
       id: row.id,
       key: row.key,
       parentGenreId: row.parentGenreId,
       active: true,
       sortOrder: row.sortOrder,
-      translations: [{ locale: GENRE_DEFAULT_LOCALE, name: row.name }],
+      translations: APP_LOCALES.map((locale) => ({
+        locale,
+        name: row.translations[locale]!,
+      })),
     });
     if (genre.isFailure) {
       refused.push(`${row.key}: ${(genre.errors ?? []).join(', ')}`);
